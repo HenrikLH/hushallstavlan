@@ -4,6 +4,11 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 
 
+## Liquid Glass som designval Glas (förslag, PR kommer i tråden)
+- Ägare Claude, gren `claude/project-thread-8qkwhs`. Henrik 28/11: "Kan vi skapa en Liquid Glass design för appen?" Byggt som fjärde val i Inställningar → Utseende → Design: Glas = Skog (ht.ovny=h) + `ht.glas=1`, klass `html.skog.glas`; `skogVal()` gäller, så alla Skog-funktioner finns kvar.
+- CSS sist i index.html ("Glas"): färgfält bakom sidan, kort frostat glas, menyrad/sidomeny/segment/knappar klart glas med spegelkant. Ingen SVG-brytning (Safari saknar backdrop-filter:url, kostar på väggen); väggen har samma oskärpa på korten som Skog, menyraden lätt 5 px.
+- Test: `verktyg/emu/glas.js` (byter Skog → Glas i Inställningar, telefon ljust/mörkt + vägg), alla-flikar telefon + vägg gröna. Bilder /mnt/project-files/liquid-glass/. Nästa: Henriks synpunkter, sedan Pusha.
+
 ## Kalender vecka som tidslinje + passerade dagar ihopfällda (publicerad ht-v426, ångra-gren `version-fore-kalender-tidslinje`)
 - Ägare Claude, gren `claude/project-thread-j8f8i6`. Henrik 28/11: idag först, passerade dagar dolda ovanför; valde tidslinje A (B "inte anpassad för veckoschema").
 - `calVecka` telefon: `.cv-tl` med dagbrickor på en linje (`.cv-tr/.cv-tn/.cv-th/.cv-te`), idag ifylld + rött `Nu hh.mm`, passerade dagar med bock. Raden `.cv-tidig` "Tidigare i veckan" fäller ut/ihop (`ACT.calTidig`, `S.calTidig`), bara veckan med idag. Väggens rutnät orört.
