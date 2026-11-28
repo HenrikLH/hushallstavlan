@@ -3,6 +3,9 @@
 Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.claude/skills/`). Detaljer om publicerat arbete finns i git-loggen och PR:erna; denna fil har bara aktuell status.
 
 
+## Översikt-knappen i dammsugarens knapprad (publicerad ht-v429, ångra-gren `version-fore-navx-knapprad`, PR #124)
+- Henrik 28/11: Pausa hamnade bakom Översikt-knappen (navx=hem + Piller, scroll: `.ha-bar` följde menyradens krympning). Valde A: Översikt som rund knapp i raden (`NX_IRAD()`), den svävande döljs i dammsugarvyn (navx hem/kort). Med Levande knapp (navx=o) ligger raden ovanför den.
+- Test: `verktyg/emu/navx-overlapp.js` (LS haDemo/ovny h/navx hem/krymp5 piller, SAB=34) ljust/mörkt, alla-flikar telefon (navx=hem) + vägg gröna. CI-röktestet faller även på andra grenar (vader-bildstilar, uiVersion 2).
 
 ## Liquid Glass som designval Glas (förslag, PR kommer i tråden)
 - Ägare Claude, gren `claude/project-thread-8qkwhs`. Henrik 28/11: "Kan vi skapa en Liquid Glass design för appen?" Byggt som fjärde val i Inställningar → Utseende → Design: Glas = Skog (ht.ovny=h) + `ht.glas=1`, klass `html.skog.glas`; `skogVal()` gäller, så alla Skog-funktioner finns kvar.
