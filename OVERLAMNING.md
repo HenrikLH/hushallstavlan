@@ -9,6 +9,11 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 - Henriks rättade planritning (godkänd 13/11) läses från onskelista `{h3d:1,plan:[{id,n,p}],skala}` (kartbildens pixlar, 12,5 mm/px) → `h3dPlanModell` med raka väggar och öppningar; utan plan används robotkartan. Planen ligger INTE i repot (publikt); kopia i projektfilerna hem3d/verktyg/plan.json (celler à 10 cm, ×8 = px). Nästa: spara planen i arket (Henriks ok), placera enheter, fråga om den grå zonen mellan kök/sovrum.
 - Test `verktyg/emu/hem3d.js` (LS haDemo+dev), telefon ljust/mörkt + vägg; alla-flikar telefon+vägg gröna.
 
+
+## Kalender vecka som tidslinje + passerade dagar ihopfällda (publicerad ht-v426, ångra-gren `version-fore-kalender-tidslinje`)
+- Ägare Claude, gren `claude/project-thread-j8f8i6`. Henrik 28/11: idag först, passerade dagar dolda ovanför; valde tidslinje A (B "inte anpassad för veckoschema").
+- `calVecka` telefon: `.cv-tl` med dagbrickor på en linje (`.cv-tr/.cv-tn/.cv-th/.cv-te`), idag ifylld + rött `Nu hh.mm`, passerade dagar med bock. Raden `.cv-tidig` "Tidigare i veckan" fäller ut/ihop (`ACT.calTidig`, `S.calTidig`), bara veckan med idag. Väggens rutnät orört.
+- Test: `kalender-tidigare.js` Skog ljust/mörkt + Apple, kalender-svep, alla-flikar telefon + vägg gröna.
 ## Städ: rumsringarna går att fylla (publicerad ht-v424, ångra-gren `version-fore-stad-ringar`, PR #123)
 - Ägare Claude, gren `claude/project-thread-ix2850`. Henrik godkände 28/11. Henrik 27/11: ringarna ligger alltid lågt. Orsaker (riktiga arket): dagliga rutiner räknades inte, 16 sysslor har startdatum från innan appen och aldrig bockats (≥2× intervallet gav 0), och sysslorna behöver ca 39 min/dag mot passets ca 26 (20 vardag/40 helg).
 - Förslag: `roomHealth` räknar alla sysslor vägda 1/√intervall, 1 inom intervallet → 0 vid 3×; ringen är knapp → blad `stadRum` (B27) med rummets sysslor och "Allt är redan fint här" (`cleanDone` på de som ligger efter, ingen Kod.gs); rad `stadLastRad` under ringarna med "Höj vardagar till N min".
@@ -21,6 +26,10 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 - Tjänsten (`kiosk/ljussensor.py`): `transition` på lampor, `ha_senare` tar alla kommandotyper + `"nasta"`, `/ha` ger `senare` och `schema`, `schema_bevakare` (fil `~/.config/hushallstavlan-scenschema.json`, personer `person.*`). Gammal tjänst: lampor fungerar, saker i senare steg och schemat uteblir tyst (bladet säger att tjänsten behöver uppdateras).
 - Tjänsten installerad på Surfacen 27/11 (6221e21, backup `~/.local/bin/ljussensor.py.fore-scener`); /ha ger `senare` och `schema`. Följ upp: Henrik provar tona, senare steg och självstart i verkligheten.
 - Test: `python3 verktyg/scen-schema-test.py` (falsk-ha, nu med person.*), solljus/disk-vario/ljusvanor-test gröna; `scen-tidslinje.js` telefon ljust/mörkt + vägg, scen-ljusstyrka, scen-andra, alla-flikar telefon + vägg gröna. `hemmet-scener.js` och `smart-hem-scen-omritning.js` faller även på main. Jämförelse: https://claude.ai/artifact/SJ6bRcvuqFHeNSYKkH9yng, bilder /mnt/project-files/scen-tidslinje/.
+
+## Förloppscirklar i dammsugarens tidslinje (publicerad ht-v427, ångra-gren `version-fore-forloppscirklar`, PR #125)
+- Henrik 28/11: cirkel per rum och för hela städningen. `haFlode`: rad `.ha-ftot` överst (ring + %, `haRobPct`/`haRobKvar`), omgångens ring runt stegets ikon (`--p`), rummet som städas har ring runt numret (`--rp` från `haRobEst().steg[j].nuG`). Siffran i ringen optiskt centrerad (%-tecknet hänger utanför).
+- Test: `robot-ringar.js` telefon ljust/mörkt + vägg, robot-tid, robot-skog, alla-flikar telefon/vägg gröna. Emu-CI faller på main sedan tidigare (Mat-scenario), inte denna ändring.
 
 ## Dammsugaren: förlopp på tid + inlärda tidsestimat (publicerad ht-v422, ångra-gren `version-fore-robot-tid`, PR #122)
 - Ägare Claude, gren `claude/project-thread-915ipq`. Henrik 27/11: procenten ska följa tiden (stora rum väger mer), inte antal rum; appen ska lära sig tid per rum × läge × gånger (× moppläge), avbrutna städningar ska inte påverka.
@@ -44,10 +53,11 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 - Henrik 20/11: ordningen ändrades när en lampa tändes, och ljusstyrkan hoppade tillbaka en stund efter släpp. Orsaker: `haAnvSort` sorterade om direkt efter `haAnv` (nu fryst ordning `haAnvO`, uppdateras 10 min efter senaste tryck); en omritning mitt i draget bytte ut reglaget/brickan (nu väntar `doRender` medan `haDragT` är satt, högst 15 s).
 - Test: `verktyg/emu/lampa-slider.js` (ritar om mitt i draget), smart-hem-tonsteg, alla-flikar telefon + vägg Skog gröna. smart-hem-rorelse och hemmet-scener faller även på main.
 
-## Navigering på telefonen: "Översikt som hem" som inställning (publicerad ht-v425, ångra-gren `version-fore-oversikt-hem`)
-- Ägare Claude. Henrik 27/11 valde D av proven A–D (ht-v419) och vill ha det som en inställning: Inställningar → Utseende → Navigering: Menyrad (standard) | Översikt som hem (`ht.navx=hem`; gamla provvärdet `d` räknas som hem). "Menyraden när du scrollar" döljs när hem är valt. Dev-provet A–D är borttaget.
-- Hem (`navxOn()`: U5, inte väggen, <900 px): #nav dold, genvägar Mat/Hemmet/Kalender/Att göra på Översikt (`.nx-tiles`, efter väderkortet i Skog, annars under rubriken), "‹ Översikt" i rubriken och Översikt-knapp längst ner (`navxRita`). Undermenyn Vecka/Inköp/Recept och Uppgifter/Städ sticky; budget-/planpinnen under den (`navxSeg`). Att göra-genvägen minns Städ.
-- Test: `verktyg/emu/navigering.js` (LS navx=hem: Skog ljust/mörkt, Apple; utan: menyraden), alla-flikar telefon standard + hem + vägg gröna (alla-flikar går via Översikt-knappen när #navx finns), installningar-luft grön.
+## Navigering på telefonen: fyra val (Rutor ht-v425; Kort och Knapp publicerade ht-v428, ångra-gren `version-fore-navigering-kort`)
+- Ägare Claude. Inställningar → Utseende → Navigering (`ht.navx`): '' Menyrad (standard) · hem Rutor (genvägsrutor, ht-v425) · kort Kort och knappar · o Levande knapp. Alla utom Menyrad döljer #nav (klass `navx-d`), "‹ Översikt" i rubriken, sticky undermeny.
+- Henrik 28/11: Översikt ska vara dashboard + kontrollpanel och knuffa in i delarna när något väntar, utan att rutorna tar plats. Valde att prova C+A och D som inställningar (skisser /mnt/project-files/navigering/runda2/).
+- Kort (`navxRita`, `navxStatus`): statusknappar under klockan (`.nx-chips`, hot = mörkgrön med siffra), fotrad "5 att göra · 3 städ kvar – Öppna" i Att göra-kortet, nytt Mat-kort (ikväll/imorgon/inköp, bara Skog), Att göra först när något väntar (CSS `order` på `.ot-t`). Knapp: `#navx .nx-o` visar det viktigaste (första hot utanför aktuell del), tryck = alla delar med läget (`ACT.navxO/navxGa`).
+- Test: `verktyg/emu/navigering.js` (LS navx=hem/kort/o, T3DEMO=1 NOW=2026-10-18T17:10), alla-flikar telefon alla fyra + mörkt + Apple + vägg gröna, installningar-luft grön. Bilder /mnt/project-files/navigering/runda2-byggd/.
 ## Kort Skog-topp med vädret bredvid klockan (publicerad ht-v418, ångra-gren `version-fore-tom-himmel`)
 - Henrik 20/11: tom himmel ovanför klockan på telefonens Skog-Översikt. Valde kombo av förslagen D+C: kortare topp, väderikon + temp + H/L till höger om klockan (`otTopp()`), väderkortet utan ikon/temp (`.ot-tpw`). Gren `claude/project-thread-dbf4h6`, scenario `verktyg/emu/tom-himmel.js`.
 
