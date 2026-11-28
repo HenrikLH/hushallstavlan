@@ -47,7 +47,7 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 - Henrik 20/11: ordningen ändrades när en lampa tändes, och ljusstyrkan hoppade tillbaka en stund efter släpp. Orsaker: `haAnvSort` sorterade om direkt efter `haAnv` (nu fryst ordning `haAnvO`, uppdateras 10 min efter senaste tryck); en omritning mitt i draget bytte ut reglaget/brickan (nu väntar `doRender` medan `haDragT` är satt, högst 15 s).
 - Test: `verktyg/emu/lampa-slider.js` (ritar om mitt i draget), smart-hem-tonsteg, alla-flikar telefon + vägg Skog gröna. smart-hem-rorelse och hemmet-scener faller även på main.
 
-## Navigering på telefonen: fyra val (Menyrad, Rutor ht-v425; Kort och Knapp på gren `claude/project-thread-je8yu4`, väntar på "Pusha")
+## Navigering på telefonen: fyra val (Rutor ht-v425; Kort och Knapp publicerade ht-v428, ångra-gren `version-fore-navigering-kort`)
 - Ägare Claude. Inställningar → Utseende → Navigering (`ht.navx`): '' Menyrad (standard) · hem Rutor (genvägsrutor, ht-v425) · kort Kort och knappar · o Levande knapp. Alla utom Menyrad döljer #nav (klass `navx-d`), "‹ Översikt" i rubriken, sticky undermeny.
 - Henrik 28/11: Översikt ska vara dashboard + kontrollpanel och knuffa in i delarna när något väntar, utan att rutorna tar plats. Valde att prova C+A och D som inställningar (skisser /mnt/project-files/navigering/runda2/).
 - Kort (`navxRita`, `navxStatus`): statusknappar under klockan (`.nx-chips`, hot = mörkgrön med siffra), fotrad "5 att göra · 3 städ kvar – Öppna" i Att göra-kortet, nytt Mat-kort (ikväll/imorgon/inköp, bara Skog), Att göra först när något väntar (CSS `order` på `.ot-t`). Knapp: `#navx .nx-o` visar det viktigaste (första hot utanför aktuell del), tryck = alla delar med läget (`ACT.navxO/navxGa`).
