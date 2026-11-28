@@ -9,6 +9,13 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 - Henriks rättade planritning (godkänd 13/11) läses från onskelista `{h3d:1,plan:[{id,n,p}],skala}` (kartbildens pixlar, 12,5 mm/px) → `h3dPlanModell` med raka väggar och öppningar; utan plan används robotkartan. Planen ligger INTE i repot (publikt); kopia i projektfilerna hem3d/verktyg/plan.json (celler à 10 cm, ×8 = px). Nästa: spara planen i arket (Henriks ok), placera enheter, fråga om den grå zonen mellan kök/sovrum.
 - Test `verktyg/emu/hem3d.js` (LS haDemo+dev), telefon ljust/mörkt + vägg; alla-flikar telefon+vägg gröna.
 
+## Översikt-knappen i dammsugarens knapprad (publicerad ht-v429, ångra-gren `version-fore-navx-knapprad`, PR #124)
+- Henrik 28/11: Pausa hamnade bakom Översikt-knappen (navx=hem + Piller, scroll: `.ha-bar` följde menyradens krympning). Valde A: Översikt som rund knapp i raden (`NX_IRAD()`), den svävande döljs i dammsugarvyn (navx hem/kort). Med Levande knapp (navx=o) ligger raden ovanför den.
+- Test: `verktyg/emu/navx-overlapp.js` (LS haDemo/ovny h/navx hem/krymp5 piller, SAB=34) ljust/mörkt, alla-flikar telefon (navx=hem) + vägg gröna. CI-röktestet faller även på andra grenar (vader-bildstilar, uiVersion 2).
+
+## Liquid Glass som designval Glas (publicerad ht-v430, ångra-gren `version-fore-glas`, PR #126)
+- Henrik 28/11. Inställningar → Utseende → Design → Glas = Skog (ht.ovny=h) + `ht.glas=1`, klass `html.skog.glas`; `skogVal()` gäller, så alla Skog-funktioner finns kvar. CSS sist i index.html ("Glas"). Ingen SVG-brytning (Safari saknar backdrop-filter:url, kostar på väggen).
+- Test: `verktyg/emu/glas.js`, alla-flikar telefon + vägg gröna på ht-v430. CI-röktestet faller på alla grenar (vader-bildstilar.js efter UI4, scenarier som söker borttagna valet Klassisk). Nästa: Henriks intryck på iPhone/väggen.
 
 ## Kalender vecka som tidslinje + passerade dagar ihopfällda (publicerad ht-v426, ångra-gren `version-fore-kalender-tidslinje`)
 - Ägare Claude, gren `claude/project-thread-j8f8i6`. Henrik 28/11: idag först, passerade dagar dolda ovanför; valde tidslinje A (B "inte anpassad för veckoschema").
