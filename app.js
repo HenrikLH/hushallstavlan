@@ -204,9 +204,9 @@ let NAVX=['hem','d'].includes(lsGet('navx'))?'hem':'';
 function navxOn(){return U5&&!S.wall&&NAVX==='hem'&&innerWidth<900?'d':''}
 function navxSeg(){const g=navxOn()&&document.querySelector('#main>.segc');return g&&getComputedStyle(g).position==='sticky'?g.getBoundingClientRect().bottom+8:0}
 const NAVX_GENV=[['mat','Mat',()=>I.fork,'Vecka, inköp och recept'],['hemmet','Hemmet',()=>I.home,'Lampor och apparater'],['kalender','Kalender',()=>I.cal,'Schema och händelser'],['uppgifter','Att göra',()=>I.list,'Uppgifter och städ']];
-// Översikt-knappen i en vys egen knapprad (förslag A, Henrik 28/11): ersätter den svävande knappen när raden finns.
-const NX_IRAD=()=>navxOn()&&lsGet('navxbar')!=='b'?'<button type="button" class="ha-bh nx-irad" data-act="nav" data-id="oversikt" aria-label="Översikt">'+I_OV+'</button>':'';
-function navxRita(m){const x=navxOn(),c=document.documentElement.classList;c.toggle('navx-d',!!x);c.toggle('navx',!!x);c.toggle('navx-b',!!x&&lsGet('navxbar')==='b');
+// Översikt-knappen i dammsugarens knapprad (Henrik 28/11 valde A): ersätter den svävande knappen där, så de aldrig krockar.
+const NX_IRAD=()=>navxOn()?'<button type="button" class="ha-bh nx-irad" data-act="nav" data-id="oversikt" aria-label="Översikt">'+I_OV+'</button>':'';
+function navxRita(m){const x=navxOn(),c=document.documentElement.classList;c.toggle('navx-d',!!x);c.toggle('navx',!!x);
  let el=document.getElementById('navx');if(!x||!S.key||S.cook){if(el)el.remove();return}
  if(!el){el=document.createElement('div');el.id='navx';document.body.appendChild(el)}
  const h=S.view==='oversikt'?'':'<button type="button" class="nx-dhem" data-act="nav" data-id="oversikt">'+I_OV+'<span>Översikt</span></button>';
