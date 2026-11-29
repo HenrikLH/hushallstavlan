@@ -4,6 +4,11 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 
 
+## Klickljud och vibration vid knapptryck (förslag, gren `claude/project-thread-8imxvf`, ej publicerad)
+- Henrik 29/11. `fb(typ)` i app.js (vid `nxLjud`): en klicklyssnare på document ger kort klick (brusknäpp, brytare på/av med ton, håll-in djupare) + vibration. Android `navigator.vibrate`; iPhone via dold `<input switch>` i head som klickas (Safari iOS 18+, Systemhaptik på), stoppas i window-capture så appens klicklyssnare aldrig ser den. Gamla vibrate-anrop går via `vib()`.
+- Inställningar → Enheten → Knapptryck: Klickljud (`ht.klick=0` av), Vibration (`ht.vib=0` av, visas inte på väggen). Ön (`nxLjud`) delar spärren `FB.t` så inget dubbelklick.
+- Test: `verktyg/emu/knapptryck.js` telefon (inkl. låtsad iPhone) + vägg, alla-flikar telefon + vägg gröna. Riktig iPhone-haptik måste Henrik prova.
+
 ## Inställningar hoppar inte upp vid brytare (publicerad ht-v446, ångra-gren `version-fore-installningar-scroll`, PR #132)
 - Henrik 29/11. Orsak: omritningen skapar `.pref-section[open]` på nytt, det ger `toggle` och UI5-lyssnaren satte `scrollTop=0`. Nu nollställs bara när en annan del öppnas (`A.prefK`).
 - Test: `verktyg/emu/installningar-scroll.js` (DELAR=1 alla delar) faller på gamla main, grönt nu; alla-flikar telefon + vägg gröna.

@@ -1,0 +1,31 @@
+// Knapptryck: klickljud och vibration (Henrik 29/11). Räknar ljud (AudioContext) och vibrationer per klick,
+// provar brytarna i Inställningar → Enheten och iPhone-vägen (dold <input switch> som inte får nå appens klicklyssnare).
+module.exports=async(pg,h)=>{
+ await pg.addInitScript(()=>{window.__fb={ljud:0,vib:0,doc:0};const ios=sessionStorage.getItem('fbios');
+  if(ios){Object.defineProperty(navigator,'userAgent',{get:()=>'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)'});Object.defineProperty(Navigator.prototype,'vibrate',{value:undefined,configurable:true})}
+  const AC=window.AudioContext||window.webkitAudioContext;for(const m of['createBufferSource','createOscillator']){const o=AC.prototype[m];AC.prototype[m]=function(){window.__fb.ljud++;return o.apply(this,arguments)}}
+  if(navigator.vibrate){const v=Navigator.prototype.vibrate;Navigator.prototype.vibrate=function(ms){window.__fb.vib++;return v.call(this,ms)}}
+  addEventListener('DOMContentLoaded',()=>{document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('head'))window.__fb.doc++});
+   const o=HTMLElement.prototype.click;HTMLElement.prototype.click=function(){if(this.closest('head'))window.__fb.vib++;return o.call(this)}})});
+ await pg.reload();await h.idle(1500);
+ const las=()=>pg.evaluate(()=>{const r={...window.__fb};window.__fb.ljud=0;window.__fb.vib=0;return r});
+ const fel=[];const vant=(n,r,ljud,vib)=>{const ok=(r.ljud>0)===ljud&&(r.vib>0)===vib;console.log((ok?'ok   ':'FEL  ')+n+' ljud '+r.ljud+' vib '+r.vib);if(!ok)fel.push(n)};
+ const vagg=await pg.evaluate(()=>localStorage.getItem('ht.wall')==='1');
+ const flik=async id=>{await pg.locator('#nav [data-act="nav"][data-id="'+id+'"]').click({force:true});await h.idle(400)};
+ await las();await flik('kalender');vant('flik',await las(),true,!vagg);
+ await pg.locator('[data-act="settings"]').first().click();await h.idle(500);await pg.locator('[data-k="pref-enhet"]>summary').click();await h.idle(400);await las();
+ const kl=pg.locator('#overlay input[data-act="fbKlick"]');if(!await kl.count())throw new Error('Klickljud saknas i Enheten');
+ if(!vagg&&!await pg.locator('#overlay input[data-act="fbVib"]').count())fel.push('Vibration saknas i Enheten');
+ await kl.evaluate(x=>x.scrollIntoView({block:'center'}));await h.idle(300);await h.shot('knapptryck-installning');
+ await kl.evaluate(x=>x.closest('label').scrollIntoView({block:'center'}));const lb=pg.locator('#overlay label.cell:has(input[data-act="fbKlick"])');await lb.click();await h.idle(300);vant('klickljud av (kvitto)',await las(),true,!vagg);
+ if(await pg.evaluate(()=>localStorage.getItem('ht.klick'))!=='0')fel.push('ht.klick sparas inte');
+ await lb.click();await h.idle(300);vant('klickljud på igen',await las(),true,!vagg);
+ await pg.evaluate(()=>localStorage.setItem('ht.klick','0'));
+ await pg.reload();await h.idle(1500);await las();await flik('uppgifter');vant('flik utan ljud',await las(),false,!vagg);
+ if(!vagg){await pg.evaluate(()=>{localStorage.setItem('ht.vib','0');localStorage.removeItem('ht.klick')});await pg.reload();await h.idle(1500);await las();await flik('kalender');vant('flik utan vib',await las(),true,false);
+  await pg.evaluate(()=>{localStorage.removeItem('ht.vib');sessionStorage.setItem('fbios','1')});await pg.reload();await h.idle(1500);await las();await flik('uppgifter');
+  const r=await pg.evaluate(()=>({sw:document.querySelectorAll('head label input[switch]').length,doc:window.__fb.doc,v:typeof navigator.vibrate}));const r2=await las();
+  console.log('iPhone: vibrate '+r.v+', dold switch '+r.sw+', label-klick '+r2.vib+', klick som nådde appen '+r.doc);if(r.sw!==1||!r2.vib||r.doc)fel.push('iPhone-vägen');
+  await pg.evaluate(()=>sessionStorage.removeItem('fbios'))}
+ if(fel.length)throw new Error('Knapptryck: '+fel.join(' | '));console.log('PASS knapptryck');
+};

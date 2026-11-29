@@ -271,7 +271,26 @@ const nxFj=(()=>{const c={};return(R,D)=>c[R+'|'+D]||(c[R+'|'+D]=(()=>{const k=(
  for(let n=0;n<150;n++){for(let m=0;m<4;m++){const d=1/240;v+=(-k*(p-1)-cc*v)*d;p+=v*d}f.push(p);if(n>8&&Math.abs(p-1)<.0015&&Math.abs(v)<.02)break}f[f.length-1]=1;return f})())})();
 const nxLugn=()=>!motionOn()||matchMedia('(prefers-reduced-motion:reduce)').matches;
 // klickljud (Henrik 29/11, punkt 6): iPhone låter inte webbappar vibrera, så ett kort, svagt klick när ön öppnas, stängs och byter. Av: ls ht.nxLjud=0.
-function nxLjud(typ){if(lsGet('nxLjud')==='0')return;try{unlockAudio();if(!actx)return;const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();
+// Känsla vid knapptryck (Henrik 29/11): kort klickljud och vibration. Android: navigator.vibrate. iPhone saknar vibrate, men Safari (iOS 18+) ger systemets haptik när en dold <input switch> växlas i ett tryck.
+// Per enhet: ls ht.klick=0 stänger av ljudet, ht.vib=0 vibrationen. Väggen vibrerar aldrig. FB.t hindrar dubbla klick när ön redan låtit.
+const FB={t:0,lab:null,ios:/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1)};
+const fbLjudPa=()=>lsGet('klick')!=='0',fbVibKan=()=>!S.wall&&(FB.ios||!!navigator.vibrate),fbVibPa=()=>lsGet('vib')!=='0'&&fbVibKan();
+function vib(ms){if(!fbVibPa())return;try{if(navigator.vibrate){navigator.vibrate(ms);return}if(!FB.ios)return;
+ if(!FB.lab){const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;l.setAttribute('aria-hidden','true');l.style.display='none';l.appendChild(i);document.head.appendChild(l);FB.lab=l;
+  window.addEventListener('click',e=>{if(e.target===l||e.target===i)e.stopImmediatePropagation()},true)}
+ FB.lab.click()}catch(e){}}
+function fbLjud(typ){if(!fbLjudPa())return;try{unlockAudio();if(!actx)return;const t=actx.currentTime+.002,ut=actx.destination,v=S.wall?.7:1;
+ if(typ==='tryck'||typ==='hold'){if(!FB.brus){const n=Math.round(actx.sampleRate*.02),b=actx.createBuffer(1,n,actx.sampleRate),d=b.getChannelData(0);for(let k=0;k<n;k++)d[k]=(Math.random()*2-1)*Math.pow(1-k/n,3);FB.brus=b}
+  const s=actx.createBufferSource(),f=actx.createBiquadFilter(),g=actx.createGain();s.buffer=FB.brus;f.type='bandpass';f.frequency.value=typ==='hold'?1400:2600;f.Q.value=1.1;g.gain.value=(typ==='hold'?.5:.32)*v;s.connect(f);f.connect(g);g.connect(ut);s.start(t)}
+ const tn={pa:[880,1320,.05],av:[1100,700,.05],hold:[300,180,.11]}[typ];if(!tn)return;
+ const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.setValueAtTime(tn[0],t);o.frequency.exponentialRampToValueAtTime(tn[1],t+tn[2]);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime((typ==='hold'?.09:.045)*v,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+tn[2]+.02);o.connect(g);g.connect(ut);o.start(t);o.stop(t+tn[2]+.04)}catch(e){}}
+// typ: tryck (vanlig knapp), pa/av (brytare), hold (håll-in-knappen löste ut). tvinga går före spärren mot dubbla klick.
+function fb(typ,tvinga){const n=Date.now();if(!tvinga&&n-FB.t<80)return;FB.t=n;vib(typ==='hold'?18:typ==='tryck'?8:12);fbLjud(typ)}
+const FB_SEL='button,a[href],summary,[data-act],[data-hold],[role=button],[role=tab],[role=switch],label.cell,input[type=checkbox],input[type=radio],select';
+document.addEventListener('click',e=>{if(!e.isTrusted)return;const el=e.target.closest&&e.target.closest(FB_SEL);if(!el||el.disabled||el.getAttribute('aria-disabled')==='true')return;
+ const cb=el.matches('input[type=checkbox]')?el:el.matches('label.cell')?el.querySelector('input[type=checkbox]'):null;fb(cb?(cb.checked?'pa':'av'):'tryck')});
+function nxLjud(typ){if(lsGet('nxLjud')==='0')return;FB.t=Date.now();vib(typ==='tryck'?8:12);if(!fbLjudPa())return;try{unlockAudio();if(!actx)return;const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();
  const f={upp:[620,980],ned:[900,560],tryck:[1500,1500],byt:[1100,1300]}[typ]||[1200,1200];o.type='sine';o.frequency.setValueAtTime(f[0],t);o.frequency.exponentialRampToValueAtTime(f[1],t+.05);
  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(typ==='tryck'?.05:.035,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+(typ==='tryck'?.035:.08));o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+.1)}catch(e){}}
 const nxTid=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return s>=3600?Math.floor(s/3600)+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60):Math.floor(s/60)+':'+pad(s%60)};
@@ -732,7 +751,7 @@ let camN=0;setInterval(()=>{if(KAL)return;if(CAM.src==='als'&&!ALS||++camN%60===
  function start(id,px,py){const b=document.querySelector('[data-box="'+id+'"]');if(!b)return;const r=b.getBoundingClientRect(),wall=wallBoardOn();
   const L=JSON.parse(JSON.stringify(layout(wall,wall?boardDefault():OV_DEF())));
   G={id,wall,L,px,py,dx:px-r.left,dy:py-r.top,lf:lift(b),gw:(b.closest('.xgrid')||{}).clientWidth||0};place();PREVIEW={wall,L};DRAG_ID=id;G.rects=redraw();eat=true;
-  try{navigator.vibrate&&navigator.vibrate(10)}catch(err){}}
+  vib(10)}
  function move(px,py){G.px=px;G.py=py;place();const X=px,Y=py+scrollY,R=G.rects,L=G.L;
   if(!G.wall){if(py<90)scrollBy(0,-12);else if(py>innerHeight-160)scrollBy(0,12)}
   const inR=r=>r&&X>=r.l&&X<=r.l+r.w&&Y>=r.t&&Y<=r.t+r.h;if(inR(R[G.id]))return;
@@ -771,7 +790,7 @@ let camN=0;setInterval(()=>{if(KAL)return;if(CAM.src==='als'&&!ALS||++camN%60===
   const wall=wallBoardOn(),id=b.dataset.box;if(!expOn()&&!SIZES[wall?'wall':'ov'].can.includes(id))return;const r=b.getBoundingClientRect();R={id,wall,x:e.clientX,y:e.clientY,w:r.width,h:r.height,o:fits(b,wall),moved:false}});
  addEventListener('pointermove',e=>{if(!R)return;const dx=e.clientX-R.x,dy=e.clientY-R.y;if(!R.moved&&Math.hypot(dx,dy)<10)return;R.moved=true;S.xsz=null;
   const w=R.w+dx,h=R.h+dy,best=R.o.reduce((a,o)=>Math.hypot(o.w-w,o.h-h)<Math.hypot(a.w-w,a.h-h)?o:a);
-  const L=layout(R.wall,R.wall?boardDefault():OV_DEF());if(L.size[R.id]===best.z)return;L.size[R.id]=best.z;saveLayout(R.wall,L);doRender();if(navigator.vibrate)try{navigator.vibrate(8)}catch(err){}});
+  const L=layout(R.wall,R.wall?boardDefault():OV_DEF());if(L.size[R.id]===best.z)return;L.size[R.id]=best.z;saveLayout(R.wall,L);doRender();vib(8)});
  const up=()=>{if(R&&R.moved){eat=Date.now();doRender()}R=null};addEventListener('pointerup',up);addEventListener('pointercancel',up);
  document.addEventListener('touchmove',e=>{if(R&&R.moved&&e.cancelable)e.preventDefault()},{passive:false});
  document.addEventListener('click',e=>{if(eat&&Date.now()-eat<400&&e.target.closest&&e.target.closest('[data-box],.arr-s')){eat=0;e.stopPropagation();e.preventDefault()}},true)})();
@@ -4300,7 +4319,7 @@ function evNyOpen(k,a,b,t){a=Math.max(0,Math.min(a,23*60));b=Math.max(a+15,Math.
  document.addEventListener('pointerdown',e=>{if(e.button>0||S.view!=='kalender'||S.wall||S.sheet)return;const g=e.target.closest&&e.target.closest('.cv-grid,.cv-wc');if(!g||e.target.closest('.cv-ev,button'))return;
   const c=g.matches('.cv-wc')?g:g.querySelector('.cv-col');if(!c||!c.dataset.ny)return;stop();if(Date.now()-rull<250&&e.pointerType!=='mouse')return;
   st={c,id:e.pointerId,x:e.clientX,y:e.clientY,m0:kv(min(c,e.clientY)),hold:false,drag:false};
-  st.t=setTimeout(()=>{if(!st)return;st.hold=true;document.documentElement.classList.add('cv-drar');ghost(st.m0,st.m0+60);if(navigator.vibrate)try{navigator.vibrate(8)}catch(x){}},380)});
+  st.t=setTimeout(()=>{if(!st)return;st.hold=true;document.documentElement.classList.add('cv-drar');ghost(st.m0,st.m0+60);vib(8)},380)});
  addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;
   if(!st.hold){if(Math.hypot(e.clientX-st.x,e.clientY-st.y)>8)stop();return}
   if(!st.drag&&Math.abs(e.clientY-st.y)<6)return;st.drag=true;const[a,b]=span(st.m0,min(st.c,e.clientY));ghost(Math.max(0,a),Math.min(b,24*60-5))});
@@ -4673,6 +4692,7 @@ function renderOverlay(){
   (sh('Rörelse')+group(fieldCell('Animationer','<input type="checkbox" role="switch" class="switch" data-act="motion" aria-label="Animationer"'+(MOTION?' checked':'')+'>'))+'<div class="foot">Riktade sidbyten, glidande menyval och mjuk expansion. Systemets inställning för minskad rörelse går alltid före. Gäller den här enheten.</div>')],
    ['enhet','Enheten',sh('Skärm')+group(fieldCell('Väggskärm','<input type="checkbox" role="switch" class="switch" data-act="wall" aria-label="Väggskärm"'+(S.wall?' checked':'')+'>')+
    (S.wall?'<button type="button" class="cell link" data-act="vagg"><span class="grow">Nattläge</span><span class="meta">'+esc((!NATT.on?'Av':NATT.sol?'Solnedgång–soluppgång':nattTid(NATT.a)+'–'+nattTid(NATT.b))+(CAM.on?' · kamera':''))+'</span>'+chevron+'</button>':'')+statusHtml())+
+   sh('Knapptryck')+group(fieldCell('Klickljud','<input type="checkbox" role="switch" class="switch" data-act="fbKlick" aria-label="Klickljud"'+(fbLjudPa()?' checked':'')+'>')+(fbVibKan()?fieldCell('Vibration','<input type="checkbox" role="switch" class="switch" data-act="fbVib" aria-label="Vibration"'+(fbVibPa()?' checked':'')+'>'):''))+'<div class="foot">Ett kort, svagt klick'+(fbVibKan()?' och en lätt vibration':'')+' när du trycker på en knapp.'+(FB.ios&&fbVibKan()?' Vibrationen kräver iOS 18 eller senare och att Systemhaptik är på i telefonens inställningar.':'')+' Gäller den här enheten.</div>'+
   (S.wall&&U5&&!U6?sh('Menyn')+'<div class="seg-wrap">'+segc('Menyn','vaggmeny',[['nere','Längst ner'],['vanster','Till vänster'],['o','Dynamic Island']],VMENY)+'</div><div class="foot">Till vänster ger mer plats på höjden. Knappen överst i menyn visar eller döljer namnen. Dynamic Island: en levande knapp längst ner visar det som pågår, tryck för alla delar. Gäller bara den här enheten.</div>'+(VMENY==='vanster'?sh('Utfälld meny')+'<div class="seg-wrap">'+segc('Utfälld meny','vaggsidolage',[['over','Över innehållet'],['skjut','Flyttar innehållet']],VSIDOL)+'</div><div class="foot">Över innehållet fälls ihop när du valt en flik. Flyttar innehållet stannar utfälld.</div>':''):'')+(S.wall?sh('Tillbaka till Översikt')+'<div class="seg-wrap">'+segc('Tillbaka till Översikt','vaggTill',[['1','1 min'],['2','2 min'],['5','5 min'],['10','10 min'],['0','Aldrig']],String(vaggTill()))+'</div><div class="foot">När ingen rört skärmen så länge går tavlan tillbaka till Översikt och stänger öppna blad. Matlagningsläget lämnas i fred.</div>':'')+(S.wall?sh('Inställningsknappen')+'<div class="seg-wrap">'+segc('Inställningsknappen','vaggknapp',[['meny','I menyraden'],['knapp','Egen knapp'],['rubrik','Överst']],VKNAPP)+'</div><div class="foot">I menyraden sitter cirkeln längst till höger i menyn. Egen knapp är en rund knapp nere till höger. Överst lägger en rad överst med cirkeln till höger, som på telefonen. Gäller bara den här enheten.</div>':'')+sh('Konto')+group('<button type="button" class="cell link center red" data-act="logout">Logga ut</button>')],
    ['notiser','Notiser',pushDel()+(topic?sh('ntfy')+group('<div class="cell"><span class="grow copy">'+esc(topic)+'</span><button type="button" class="pill" data-act="copy" data-id="'+esc(topic)+'">Kopiera</button></div>')+'<div class="foot">Äldre notiser via appen ntfy: prenumerera på det här ämnet på servern ntfy.sh.</div>':'')],
    ['avancerat','Utvecklarläge',group(fieldCell('Utvecklarläge','<input type="checkbox" role="switch" class="switch" data-act="dev" aria-label="Utvecklarläge"'+(DEV?' checked':'')+'>'))+'<div class="foot">Visar menyer som inte är färdiga, just nu Planera nästa vecka och Planera med portioner. Gäller bara den här enheten.</div>'+
@@ -7306,6 +7326,7 @@ const ACT={
  lasstil(id){LASSTIL=id==='bild'?'bild':'rad';lsSet('lasstil',LASSTIL==='bild'?'bild':null);render()},
  stadVy(id){rememberSettings();lsSet('stadVy',id==='rutnat'||id==='lista'?id:null);render()},
  addPlace(id){rememberSettings();lsSet('addPlace',['flytande','rad'].includes(id)?id:null);render()},
+ fbKlick(){rememberSettings();lsSet('klick',fbLjudPa()?'0':null);if(fbLjudPa())fbLjud('pa');render()},fbVib(){rememberSettings();lsSet('vib',lsGet('vib')==='0'?null:'0');vib(12);render()},
  motion(){rememberSettings();motionAbort();if(motionPageAnim)motionPageAnim.cancel();MOTION=!MOTION;lsSet('motion',MOTION?null:'0');applyStil();render()},
  rymlig(){rememberSettings();RYMLIG=!RYMLIG;lsSet('rymlig',RYMLIG?'1':null);applyStil();render()},
  segstil(id){SEGSTIL=['kapsel','klassisk'].includes(id)?id:'standard';lsSet('segstil',SEGSTIL==='standard'?null:SEGSTIL);applyStil();render()},
@@ -7638,7 +7659,7 @@ const ACT={
   const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up)};
   addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);mv(e)});
  document.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-hold]');if(!el||el.disabled||e.button>0)return;stop();
-  el.classList.add('holding');h={el,x:e.clientX,y:e.clientY,t:setTimeout(()=>{const a=el.dataset.hold;stop();fired=Date.now();try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}ACT[a]&&ACT[a](el.dataset.id)},T)}});
+  el.classList.add('holding');h={el,x:e.clientX,y:e.clientY,t:setTimeout(()=>{const a=el.dataset.hold;stop();fired=Date.now();FB.t=0;fb('hold',1);ACT[a]&&ACT[a](el.dataset.id)},T)}});
  document.addEventListener('pointermove',e=>{if(h&&Math.hypot(e.clientX-h.x,e.clientY-h.y)>12)stop()});
  ['pointerup','pointercancel','scroll'].forEach(k=>document.addEventListener(k,stop,true));
  document.addEventListener('click',e=>{const el=e.target.closest('[data-hold]');if(el&&Date.now()-fired>800)toast('Håll in knappen för att '+({shopEmptyYes:'tömma listan',weekDelYes:'bekräfta',dishDelHold:'ta bort rätten',haDelHold:'ta bort enheten',ekoDelHold:'ta bort utgiften',fodDelHold:'ta bort födelsedagen',shopImportYes:'uppdatera varorna',haRobMopp:'moppa utan att dammsuga först'}[el.dataset.hold]||'bekräfta'))});
@@ -7653,7 +7674,7 @@ function hlOff(el){if(!el||!el.classList.contains('hl-on'))return;el.classList.a
  // håller man kvar fingret länge efter att hållet nått fram räknas släppet ändå inte som ett tryck
  document.addEventListener('pointerup',()=>{if(fired>ned)fired=Date.now()},true);
  document.addEventListener('pointerdown',e=>{if(e.button>0)return;ned=Date.now();const el=e.target.closest('[data-hold-lift]');if(!el||e.target.closest('.dr-act,.dr-actl,.pl-step,.dr-x,.bq-lk,[data-hold-lock]')||el.classList.contains('open')||el.classList.contains('openl'))return;stop();
-  const x={el,x:e.clientX,y:e.clientY};h=x;const TT=+el.dataset.holdT||T;x.w=setTimeout(()=>{if(h!==x)return;hlOn(el,TT);x.t=setTimeout(()=>{if(h!==x)return;fired=Date.now();try{navigator.vibrate&&navigator.vibrate(10)}catch(z){}
+  const x={el,x:e.clientX,y:e.clientY};h=x;const TT=+el.dataset.holdT||T;x.w=setTimeout(()=>{if(h!==x)return;hlOn(el,TT);x.t=setTimeout(()=>{if(h!==x)return;fired=Date.now();vib(10);
    const a=el.dataset.holdLift,id=el.dataset.id;h=null;ACT[a]&&ACT[a](id);setTimeout(()=>hlOff(el),300)},TT)},WAIT)});
  document.addEventListener('pointermove',e=>{if(h&&Math.hypot(e.clientX-h.x,e.clientY-h.y)>10)stop()},{passive:true});
  ['pointerup','pointercancel'].forEach(k=>document.addEventListener(k,stop,true));document.addEventListener('scroll',stop,{capture:true,passive:true});
@@ -7666,7 +7687,7 @@ function hlOff(el){if(!el||!el.classList.contains('hl-on'))return;el.classList.a
  document.addEventListener('pointerdown',e=>{if(e.button>0)return;const row=e.target.closest('[data-hold-lock]');if(!row||e.target.closest('.pl-step,.dr-byt,.dr-act,.dr-actl,.dess-x,.dr-x'))return;
   if(row.classList.contains('open')||row.classList.contains('openl'))return;end();
   const k=row.closest('[data-lk]')||row.querySelector('[data-lk]')||row,x={row,k,id:row.dataset.holdLock,x:e.clientX,y:e.clientY};h=x;
-  x.w=setTimeout(()=>{if(h!==x)return;x.up=1;hlOn(row,T,row.classList.contains('cell')?0:1.12);x.t=setTimeout(()=>{if(h!==x)return;h=null;fired=Date.now();try{navigator.vibrate&&navigator.vibrate(15)}catch(z){}
+  x.w=setTimeout(()=>{if(h!==x)return;x.up=1;hlOn(row,T,row.classList.contains('cell')?0:1.12);x.t=setTimeout(()=>{if(h!==x)return;h=null;fired=Date.now();vib(15);
    k.classList.toggle('lk-on');setTimeout(()=>hlOff(row),250);if(row.dataset.lockAct)ACT[row.dataset.lockAct](x.id);else weekLock(x.id)},T)},WAIT)});
  document.addEventListener('pointermove',e=>{if(h&&Math.hypot(e.clientX-h.x,e.clientY-h.y)>10)end()},{passive:true});
  ['pointerup','pointercancel'].forEach(k=>document.addEventListener(k,end,true));document.addEventListener('scroll',end,{capture:true,passive:true});
@@ -7703,9 +7724,9 @@ document.addEventListener('touchmove',e=>{const el=SWP.el;if(!el)return;const t=
  SWP.moved=true;SWP.dx=dx;swpSet(el,Math.min(swpL(el)?el.offsetWidth*0.6:0,Math.max(swpB(el)?-el.offsetWidth:0,SWP.base+dx)),false)},{passive:true});
 document.addEventListener('touchend',()=>{const el=SWP.el;if(!el)return;SWP.el=null;if(SWP.dir!=='x')return;
  const x=SWP.base+SWP.dx,w=el.offsetWidth,b=swpB(el),l=swpL(el);
- if(x<-swpFull(el)&&b){swpSet(el,-w,true);if(navigator.vibrate)navigator.vibrate(10);setTimeout(()=>{ACT[b.dataset.full||'swap'](b.dataset.id)},180);return}
+ if(x<-swpFull(el)&&b){swpSet(el,-w,true);vib(10);setTimeout(()=>{ACT[b.dataset.full||'swap'](b.dataset.id)},180);return}
  // Åt höger låser eller låser upp så fort man släpper efter en bit, snabbare än att hålla in
- if(l&&x>SWW*0.7){if(navigator.vibrate)navigator.vibrate(10);swpSet(el,0,true);setTimeout(()=>ACT[l.dataset.act](l.dataset.id),200);return}
+ if(l&&x>SWW*0.7){vib(10);swpSet(el,0,true);setTimeout(()=>ACT[l.dataset.act](l.dataset.id),200);return}
  const ow=swpW(el);swpSet(el,x<-ow/2&&b?-ow:0,true)});
 // Planera veckan: visa den lilla budgetraden när den stora rutan har gått in under navigeringsfältet
 function plPin(){const m=document.querySelector('.pl-mini'),b=document.querySelector('.pl-bud');if(!m||!b)return;const nb=document.getElementById('navbar'),top=Math.max(nb?nb.getBoundingClientRect().bottom:0,navxSeg());m.classList.toggle('show',b.getBoundingClientRect().bottom<top+4)}
@@ -8071,7 +8092,7 @@ const trGlow=()=>lsGet('trAnim')==='glow';
  addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('.tp-r.tr .no[data-k]');if(!b)return;sup=0;no=b;T0=Date.now();x0=e.clientX;y0=e.clientY;const k=b.dataset.k;
   if(b.dataset.open){men=setTimeout(()=>{sup=Date.now();stop();PILL.until=Date.now()+10000;ACT.tmrMenu(k)},550);return}
   if(trGlow())b.classList.add('hold');else{const d=b.querySelector('.trg').offsetWidth;strain(b,performance.now(),pillW(b),d)}
-  h=setTimeout(()=>{sup=Date.now();cancelAnimationFrame(raf);b.classList.remove('hold','str');b.style.transform='';PILL.k=k;PILL.until=Date.now()+10000;pillSet(b,true,true);if(!trGlow()&&b.animate)b.animate([{transform:'scaleY(.9)'},{transform:'scaleY(.78)',offset:.22},{transform:'scaleY(1.1)',offset:.5},{transform:'scaleY(.96)',offset:.75},{transform:'none'}],{duration:520,easing:'ease-out'});try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}no=null},TRH)},true);
+  h=setTimeout(()=>{sup=Date.now();cancelAnimationFrame(raf);b.classList.remove('hold','str');b.style.transform='';PILL.k=k;PILL.until=Date.now()+10000;pillSet(b,true,true);if(!trGlow()&&b.animate)b.animate([{transform:'scaleY(.9)'},{transform:'scaleY(.78)',offset:.22},{transform:'scaleY(1.1)',offset:.5},{transform:'scaleY(.96)',offset:.75},{transform:'none'}],{duration:520,easing:'ease-out'});vib(10);no=null},TRH)},true);
  addEventListener('pointermove',e=>{if(no&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)stop()},true);
  // Ett påbörjat håll som släpps (över 0,3 s) byter inte heller steg
  addEventListener('pointerup',()=>{if(no&&!no.dataset.open&&Date.now()-T0>300)sup=1;stop()},true);addEventListener('pointercancel',stop,true);
