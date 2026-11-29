@@ -217,7 +217,7 @@ function navxStatus(){const t=today(),U=upgDag(),cp=cleanPlan(),ST=[...cp.routin
  let ak=0;try{const H=haOn(false)&&haData();if(H)ak=(H.lampor||[]).filter(x=>x.on).length+(H.apparater||[]).filter(haAppAktiv).length+(H.media||[]).filter(m=>!m.grupp&&haMedSpelar(m)).length}catch(e){}
  return[{id:'uppgifter',l:'Att göra',ic:I.list,n:gN,txt:gN?gN+' idag':'Klart',lang:gN?gN+' att göra idag':'Inget att göra idag',sub:forst,hot:gN>0},
   {id:'stad',l:'Städ',ic:I.sparkles,n:sK,txt:sK?sK+' kvar':'Klart',lang:sK?sK+' städ kvar idag':'Städet är klart idag',sub:sK?(ST.find(x=>!doneToday(x))||{}).title||'':'',hot:sK>0},
-  {id:'mat',l:'Ikväll',ic:I.fork,txt:om?om.m.title:'Inget planerat',lang:om?'Ikväll: '+om.m.title:'Ingen middag planerad ikväll',sub:imo?'Imorgon: '+imo.m.title:'',hot:!om,mat:{om,imo,ink}},
+  {id:'mat',l:'Ikväll',ic:I.fork,txt:om?om.m.title:'Inget planerat',lang:om?'Ikväll: '+om.m.title:'Ingen middag planerad ikväll',sub:imo?'Imorgon: '+imo.m.title:'',hot:false,mat:{om,imo,ink}},
   {id:'mat:inkop',l:'Inköp',ic:I.basket,txt:ink?ink+(ink>1?' varor':' vara'):'Tomt',lang:ink+' att handla',hot:false},
   {id:'kalender',l:'Kalender',ic:I.cal,txt:ev?ev.e.title+(ev.s.trim()?' '+ev.s.replace(/^0/,''):''):'Inget mer idag',lang:ev?ev.e.title:'Inget mer idag',sub:ev&&ev.s.trim()?ev.s.replace(/^0/,'')+(ev.en.trim()?'–'+ev.en.replace(/^0/,''):''):'',hot:false},
   {id:'hemmet',l:'Hemmet',ic:I.home,txt:ak?ak+' igång':'Allt av',lang:ak?ak+(ak>1?' saker igång':' sak igång')+' hemma':'Allt avstängt hemma',hot:false}]}
@@ -265,7 +265,7 @@ const fb=(bdNext(bdays())[0])||null;if(fb&&fb.days===0)L.push({g:'del',k:'fod'+f
  if(hh>=5&&hh<10){const w=onWx();if(w)L.push({g:'dygn',k:'dy-morgon',pr:12,ic:'<span class="nx-emo">'+w.ic+'</span>',b:deg(w.T)+' · '+w.tx,s:forstEv?'Först idag: '+forstEv.e.title+' '+forstEv.kl:w.tip||'',act:'nav',id:'vader',q:[['Vädret','nav','vader'],forstEv?['Kalender','nav','kalender']:null].filter(Boolean)})}
  if(hh>=14&&hh<20){const m=ST.find(s=>s.id==='mat'),ik=ST.find(s=>s.id==='mat:inkop');if(m&&m.mat&&m.mat.om)L.push({g:'dygn',k:'dy-kvall',pr:14,ic:I.fork,b:m.lang,s:m.mat.ink?m.mat.ink+(m.mat.ink>1?' saker':' sak')+' att handla':'Inget att handla',act:'navxGa',id:'mat',q:[['Veckan','navxGa','mat'],m.mat.ink?['Inköp','navxGa','mat:inkop']:null].filter(Boolean)})}
  const C=L.filter(x=>!av.includes(x.g)).sort((a,b)=>b.pr-a.pr);
- if(!C.length){const f=ST.find(s=>s.id==='mat');C.push({k:'smat',ic:f.ic,b:f.lang,s:f.sub,act:'navxGa',id:'mat',q:[['Veckan','navxGa','mat']]})}
+ if(!C.length){const f=ST.find(s=>s.id==='mat'&&s.mat.om),k=ST.find(s=>s.id==='kalender');C.push(f?{k:'smat',ic:f.ic,b:f.lang,s:f.sub,act:'navxGa',id:'mat',q:[['Veckan','navxGa','mat']]}:{k:'skal',ic:k.ic,b:k.lang,s:k.sub||'',act:'navxGa',id:'kalender',q:[['Kalender','navxGa','kalender']]})}
  return C}
 const nxFj=(()=>{const c={};return(R,D)=>c[R+'|'+D]||(c[R+'|'+D]=(()=>{const k=(2*Math.PI/R)**2,cc=4*Math.PI*D/R,f=[0];let p=0,v=0;
  for(let n=0;n<150;n++){for(let m=0;m<4;m++){const d=1/240;v+=(-k*(p-1)-cc*v)*d;p+=v*d}f.push(p);if(n>8&&Math.abs(p-1)<.0015&&Math.abs(v)<.02)break}f[f.length-1]=1;return f})())})();
