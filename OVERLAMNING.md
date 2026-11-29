@@ -3,12 +3,11 @@
 Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.claude/skills/`). Detaljer om publicerat arbete finns i git-loggen och PR:erna; denna fil har bara aktuell status.
 
 
-## Levande knappen som Dynamic Island (förslag, gren `claude/project-thread-20bp0i`)
-- Henrik 29/11: knappen (navx=o) ska vara tydligt animerad och visa det som ska visas. `navxO5`/`navxLiv`/`navxDra` i app.js, CSS "Levande knapp" i index.html.
-- Pågående först: timer (nedräkning, larm som tar över ön, hörntimern dold), dammsugaren (ring + %), maskiner, händelse inom 60 min, musik; sedan delar som väntar. Andra pågående sak = bubbla bredvid. Fjädrande storlek (förräknad fjäder, WAAPI), tryck krymper, svep upp/ned öppnar/stänger, svep åt sidan = nästa.
-- Henrik 29/11 runda 2: Ekonomi och Födelsedagar i ön (`navxGrid`: Översikt, Idag, Planera och hemmet), borta ur Hemmet när navx=o (`hemTill` → Översikt). Väntar = orange siffra/prick + orange undertext; aktuell del = ljus ring + "Du är här".
-- Test: `verktyg/emu/navx-o.js` ljust/mörkt, navx-overlapp, navigering, alla-flikar telefon (navx=o) + vägg gröna. Video /mnt/project-files/navigering/dynamic-island/. Nästa: Henriks ok → versionshöjning och publicering.
-
+## Levande knappen som Dynamic Island (publiceras, ångra-gren `version-fore-dynamic-island`, PR #128)
+- Henrik 29/11, navx=o. `navxLiv` samlar allt med prioritet (larm 100 … morgon 12), `navxO5` ritar ön (fjädrande storlek, bubbla för andra pågående sak), `navxGrid` alla delar i grupper (Ekonomi och Födelsedagar här, inte i Hemmet), `navxDra` tryck/håll/svep.
+- Runda 3: håll in = snabbval (`NX.q`, `q:` per sak: timer ±, dammsugaren Pausa/Åk hem, maskin Klar, Bocka av uppgift/städ, Släck allt, matsteg). Tid på dygnet (morgon väder + första händelse, eftermiddag middag/inköp, efter 22 lampor) går efter allt viktigt. Matsteg efter stängt kokläge (`A.kok`, 3 h). Inställningar → Navigering → Vad knappen visar (`ht.nxAv`, `ht.nxLjud`). Klickljud `nxLjud` (iPhone kan inte vibrera).
+- Punkt 2 (besked när appen är stängd) inte byggd: kräver Web Push från väggdatorns tjänst, se tråden.
+- Test: `navx-o.js` ljust/mörkt, `navx-o2.js` (NOW morgon/kväll), navx-overlapp, navigering, alla-flikar telefon (navx=o och standard) + vägg.
 
 ## Gemensam ekonomi med månadspeng (publicerad ht-v431, ångra-gren `version-fore-gemensam-pott`, PR #127)
 - Henrik 29/11: all inkomst i en pott, månadspeng per person, egna utgifter (gym, CSN) väljs: delas från gemensamt eller går på månadspengen; månadspengen budgeteras mot dem.

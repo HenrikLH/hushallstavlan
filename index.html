@@ -4989,6 +4989,15 @@ html.navx-kort .ot-t.nx-brad>.ot-gora,html.navx-kort .ot-t>.nx-matk{order:-1}
 /* utfällt: handtag, det som pågår och alla delar */
 #navx .nx-grab{display:block;width:44px;height:5px;margin:4px auto 10px;padding:0;border:0;border-radius:3px;background:rgba(240,245,240,.3);cursor:pointer;position:relative}
 #navx .nx-grab::before{content:'';position:absolute;inset:-12px -40px}
+#navx .nx-o{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#navx .nx-emo{font-size:21px;line-height:1}
+/* håll in: snabbval för det som visas */
+#navx .nx-qh{background:none;pointer-events:none;margin-bottom:2px}
+#navx .nx-q{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px}
+#navx .nx-q button{text-align:center;min-width:0;min-height:50px;padding:6px 12px;border:0;border-radius:18px;background:#DCE8D2;color:#22402C;font:inherit;font-size:15.5px;font-weight:650;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:scale .4s cubic-bezier(.3,1.5,.5,1)}
+#navx .nx-q button+button{background:rgba(255,255,255,.1);color:#F0F5F0}
+#navx .nx-q button:active,#navx .nx-qalla:active{scale:.95;transition-duration:.12s}
+#navx .nx-qalla{text-align:center;display:block;width:100%;margin-top:6px;min-height:44px;border:0;border-radius:16px;background:none;color:rgba(240,245,240,.7);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
 #navx .nx-lr{position:relative;display:flex;align-items:center;gap:11px;width:100%;min-height:60px;margin:0 0 6px;padding:8px 16px 8px 8px;border:0;border-radius:22px;background:rgba(255,255,255,.08);color:inherit;font:inherit;text-align:left;cursor:pointer;overflow:hidden}
 #navx .nx-bar{position:absolute;left:58px;right:16px;bottom:6px;height:3px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}
 #navx .nx-bar::after{content:'';position:absolute;inset:0;right:auto;width:calc(var(--p)*1%);border-radius:inherit;background:#9AD58F}
