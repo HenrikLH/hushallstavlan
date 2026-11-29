@@ -74,4 +74,27 @@ assert L.push_skicka('robot', 'x', 'y') == 0 and L.push_las()['prenum'] == []
 anrop({'prenum': sub}); assert len(L.push_las()['prenum']) == 1
 anrop({'bort': sub['endpoint']}); assert L.push_las()['prenum'] == []
 print('ok timer och städning')
+
+# 7. planen från väggskärmen: skickas en gång, bara till den som vill, inte om den är för gammal
+L.push_skicka_en = lambda sub, msg: skickat.append((sub['endpoint'], msg)) or True
+anrop({'prenum': sub, 'vill': ['dag', 'kal']}); nu = time.time(); n0 = len(skickat)
+k, j = anrop({'plan': [{'id': 'dag-1', 'typ': 'dag', 't': nu - 5, 'titel': 'Måndag', 'text': 'Middag: Soppa'},
+                       {'id': 'mat-1', 'typ': 'mat', 't': nu - 5, 'titel': 'Ikväll'},
+                       {'id': 'kal-gammal', 'typ': 'kal', 't': nu - 3600, 'titel': 'För sent'},
+                       {'id': 'kal-sen', 'typ': 'kal', 't': nu + 3600, 'titel': 'Senare'}, {'typ': 'skräp'}]})
+assert k == 200 and j['n'] == 4, j
+L.push_plan_skicka(time.time()); time.sleep(.3); L.push_plan_skicka(time.time()); time.sleep(.3)
+ny = [m['titel'] for e, m in skickat[n0:]]
+assert ny == ['Måndag'], ny
+assert 'kal-gammal' in L.push_las()['skickat'] and 'kal-sen' not in L.push_las()['skickat']
+# äldre prenumeration utan kand får nya typer, uttryckliga val respekteras
+assert set(L.push_vill({'vill': ['klar']})) == {'klar', 'dag', 'vecka', 'kal', 'mat', 'att', 'fod', 'slack'}
+assert L.push_vill({'vill': ['klar'], 'kand': list(L.PUSH_TYPER)}) == ['klar']
+# sena lampor
+L.HA['data'] = {'lampor': [{'n': 'Köket', 'on': True}, {'n': 'Hallen', 'on': False}]}
+anrop({'prenum': sub, 'vill': ['slack']}); n0 = len(skickat)
+t2330 = time.mktime(time.strptime(time.strftime('%Y-%m-%d') + ' 23:31', '%Y-%m-%d %H:%M'))
+L.push_slack(t2330); L.push_slack(t2330 + 60); time.sleep(.3)
+assert [m['titel'] for e, m in skickat[n0:]] == ['1 lampa tända'], skickat[n0:]
+print('ok plan och sena lampor')
 print('ALLT OK')

@@ -14,7 +14,8 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 ## Notiser via Web Push (publicerad ht-v435, ångra-gren `version-fore-webpush`)
 - Väggdatorns tjänst (`kiosk/ljussensor.py`, avsnitt "Notiser") har VAPID-nyckel och prenumerationer i `~/.config/hushallstavlan-push.json`, `/ha/push` GET nyckel / POST {prenum, vill, timers, test, bort}. `push_bevakare` skickar: disken klar, dammsugaren klar/fel, telefonens timrar.
 - Appen: Inställningar → Hemmet → Notiser (bara telefon med Smart hem-adress), `ht.push`, `pushSync` skickar timrar när de ändras. `sw.js` visar notisen. iPhone: appen måste vara på hemskärmen.
-- **Väntar på Henrik:** kör `bash kiosk/notiser.sh` på väggdatorn (installerar python3-cryptography, backup `ljussensor.py.fore-notiser`), sedan Slå på notiser i telefonen.
+- Gren claude/project-thread-20bp0i (väntar på "Pusha"): notisplan från väggskärmen (`pushPlan`/`pushPlanTick`, bara S.wall → 127.0.0.1:8777/ha/push {plan}): dag 07, vecka sön 18, kal 30 min före, mat 15, att 18, fod 08/19; tjänsten skickar varje id en gång (`skickat`), sena lampor 23.30 (`push_slack`). Nya typer slås på för befintliga prenumeranter (`kand`). Väggdatorns tjänst (ht-v435-versionen) installerad 2026-11-29, backup `ljussensor.py.fore-notiser`; den nya behöver kopieras dit efter publicering.
+- Tid kvar visas som `minTxt` (3 h 26 min).
 - Test: `python3 verktyg/push-test.py` (kryptering, VAPID, händelser, http, timer), `verktyg/emu/push.js`. Riktig leverans till Apple ej testad från molnet.
 
 ## Ekonomi: Gemensam/Procentuell, sparande, Månaden i korthet (publicerad ht-v433, ångra-gren `version-fore-ekonomi-lagen`, PR #129)

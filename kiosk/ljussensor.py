@@ -1676,7 +1676,8 @@ def ha_automationer(alla):
 import base64, hashlib, hmac
 PUSH_FIL = os.path.expanduser('~/.config/hushallstavlan-push.json')
 PUSH = {'lock': threading.Lock(), 'd': None, 'k': None, 'forra': None, 'stadade': set()}
-PUSH_TYPER = ('klar', 'robot', 'tm')
+PUSH_TYPER = ('klar', 'robot', 'tm', 'dag', 'vecka', 'kal', 'mat', 'att', 'fod', 'slack')
+PUSH_GAMLA = ('klar', 'robot', 'tm')   # typer som fanns innan; den som valt bland dem får de nya påslagna av sig själv
 PUSH_STADAR = re.compile(r'clean|mopping|going_to_target')
 
 def b64u(b): return base64.urlsafe_b64encode(b).rstrip(b'=').decode()
@@ -1758,13 +1759,41 @@ def push_skicka_en(sub, msg):
         logg('push: ' + repr(e)[:200]); return False
 
 def push_skicka(typ, titel, text, tag=None, bara=None):
-    with PUSH['lock']: L = [p for p in push_las()['prenum'] if (not bara or p['sub']['endpoint'] == bara) and (not typ or typ in p.get('vill', PUSH_TYPER))]
+    with PUSH['lock']: L = [p for p in push_las()['prenum'] if (not bara or p['sub']['endpoint'] == bara) and (not typ or typ in push_vill(p))]
     borta = [p['sub']['endpoint'] for p in L if push_skicka_en(p['sub'], {'titel': titel, 'text': text, 'tag': tag or typ or 'test'}) is None]
     if borta:
         with PUSH['lock']:
             d = push_las(); d['prenum'] = [p for p in d['prenum'] if p['sub']['endpoint'] not in borta]; push_spara()
         logg('push: tog bort %d gamla prenumerationer' % len(borta))
     return len(L) - len(borta)
+
+def push_vill(p):
+    v = p.get('vill')
+    if v is None: return PUSH_TYPER
+    kand = p.get('kand') or PUSH_GAMLA
+    return list(v) + [t for t in PUSH_TYPER if t not in kand]
+
+# planen från väggskärmen: [{id, typ, t, titel, text}], varje punkt skickas en gång när tiden kommit (högst 15 min sent)
+def push_plan_skicka(nu):
+    with PUSH['lock']:
+        d = push_las(); sk = d.setdefault('skickat', {}); due = []
+        for x in d.get('plan') or []:
+            if x['t'] <= nu and x['id'] not in sk:
+                sk[x['id']] = x['t']
+                if nu - x['t'] < 900: due.append(x)
+        if due or len(sk) > 400:
+            d['skickat'] = {k: v for k, v in sk.items() if nu - v < 3 * 86400}; push_spara()
+    for x in due: push_bakgrund(x['typ'], x['titel'], x.get('text') or '', tag=x['id'][:60])
+
+# sena lampor: kl. 23.30–23.45, en gång per kväll
+def push_slack(nu):
+    lt = time.localtime(nu)
+    if not (lt.tm_hour == 23 and 30 <= lt.tm_min < 45): return
+    dag = time.strftime('%Y-%m-%d', lt)
+    if PUSH.get('slack') == dag: return
+    L = [x for x in ((HA['data'] or {}).get('lampor') or []) if x.get('on')]
+    PUSH['slack'] = dag
+    if L: push_bakgrund('slack', '%d %s tända' % (len(L), 'lampor' if len(L) > 1 else 'lampa'), ', '.join(x.get('n') or '' for x in L[:4]) + '. Dags att släcka?', tag='slack')
 
 def push_bakgrund(*a, **k):
     threading.Thread(target=push_skicka, args=a, kwargs=k, daemon=True).start()
@@ -1805,11 +1834,20 @@ def push_bevakare():
                     if due: push_spara()
                 for ep, t in due:
                     if nu - t['t'] < 600: push_bakgrund('tm', (t.get('titel') or 'Timern') + ' är klar', 'Tiden är ute.', tag='tm-' + str(t.get('id')), bara=ep)
+                push_plan_skicka(nu); push_slack(nu)
         except Exception as e:
             logg('push bevakare: ' + repr(e)[:200])
         time.sleep(2)
 
 def push_post(d):
+    if isinstance(d.get('plan'), list):
+        L = []
+        for x in d['plan'][:300]:
+            if isinstance(x, dict) and x.get('typ') in PUSH_TYPER and isinstance(x.get('t'), (int, float)) and x.get('id'):
+                L.append({'id': str(x['id'])[:120], 'typ': x['typ'], 't': float(x['t']), 'titel': str(x.get('titel') or '')[:120], 'text': str(x.get('text') or '')[:600]})
+        with PUSH['lock']:
+            push_las()['plan'] = L; push_spara()
+        return 200, {'ok': True, 'n': len(L)}
     sub = d.get('prenum') or {}
     if d.get('bort'):
         with PUSH['lock']:
@@ -1825,7 +1863,7 @@ def push_post(d):
             p = {'sub': {'endpoint': ep, 'keys': {'p256dh': keys['p256dh'], 'auth': keys['auth']}}, 't': int(time.time())}
             P['prenum'] = (P['prenum'] + [p])[-10:]
         p['sub']['keys'] = {'p256dh': keys['p256dh'], 'auth': keys['auth']}
-        if isinstance(d.get('vill'), list): p['vill'] = [x for x in d['vill'] if x in PUSH_TYPER]
+        if isinstance(d.get('vill'), list): p['vill'] = [x for x in d['vill'] if x in PUSH_TYPER]; p['kand'] = list(PUSH_TYPER)
         if isinstance(d.get('namn'), str): p['namn'] = d['namn'][:40]
         if isinstance(d.get('timers'), list):
             p['timers'] = [{'id': str(t.get('id'))[:40], 't': float(t['t']), 'titel': str(t.get('titel') or 'Timern')[:60]} for t in d['timers'][:20] if isinstance(t, dict) and isinstance(t.get('t'), (int, float))]
