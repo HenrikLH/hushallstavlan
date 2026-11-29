@@ -13,6 +13,7 @@ module.exports=async(pg,h)=>{
   const geometry=await pg.locator('.wx2').evaluate(e=>{const world=e.querySelector('.wx2-gs>.bd').getBoundingClientRect(),dogs=e.querySelector('.fig-box').getBoundingClientRect();return[world.width,world.height,dogs.width,dogs.height]});
   if(art==='original')originalGeometry=geometry;
   if(art==='geo'){geometry.forEach((v,i)=>assert(Math.abs(v-originalGeometry[i])<1,'Samma scen-/hundmått som originalet'));assert(await pg.locator('.wx2 .geo-tree image').count()>0,'Fristående träd ritat');assert(await pg.locator('.wx2 .geo-ground path').count()>0,'Mark ritad som egna former')}
+  await pg.waitForFunction(()=>{const e=document.querySelector('.wx2');return e&&e.getBoundingClientRect().right<=innerWidth+1},null,{timeout:3000}).catch(()=>{}); // vänta ut sidbytets glidning
   const resources=await pg.locator('.wx2').evaluate(el=>{const ids=[...el.querySelectorAll('[id]')].filter(e=>!e.closest('.gl')).map(e=>e.id);return{duplicate:ids.filter((id,i)=>ids.indexOf(id)!==i),invalid:/NaN|undefined/.test(el.innerHTML),outside:el.getBoundingClientRect().right>innerWidth+1}});
   assert.deepEqual(resources.duplicate,[]);assert.equal(resources.invalid,false);assert.equal(resources.outside,false);
   await pg.screenshot({path:path.join(h.OUT,'bildstil-'+art+'.png'),fullPage:false});
