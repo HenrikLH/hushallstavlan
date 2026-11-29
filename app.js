@@ -303,20 +303,30 @@ function navxO5(el,ST){if(el.__h!=='o'){el.innerHTML='<div class="nx-wrap"><div 
  const bh=bub?'<button type="button" class="nx-bub" data-act="'+bub.act+'" data-id="'+esc(bub.id)+'" aria-label="'+esc(bub.b)+'">'+nxIk(bub,'nx-bi')+'</button>':'';
  const hel=h+'¤'+bh+(c.larm&&!ut?'L':'');if(el.__in===hel){navxTid0(el);return}
  const forst=!el.__in,stilla=nxLugn(),r0=sh.getBoundingClientRect();el.__in=hel;sh.getAnimations().forEach(a=>a.cancel());
+ // avbruten övergång: bubblan tillbaka i flödet, en som var på väg bort tas bort direkt
+ wrap.querySelectorAll('.nx-bub.nx-ab').forEach(b=>{if(b.classList.contains('nx-av'))b.remove();else{b.getAnimations().forEach(a=>a.cancel());b.classList.remove('nx-ab')}});
  const gl=sh.querySelector('.nx-in:not(.nx-gl)'),ny=document.createElement('div');ny.className='nx-in';ny.innerHTML=h;
  sh.classList.toggle('ut',ut);sh.classList.toggle('snabb',!!Q);sh.classList.toggle('larm',!!(c.larm&&!ut));
  let dim=el.querySelector('.nx-dim:not(.nx-av)');if(ut&&!dim)el.insertAdjacentHTML('afterbegin','<div class="nx-dim" data-act="'+(Q?'navxQ':'navxO')+'"></div>');
  else if(ut&&dim)dim.dataset.act=Q?'navxQ':'navxO';
  else if(!ut&&dim){dim.classList.add('nx-av');if(stilla)dim.remove();else dim.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-out',fill:'forwards'}).onfinish=()=>dim.remove()}
- const ob=wrap.querySelector('.nx-bub:not(.nx-av)');if(bh){if(!ob||ob.__h!==bh){const t=document.createElement('div');t.innerHTML=bh;const nb=t.firstChild;nb.__h=bh;if(ob)ob.replaceWith(nb);else{wrap.appendChild(nb);if(!forst&&!stilla)nb.animate([{transform:'scale(.2)',opacity:0},{transform:'scale(1.1)',opacity:1,offset:.55},{transform:'none',opacity:1}],{duration:460,easing:'cubic-bezier(.2,.9,.3,1)'})}}}
- else if(ob){ob.classList.add('nx-av');if(stilla)ob.remove();else ob.animate([{transform:'none',opacity:1},{transform:'scale(.2)',opacity:0}],{duration:200,easing:'ease-in',fill:'forwards'}).onfinish=()=>ob.remove()}
+ // bubbla som kommer/går: ligger utanför flödet under övergången och följer öns kant, så att ön växer åt sidan och uppåt i ett svep
+ const ob=wrap.querySelector('.nx-bub:not(.nx-av)');let nb=null,ab=null;if(bh){if(!ob||ob.__h!==bh){const t=document.createElement('div');t.innerHTML=bh;const b=t.firstChild;b.__h=bh;if(ob)ob.replaceWith(b);else{wrap.appendChild(b);if(!forst&&!stilla)nb=b}}}
+ else if(ob){ob.classList.add('nx-av');if(forst||stilla)ob.remove();else{ab=ob;ab.classList.add('nx-ab')}}
  const tona=bytt&&!forst&&!stilla;NXS.sk=sk;
  if(gl){if(!tona)gl.remove();else{gl.classList.add('nx-gl');gl.style.width=r0.width-12+'px';gl.animate([{opacity:1,transform:'translateX(-50%)'},{opacity:0,transform:'translateX(calc(-50% + '+(-dir*28)+'px)) scale(.9)'}],{duration:ut?130:180,easing:'ease-in',fill:'forwards'}).onfinish=()=>gl.remove()}}
- sh.querySelectorAll('.nx-gl').forEach(g=>{if(g!==gl)g.remove()});sh.appendChild(ny);navxTid0(el);const r1=sh.getBoundingClientRect();
- if(!forst&&!stilla&&(Math.abs(r1.width-r0.width)>1||Math.abs(r1.height-r0.height)>1)){
-  const f=Math.abs(r1.height-r0.height)>40?nxFj(.5,.74):nxFj(.42,.66);ny.style.width=r1.width-12+'px';
-  const a=sh.animate(f.map(p=>({width:(r0.width+(r1.width-r0.width)*p).toFixed(1)+'px',height:Math.max(30,r0.height+(r1.height-r0.height)*p).toFixed(1)+'px'})),{duration:f.length*1000/60,easing:'linear'});
-  a.onfinish=a.oncancel=()=>{ny.style.width=''}}
+ sh.querySelectorAll('.nx-gl').forEach(g=>{if(g!==gl)g.remove()});sh.appendChild(ny);navxTid0(el);const r1=sh.getBoundingClientRect(),wr=wrap.getBoundingClientRect();
+ if(!forst&&!stilla&&(nb||ab||Math.abs(r1.width-r0.width)>1||Math.abs(r1.height-r0.height)>1)){
+  const f=Math.abs(r1.height-r0.height)>40?nxFj(.5,.74):nxFj(.42,.66),d=f.length*1000/60;ny.style.width=r1.width-12+'px';
+  // öns mitt i förhållande till skärmens mitt, före och efter: flyttas i samma fjäder som storleken
+  const x0=wr.left+wr.width/2,s0=r0.left+r0.width/2-x0,s1=r1.left+r1.width/2-x0,fl=nb||ab,tx=p=>(fl?s0+(s1-s0)*p:0).toFixed(1)+'px 0';
+  if(nb)nb.classList.add('nx-ab');
+  const a=sh.animate(f.map(p=>({width:(r0.width+(r1.width-r0.width)*p).toFixed(1)+'px',height:Math.max(30,r0.height+(r1.height-r0.height)*p).toFixed(1)+'px',translate:tx(p)})),{duration:d,easing:'linear'});
+  a.onfinish=()=>{ny.style.width='';if(nb){nb.getAnimations().forEach(x=>x.cancel());nb.classList.remove('nx-ab')}};a.oncancel=()=>{ny.style.width=''};
+  [nb,ab].forEach(b=>{if(b)b.animate(f.map(p=>({translate:tx(p)})),{duration:d,easing:'linear',fill:'forwards'})});
+  if(nb)nb.animate([{transform:'scale(.2)',opacity:0},{transform:'scale(1.1)',opacity:1,offset:.55},{transform:'none',opacity:1}],{duration:420,delay:Math.min(160,d*.3),easing:'cubic-bezier(.2,.9,.3,1)',fill:'backwards'});
+  if(ab)ab.animate([{transform:'none',opacity:1},{transform:'translateX(-24px) scale(.3)',opacity:0}],{duration:220,easing:'ease-in',fill:'forwards'}).onfinish=()=>ab.remove()}
+ else if(ab)ab.remove()
  if(tona){if(ut)ny.querySelectorAll('.nx-lr,.nx-og>button,.nx-q>button,.nx-qalla').forEach((b,j)=>b.animate([{opacity:0,transform:'translateY(16px) scale(.94)'},{opacity:1,transform:'none'}],{duration:360,delay:60+j*24,easing:'cubic-bezier(.2,.9,.25,1.05)',fill:'backwards'}));
   else ny.animate([{opacity:0,transform:'translateX('+(dir*28)+'px) scale(.92)'},{opacity:1,transform:'none'}],{duration:300,delay:dir?40:90,easing:'cubic-bezier(.2,.9,.25,1)',fill:'backwards'});try{u5Tick()}catch(e){}}}
 // tryck trycker ihop ön, håll in = snabbval för det som visas, dra följer fingret med motstånd: upp = öppna, ned = stäng, åt sidan = nästa sak
