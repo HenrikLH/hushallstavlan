@@ -33,9 +33,10 @@ module.exports=async(pg,h)=>{const c=async s=>{await pg.locator(s).first().click
  if(await rd('S.sheet')==='ov')await rd('ACT.ovLater()');await h.idle(300);
  for(const [id,l] of [['g0',ps[0]],['g1',ps[1]],['c1',ps[1]]]){await rd(`ACT.ekoGem('${id}',{dataset:{list:'${l}'}})`);await h.idle(200)}
  await h.waitFlush();await h.idle(400);
- // CSN ligger kvar i Henriks lista (procentuell) men räknas i potten, och procentuell bekräftelse finns kvar
+ // CSN ligger kvar i Henriks lista och dras från hans konto; potten fyller på (raden Till Henriks fasta utgifter)
  const csn=await J(`ekoList('${ps[0]}').find(x=>x.id==='c0')`);assert.equal(csn.gem,1);assert.ok(csn.ov,'procentuella bekräftelsen försvann');
- assert.equal(await rd(`ovState(ekoList('${ps[0]}').find(x=>x.id==='c0'),'${ps[0]}')`),'saknas','gemensam ska kräva egen bekräftelse');
+ assert.equal(await rd(`ovState(ekoList('${ps[0]}').find(x=>x.id==='c0'),'${ps[0]}')`),'ok','samma konto: bekräftelsen gäller i båda');
+ assert.ok(await pg.locator('.eko-band').count(),'bandet Betalas ur potten saknas');
  // Hyran ligger likadant i båda: bekräftelsen gäller
  assert.equal(await rd(`ovState(ekoList('shared')[0],'shared')`),'ok');
  const P=await J('pottCalc(thisMonth())');
@@ -53,6 +54,8 @@ module.exports=async(pg,h)=>{const c=async s=>{await pg.locator(s).first().click
  const top=async(sel,n)=>{await pg.evaluate(s=>{const e=document.querySelector(s);e&&e.scrollIntoView({block:'start'});scrollBy(0,-56)},sel);await h.idle(400);await h.shot(n)};
  await top('[data-ref="E1"],.mswitch','eko-1-korthet');
  await top('.pott','eko-2-pott');
+ assert.ok(/Till .*s fasta utgifter/.test(await pg.locator('.pott').innerText()),'påfyllningsraden saknas');
+ await top('[data-ref="E5"]','eko-6-henriks-fasta');
  await top('[data-ref="E12"]','eko-3-manadspeng');
  await top('[data-ref="E14"]','eko-4-sparande');
  await h.shot('eko-hel',true);
