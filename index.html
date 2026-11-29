@@ -1153,6 +1153,14 @@ button.day-row{width:100%;background:none;border:0;border-top:.5px solid var(--l
 .kh-r .sw{flex:none}.kh-p{color:var(--ink-3,var(--ink-2));font-size:13px;min-width:44px;text-align:right;margin-right:12px}
 .kh-tot{font-weight:600}
 .kh-r .val{min-width:92px;text-align:right}.kh-brist .grow,.kh-brist .val{color:var(--red)!important;font-weight:600}
+/* Egen utgift som betalas ur potten: eget band i personens lista */
+/* Vem betalar i Gemensam: rund bokstav före beloppet (G = gemensamma pengar, ofylld ring) */
+.ovs.bet{position:relative;width:26px;height:26px;font-size:12px;font-weight:700;color:#fff;letter-spacing:0;align-self:flex-start;text-box:trim-both cap alphabetic}
+.cell .ovs.bet,.ov-row .ovs.bet{margin:-2px 0}/* mitt på titelns första rad (22px radhöjd) */
+.ovs.bet.p1{background:var(--p1)}.ovs.bet.p2{background:var(--p2)}
+.ovs.bet.g{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink-2)}
+.bet-dot{position:absolute;top:-2px;right:-2px;width:10px;height:10px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 2px var(--surface)}
+html.ny.ui5 .bet-dot{background:var(--obs)}
 /* E14 Sparande */
 .spar-k{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:#5E8FD6;color:#fff;font-weight:700;font-size:14px;margin-right:12px}
 [data-form=spar]:has(input[name=who][value=shared]:checked) .spar-dold{display:none}
@@ -2513,7 +2521,7 @@ html.ny .cv-stack i{position:absolute;top:7px;width:30px;height:30px;border-radi
 html.ny .cv-stack i:nth-child(2){left:7px}html.ny .cv-stack i:nth-child(3){left:14px;display:grid;place-items:center;font-size:12px;font-style:normal;font-weight:700;color:var(--accent)}
 html.ny .cv-tr{position:relative;display:flex;gap:12px;padding-left:14px}
 html.ny .cv-tr:before{content:'';position:absolute;left:35px;top:0;bottom:0;width:2px;background:var(--line)}
-html.ny .cv-tr.first:before{top:22px}html.ny .cv-tr.last:before{bottom:auto;height:22px}html.ny .cv-tr.first.last:before{display:none}
+html.ny .cv-tr:before{top:48px}html.ny .cv-tr.last:before{display:none}/* linjen går mellan cirklarna, aldrig bakom dem (glas är genomskinligt) */
 html.ny .cv-tr.past:before{background:color-mix(in srgb,var(--accent) 40%,transparent)}
 html.ny .cv-tn{position:relative;z-index:1;flex:none;width:44px;height:44px;margin-top:2px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:2px solid var(--line);color:var(--ink);line-height:1}
 html.ny .cv-tn small{display:block;font-size:10px;font-weight:600;text-transform:uppercase;color:var(--ink-2);margin-bottom:1px}
@@ -3358,7 +3366,7 @@ form[data-form="haLampa"] .ha-ctl{flex:1;justify-content:center;padding-top:24px
 .ha-ap{grid-column:1/-1;position:relative;overflow:hidden}.ha-ap .ha-i{background:rgba(120,120,128,.16);color:var(--ink-2)}.ha-ap.on.ha-ap-robot .ha-i{background:#0A84FF;color:#fff}.ha-ap.on.ha-ap-disk .ha-i{background:#30B0C7;color:#fff}
 .ha-ap .ha-tx{flex:1}.ha-ap-p{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(120,120,128,.18)}.ha-ap-p::after{content:'';position:absolute;inset:0 auto 0 0;width:var(--p);background:#0A84FF;border-radius:0 2px 2px 0}.ha-ap-disk .ha-ap-p::after{background:#30B0C7}
 .ha-g .ha-t.ha-ap.on{background:var(--fill);box-shadow:none}.ha-g-v .ha-t.ha-ap.on{background:var(--surface)}
-/* Smart hem-rutan: fyra scener överst och favoriter under, blad för att anpassa (ht-v440) */
+/* Smart hem-rutan: fyra scener överst och favoriter under, blad för att anpassa (ht-v442) */
 .hab-h{display:flex;align-items:center;gap:8px}.hab-h .wh{flex:1;min-width:0}
 .hab-mer{flex:none;display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:var(--fill);color:var(--ink-2);cursor:pointer;-webkit-tap-highlight-color:transparent}.hab-mer svg{width:18px;height:18px}
 /* Designskillen (hushallstavlan-apple-design): rutan har hörn 26 och kant 16, därför hörn 16 innanför (inte kapslar), 8-avstånd, text 15/13 */
@@ -5152,6 +5160,70 @@ body.wall .h3d{height:calc(100vh - 290px)}
 .h3d-kn .pill{font-size:14px;padding:7px 12px;min-height:0;background:var(--surface);box-shadow:0 1px 6px rgba(0,0,0,.14);white-space:nowrap}.h3d-kn .pill.on{background:var(--accent);color:var(--on-accent)}
 .h3d-tips{margin:8px 20px 4px;font-size:13px;color:var(--ink-2);text-align:center}
 @media (prefers-reduced-motion:reduce){.h3d.fl .h3d-p .ha-i{animation:none}}
+/* Översikt: Schema som vågrät vecka med pärlband (Henrik 29/11). Dagarna på en linje, varje dag med lodrät tidslinje */
+html.ny.ui5 .ot-sch.ov-b{--ov-hh:58px;--ov-kw:98px;--ov-rod:#E5484D}
+html.ny.ui5 .ov-w{display:flex;min-height:0;flex:1}
+html.ny.ui5 .ot-t .ov-w{margin-right:-20px}
+html.ny.ui5 .ot-sch:has(.hdx){--ov-hh:82px}
+html.ny.ui5 .ov-sc{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+html.ny.ui5 .ov-sc::-webkit-scrollbar{display:none}
+html.ny.ui5 .ov-row{display:flex;width:max-content;min-width:100%}
+html.ny.ui5 .ov-row>*{flex:0 0 var(--ov-kw);width:var(--ov-kw);box-sizing:border-box;scroll-snap-align:start}
+html.ny.ui5 .ot-t .ov-row>:last-child{flex-basis:calc(var(--ov-kw) + 20px);padding-right:20px}
+html.ny.ui5 .ot-v .ov-sc{overflow:hidden}html.ny.ui5 .ot-v .ov-row{width:100%}html.ny.ui5 .ot-v .ov-row>*{flex:1 1 0;width:auto}
+/* dagarna på en linje */
+html.ny.ui5 .ov-hr{position:relative;height:var(--ov-hh)}
+html.ny.ui5 .ov-hr:before{content:"";position:absolute;left:0;right:0;top:21px;height:2px;border-radius:2px;background:var(--ot-linje)}
+html.ny.ui5 .ov-dh{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+html.ny.ui5 .ov-dh.idag:before{content:"";position:absolute;left:50%;right:0;top:21px;height:2px;background:var(--ot-gron)}
+html.ny.ui5 .ov-db{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--ot-linje);background:var(--ot-glas);color:var(--ot-ink);font:inherit;cursor:pointer;padding:0;line-height:1}
+html.ny.ui5 .ov-db small{font-size:10px;font-weight:600;color:var(--ot-i2);text-transform:none}
+html.ny.ui5 .ov-db b{font-size:17px;font-weight:700;margin-top:2px}
+html.ny.ui5 .ov-dh.idag .ov-db{background:var(--ot-gron);border-color:var(--ot-gron);color:#fff}html.ny.ui5 .ov-dh.idag .ov-db small{color:rgba(255,255,255,.88)}
+html.ny.ui5 .ov-hd{display:flex;align-items:center;gap:2px;max-width:calc(100% - 6px);min-width:0}
+html.ny.ui5 .ov-hd button{display:flex;align-items:center;gap:3px;min-width:0;height:20px;padding:0 6px;border:0;border-radius:999px;background:var(--ot-band);color:var(--ot-ink);font:inherit;font-size:11px;font-weight:500;cursor:pointer}
+html.ny.ui5 .ov-hd button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html.ny.ui5 .ov-hd svg{width:12px;height:12px;flex:none}
+html.ny.ui5 .ov-hd .bd{background:color-mix(in srgb,var(--ot-amb) 22%,transparent)}
+html.ny.ui5 .ov-hd em{font-style:normal;font-size:11px;color:var(--ot-i2)}
+/* dagens kolumn */
+html.ny.ui5 .ov-k{position:relative;cursor:pointer;padding:0 3px}
+html.ny.ui5 .ov-k+.ov-k{border-left:1px solid var(--ot-linje)}
+html.ny.ui5 .ov-ev{display:flex;flex-direction:column;justify-content:flex-start;min-width:0;padding:3px 6px;border:0;border-left:3px solid var(--ot-i2);border-radius:7px;background:color-mix(in srgb,var(--ot-i2) 14%,transparent);color:var(--ot-ink);font:inherit;text-align:left;cursor:pointer;overflow:hidden}
+html.ny.ui5 .ov-ev b{display:flex;align-items:center;gap:3px;min-width:0;font-size:12px;line-height:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.ny.ui5 .ov-ev span{font-size:11px;line-height:14px;color:var(--ot-i2)}
+html.ny.ui5 .ov-ic{display:inline-grid;flex:none}html.ny.ui5 .ov-ic svg{width:11px;height:11px}
+html.ny.ui5 .ov-ev.p1{border-left-color:var(--p1);background:color-mix(in srgb,var(--p1) 16%,transparent)}
+html.ny.ui5 .ov-ev.p2{border-left-color:var(--p2);background:color-mix(in srgb,var(--p2) 18%,transparent)}
+html.ny.ui5 .ov-ev.m{border-left-color:var(--ot-gron);background:color-mix(in srgb,var(--ot-gron) 18%,transparent)}
+html.ny.ui5 .ov-ev.pass{opacity:.45}
+/* B: pärlband */
+html.ny.ui5 .ov-b .ov-k{display:flex;flex-direction:column;gap:2px;padding:2px 4px 4px 16px}
+html.ny.ui5 .ov-b .ov-k:before{content:"";position:absolute;left:7px;top:10px;bottom:10px;width:2px;border-radius:2px;background:var(--ot-linje)}
+html.ny.ui5 .ov-b .ov-ev{position:relative;overflow:visible}
+html.ny.ui5 .ot-v:has(.ov-b){grid-template-rows:200px auto minmax(0,1fr)}
+html.ny.ui5 .ot-v .ov-ev b{font-size:13px;line-height:16px}
+html.ny.ui5 .ov-b .ov-ev{padding:3px 0 5px;border:0;border-radius:0;background:none;white-space:normal}
+html.ny.ui5 .ov-b .ov-ev:before{content:"";position:absolute;left:-12px;top:7px;width:8px;height:8px;border-radius:50%;background:var(--ot-i2);box-shadow:0 0 0 2px var(--ot-glas)}
+html.ny.ui5 .ov-b .ov-ev.p1:before{background:var(--p1)}html.ny.ui5 .ov-b .ov-ev.p2:before{background:var(--p2)}html.ny.ui5 .ov-b .ov-ev.m:before{background:var(--ot-gron)}
+html.ny.ui5 .ov-b .ov-ev span{order:-1;display:flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--ot-i2)}
+html.ny.ui5 .ov-b .ov-ev b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:13px;line-height:16px;font-weight:600}
+html.ny.ui5 .ov-b .ov-ev b .ov-ic{display:inline;margin-right:3px}html.ny.ui5 .ov-b .ov-ev b .ov-ic svg{display:inline;vertical-align:-1px}
+html.ny.ui5 .ov-b .ov-nu{position:relative;display:block;height:16px;margin:0 0 0 -16px}
+html.ny.ui5 .ov-b .ov-nu:before{content:"";position:absolute;left:3px;right:0;top:7px;height:2px;background:var(--ov-rod)}
+html.ny.ui5 .ov-b .ov-nu:after{content:"";position:absolute;left:4px;top:4px;width:8px;height:8px;border-radius:50%;background:var(--ov-rod)}
+html.ny.ui5 .ov-b .ov-nu b{position:absolute;right:2px;top:0;padding:0 4px;border-radius:4px;background:var(--ov-rod);color:#fff;font-size:10px;line-height:16px;font-weight:700}
+html.ny.ui5 .ov-mer{align-self:flex-start;border:0;background:none;padding:2px 0;color:var(--ot-i2);font:inherit;font-size:12px;cursor:pointer}
+html.ny.ui5 .ov-tom{font-size:12px;color:var(--ot-i2);padding:3px 0}
+/* rubrikerna på Översikt som små versaler (Henrik 29/11) */
+html.ny.ui5 .ot .ot-c .ot-h{min-height:20px;margin-bottom:8px;gap:6px}
+html.ny.ui5 .ot .ot-c .ot-h>b,html.ny.ui5 .ot .ot-c .ot-ht>b{font-size:13px;line-height:18px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--ot-i2)}
+html.ny.ui5 .ot .ot-c .ot-h2{font-size:13px;line-height:18px;font-weight:500}
+html.ny.ui5 .ot .ot-c .ot-h>.ot-h2:before{content:"· "}
+html.ny.ui5 .ot .ot-c .ot-ht{flex-direction:row;align-items:baseline;gap:6px}html.ny.ui5 .ot .ot-c .ot-ht .ot-h2:before{content:"· "}
+html.ny.ui5 .ot .ot-c .ot-hi{width:16px;height:16px;color:var(--ot-i2)}html.ny.ui5 .ot .ot-c .ot-hi svg{width:16px;height:16px}
+html.ny.ui5 .ot .ot-c .ot-hi.ot-ok{width:13px;height:13px;border-width:1.5px}html.ny.ui5 .ot .ot-c .ot-hi.ot-ok svg{width:9px;height:9px}
+html.ny.ui5 .ot .ot-c .ot-lnk{height:22px;margin:-2px 0}html.ny.ui5 .ot .ot-c .ot-lnk svg{width:14px;height:14px}
+html.ny.ui5 .ot .ot-c .ot-pr{font-size:13px;line-height:18px;color:var(--ot-i2)}
 </style>
 </head>
 <body>
@@ -5166,7 +5238,7 @@ body.wall .h3d{height:calc(100vh - 290px)}
 <script src="matpoang.js?v=1"></script>
 <script src="restpoang.js?v=1"></script>
 <script src="kottveg.js?v=2"></script>
-<script src="app.js?v=440"></script>
+<script src="app.js?v=442"></script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 </body>
 </html>
