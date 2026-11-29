@@ -4,7 +4,7 @@
 module.exports=async(pg,h)=>{
  const fel=m=>{console.log('PAGEERROR '+m);process.exitCode=1};
  // Telefonen utan menyrad (#navx, ht.navx hem/kort/o): delarna nås via Översikt-knappen eller den levande knappen och genvägarna där
- const NXV=['oversikt','mat','kalender','uppgifter','hemmet'],nxOn=async()=>!!(await pg.locator('#navx').count()),nxL=()=>pg.evaluate(()=>localStorage.getItem('ht.navx')||'');
+ const NXV=['oversikt','mat','kalender','uppgifter','hemmet'],nxOn=async()=>!!(await pg.locator('#navx').count()),nxL=()=>pg.evaluate(()=>document.querySelector('#navx .nx-o')?'o':localStorage.getItem('ht.navx')||'');
  const vy=()=>pg.evaluate(()=>document.body.dataset.view);
  const tr=async s=>{const m=s.match(/^(?:#nav )?\[data-act="nav"\]\[data-id="([^"]+)"\]$/);if(!m||!NXV.includes(m[1])||!await nxOn())return s;const L=await nxL();
   if(L==='o'){await pg.locator('#navx .nx-otop').click();await h.idle(600);return '#navx .nx-og [data-id="'+m[1]+'"]'}
@@ -34,5 +34,5 @@ module.exports=async(pg,h)=>{
  await klick('[data-act="nav"][data-id="vader"]','vader');
  await klick('[data-act="nav"][data-id="oversikt"]','tillbaka-vader');
  if(await pg.locator('[data-act="nav"][data-id="fod"]').count()){await klick('[data-act="nav"][data-id="fod"]','fodelsedagar');await klick('[data-act="nav"][data-id="oversikt"]','tillbaka-fodelsedagar')}
- await klick('[data-act="settings"]','installningar');
+ if(await pg.evaluate(()=>localStorage.getItem('ht.wall')==='1'&&!!document.querySelector('#navx .nx-otop'))){await pg.locator('#navx .nx-otop').click();await h.idle(800);await klick('#navx .nx-og [data-act="settings"]','installningar')}else await klick('[data-act="settings"]','installningar');
 };

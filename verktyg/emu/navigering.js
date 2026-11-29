@@ -15,9 +15,9 @@ module.exports=async(pg,h)=>{const r=s=>pg.evaluate(s=>window.__d(s),s),k=async 
   if(await r(`!!document.querySelector('.ot-gora .nx-ft')`)){await k('.ot-gora .nx-ft');assert(['uppgifter','stad'].includes(await r('S.view')),'Att göra öppnas');await h.shot('kort-attgora');await k('#navx .nx-dhem')}
   await k('.nx-chips [data-id="stad"]');assert.equal(await r('S.view'),'stad');await k('#navx .nx-dhem')}
  if(x==='o'){assert(await r(`!!document.querySelector('#navx .nx-otop')`),'levande knapp');await h.shot('o-oversikt');
-  await k('#navx .nx-otop');assert(await r(`document.querySelectorAll('#navx .nx-og button').length===7`),'alla delar');await h.shot('o-ut');
+  await k('#navx .nx-otop');assert(await r(`document.querySelectorAll('#navx .nx-og button').length===9`),'alla delar');await h.shot('o-ut');
   await k('#navx .nx-og [data-id="mat"]');assert.equal(await r('S.view'),'mat');assert(!await r(`!!document.querySelector('#navx .nx-og')`),'stängd efter val');await h.shot('o-mat');
-  await k('#navx .nx-otop');await k('#navx .nx-dim');assert(!await r(`!!document.querySelector('#navx .nx-og')`),'stängs med tryck utanför');
+  await k('#navx .nx-otop');await pg.locator('#navx .nx-dim').click({position:{x:20,y:40}});await h.idle(800);assert(!await r(`!!document.querySelector('#navx .nx-og')`),'stängs med tryck utanför');
   await k('#navx .nx-otop');await k('#navx .nx-og [data-id="uppgifter"]');assert.equal(await r('S.view'),'uppgifter')}
  // undermenyn ligger kvar vid scroll (alla lägen utan menyrad)
  await r(`ACT.nav('mat')`);await h.idle(900);await r(`ACT.matTab('vecka')`);await h.idle(700);for(let i=0;i<4;i++)await pg.mouse.wheel(0,220),await pg.waitForTimeout(150);await h.idle(700);
