@@ -89,7 +89,7 @@ LS='{"wall":"1","me":""}' VP=1368x912 node verktyg/emu/run.js verktyg/emu/alla-f
 
 Playwright installeras med `npm install --no-save playwright && npx playwright install --with-deps chromium` om den saknas.
 
-Om Chromium inte kan installeras lokalt: använd `.github/workflows/emu.yml` i PR:en. Den installerar webbläsaren och kör telefon/vägg × ljust/mörkt; bilder sparas i sju dagar. Kontrollera jobbresultaten. Rena dokumentations-PR:er hoppar över röktestet.
+Hela CI-röktestet finns som `SCREEN=telefon|vagg THEME=light|dark bash verktyg/emu/ci.sh` (Apple och Skog). `.github/workflows/emu.yml` kör samma skript i PR:er i telefon/vägg × ljust/mörkt, bara när app- eller testfiler ändras; bilder sparas i sju dagar. Varje rött jobb ger Henrik ett mejl: ett test som blir inaktuellt av din ändring rättas i samma PR.
 
 Röktestet klickar på riktiga knappar och avslutas med kod 1 om sidan kraschar, en knapp saknas eller scenariot kastar fel (`SCENARIO FAIL`). Egna scenarier, miljövariabler (`NOW`, `THEME`, `LS`, `SLOW`, `CHROMIUM`, `VP`, väder) och skärmbilder: se `.claude/skills/hushallstavlan-forhandsvisa/SKILL.md`. Väder från api.met.no fejkas; `data.js` är en ögonblicksbild av arket från 2026-10-18.
 

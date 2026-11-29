@@ -19,17 +19,17 @@ module.exports=async(pg,h)=>{
  await click(sq);assert.equal(await read('S.recipe'),id);await pg.evaluate(()=>window.__d('S.recipe=null;render()'));await h.idle(400);
  // Håll in namnet öppnar bladet; tryck på portionerna också
  await hold(sq);assert.equal(await read('S.sheet'),'dish');assert.equal(await read('S.recipe'),null);await click('.sheet [data-act="sheetClose"]');
- await hold(tile+' .bn');assert.equal(await read('S.sheet'),'dish');assert(await pg.locator('.sheet .dm-g').count());await click('.sheet [data-act="sheetClose"]');assert.equal(await read('S.sheet'),null);
+ await hold(tile+' .bn');assert.equal(await read('S.sheet'),'dish');assert(await pg.locator('.sheet [data-act="dishGo"]').count(),'Rättens blad har sina val');await click('.sheet [data-act="sheetClose"]');assert.equal(await read('S.sheet'),null);
  const p0=Number((await pg.locator(tile+' .bq-p').textContent()).match(/\d+/)[0]);
  await click(tile+' .bq-p');assert.equal(await read('S.sheet'),'dish');await click('.sheet [data-act="portStep"][data-d="1"]');await click('.sheet [data-act="sheetClose"]');
  assert.equal(Number((await pg.locator(tile+' .bq-p').textContent()).match(/\d+/)[0]),p0+1);
  await click(tile+' .bq-p');await click('.sheet [data-act="portStep"][data-d="-1"]');await click('.sheet [data-act="sheetClose"]');
  // En låst rätt tas bort genom att hålla in Ta bort i bladet
  // Lås upp via bladet och lås igen
- const fore=await locked();await click(tile+' .bq-p');await click('.sheet .dm-t[data-a="swLock"]');assert.equal(await locked(),!fore);await click('.sheet [data-act="sheetClose"]');
+ const fore=await locked();await click(tile+' .bq-p');await click('.sheet [data-a="swLock"]');assert.equal(await locked(),!fore);await click('.sheet [data-act="sheetClose"]');
  if(!await locked())await click(lk);assert.equal(await locked(),true);await h.idle(3000);await pg.evaluate(()=>scrollTo(0,0));await h.shot('veckosedel');
- await click(tile+' .bq-p');assert.equal(await pg.locator('.sheet .dm-t.hold').count(),1);await h.shot('blad-last');
- await h.hold('.sheet .dm-t.hold');await h.waitFlush();await h.idle(600);
+ await click(tile+' .bq-p');assert.equal(await pg.locator('.sheet [data-hold="dishDelHold"]').count(),1);await h.shot('blad-last');
+ await h.hold('.sheet [data-hold="dishDelHold"]');await h.waitFlush();await h.idle(600);
  assert.equal(await read('D().menu.some(x=>x.recipe==='+JSON.stringify(id)+')'),false);
  await pg.reload();await h.idle(1800);assert.equal(await read('D().menu.some(x=>x.recipe==='+JSON.stringify(id)+')'),false);
  console.log('PASS: brickor med tom plats per grupp och budgetstapel; tryck på låset låser/låser upp och sparas efter omladdning; tryck på bilden öppnar receptet; håll in bilden eller namnet och tryck på portionerna öppnar bladet; låset går också via bladet; portioner ändras; låst rätt tas bort med håll in och borttagningen sparas.');
