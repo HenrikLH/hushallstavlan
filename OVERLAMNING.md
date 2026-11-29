@@ -25,9 +25,10 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 - Henrik 28/11: Pausa hamnade bakom Översikt-knappen (navx=hem + Piller, scroll: `.ha-bar` följde menyradens krympning). Valde A: Översikt som rund knapp i raden (`NX_IRAD()`), den svävande döljs i dammsugarvyn (navx hem/kort). Med Levande knapp (navx=o) ligger raden ovanför den.
 - Test: `verktyg/emu/navx-overlapp.js` (LS haDemo/ovny h/navx hem/krymp5 piller, SAB=34) ljust/mörkt, alla-flikar telefon (navx=hem) + vägg gröna. CI-röktestet faller även på andra grenar (vader-bildstilar, uiVersion 2).
 
-## Liquid Glass som designval Glas (publicerad ht-v430, ångra-gren `version-fore-glas`, PR #126)
-- Henrik 28/11. Inställningar → Utseende → Design → Glas = Skog (ht.ovny=h) + `ht.glas=1`, klass `html.skog.glas`; `skogVal()` gäller, så alla Skog-funktioner finns kvar. CSS sist i index.html ("Glas"). Ingen SVG-brytning (Safari saknar backdrop-filter:url, kostar på väggen).
-- Test: `verktyg/emu/glas.js`, alla-flikar telefon + vägg gröna på ht-v430. CI-röktestet faller på alla grenar (vader-bildstilar.js efter UI4, scenarier som söker borttagna valet Klassisk). Nästa: Henriks intryck på iPhone/väggen.
+## Liquid Glass som designval Glas (ht-v430 publicerad; version 2 förslag på `claude/project-thread-8qkwhs`)
+- Henrik 28/11. Inställningar → Utseende → Design → Glas = Skog (ht.ovny=h) + `ht.glas=1`, klass `html.skog.glas`; `skogVal()` gäller. CSS sist i index.html ("Glas"). Ingen SVG-brytning (Safari saknar backdrop-filter:url).
+- Henrik 29/11: "i Hemmet ser man inte enheternas rutor, och det är inte liquid glass". Version 2: djupare bakgrund (även väggen), klart glas med ljus kant/lins + mörk kontur, Hemmets rutor (.ha-t/.ha-st/.ha-chip) är egna glasbitar; inre rutor i kort och på väggen utan egen oskärpa.
+- Test: `verktyg/emu/glas.js` (telefon + vägg, Hemmet), alla-flikar telefon + vägg gröna. Bilder /mnt/project-files/liquid-glass/v2-*. Nästa: Henriks ok → Pusha (ångra-gren `version-fore-glas2`).
 
 ## Kalender vecka som tidslinje + passerade dagar ihopfällda (publicerad ht-v426, ångra-gren `version-fore-kalender-tidslinje`)
 - Ägare Claude, gren `claude/project-thread-j8f8i6`. Henrik 28/11: idag först, passerade dagar dolda ovanför; valde tidslinje A (B "inte anpassad för veckoschema").

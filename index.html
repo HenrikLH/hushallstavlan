@@ -5034,65 +5034,79 @@ html.nx-ut main,html.nx-ut main *,html.nx-ut .nav-mini{-webkit-backdrop-filter:n
 html.navx-o body:not(.cook-open) #timers{display:none}
 @media (prefers-reduced-motion:reduce){#navx .nx-o.larm,#navx .nx-eq i{animation:none}}
 /* ===== Glas (designval, ht.ovny=h + ht.glas=1): Skog i Apples Liquid Glass (iOS 26). Samma layout och funktioner som Skog; bara materialet byts.
-   Glaset: genomskinlig fyllning, oskärpa + mättnad på det bakom, ljus kant överst (spegling), svag ljus kant runt om (brytning) och en mjuk skugga.
-   Menyer och knappar är klart glas och svävar; kort är frostat glas så att texten alltid går att läsa. Bakgrunden har färg så att glaset syns.
-   Ingen SVG-brytning (backdrop-filter:url() finns inte i Safari och kostar på väggdatorn). Bara under html.ny.ui5.skog.glas. */
+   Version 2 (Henrik 29/11: rutorna i Hemmet syntes inte och det såg inte ut som Liquid Glass). Glaset är nu klart i stället för mjölkigt:
+   låg fyllning, oskärpa + mättnad på det bakom, en skarp ljus kant uppe till vänster och en svagare nere till höger (ljuset bryts i kanten),
+   ett ljust band innanför kanten (linsen) och en tunn mörk kontur så att varje ruta syns mot bakgrunden. Bakgrunden har djupare färg så att glaset har något att bryta.
+   Ingen SVG-brytning (backdrop-filter:url() finns inte i Safari och kostar på väggdatorn). På väggen har inre rutor ingen egen oskärpa (kortet bakom har den).
+   Bara under html.ny.ui5.skog.glas. */
 html.ny.ui5.skog.glas{
- --lg-kort:rgba(255,255,255,.5);--lg-klar:rgba(255,255,255,.16);--lg-tumme:rgba(255,255,255,.72);--lg-rand:rgba(255,255,255,.75);
- --lg-blur:blur(22px) saturate(185%);--lg-blur2:blur(5px) saturate(190%);
- --lg-glans:linear-gradient(160deg,rgba(255,255,255,.55),rgba(255,255,255,0) 38%,rgba(255,255,255,0) 70%,rgba(255,255,255,.18));
- --lg-kant:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.35),inset 0 0 22px rgba(255,255,255,.22);
- --lg-skugga:0 1px 2px rgba(20,40,30,.06),0 10px 30px rgba(20,40,30,.12);
- --lg-bg1:#D9E6DA;--lg-bg2:#E9E2D2;--lg-f1:rgba(110,154,90,.42);--lg-f2:rgba(111,143,156,.40);--lg-f3:rgba(227,170,90,.32);
- --surface:rgba(255,255,255,.5);--bar:rgba(255,255,255,.35);--glass:rgba(255,255,255,.45);--sk-kb:rgba(255,255,255,.75);--sk-spar:rgba(31,39,35,.06);
- --sk-band:rgba(255,255,255,.4);--sk-idag:rgba(213,227,203,.65);--sk-skugga:var(--lg-skugga)}
+ --lg-fyll:rgba(255,255,255,.26);--lg-kort:rgba(255,255,255,.34);--lg-ruta:rgba(255,255,255,.3);--lg-tumme:rgba(255,255,255,.62);--lg-pa:rgba(255,190,90,.5);
+ --lg-blur:blur(18px) saturate(190%);--lg-blur2:blur(6px) saturate(200%);
+ --lg-glans:linear-gradient(155deg,rgba(255,255,255,.45),rgba(255,255,255,.06) 32%,rgba(255,255,255,0) 60%,rgba(255,255,255,.12));
+ --lg-kant:inset 1.5px 1.5px 0 -.5px rgba(255,255,255,.95),inset -1px -1px 0 -.5px rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.22),inset 0 9px 16px -12px rgba(255,255,255,.85),inset 0 -8px 14px -11px rgba(255,255,255,.55);
+ --lg-kontur:0 0 0 .5px rgba(25,45,35,.14);--lg-skugga:0 1px 2px rgba(20,40,30,.08),0 10px 28px rgba(20,40,30,.16);
+ --lg-bg:#C9D8CC;--lg-f1:#8FB37F;--lg-f2:#86AFC0;--lg-f3:#E2B979;--lg-f4:#5F8D6B;
+ --surface:var(--lg-kort);--bar:rgba(255,255,255,.2);--glass:var(--lg-kort);--sk-kb:transparent;--sk-spar:rgba(25,45,35,.08);
+ --sk-band:rgba(255,255,255,.28);--sk-idag:rgba(213,232,200,.62);--sk-skugga:var(--lg-skugga);--ink-2:#4F5A53}
 html.ny.ui5.skog.glas[data-theme="dark"]{
- --lg-kort:rgba(28,36,32,.48);--lg-klar:rgba(40,50,45,.3);--lg-tumme:rgba(255,255,255,.16);--lg-rand:rgba(255,255,255,.2);
- --lg-glans:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,0) 35%,rgba(255,255,255,0) 72%,rgba(255,255,255,.05));
- --lg-kant:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.07),inset 0 0 0 1px rgba(255,255,255,.08),inset 0 0 20px rgba(255,255,255,.04);
- --lg-skugga:0 1px 2px rgba(0,0,0,.3),0 14px 34px rgba(0,0,0,.38);
- --lg-bg1:#0F1714;--lg-bg2:#141A1E;--lg-f1:rgba(78,128,70,.38);--lg-f2:rgba(60,96,118,.40);--lg-f3:rgba(150,100,50,.22);
- --surface:rgba(28,36,32,.48);--bar:rgba(20,26,23,.35);--glass:rgba(28,36,32,.45);--sk-kb:rgba(255,255,255,.12);--sk-spar:rgba(255,255,255,.07);
- --sk-band:rgba(255,255,255,.06);--sk-idag:rgba(141,187,119,.2)}
+ --lg-fyll:rgba(255,255,255,.07);--lg-kort:rgba(20,28,24,.34);--lg-ruta:rgba(255,255,255,.07);--lg-tumme:rgba(255,255,255,.18);--lg-pa:rgba(227,154,30,.3);
+ --lg-glans:linear-gradient(155deg,rgba(255,255,255,.16),rgba(255,255,255,.02) 32%,rgba(255,255,255,0) 60%,rgba(255,255,255,.05));
+ --lg-kant:inset 1.5px 1.5px 0 -.5px rgba(255,255,255,.42),inset -1px -1px 0 -.5px rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.07),inset 0 9px 16px -12px rgba(255,255,255,.22),inset 0 -8px 14px -11px rgba(255,255,255,.12);
+ --lg-kontur:0 0 0 .5px rgba(0,0,0,.5);--lg-skugga:0 1px 2px rgba(0,0,0,.35),0 14px 34px rgba(0,0,0,.42);
+ --lg-bg:#0D1512;--lg-f1:#2F5A35;--lg-f2:#1F4A5C;--lg-f3:#5C4020;--lg-f4:#183424;
+ --surface:var(--lg-kort);--bar:rgba(20,26,23,.25);--glass:var(--lg-kort);--sk-kb:transparent;--sk-spar:rgba(255,255,255,.08);
+ --sk-band:rgba(255,255,255,.06);--sk-idag:rgba(141,187,119,.22);--ink-2:#AEB7B0}
 @media (prefers-color-scheme: dark){html.ny.ui5.skog.glas:not([data-theme="light"]){
- --lg-kort:rgba(28,36,32,.48);--lg-klar:rgba(40,50,45,.3);--lg-tumme:rgba(255,255,255,.16);--lg-rand:rgba(255,255,255,.2);
- --lg-glans:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,0) 35%,rgba(255,255,255,0) 72%,rgba(255,255,255,.05));
- --lg-kant:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.07),inset 0 0 0 1px rgba(255,255,255,.08),inset 0 0 20px rgba(255,255,255,.04);
- --lg-skugga:0 1px 2px rgba(0,0,0,.3),0 14px 34px rgba(0,0,0,.38);
- --lg-bg1:#0F1714;--lg-bg2:#141A1E;--lg-f1:rgba(78,128,70,.38);--lg-f2:rgba(60,96,118,.40);--lg-f3:rgba(150,100,50,.22);
- --surface:rgba(28,36,32,.48);--bar:rgba(20,26,23,.35);--glass:rgba(28,36,32,.45);--sk-kb:rgba(255,255,255,.12);--sk-spar:rgba(255,255,255,.07);
- --sk-band:rgba(255,255,255,.06);--sk-idag:rgba(141,187,119,.2)}}
-/* Bakgrunden: stilla färgfält i skogens, sjöns och solens toner över hela sidan (fast lager, ritas en gång) */
-html.ny.ui5.skog.glas body{background:var(--lg-bg2)}
-html.ny.ui5.skog.glas body::before{inset:0;height:auto;background:radial-gradient(60% 45% at 12% 18%,var(--lg-f1),transparent 70%),radial-gradient(55% 40% at 92% 42%,var(--lg-f2),transparent 70%),radial-gradient(60% 45% at 30% 92%,var(--lg-f3),transparent 70%),linear-gradient(180deg,var(--lg-bg1),var(--lg-bg2))}
-/* Kort: frostat glas */
-html.ny.ui5.skog.glas :is(.group,.add-row,.wcard,.ws-card,.widget),html.ny.ui5.skog.glas body:not(.wall) .ov>.hero{background:var(--lg-glans),var(--lg-kort);border:0;box-shadow:var(--lg-kant),var(--lg-skugga);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur)}
-html.ny.ui5.skog.glas .ot{--ot-glas:var(--lg-kort);--ot-kb:transparent;--ot-ruta:rgba(255,255,255,.4);--ot-skugga:var(--lg-kant),var(--lg-skugga)}
-html.ny.ui5.skog.glas[data-theme="dark"] .ot{--ot-ruta:rgba(255,255,255,.06)}
-@media (prefers-color-scheme: dark){html.ny.ui5.skog.glas:not([data-theme="light"]) .ot{--ot-ruta:rgba(255,255,255,.06)}}
+ --lg-fyll:rgba(255,255,255,.07);--lg-kort:rgba(20,28,24,.34);--lg-ruta:rgba(255,255,255,.07);--lg-tumme:rgba(255,255,255,.18);--lg-pa:rgba(227,154,30,.3);
+ --lg-glans:linear-gradient(155deg,rgba(255,255,255,.16),rgba(255,255,255,.02) 32%,rgba(255,255,255,0) 60%,rgba(255,255,255,.05));
+ --lg-kant:inset 1.5px 1.5px 0 -.5px rgba(255,255,255,.42),inset -1px -1px 0 -.5px rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.07),inset 0 9px 16px -12px rgba(255,255,255,.22),inset 0 -8px 14px -11px rgba(255,255,255,.12);
+ --lg-kontur:0 0 0 .5px rgba(0,0,0,.5);--lg-skugga:0 1px 2px rgba(0,0,0,.35),0 14px 34px rgba(0,0,0,.42);
+ --lg-bg:#0D1512;--lg-f1:#2F5A35;--lg-f2:#1F4A5C;--lg-f3:#5C4020;--lg-f4:#183424;
+ --surface:var(--lg-kort);--bar:rgba(20,26,23,.25);--glass:var(--lg-kort);--sk-kb:transparent;--sk-spar:rgba(255,255,255,.08);
+ --sk-band:rgba(255,255,255,.06);--sk-idag:rgba(141,187,119,.22);--ink-2:#AEB7B0}}
+/* Bakgrunden: skog, sjö och sol som stilla färgfält med djup (fast lager, ritas en gång) */
+html.ny.ui5.skog.glas body{background:var(--lg-bg)}
+html.ny.ui5.skog.glas body::before,html.ny.ui5.skog.glas body.wall::before{inset:0;height:auto;background:radial-gradient(55% 38% at 8% 12%,var(--lg-f1),transparent 72%),radial-gradient(50% 36% at 96% 34%,var(--lg-f2),transparent 72%),radial-gradient(60% 40% at 18% 70%,var(--lg-f4),transparent 70%),radial-gradient(55% 38% at 88% 92%,var(--lg-f3),transparent 70%),var(--lg-bg)}
+html.ny.ui5.skog.glas body.wall::before{display:block;content:"";position:fixed;z-index:-1;pointer-events:none;animation:none}
+/* Glaset: kort och listor */
+html.ny.ui5.skog.glas :is(.group,.add-row,.wcard,.ws-card,.widget),html.ny.ui5.skog.glas body:not(.wall) .ov>.hero{background:var(--lg-glans),var(--lg-kort);border:0;box-shadow:var(--lg-kant),var(--lg-kontur),var(--lg-skugga);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur)}
+html.ny.ui5.skog.glas .ot{--ot-glas:var(--lg-kort);--ot-kb:transparent;--ot-ruta:var(--lg-ruta);--ot-skugga:var(--lg-kant),var(--lg-kontur),var(--lg-skugga);--ot-i2:var(--ink-2)}
 html.ny.ui5.skog.glas :is(.ot-c,.ot-t .ot-wxk,.nx-chips button){background:var(--lg-glans),var(--ot-glas);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur)}
-html.ny.ui5.skog.glas .pref-body .group{box-shadow:var(--lg-kant)}
+html.ny.ui5.skog.glas .pref-body .group{box-shadow:var(--lg-kant),var(--lg-kontur)}
+/* Hemmets rutor (lampor, uttag, apparater, högtalare, scener, brickorna överst): var och en en egen glasbit med kant och kontur */
+html.ny.ui5.skog.glas :is(.ha-t,.ha-st,.ha-chip,.hus-sc .ha-st,.ha-sg .ha-st,.ha-g-v .ha-t){background:var(--lg-glans),var(--lg-fyll);box-shadow:var(--lg-kant),var(--lg-kontur),0 4px 14px rgba(20,40,30,.1);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur)}
+html.ny.ui5.skog.glas :is(.ha-t.on,.hab .hab-g .ha-t.on,.ha-chip.on){background:var(--lg-glans),var(--lg-pa)}
+html.ny.ui5.skog.glas :is(.ha-st.on,.hus-sc .ha-st.on){background:var(--lg-glans),rgba(141,187,119,.42)}
+html.ny.ui5.skog.glas .hus-sc .ha-st.hab-tom{background:transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);-webkit-backdrop-filter:none;backdrop-filter:none}
+html.ny.ui5.skog.glas .ha-t.ha-dim::before{background:rgba(255,200,110,.5);opacity:1}
+html.ny.ui5.skog.glas[data-theme="dark"] .ha-t.ha-dim::before{background:rgba(227,154,30,.28)}
+@media (prefers-color-scheme: dark){html.ny.ui5.skog.glas:not([data-theme="light"]) .ha-t.ha-dim::before{background:rgba(227,154,30,.28)}}
+/* Brickraden överst scrollar i sidled: plats för kant och skugga så att glaset inte klipps */
+html.ny.ui5.skog.glas .ha-chips-v{padding:2px 2px 8px;margin-bottom:-6px}
+html.ny.ui5.skog.glas :is(.ha-t,.ha-st,.ha-chip) .ha-i{box-shadow:inset 1px 1px 0 -.5px rgba(255,255,255,.7),0 0 0 .5px rgba(25,45,35,.08)}
+/* Rutor inne i kort (Översiktens Smart hem, väggen): fyllning och kant men ingen egen oskärpa (kortet bakom har den) */
+html.ny.ui5.skog.glas :is(.group,.ot-c,.widget) :is(.ha-t,.ha-st,.ha-chip),html.ny.ui5.skog.glas body.wall :is(.ha-t,.ha-st,.ha-chip){-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--lg-kant),var(--lg-kontur)}
 /* Menyraden: klart glas som svävar, valt läge en lins av ljusare glas med grön ikon */
-html.ny.ui5.skog.glas .nav:not(.sido){background:var(--lg-glans),var(--lg-klar);border:0;box-shadow:var(--lg-kant),0 12px 34px rgba(20,40,30,.18);-webkit-backdrop-filter:var(--lg-blur2);backdrop-filter:var(--lg-blur2)}
+html.ny.ui5.skog.glas .nav:not(.sido){background:var(--lg-glans),var(--bar);border:0;box-shadow:var(--lg-kant),var(--lg-kontur),0 12px 34px rgba(20,40,30,.22);-webkit-backdrop-filter:var(--lg-blur2);backdrop-filter:var(--lg-blur2)}
 html.ny.ui5.skog.glas .nav:not(.sido) button{color:var(--ink)}
 html.ny.ui5.skog.glas .nav:not(.sido) button[aria-current="page"],html.ny.ui5.skog.glas .nav.fj.drag button.over{color:var(--sk-gron2)}
-html.ny.ui5.skog.glas .nav:not(.sido) .nav-pill,html.ny.ui5.skog.glas .nav.fj.lyft .nav-pill{background:var(--lg-tumme);box-shadow:var(--lg-kant),0 2px 8px rgba(20,40,30,.1)}
-html.ny.ui5.skog.glas .nav.fj.lyft .nav-pill{box-shadow:var(--lg-kant),0 8px 22px rgba(20,40,30,.2)}
-html.ny.ui5.skog.glas .nav-mini{background:var(--lg-glans),var(--lg-klar);color:var(--ink);box-shadow:var(--lg-kant),0 10px 28px rgba(20,40,30,.18);-webkit-backdrop-filter:var(--lg-blur2);backdrop-filter:var(--lg-blur2)}
+html.ny.ui5.skog.glas .nav:not(.sido) .nav-pill,html.ny.ui5.skog.glas .nav.fj.lyft .nav-pill{background:var(--lg-glans),var(--lg-tumme);box-shadow:var(--lg-kant),var(--lg-kontur),0 2px 8px rgba(20,40,30,.12)}
+html.ny.ui5.skog.glas .nav.fj.lyft .nav-pill{box-shadow:var(--lg-kant),var(--lg-kontur),0 8px 22px rgba(20,40,30,.24)}
+html.ny.ui5.skog.glas .nav-mini{background:var(--lg-glans),var(--bar);color:var(--ink);box-shadow:var(--lg-kant),var(--lg-kontur),0 10px 28px rgba(20,40,30,.2);-webkit-backdrop-filter:var(--lg-blur2);backdrop-filter:var(--lg-blur2)}
 html.ny.ui5.skog.glas .navbar{background:var(--bar);-webkit-backdrop-filter:var(--lg-blur2);backdrop-filter:var(--lg-blur2)}
 /* Väggens sidomeny: glas i stället för mörkgrönt */
-html.ny.ui5.skog.glas body.wall .nav.sido{background:var(--lg-glans),var(--lg-klar);box-shadow:var(--lg-kant),var(--lg-skugga);-webkit-backdrop-filter:var(--lg-blur2);backdrop-filter:var(--lg-blur2)}
+html.ny.ui5.skog.glas body.wall .nav.sido{background:var(--lg-glans),var(--bar);box-shadow:var(--lg-kant),var(--lg-kontur),var(--lg-skugga);-webkit-backdrop-filter:var(--lg-blur2);backdrop-filter:var(--lg-blur2)}
 html.ny.ui5.skog.glas body.wall .nav.sido button{color:var(--ink)}
 html.ny.ui5.skog.glas body.wall.t3 .nav.sido button[aria-current="page"]{background:var(--lg-tumme);box-shadow:var(--lg-kant);color:var(--sk-gron2)}
-/* Segmentväljare: glasspår, tummen en glaslins */
-html.ny.ui5.skog.glas :is(.segc,.ot-dseg,.ot-flik,.wxC-k){background:var(--sk-spar);box-shadow:inset 0 1px 2px rgba(20,40,30,.08),inset 0 0 0 1px rgba(255,255,255,.25)}
-html.ny.ui5.skog.glas .segc:not(.subseg .segc) .seg-thumb,html.ny.ui5.skog.glas .ot-flik>i,html.ny.ui5.skog.glas :is(.ot-dseg,.wxC-k) button[aria-pressed="true"]{background:var(--lg-tumme);box-shadow:var(--lg-kant),0 2px 8px rgba(20,40,30,.12)}
+/* Segmentväljare: infällt spår, tummen en glaslins */
+html.ny.ui5.skog.glas :is(.segc,.ot-dseg,.ot-flik,.wxC-k){background:var(--sk-spar);box-shadow:inset 0 1px 3px rgba(20,40,30,.12),inset 0 0 0 .5px rgba(25,45,35,.08)}
+html.ny.ui5.skog.glas .segc:not(.subseg .segc) .seg-thumb,html.ny.ui5.skog.glas .ot-flik>i,html.ny.ui5.skog.glas :is(.ot-dseg,.wxC-k) button[aria-pressed="true"]{background:var(--lg-glans),var(--lg-tumme);box-shadow:var(--lg-kant),var(--lg-kontur),0 2px 8px rgba(20,40,30,.14)}
 /* Knappar: tonat glas (grönt), runda knappar och profilbilden som glas */
-html.ny.ui5.skog.glas .btn-tint{background:var(--lg-glans),rgba(110,154,90,.28);box-shadow:var(--lg-kant),0 4px 14px rgba(20,40,30,.08);-webkit-backdrop-filter:var(--lg-blur2);backdrop-filter:var(--lg-blur2)}
-html.ny.ui5.skog.glas .me-av{box-shadow:var(--lg-kant),0 4px 12px rgba(20,40,30,.18)}
+html.ny.ui5.skog.glas .btn-tint{background:var(--lg-glans),rgba(110,154,90,.34);box-shadow:var(--lg-kant),var(--lg-kontur),0 4px 14px rgba(20,40,30,.1);-webkit-backdrop-filter:var(--lg-blur2);backdrop-filter:var(--lg-blur2)}
+html.ny.ui5.skog.glas .me-av{box-shadow:var(--lg-kant),var(--lg-kontur),0 4px 12px rgba(20,40,30,.2)}
 /* Blad (sheets): glas med mer täckning så att innehållet bakom inte stör */
 html.ny.ui5.skog.glas :is(.sheet,.dlg,.menu-pop){-webkit-backdrop-filter:blur(30px) saturate(185%);backdrop-filter:blur(30px) saturate(185%)}
-@media (prefers-reduced-transparency: reduce){html.ny.ui5.skog.glas{--lg-kort:var(--sk-h2);--lg-klar:var(--sk-h2)}}
+@media (prefers-reduced-transparency: reduce){html.ny.ui5.skog.glas{--lg-kort:var(--sk-h2);--lg-fyll:var(--sk-h2);--bar:var(--sk-h2)}}
 </style>
 </head>
 <body>
