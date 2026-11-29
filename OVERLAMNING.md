@@ -4,10 +4,9 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 
 
-## Inställningar hoppar inte upp vid brytare (förslag, ej publicerad)
-- Ägare Claude, gren `claude/project-thread-l9uhy2`. Henrik 29/11: sidan hoppade överst vid varje brytare/reglage i en del. Orsak: omritningen skapar `.pref-section[open]` på nytt, det ger ett `toggle`-event och UI5-lyssnaren satte `scrollTop=0`. Nu nollställs bara när en annan del öppnas (`A.prefK`).
-- Test: `verktyg/emu/installningar-scroll.js` (DELAR=1 alla delar) faller på main, grön med rättningen (Glas + Apple), installningar-luft grön. Väntar på "Pusha".
-
+## Inställningar hoppar inte upp vid brytare (publicerad ht-v445, ångra-gren `version-fore-installningar-scroll`, PR #132)
+- Henrik 29/11. Orsak: omritningen skapar `.pref-section[open]` på nytt, det ger `toggle` och UI5-lyssnaren satte `scrollTop=0`. Nu nollställs bara när en annan del öppnas (`A.prefK`).
+- Test: `verktyg/emu/installningar-scroll.js` (DELAR=1 alla delar) faller på gamla main, grönt nu; alla-flikar telefon + vägg gröna.
 ## Översikt: Schema som vågrät vecka + små rubriker (publicerad ht-v443, ångra-gren `version-fore-oversikt-3dagar`; först ht-v442)
 - Henrik 29/11 valde pärlband + små versaler. `otSchema` (T18) visar 3 dagar på telefonen och 7 på väggen (Henrik 29/11 kväll; mer via › till Kalender › Vecka, inget svep) som brickor på en linje, varje dag med lodrät pärllinje och Nu-markör (passerade idag döljs). Telefon: svep i sidled, 3½ dag syns. Väggen: 7 kolumner, Schema-raden `auto` så den aldrig klipps. Rubrikerna `.ot-h` som små grå versaler på alla Översikt-kort (Skog/Glas).
 - Tryck: dagbricka/tom yta → `otDagVy` (Kalender › Dag), händelse → evEdit (håll evMenu), middag → recept, födelsedag → fod, › → `otVeckaVy`. Gamla tredagarsvyn och `otDag` borttagna.
