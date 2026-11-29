@@ -9,6 +9,12 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 - Henriks rättade planritning (godkänd 13/11) läses från onskelista `{h3d:1,plan:[{id,n,p}],skala}` (kartbildens pixlar, 12,5 mm/px) → `h3dPlanModell` med raka väggar och öppningar; utan plan används robotkartan. Planen ligger INTE i repot (publikt); kopia i projektfilerna hem3d/verktyg/plan.json (celler à 10 cm, ×8 = px). Nästa: spara planen i arket (Henriks ok), placera enheter, fråga om den grå zonen mellan kök/sovrum.
 - Test `verktyg/emu/hem3d.js` (LS haDemo+dev), telefon ljust/mörkt + vägg; alla-flikar telefon+vägg gröna.
 
+
+## Gemensam ekonomi med månadspeng (publicerad ht-v431, ångra-gren `version-fore-gemensam-pott`, PR #127)
+- Henrik 29/11: all inkomst i en pott, månadspeng per person, egna utgifter (gym, CSN) väljs: delas från gemensamt eller går på månadspengen; månadspengen budgeteras mot dem.
+- Ekonomi → Beräkning → brytaren Gemensam pott (`ekonomi.pott=1`). Rutor E11 (potten), E12 (månadspeng, kvar att spendera), blad B28. Månadspeng per månad i `ekonomi.mpM`, egen utgift `c.gem=1` (bladet "Betalas från" eller hållmenyn). Av = som förut. Ingen Kod.gs-ändring.
+- Test: `verktyg/emu/eko-pott.js` telefon (ljust/mörkt) + vägg, alla-flikar telefon + vägg utan fel (2cd1bbe). CI-röktestet faller som på main (vader-bildstilar, uiVersion 2). Nästa: Henriks intryck med riktiga belopp.
+
 ## Översikt-knappen i dammsugarens knapprad (publicerad ht-v429, ångra-gren `version-fore-navx-knapprad`, PR #124)
 - Henrik 28/11: Pausa hamnade bakom Översikt-knappen (navx=hem + Piller, scroll: `.ha-bar` följde menyradens krympning). Valde A: Översikt som rund knapp i raden (`NX_IRAD()`), den svävande döljs i dammsugarvyn (navx hem/kort). Med Levande knapp (navx=o) ligger raden ovanför den.
 - Test: `verktyg/emu/navx-overlapp.js` (LS haDemo/ovny h/navx hem/krymp5 piller, SAB=34) ljust/mörkt, alla-flikar telefon (navx=hem) + vägg gröna. CI-röktestet faller även på andra grenar (vader-bildstilar, uiVersion 2).
