@@ -14,7 +14,8 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 ## Notiser via Web Push (publicerad ht-v435, ångra-gren `version-fore-webpush`)
 - Väggdatorns tjänst (`kiosk/ljussensor.py`, avsnitt "Notiser") har VAPID-nyckel och prenumerationer i `~/.config/hushallstavlan-push.json`, `/ha/push` GET nyckel / POST {prenum, vill, timers, test, bort}. `push_bevakare` skickar: disken klar, dammsugaren klar/fel, telefonens timrar.
 - Appen: Inställningar → Hemmet → Notiser (bara telefon med Smart hem-adress), `ht.push`, `pushSync` skickar timrar när de ändras. `sw.js` visar notisen. iPhone: appen måste vara på hemskärmen.
-- **Väntar på Henrik:** kör `bash kiosk/notiser.sh` på väggdatorn (installerar python3-cryptography, backup `ljussensor.py.fore-notiser`), sedan Slå på notiser i telefonen.
+- ht-v440: notisplan från väggskärmen (`pushPlan`/`pushPlanTick`, bara S.wall → 127.0.0.1:8777/ha/push {plan}): dag och vecka har datum `d` och tjänsten sätter klockslaget per telefon (`p.tid`, standard 06:00 / sön 09:00), kal 30 min före, att 18, fod 08/19. Lampor (`push_slack`) vid telefonens klockslag (standard 22:00), bara om något lyser; notisen öppnar `?gor=slack` → Lampor med Släck allt (`SLACKF`). Middagen borttagen. Inställningar → Notiser (I13) samlar allt inkl. ntfy. Nya typer slås på för befintliga (`kand`). Tjänsten måste kopieras till väggdatorn efter varje ändring (backup `ljussensor.py.fore-notiser`).
+- Tid kvar visas som `minTxt` (3 h 26 min).
 - Test: `python3 verktyg/push-test.py` (kryptering, VAPID, händelser, http, timer), `verktyg/emu/push.js`. Riktig leverans till Apple ej testad från molnet.
 
 ## Ekonomi: Gemensam/Procentuell, sparande, Månaden i korthet (publicerad ht-v433, ångra-gren `version-fore-ekonomi-lagen`, PR #129)
@@ -27,9 +28,9 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 - Henrik 28/11: Pausa hamnade bakom Översikt-knappen (navx=hem + Piller, scroll: `.ha-bar` följde menyradens krympning). Valde A: Översikt som rund knapp i raden (`NX_IRAD()`), den svävande döljs i dammsugarvyn (navx hem/kort). Med Levande knapp (navx=o) ligger raden ovanför den.
 - Test: `verktyg/emu/navx-overlapp.js` (LS haDemo/ovny h/navx hem/krymp5 piller, SAB=34) ljust/mörkt, alla-flikar telefon (navx=hem) + vägg gröna. CI-röktestet faller även på andra grenar (vader-bildstilar, uiVersion 2).
 
-## Liquid Glass som designval Glas (publicerad ht-v437, ångra-gren `version-fore-glas2`; första ht-v430)
+## Liquid Glass som designval Glas (publicerad ht-v439, ångra-gren `version-fore-glas-bakgrund`; tidigare ht-v430/437)
 - Henrik 28/11. Inställningar → Utseende → Design → Glas = Skog (ht.ovny=h) + `ht.glas=1`, klass `html.skog.glas`; `skogVal()` gäller. CSS sist i index.html ("Glas"). Ingen SVG-brytning (Safari saknar backdrop-filter:url).
-- Henrik 29/11: rutorna i Hemmet syntes inte och det såg inte ut som Liquid Glass; sedan "Liquid Glass genom hela appen". Nu: djupare bakgrund (även väggen), klart glas med ljus kant/lins + mörk kontur på kort, Hemmets rutor, receptkort, filterknappar, väder, Ekonomi, blad och menyer. Inre rutor i kort/blad och på väggen utan egen oskärpa.
+- Henrik 29/11: rutorna i Hemmet syntes inte och det såg inte ut som Liquid Glass; sedan "Liquid Glass genom hela appen". Bakgrunden är Skogs sand med grönt dis (Henrik 29/11: färgfälten drog blicken, valde B), klart glas med ljus kant/lins + mörk kontur på kort, Hemmets rutor, receptkort, filterknappar, väder, Ekonomi, blad och menyer. Inre rutor i kort/blad och på väggen utan egen oskärpa.
 - Ny yta? Kör `LS='{"ovny":"h","glas":"1"}' node verktyg/emu/run.js verktyg/emu/glas-granskning.js`: listar ytor utan glas i alla vyer (dimbakgrunden bakom blad och Spara-knappen är avsiktliga).
 - Test: glas.js, glas-granskning, alla-flikar telefon ljust/mörkt + vägg + Skog gröna. Bilder /mnt/project-files/liquid-glass/.
 

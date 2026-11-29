@@ -74,4 +74,34 @@ assert L.push_skicka('robot', 'x', 'y') == 0 and L.push_las()['prenum'] == []
 anrop({'prenum': sub}); assert len(L.push_las()['prenum']) == 1
 anrop({'bort': sub['endpoint']}); assert L.push_las()['prenum'] == []
 print('ok timer och städning')
+
+# 7. planen från väggskärmen: skickas en gång, bara till den som vill, inte om den är för gammal
+L.push_skicka_en = lambda sub, msg: skickat.append((sub['endpoint'], msg)) or True
+anrop({'prenum': sub, 'vill': ['dag', 'kal']}); nu = time.time(); n0 = len(skickat)
+k, j = anrop({'plan': [{'id': 'dag-1', 'typ': 'dag', 't': nu - 5, 'titel': 'Måndag', 'text': 'Middag: Soppa'},
+                       {'id': 'mat-1', 'typ': 'mat', 't': nu - 5, 'titel': 'Ikväll'},
+                       {'id': 'kal-gammal', 'typ': 'kal', 't': nu - 3600, 'titel': 'För sent'},
+                       {'id': 'kal-sen', 'typ': 'kal', 't': nu + 3600, 'titel': 'Senare'}, {'typ': 'skräp'}]})
+assert k == 200 and j['n'] == 3, j   # mat finns inte längre
+L.push_plan_skicka(time.time()); time.sleep(.3); L.push_plan_skicka(time.time()); time.sleep(.3)
+ny = [m['titel'] for e, m in skickat[n0:]]
+assert ny == ['Måndag'], ny
+assert 'kal-gammal' in L.push_las()['skickat'] and 'kal-sen' not in L.push_las()['skickat']
+# äldre prenumeration utan kand får nya typer, uttryckliga val respekteras
+assert set(L.push_vill({'vill': ['klar']})) == {'klar', 'dag', 'vecka', 'kal', 'att', 'fod', 'slack'}
+assert L.push_vill({'vill': ['klar'], 'kand': list(L.PUSH_TYPER)}) == ['klar']
+# dagen med datum: klockslaget kommer från telefonens val
+idag = time.strftime('%Y-%m-%d'); n0 = len(skickat)
+anrop({'prenum': sub, 'vill': ['dag'], 'tid': {'dag': '00:01'}})
+anrop({'plan': [{'id': 'dag-' + idag, 'typ': 'dag', 'd': idag, 't': 0, 'titel': 'Idag'}]})
+L.push_plan_skicka(L.push_kl(L.push_las()['prenum'][0], 'dag', idag) + 30); L.push_plan_skicka(time.time()); time.sleep(.3)
+assert [m['titel'] for e, m in skickat[n0:]] == ['Idag'], skickat[n0:]
+# lampor: vid valt klockslag, en gång, bara om något lyser, med länk till Släck allt
+L.HA['data'] = {'lampor': [{'n': 'Köket', 'on': True}, {'n': 'Hallen', 'on': False}]}
+anrop({'prenum': sub, 'vill': ['slack'], 'tid': {'slack': '22:30'}}); n0 = len(skickat)
+t = L.push_kl(L.push_las()['prenum'][0], 'slack', idag)
+L.push_slack(t - 60); L.push_slack(t + 60); L.push_slack(t + 120); time.sleep(.3)
+ny = [m for e, m in skickat[n0:]]
+assert [m['titel'] for m in ny] == ['1 lampa tända'] and ny[0]['url'] == './?gor=slack', ny
+print('ok plan och sena lampor')
 print('ALLT OK')
