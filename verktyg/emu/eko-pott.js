@@ -36,9 +36,8 @@ module.exports=async(pg,h)=>{const c=async s=>{await pg.locator(s).first().click
  // CSN ligger kvar i Henriks lista och dras från hans konto; potten fyller på (raden Till Henriks fasta utgifter)
  const csn=await J(`ekoList('${ps[0]}').find(x=>x.id==='c0')`);assert.equal(csn.gem,1);assert.ok(csn.ov,'procentuella bekräftelsen försvann');
  assert.equal(await rd(`ovState(ekoList('${ps[0]}').find(x=>x.id==='c0'),'${ps[0]}')`),'ok','samma konto: bekräftelsen gäller i båda');
- assert.ok(await pg.locator('.eko-band').count(),'bandet Betalas ur potten saknas');
  // bokstäverna: G för gemensamma pengar, personens initial annars
- const B=await pg.evaluate(()=>[...document.querySelectorAll('.bet-b')].map(b=>b.textContent));
+ const B=await pg.evaluate(()=>[...document.querySelectorAll('.ovs.bet')].map(b=>b.textContent));
  assert.ok(B.includes('G')&&B.includes('H')&&B.includes('C'),'bokstäver saknas: '+B.join(','));
  // Hyran ligger likadant i båda: bekräftelsen gäller
  assert.equal(await rd(`ovState(ekoList('shared')[0],'shared')`),'ok');
@@ -58,6 +57,9 @@ module.exports=async(pg,h)=>{const c=async s=>{await pg.locator(s).first().click
  await top('[data-ref="E1"],.mswitch','eko-1-korthet');
  await top('.pott','eko-2-pott');
  assert.ok(/Till .*s fasta utgifter/.test(await pg.locator('.pott').innerText()),'påfyllningsraden saknas');
+ // ett märke per rad: tryck på märket bekräftar överföringen (pricken försvinner); låt en stå kvar
+ for(let i=0;i<6;i++){const n=await pg.evaluate(()=>{const b=[...document.querySelectorAll('[data-ref="E5"] .ovs.bet.tap')];if(b.length<2)return 0;b[0].click();return b.length});if(!n)break;await h.idle(400)}
+ assert.equal(await pg.locator('[data-ref="E5"] .ovs.bet.tap').count(),1,'trycket på märket bekräftade inte');
  await top('[data-ref="E5"]','eko-6-henriks-fasta');
  await top('[data-ref="E12"]','eko-3-manadspeng');
  await top('[data-ref="E14"]','eko-4-sparande');
