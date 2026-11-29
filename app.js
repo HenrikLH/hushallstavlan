@@ -7272,7 +7272,7 @@ const ACT={
   render();haSend({scen:id},()=>{})},
  nav(id,el){if(id==='hus')id='hemmet';if(id!=='robot')S.robFran=null;if(id!=='hus'&&id!=='robot'&&!(id==='hemmet'&&S.view==='robot')){S.haRum=null;if(S.haTest){S.haTest=false;HA.demo=null;HA.syn={};HA.v=0;HA.retry=0}}if(RC.busy){toast('Vänta tills receptbegäran är klar.');return}if(RC.screen&&RC.edit&&RC.edit.dirty){RC.leaveTo=id;recipeLeave();S.view='mat';return}if(RC.screen)RC.screen=null;if(id!=='oversikt')arrCancel();if(normView(id)!=='ekonomi'){S.ekoOpen=false;S.pin=''}try{document.activeElement&&document.activeElement.blur()}catch(e){}id=normView(id);if(HEM_UNDER.includes(id)&&(!HEM_UNDER.includes(S.view)||el&&el.closest&&el.closest('#nav')))S.hemFran=el&&el.closest&&el.closest('#nav.sido')?'sido':S.view==='hemmet'?'hemmet':'oversikt';if(id==='fod')S.fodFromFamilj=DEV&&S.view==='familj';if(id==='uppgifter'&&S.taskTab==='stad'&&S.view!=='stad'&&el&&el.closest&&el.closest('#nav,.nx-tiles'))id='stad';if(['familj','slakt','slaktPersoner'].includes(id)&&!DEV)id='oversikt';if(id==='uppgifter'||id==='stad'){S.taskTab=id==='stad'?'stad':'lista';lsSet('taskTab',S.taskTab)}S.shopAdd=false;S.taskAdd=false;S.view=id;S.recipe=null;S.confirm=null;lsSet('view',id);try{history.replaceState(null,'','#'+id)}catch(e){}window.scrollTo(0,0);render()},
  refresh(){refresh()},
- settings(){if(S.sheet!=='farg')S.prefDraft=null;S.sheet='settings';render()},
+ settings(){if(S.sheet!=='farg')S.prefDraft=null;A.prefK=null;S.sheet='settings';render()},
  farg(){rememberSettings();S.sheet='farg';render()},
  // dagskurvan: visa en timmes väder utan att rita om sidan, så att remsan står kvar där man scrollat
  // 3 h/1 h: alla steg byts på en gång. Det valda steget (eller det som står längst till vänster om det valda inte syns)
@@ -7659,9 +7659,10 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  ACT[a](el.dataset.id,el,e)});
 // Kom ihåg vilka hopfällbara sektioner som är öppna mellan renderingar
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.k&&!d.dataset.motionClosing)S.open[d.dataset.k]=d.open},true);
-// UI 5.0: Inställningarnas delar öppnas som egna sidor, en i taget, som i iPhones Inställningar
+// UI 5.0: Inställningarnas delar öppnas som egna sidor, en i taget, som i iPhones Inställningar.
+// Omritning (t.ex. efter en brytare) skapar delen på nytt med open, vilket också ger toggle: då ska scrollläget stå kvar, bara en ny del börjar överst
 document.addEventListener('toggle',e=>{const d=e.target;if(!U5||!d.classList||!d.classList.contains('pref-section'))return;const f=d.closest('form');if(!f)return;
- if(d.open){f.querySelectorAll('.pref-section[open]').forEach(x=>{if(x!==d){x.open=false;S.open[x.dataset.k]=false}});const b=f.querySelector('.sheet-body');if(b)b.scrollTop=0}prefHead(f.parentNode)},true);
+ if(d.open){f.querySelectorAll('.pref-section[open]').forEach(x=>{if(x!==d){x.open=false;S.open[x.dataset.k]=false}});const b=f.querySelector('.sheet-body');if(b&&A.prefK!==d.dataset.k)b.scrollTop=0;A.prefK=d.dataset.k}else if(A.prefK===d.dataset.k&&d.isConnected)A.prefK=null;prefHead(f.parentNode)},true);
 document.addEventListener('change',e=>{const x=e.target;if(x.id==='ee-allday'||x.id==='en-allday'){const t=document.getElementById(x.id==='ee-allday'?'ee-times':'en-times');if(t)t.hidden=x.checked}});
 // Flyttas starttiden följer sluttiden med, så att blocket behåller sin längd (som i Apple Kalender)
 document.addEventListener('focusin',e=>{const x=e.target;if(x.name==='start'&&x.type==='time')x.dataset.was=x.value});
