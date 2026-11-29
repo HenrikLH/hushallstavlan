@@ -4998,6 +4998,9 @@ html #navx .nx-o.ut .nx-lr .nx-ot b,html #navx .nx-o.ut .nx-lr .nx-ot small,html
 html #navx .nx-og .nx-hem,html #navx .nx-og .nx-hem[aria-current]{background:#DCE8D2}html #navx .nx-og .nx-hem[aria-current]{box-shadow:0 0 0 2px rgba(220,232,210,.45)}html #navx .nx-og .nx-hem[aria-current] small{color:#2E6B3E}
 #navx .nx-bub.nx-bhem .nx-bi{background:#DCE8D2;color:#22402C}
 /* väggskärmen: ön mitt längst ner, öppen vy som ett bredare blad med fyra kolumner */
+/* väggen: ön tar bara sin egen höjd, ingen menyrad att reservera plats för (Henrik 29/11) */
+html.ny.navx-wall,html.ny.navx-wall body{--tabbar:56px!important;--tabgap:8px!important}
+html.navx-wall.navx-d body.wall[data-view="oversikt"] #main{padding-bottom:0}
 html.navx-wall #navx .nx-o.ut{width:min(calc(100vw - 28px),860px)}
 html.navx-wall #navx .nx-og{grid-template-columns:repeat(4,minmax(0,1fr))}
 html.navx-wall #navx .nx-og .nx-hem{grid-column:1/4}
