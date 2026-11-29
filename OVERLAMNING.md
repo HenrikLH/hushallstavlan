@@ -4,10 +4,10 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 
 
-## Gemensam ekonomi med månadspeng (förslag, Claude, gren `claude/project-thread-2zfpdk`)
+## Gemensam ekonomi med månadspeng (publicerad ht-v431, ångra-gren `version-fore-gemensam-pott`, PR #127)
 - Henrik 29/11: all inkomst i en pott, månadspeng per person, egna utgifter (gym, CSN) väljs: delas från gemensamt eller går på månadspengen; månadspengen budgeteras mot dem.
 - Ekonomi → Beräkning → brytaren Gemensam pott (`ekonomi.pott=1`). Rutor E11 (potten), E12 (månadspeng, kvar att spendera), blad B28. Månadspeng per månad i `ekonomi.mpM`, egen utgift `c.gem=1` (bladet "Betalas från" eller hållmenyn). Av = som förut. Ingen Kod.gs-ändring.
-- Test: `verktyg/emu/eko-pott.js` telefon (ljust/mörkt) + vägg, alla-flikar telefon + vägg utan fel. Nästa: Henriks ok, sedan publicera.
+- Test: `verktyg/emu/eko-pott.js` telefon (ljust/mörkt) + vägg, alla-flikar telefon + vägg utan fel (2cd1bbe). CI-röktestet faller som på main (vader-bildstilar, uiVersion 2). Nästa: Henriks intryck med riktiga belopp.
 
 ## Översikt-knappen i dammsugarens knapprad (publicerad ht-v429, ångra-gren `version-fore-navx-knapprad`, PR #124)
 - Henrik 28/11: Pausa hamnade bakom Översikt-knappen (navx=hem + Piller, scroll: `.ha-bar` följde menyradens krympning). Valde A: Översikt som rund knapp i raden (`NX_IRAD()`), den svävande döljs i dammsugarvyn (navx hem/kort). Med Levande knapp (navx=o) ligger raden ovanför den.
