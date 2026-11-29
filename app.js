@@ -221,16 +221,83 @@ function navxStatus(){const t=today(),U=upgDag(),cp=cleanPlan(),ST=[...cp.routin
   {id:'hemmet',l:'Hemmet',ic:I.home,txt:ak?ak+' igång':'Allt av',lang:ak?ak+(ak>1?' saker igång':' sak igång')+' hemma':'Allt avstängt hemma',hot:false}]}
 function navxPut(m,cls,tag,html,ankare,pos){let e=m.querySelector('.'+cls.split(' ')[0]);if(!html){if(e)e.remove();return}
  if(!e){if(!ankare)return;ankare.insertAdjacentHTML(pos,'<'+tag+' class="'+cls+'"></'+tag+'>');e=m.querySelector('.'+cls.split(' ')[0])}if(e&&e.__h!==html){e.innerHTML=html;e.__h=html}}
+/* Levande knappen som Dynamic Island (Henrik 29/11): det som pågår visas först (timer, dammsugaren, maskiner, något snart i kalendern, musik),
+   sedan det som väntar i delarna. Formen följer innehållet och fjädrar mellan lägena; tryck/svep upp = alla delar, svep åt sidan = nästa sak,
+   en andra pågående sak syns som en liten bubbla bredvid (som två aktiviteter i iPhone). Storleken animeras med förräknade fjädrar (WAAPI). */
+const NXS={sig:'',t:0,k0:'',sk:''};
+function navxLiv(){const L=[],nu=Date.now();
+ S.timers.forEach(t=>{const ms=tmKvar(t),r=t.ring||ms<=0,pa=!r&&t.p!=null;L.push({k:'tm'+t.k,pr:r?100:70,ic:I.clock,b:r?t.label+' är klar':t.label,s:r?'Tryck för att stänga':pa?'Pausad':'Timer',act:r?'timerStop':'tmrMenu',id:t.k,end:r||pa?0:t.end,num:pa?tpKvar(ms):'',larm:r,p:!r&&t.dur?Math.max(0,Math.min(100,Math.round((1-ms/t.dur)*100))):null})});
+ try{const H=haOn(false)&&haData();if(H){const kv=(lsGet('otKvitt')||'').split(',');(H.apparater||[]).forEach(a=>{const n=cap(a.n||(a.typ==='robot'?'Dammsugaren':'Maskinen')),o={k:'ha'+a.id,ic:HAI_APP[a.typ]||HAI.plug,act:'haApp',id:a.id};
+   if(a.typ==='robot'){if(/error/.test(a.st||''))L.push({...o,pr:90,b:n+' behöver hjälp',s:'Tryck för att se vad',larm:1});
+    else if(haAppAktiv(a)){const p=haStadar(a)?haRobPct(a):null,q=haRobKvar(a);L.push({...o,pr:60,b:n,s:haRobSt(a)+(q?' · klar '+q.split('klar ')[1]:''),p,num:p!=null?p+' %':''})}
+    else if(a.vantar&&a.vantar.t)L.push({...o,pr:35,b:n+' startar '+omKl(a.vantar.t),s:'Fördröjd start',at:a.vantar.t*1e3})}
+   else if(a.st==='finished'&&!kv.includes(otKvitt(a)))L.push({...o,pr:80,b:n+' är klar',s:{disk:'Dags att plocka ur',tvatt:'Häng tvätten',tork:'Ta ur tvätten'}[a.typ]||'Dags att tömma'});
+   else if(/run|pause/.test(a.st||'')){const q=haKvar(a);L.push({...o,pr:55,b:n,s:a.st==='pause'?'Pausad':({disk:'Diskar',tvatt:'Tvättar',tork:'Torkar'}[a.typ]||'Igång')+(a.slut?' · klar '+haKl(a.slut):''),p:a.pct!=null?Math.round(a.pct):null,num:q!=null?q+' min':''})}});
+  const m=(H.media||[]).find(x=>!x.grupp&&haMedSpelar(x));if(m)L.push({k:'me'+m.id,pr:20,ic:'<i class="nx-eq"><i></i><i></i><i></i></i>',b:m.titel||'Spelar',s:[m.artist,m.n].filter(Boolean).join(' · '),act:'nav',id:'hemmet'})}}catch(e){}
+ const t=today();D().events.filter(e=>e.date===t&&!isBdEv(e)).forEach(e=>{const tm=String(e.time||''),a=tm.match(/(\d\d?)[:.](\d\d)/),b=tm.match(/[–-]\s*(\d\d?)[:.](\d\d)/);if(!a)return;
+  const ts=new Date();ts.setHours(+a[1],+a[2],0,0);const te=b?new Date(ts).setHours(+b[1],+b[2],0,0):+ts,d=(ts-nu)/6e4,kl=pad(+a[1])+':'+a[2],o={k:'ev'+e.title+kl,ic:I.cal,b:e.title,act:'nav',id:'kalender'};
+  if(d>0&&d<=60)L.push({...o,pr:50,s:'Kl. '+kl,at:+ts});else if(d<=0&&nu<te)L.push({...o,pr:30,s:'Pågår till '+pad(+b[1])+':'+b[2]})});
+ return L.sort((a,b)=>b.pr-a.pr)}
+const nxFj=(()=>{const c={};return(R,D)=>c[R+'|'+D]||(c[R+'|'+D]=(()=>{const k=(2*Math.PI/R)**2,cc=4*Math.PI*D/R,f=[0];let p=0,v=0;
+ for(let n=0;n<150;n++){for(let m=0;m<4;m++){const d=1/240;v+=(-k*(p-1)-cc*v)*d;p+=v*d}f.push(p);if(n>8&&Math.abs(p-1)<.0015&&Math.abs(v)<.02)break}f[f.length-1]=1;return f})())})();
+const nxLugn=()=>!motionOn()||matchMedia('(prefers-reduced-motion:reduce)').matches;
+const nxTid=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return s>=3600?Math.floor(s/3600)+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60):Math.floor(s/60)+':'+pad(s%60)};
+const nxOm=ms=>{const m=Math.round(ms/6e4);return m<=0?'Nu':m<60?'om '+m+' min':'om '+Math.floor(m/60)+' h'};
+function navxTid(){if(!document.getElementById('navx'))return;const n=Date.now();
+ document.querySelectorAll('#navx [data-nxend]').forEach(x=>{x.textContent=nxTid(+x.dataset.nxend-n)});document.querySelectorAll('#navx [data-nxat]').forEach(x=>{x.textContent=nxOm(+x.dataset.nxat-n)});
+ const sig=S.timers.map(t=>t.k+(t.ring||tmKvar(t)<=0?'r':'')+(t.p!=null?'p':'')).join();if(sig!==NXS.sig||n-NXS.t>30000){NXS.sig=sig;NXS.t=n;navxRita(null)}}
+const navxTid0=el=>{const n=Date.now();el.querySelectorAll('[data-nxend]').forEach(x=>{if(!x.textContent)x.textContent=nxTid(+x.dataset.nxend-n)});el.querySelectorAll('[data-nxat]').forEach(x=>{if(!x.textContent)x.textContent=nxOm(+x.dataset.nxat-n)})};
+// ikon med förloppsring (p) runt, och det som står längst till höger: nedräkning, procent, minuter eller antal
+const nxIk=(c,cls)=>'<span class="'+cls+(c.p!=null?' ring':'')+'"'+(c.p!=null?' style="--p:'+c.p+'"':'')+'>'+c.ic+'</span>';
+const nxSlut=c=>c.end?'<span class="nx-num num" data-nxend="'+c.end+'"></span>':c.at?'<span class="nx-num" data-nxat="'+c.at+'"></span>':c.num?'<span class="nx-num num">'+esc(c.num)+'</span>':c.n?'<em class="num">'+c.n+'</em>':'';
+function navxO5(el,ST){if(el.__h!=='o'){el.innerHTML='<div class="nx-wrap"><div class="nx-o"></div></div>';el.__h='o';el.__in='';navxDra(el)}
+ const del=S.view==='stad'?'stad':S.view==='mat'&&S.matTab==='inkop'?'mat:inkop':HEM_UNDER.includes(S.view)?'hemmet':S.view,L=navxLiv();
+ const C=L.concat(ST.filter(s=>s.hot&&s.id!==del).map(s=>({k:'s'+s.id,ic:s.ic,b:s.lang,s:s.sub,act:'navxGa',id:s.id,n:s.n})));
+ if(!C.length){const f=ST.find(s=>s.id==='mat');C.push({k:'smat',ic:f.ic,b:f.lang,s:f.sub,act:'navxGa',id:'mat'})}
+ if(C[0].k!==NXS.k0||C[0].larm){NXS.k0=C[0].k;NX.i=0}const i=((NX.i||0)%C.length+C.length)%C.length,c=C[i],bub=L.length>1?L.find(x=>x!==c):null,fler=C.length-1-(bub?1:0);
+ const wrap=el.querySelector('.nx-wrap'),sh=wrap.querySelector('.nx-o');
+ let h;if(NX.o){const lr=L.slice(0,3).map(x=>'<button type="button" class="nx-lr" data-act="'+x.act+'" data-id="'+esc(x.id)+'">'+nxIk({...x,p:null},'nx-li')+'<span class="nx-ot"><b>'+esc(x.b)+'</b>'+(x.s?'<small>'+esc(x.s)+'</small>':'')+'</span>'+nxSlut(x)+(x.p!=null?'<i class="nx-bar" style="--p:'+x.p+'"></i>':'')+'</button>').join('');
+  h='<button type="button" class="nx-grab" data-act="navxO" aria-label="Stäng"></button>'+lr+'<div class="nx-og">'+[{id:'oversikt',l:'Översikt',ic:I_OV,txt:S.view==='oversikt'?'Du är här':'Hemskärmen'}].concat(ST).map(s=>'<button type="button" data-act="navxGa" data-id="'+s.id+'"'+(s.hot?' class="hot"':'')+(s.id===del?' aria-current="page"':'')+'>'+s.ic+'<span><b>'+esc(s.l)+'</b><small>'+esc(s.txt)+'</small></span></button>').join('')+'</div>'}
+ else h='<button type="button" class="nx-otop" data-act="'+(c.larm&&c.act==='timerStop'?'timerStop" data-id="'+esc(c.id):'navxO')+'" aria-expanded="false" aria-label="'+esc(c.b)+'. Visa alla delar">'+nxIk(c,'nx-oi')+'<span class="nx-ot"><b>'+esc(c.b)+'</b>'+(c.s?'<small>'+esc(c.s)+'</small>':'')+'</span>'+nxSlut(c)+(fler>0?'<span class="nx-fler">+'+fler+'</span>':'')+'</button>';
+ // struktur = vad som visas (inte siffror som tickar). Byts den tonar innehållet om och ön fjädrar till nya storleken; annars skrivs det bara om.
+ const sk=(NX.o?'o|'+L.slice(0,3).map(x=>x.k).join():'s|'+c.k)+'|'+(bub?bub.k:''),bytt=sk!==NXS.sk,dir=NX.dir||0;NX.dir=0;
+ const bh=bub&&!NX.o?'<button type="button" class="nx-bub" data-act="'+bub.act+'" data-id="'+esc(bub.id)+'" aria-label="'+esc(bub.b)+'">'+nxIk(bub,'nx-bi')+'</button>':'';
+ const hel=h+'¤'+bh+(c.larm&&!NX.o?'L':'');if(el.__in===hel){navxTid0(el);return}
+ const forst=!el.__in,stilla=nxLugn(),r0=sh.getBoundingClientRect();el.__in=hel;sh.getAnimations().forEach(a=>a.cancel());
+ const gl=sh.querySelector('.nx-in:not(.nx-gl)'),ny=document.createElement('div');ny.className='nx-in';ny.innerHTML=h;
+ sh.classList.toggle('ut',!!NX.o);sh.classList.toggle('larm',!!(c.larm&&!NX.o));
+ let dim=el.querySelector('.nx-dim:not(.nx-av)');if(NX.o&&!dim)el.insertAdjacentHTML('afterbegin','<div class="nx-dim" data-act="navxO"></div>');
+ else if(!NX.o&&dim){dim.classList.add('nx-av');if(stilla)dim.remove();else dim.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-out',fill:'forwards'}).onfinish=()=>dim.remove()}
+ const ob=wrap.querySelector('.nx-bub:not(.nx-av)');if(bh){if(!ob||ob.__h!==bh){const t=document.createElement('div');t.innerHTML=bh;const nb=t.firstChild;nb.__h=bh;if(ob)ob.replaceWith(nb);else{wrap.appendChild(nb);if(!forst&&!stilla)nb.animate([{transform:'scale(.2)',opacity:0},{transform:'scale(1.1)',opacity:1,offset:.55},{transform:'none',opacity:1}],{duration:460,easing:'cubic-bezier(.2,.9,.3,1)'})}}}
+ else if(ob){ob.classList.add('nx-av');if(stilla)ob.remove();else ob.animate([{transform:'none',opacity:1},{transform:'scale(.2)',opacity:0}],{duration:200,easing:'ease-in',fill:'forwards'}).onfinish=()=>ob.remove()}
+ const tona=bytt&&!forst&&!stilla;NXS.sk=sk;
+ if(gl){if(!tona)gl.remove();else{gl.classList.add('nx-gl');gl.style.width=r0.width-12+'px';gl.animate([{opacity:1,transform:'translateX(-50%)'},{opacity:0,transform:'translateX(calc(-50% + '+(-dir*28)+'px)) scale(.9)'}],{duration:NX.o?130:180,easing:'ease-in',fill:'forwards'}).onfinish=()=>gl.remove()}}
+ sh.querySelectorAll('.nx-gl').forEach(g=>{if(g!==gl)g.remove()});sh.appendChild(ny);navxTid0(el);const r1=sh.getBoundingClientRect();
+ if(!forst&&!stilla&&(Math.abs(r1.width-r0.width)>1||Math.abs(r1.height-r0.height)>1)){
+  const f=Math.abs(r1.height-r0.height)>40?nxFj(.5,.74):nxFj(.42,.66);ny.style.width=r1.width-12+'px';
+  const a=sh.animate(f.map(p=>({width:(r0.width+(r1.width-r0.width)*p).toFixed(1)+'px',height:Math.max(30,r0.height+(r1.height-r0.height)*p).toFixed(1)+'px'})),{duration:f.length*1000/60,easing:'linear'});
+  a.onfinish=a.oncancel=()=>{ny.style.width=''}}
+ if(tona){if(NX.o)ny.querySelectorAll('.nx-lr,.nx-og>button').forEach((b,j)=>b.animate([{opacity:0,transform:'translateY(16px) scale(.94)'},{opacity:1,transform:'none'}],{duration:360,delay:60+j*24,easing:'cubic-bezier(.2,.9,.25,1.05)',fill:'backwards'}));
+  else ny.animate([{opacity:0,transform:'translateX('+(dir*28)+'px) scale(.92)'},{opacity:1,transform:'none'}],{duration:300,delay:dir?40:90,easing:'cubic-bezier(.2,.9,.25,1)',fill:'backwards'});try{u5Tick()}catch(e){}}}
+// tryck trycker ihop ön, dra följer fingret med motstånd: upp = öppna, ned = stäng, åt sidan = nästa sak
+function navxDra(el){let p=null,svep=0;const wrap=()=>el.querySelector('.nx-wrap');
+ el.addEventListener('pointerdown',e=>{const w=wrap();if(!w||!e.target.closest('.nx-o'))return;p={x:e.clientX,y:e.clientY,id:e.pointerId,dx:0,dy:0};svep=0;w.querySelector('.nx-o').classList.add('tryck');w.style.transition='none'});
+ el.addEventListener('pointermove',e=>{if(!p||e.pointerId!==p.id)return;const w=wrap();if(!w)return;p.dx=e.clientX-p.x;p.dy=e.clientY-p.y;if(Math.hypot(p.dx,p.dy)>8){const sh=w.querySelector('.nx-o');sh.classList.remove('tryck');if(!p.fang){p.fang=1;try{sh.setPointerCapture(p.id)}catch(e){}}
+  const g=v=>Math.sign(v)*Math.min(Math.abs(v)*.32,30);w.style.transform='translate('+g(NX.o?0:p.dx).toFixed(1)+'px,'+g(p.dy).toFixed(1)+'px)'}});
+ const slut=e=>{if(!p)return;const w=wrap(),{dx,dy}=p;p=null;if(!w)return;const sh=w.querySelector('.nx-o');if(sh)sh.classList.remove('tryck');
+  w.style.transition=nxLugn()?'none':'transform .5s cubic-bezier(.3,1.45,.5,1)';w.style.transform='';if(e.type==='pointercancel')return;
+  if(!NX.o&&dy<-28&&-dy>Math.abs(dx)){svep=1;NX.o=true;render()}
+  else if(NX.o&&dy>36&&dy>Math.abs(dx)){svep=1;NX.o=false;render()}
+  else if(!NX.o&&Math.abs(dx)>36&&Math.abs(dx)>Math.abs(dy)){svep=1;NX.dir=dx<0?1:-1;NX.i=(NX.i||0)+NX.dir;render()}};
+ el.addEventListener('pointerup',slut);el.addEventListener('pointercancel',slut);
+ el.addEventListener('click',e=>{if(svep){svep=0;e.stopPropagation();e.preventDefault();return}
+  const b=e.target.closest('[data-act]');if(NX.o&&b&&b.dataset.act!=='navxO')NX.o=false},true)}
 function navxRita(m){const x=navxOn(),c=document.documentElement.classList;['hem','kort','o'].forEach(k=>c.toggle('navx-'+k,x===k));c.toggle('navx-d',!!x);c.toggle('navx',!!x);
  let el=document.getElementById('navx');if(!x||!S.key||S.cook){if(el)el.remove();NX.o=false;return}
  if(!el){el=document.createElement('div');el.id='navx';document.body.appendChild(el)}
- const ST=x==='hem'?null:navxStatus();let h='';
- if(x!=='o')h=S.view==='oversikt'?'':'<button type="button" class="nx-dhem" data-act="nav" data-id="oversikt">'+I_OV+'<span>Översikt</span></button>';
- else{const del=S.view==='stad'?'stad':S.view==='mat'&&S.matTab==='inkop'?'mat:inkop':HEM_UNDER.includes(S.view)?'hemmet':S.view,
-   v=ST.find(s=>s.hot&&s.id!==del)||ST.find(s=>s.id==='mat'),dot=ST.filter(s=>s.hot).length;
-  h=(NX.o?'<div class="nx-dim" data-act="navxO"></div>':'')+'<div class="nx-o'+(NX.o?' ut':'')+'">'+(NX.o?'<div class="nx-og">'+[{id:'oversikt',l:'Översikt',ic:I_OV,txt:S.view==='oversikt'?'Du är här':'Hemskärmen'}].concat(ST).map(s=>'<button type="button" data-act="navxGa" data-id="'+s.id+'"'+(s.hot?' class="hot"':'')+(s.id===del?' aria-current="page"':'')+'>'+s.ic+'<span><b>'+esc(s.l)+'</b><small>'+esc(s.txt)+'</small></span></button>').join('')+'</div>':'')+
-   '<button type="button" class="nx-otop" data-act="navxO" aria-expanded="'+NX.o+'" aria-label="Visa alla delar"><span class="nx-oi">'+v.ic+'</span><span class="nx-ot"><b>'+esc(v.lang)+'</b>'+(v.sub?'<small>'+esc(v.sub)+'</small>':'')+'</span>'+(dot>1&&!NX.o?'<em class="num">+'+(dot-1)+'</em>':'')+'<span class="nx-oc">'+I.chev+'</span></button></div>'}
- if(el.__h!==h){el.innerHTML=h;el.__h=h}
+ const ST=x==='hem'?null:navxStatus();
+ if(x==='o')navxO5(el,ST);
+ else{const h=S.view==='oversikt'?'':'<button type="button" class="nx-dhem" data-act="nav" data-id="oversikt">'+I_OV+'<span>Översikt</span></button>';if(el.__h!==h){el.innerHTML=h;el.__h=h}}
  if(!m)return;const hd=m.querySelector('header.head');
  if(hd&&!hd.querySelector('.nx-back')&&(S.view==='stad'||VIEWS.some(v=>v[0]===S.view&&v[0]!=='oversikt')))hd.insertAdjacentHTML('afterbegin','<button type="button" class="nx-back" data-act="nav" data-id="oversikt">'+I.back+'Översikt</button>');
  if(S.view!=='oversikt')return;
@@ -7732,6 +7799,7 @@ const trGlow=()=>lsGet('trAnim')==='glow';
 let actx=null;function unlockAudio(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}}
 function beep(){if(!actx)return;try{for(let i=0;i<3;i++){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);const t=actx.currentTime+i*.35;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.25);o.start(t);o.stop(t+.3)}}catch(e){}}
 function tick(){
+ if(NAVX==='o')navxTid();
  const c=document.getElementById('clock');if(c){const n=new Date(),txt=pad(n.getHours())+':'+pad(n.getMinutes());
   if(c.dataset.v!==txt){flipClock(c,txt);const cr=document.getElementById('cal-rows');if(cr)cr.innerHTML=idagRows(cr.dataset.d)}}
  const ni=document.querySelector('.night-in');if(ni){const h=String(new Date().getHours());if(ni.dataset.h!==h){ni.dataset.h=h;ni.style.transform=nightPos()}}

@@ -3,6 +3,11 @@
 Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.claude/skills/`). Detaljer om publicerat arbete finns i git-loggen och PR:erna; denna fil har bara aktuell status.
 
 
+## Levande knappen som Dynamic Island (förslag, gren `claude/project-thread-20bp0i`)
+- Henrik 29/11: knappen (navx=o) ska vara tydligt animerad och visa det som ska visas. `navxO5`/`navxLiv`/`navxDra` i app.js, CSS "Levande knapp" i index.html.
+- Pågående först: timer (nedräkning, larm som tar över ön, hörntimern dold), dammsugaren (ring + %), maskiner, händelse inom 60 min, musik; sedan delar som väntar. Andra pågående sak = bubbla bredvid. Fjädrande storlek (förräknad fjäder, WAAPI), tryck krymper, svep upp/ned öppnar/stänger, svep åt sidan = nästa.
+- Test: `verktyg/emu/navx-o.js` ljust/mörkt, navx-overlapp, navigering, alla-flikar telefon (navx=o) + vägg gröna. Video /mnt/project-files/navigering/dynamic-island/. Nästa: Henriks ok → versionshöjning och publicering.
+
 ## Översikt-knappen i dammsugarens knapprad (publicerad ht-v429, ångra-gren `version-fore-navx-knapprad`, PR #124)
 - Henrik 28/11: Pausa hamnade bakom Översikt-knappen (navx=hem + Piller, scroll: `.ha-bar` följde menyradens krympning). Valde A: Översikt som rund knapp i raden (`NX_IRAD()`), den svävande döljs i dammsugarvyn (navx hem/kort). Med Levande knapp (navx=o) ligger raden ovanför den.
 - Test: `verktyg/emu/navx-overlapp.js` (LS haDemo/ovny h/navx hem/krymp5 piller, SAB=34) ljust/mörkt, alla-flikar telefon (navx=hem) + vägg gröna. CI-röktestet faller även på andra grenar (vader-bildstilar, uiVersion 2).
