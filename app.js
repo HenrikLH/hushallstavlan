@@ -294,10 +294,7 @@ function navxGrid(ST,del){const g=id=>ST.find(s=>s.id===id),b=(bdNext(bdays())[0
  const grupp=(t,L)=>'<div class="nx-gh">'+t+'</div>'+L.filter(Boolean).map(s=>knapp(s)).join('');
  // Översikt är hemmet: alltid sist, stor och ljus, där tummen når (Henrik 29/11)
  return'<div class="nx-og">'+grupp('Idag',[g('uppgifter'),g('stad'),mat,g('mat:inkop')])+grupp('Planera och hemmet',[g('kalender'),fod,hem,eko])+knapp(ov,'nx-hel nx-hem')+(w?knapp({id:'inst',l:'Inställningar',ic:I.gear,txt:'Den här skärmen'},'nx-inst','settings'):'')+'</div>'}
-// väggen (Henrik 29/11): på Översikt ligger ön där namnet stod överst till vänster och fälls ut nedåt, så tavlan får hela höjden
-function navxTopp(el){const c=document.documentElement.classList,b=S.wall&&S.view==='oversikt'&&document.querySelector('#main .ot-brand');c.toggle('navx-topp',!!b);c.toggle('navx-smal',!!(b&&b.closest('.vt-c')));
- if(b){const r=b.getBoundingClientRect();el.style.setProperty('--nxl',Math.round(r.left)+'px');el.style.setProperty('--nxt',Math.round(r.top)+'px')}}
-function navxO5(el,ST){navxTopp(el);if(el.__h!=='o'){el.innerHTML='<div class="nx-wrap"><div class="nx-o"></div></div>';el.__h='o';el.__in='';navxDra(el)}
+function navxO5(el,ST){if(el.__h!=='o'){el.innerHTML='<div class="nx-wrap"><div class="nx-o"></div></div>';el.__h='o';el.__in='';navxDra(el)}
  const del=S.view==='stad'?'stad':S.view==='mat'&&S.matTab==='inkop'?'mat:inkop':S.view==='ekonomi'||S.view==='fod'?S.view:HEM_UNDER.includes(S.view)?'hemmet':S.view,C=navxLiv(ST,del),L=C.filter(x=>x.live);
  if(C[0].k!==NXS.k0||C[0].larm){NXS.k0=C[0].k;NX.i=0}const i=((NX.i||0)%C.length+C.length)%C.length,c=C[i];NX.ck=c.k;
  const Q=NX.q&&C.find(x=>x.k===NX.q);if(NX.q&&!Q)NX.q=null;const ut=!!(NX.o||Q);
@@ -331,7 +328,7 @@ function navxO5(el,ST){navxTopp(el);if(el.__h!=='o'){el.innerHTML='<div class="n
  if(!forst&&!stilla&&(nb||ab||Math.abs(r1.width-r0.width)>1||Math.abs(r1.height-r0.height)>1)){
   const f=Math.abs(r1.height-r0.height)>40?nxFj(.5,.74):nxFj(.42,.66),d=f.length*1000/60;ny.style.width=r1.width-12+'px';
   // öns mitt i förhållande till skärmens mitt, före och efter: flyttas i samma fjäder som storleken
-  const x0=wr.left+wr.width/2,s0=r0.left+r0.width/2-x0,s1=r1.left+r1.width/2-x0,fl=(nb||ab)&&!document.documentElement.classList.contains('navx-topp'),tx=p=>(fl?s0+(s1-s0)*p:0).toFixed(1)+'px 0';
+  const x0=wr.left+wr.width/2,s0=r0.left+r0.width/2-x0,s1=r1.left+r1.width/2-x0,fl=nb||ab,tx=p=>(fl?s0+(s1-s0)*p:0).toFixed(1)+'px 0';
   if(nb)nb.classList.add('nx-ab');
   const a=sh.animate(f.map(p=>({width:(r0.width+(r1.width-r0.width)*p).toFixed(1)+'px',height:Math.max(30,r0.height+(r1.height-r0.height)*p).toFixed(1)+'px',translate:tx(p)})),{duration:d,easing:'linear'});
   a.onfinish=()=>{ny.style.width='';if(nb){nb.getAnimations().forEach(x=>x.cancel());nb.classList.remove('nx-ab')}};a.oncancel=()=>{ny.style.width=''};
@@ -351,9 +348,9 @@ function navxDra(el){let p=null,svep=0,hT=0;const wrap=()=>el.querySelector('.nx
   clearTimeout(hT);if(!NX.o&&!NX.q&&e.target.closest('.nx-otop'))hT=setTimeout(()=>{if(!p||Math.hypot(p.dx,p.dy)>8)return;p.hold=1;svep=1;const sh=w.querySelector('.nx-o');if(sh)sh.classList.remove('tryck');NX.q=NX.ck;nxLjud('upp');render()},430)});
  el.addEventListener('pointermove',e=>{if(!p||e.pointerId!==p.id)return;const w=wrap();if(!w)return;p.dx=e.clientX-p.x;p.dy=e.clientY-p.y;if(Math.hypot(p.dx,p.dy)>8){clearTimeout(hT);const sh=w.querySelector('.nx-o');sh.classList.remove('tryck');if(!p.fang){p.fang=1;try{sh.setPointerCapture(p.id)}catch(e){}}
   const g=v=>Math.sign(v)*Math.min(Math.abs(v)*.32,30);w.style.transform='translate('+g(NX.o||NX.q?0:p.dx).toFixed(1)+'px,'+g(p.dy).toFixed(1)+'px)'}});
- const slut=e=>{clearTimeout(hT);if(!p)return;const w=wrap(),{dx,dy:p0dy,hold}=p;p=null;if(!w)return;const sh=w.querySelector('.nx-o');if(sh)sh.classList.remove('tryck');
+ const slut=e=>{clearTimeout(hT);if(!p)return;const w=wrap(),{dx,dy,hold}=p;p=null;if(!w)return;const sh=w.querySelector('.nx-o');if(sh)sh.classList.remove('tryck');
   w.style.transition=nxLugn()?'none':'transform .5s cubic-bezier(.3,1.45,.5,1)';w.style.transform='';if(e.type==='pointercancel'||hold)return;
-  const ut=NX.o||NX.q,dy=document.documentElement.classList.contains('navx-topp')?-p0dy:p0dy;
+  const ut=NX.o||NX.q;
   if(!ut&&dy<-28&&-dy>Math.abs(dx)){svep=1;NX.o=true;nxLjud('upp');render()}
   else if(ut&&dy>36&&dy>Math.abs(dx)){svep=1;NX.o=false;NX.q=null;nxLjud('ned');render()}
   else if(!ut&&Math.abs(dx)>36&&Math.abs(dx)>Math.abs(dy)){svep=1;NX.dir=dx<0?1:-1;NX.i=(NX.i||0)+NX.dir;nxLjud('byt');render()}};
