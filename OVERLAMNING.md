@@ -9,10 +9,10 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 - Punkt 2 (besked när appen är stängd) inte byggd: kräver Web Push från väggdatorns tjänst, se tråden.
 - Test: `navx-o.js` ljust/mörkt, `navx-o2.js` (NOW morgon/kväll), navx-overlapp, navigering, alla-flikar telefon (navx=o och standard) + vägg.
 
-## Gemensam ekonomi med månadspeng (publicerad ht-v431, ångra-gren `version-fore-gemensam-pott`, PR #127)
-- Henrik 29/11: all inkomst i en pott, månadspeng per person, egna utgifter (gym, CSN) väljs: delas från gemensamt eller går på månadspengen; månadspengen budgeteras mot dem.
-- Ekonomi → Beräkning → brytaren Gemensam pott (`ekonomi.pott=1`). Rutor E11 (potten), E12 (månadspeng, kvar att spendera), blad B28. Månadspeng per månad i `ekonomi.mpM`, egen utgift `c.gem=1` (bladet "Betalas från" eller hållmenyn). Av = som förut. Ingen Kod.gs-ändring.
-- Test: `verktyg/emu/eko-pott.js` telefon (ljust/mörkt) + vägg, alla-flikar telefon + vägg utan fel (2cd1bbe). CI-röktestet faller som på main (vader-bildstilar, uiVersion 2). Nästa: Henriks intryck med riktiga belopp.
+## Ekonomi: Gemensam/Procentuell, sparande, Månaden i korthet (publicerad ht-v433, ångra-gren `version-fore-ekonomi-lagen`, PR #129)
+- Henrik 29/11 (efter ht-v431): valet i Inställningar → Ekonomi som reglage Gemensam | Procentuell (`ekonomi.pott`). Lägena parallella: belopp delas, placering i Gemensam sparas separat (`c.gem` egen→potten, `c.pmp` gemensam→månadspeng), bekräftad överföring per läge (`c.ov` / `c.ovP`; i Gemensam gäller `ov` om utgiften ligger likadant).
+- Nytt: E13 Månaden i korthet (fasta, mat, presenter, sparande, lekpeng, kvar; röd när det inte går ihop), E14 Sparande + blad B29 (`ekonomi.spar`, konto SEB/Lysa/Avanza/Annat, dolt syns bara på ägarens telefon), E11 = överföringar från potten.
+- Test: `eko-pott.js` telefon ljust/mörkt, `eko-meny.js`, `eko-spara.js` (navigering via Hemmet lagad), alla-flikar telefon + vägg (f6fa0d9). CI-röktestet faller som på main. Nästa: Henriks intryck med riktiga belopp.
 
 ## Översikt-knappen i dammsugarens knapprad (publicerad ht-v429, ångra-gren `version-fore-navx-knapprad`, PR #124)
 - Henrik 28/11: Pausa hamnade bakom Översikt-knappen (navx=hem + Piller, scroll: `.ha-bar` följde menyradens krympning). Valde A: Översikt som rund knapp i raden (`NX_IRAD()`), den svävande döljs i dammsugarvyn (navx hem/kort). Med Levande knapp (navx=o) ligger raden ovanför den.
