@@ -27,13 +27,15 @@ self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = { text: e.data ? e.data.text() : '' }; }
   e.waitUntil(self.registration.showNotification(d.titel || 'Hushållstavlan', {
-    body: d.text || '', tag: d.tag || undefined, renotify: !!d.tag, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', lang: 'sv'
+    body: d.text || '', tag: d.tag || undefined, data: { url: d.url || '' }, renotify: !!d.tag, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', lang: 'sv'
   }));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(L => {
+    const u = new URL((e.notification.data && e.notification.data.url) || '', self.registration.scope).href;
     const c = L.find(x => x.url.startsWith(self.registration.scope));
-    return c ? c.focus() : self.clients.openWindow(self.registration.scope);
+    if (!c) return self.clients.openWindow(u);
+    return (u !== self.registration.scope && c.navigate ? c.navigate(u).catch(() => c) : Promise.resolve(c)).then(x => (x || c).focus());
   }));
 });
