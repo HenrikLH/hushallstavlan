@@ -5143,17 +5143,13 @@ html.ny.ui5.skog.glas .sheet-head .tb.strong{background:var(--lg-glans),var(--ac
 html.ny.ui5.skog.glas .fchips button{background:var(--lg-glans),var(--lg-fyll);box-shadow:var(--lg-kant),var(--lg-kontur)}
 html.ny.ui5.skog.glas .fchips button[aria-pressed="true"]{background:var(--lg-glans),rgba(141,187,119,.42)}
 @media (prefers-reduced-transparency: reduce){html.ny.ui5.skog.glas{--lg-kort:var(--sk-h2);--lg-fyll:var(--sk-h2);--bar:var(--sk-h2)}}
-/* Översikt: Schema som vågrät vecka med pärlband (Henrik 29/11). Dagarna på en linje, varje dag med lodrät tidslinje */
-html.ny.ui5 .ot-sch.ov-b{--ov-hh:58px;--ov-kw:98px;--ov-rod:#E5484D}
+/* Översikt: Schema som tre dagar vågrätt med pärlband (Henrik 29/11). Dagarna på en linje, varje dag med lodrät tidslinje */
+html.ny.ui5 .ot-sch.ov-b{--ov-hh:58px;--ov-rod:#E5484D}
 html.ny.ui5 .ov-w{display:flex;min-height:0;flex:1}
-html.ny.ui5 .ot-t .ov-w{margin-right:-20px}
 html.ny.ui5 .ot-sch:has(.hdx){--ov-hh:82px}
-html.ny.ui5 .ov-sc{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-html.ny.ui5 .ov-sc::-webkit-scrollbar{display:none}
-html.ny.ui5 .ov-row{display:flex;width:max-content;min-width:100%}
-html.ny.ui5 .ov-row>*{flex:0 0 var(--ov-kw);width:var(--ov-kw);box-sizing:border-box;scroll-snap-align:start}
-html.ny.ui5 .ot-t .ov-row>:last-child{flex-basis:calc(var(--ov-kw) + 20px);padding-right:20px}
-html.ny.ui5 .ot-v .ov-sc{overflow:hidden}html.ny.ui5 .ot-v .ov-row{width:100%}html.ny.ui5 .ot-v .ov-row>*{flex:1 1 0;width:auto}
+html.ny.ui5 .ov-sc{flex:1;min-width:0;overflow:hidden}
+html.ny.ui5 .ov-rad{display:flex;width:100%}
+html.ny.ui5 .ov-rad>*{flex:1 1 0;min-width:0;box-sizing:border-box}
 /* dagarna på en linje */
 html.ny.ui5 .ov-hr{position:relative;height:var(--ov-hh)}
 html.ny.ui5 .ov-hr:before{content:"";position:absolute;left:0;right:0;top:21px;height:2px;border-radius:2px;background:var(--ot-linje)}
