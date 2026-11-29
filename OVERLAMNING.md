@@ -7,6 +7,7 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 - Henrik 29/11, navx=o. `navxLiv` samlar allt med prioritet (larm 100 … morgon 12), `navxO5` ritar ön (fjädrande storlek, bubbla för andra pågående sak), `navxGrid` alla delar i grupper (Ekonomi och Födelsedagar här, inte i Hemmet), `navxDra` tryck/håll/svep.
 - Runda 3: håll in = snabbval (`NX.q`, `q:` per sak: timer ±, dammsugaren Pausa/Åk hem, maskin Klar, Bocka av uppgift/städ, Släck allt, matsteg). Tid på dygnet (morgon väder + första händelse, eftermiddag middag/inköp, efter 22 lampor) går efter allt viktigt. Matsteg efter stängt kokläge (`A.kok`, 3 h). Inställningar → Navigering → Vad knappen visar (`ht.nxAv`, `ht.nxLjud`). Klickljud `nxLjud` (iPhone kan inte vibrera).
 - Punkt 2 (besked när appen är stängd) inte byggd: kräver Web Push från väggdatorns tjänst, se tråden.
+- ht-v434: ön växer åt sidan och uppåt i ett svep när en bubbla ligger bredvid (bubblan ur flödet under övergången, `.nx-ab`, öns mitt i samma fjäder). Test `navx-o-bubbla.js` mäter sena ryck i sidled. Ångra-gren `version-fore-o-bubbla`.
 - Test: `navx-o.js` ljust/mörkt, `navx-o2.js` (NOW morgon/kväll), navx-overlapp, navigering, alla-flikar telefon (navx=o och standard) + vägg.
 
 ## Ekonomi: Gemensam/Procentuell, sparande, Månaden i korthet (publicerad ht-v433, ångra-gren `version-fore-ekonomi-lagen`, PR #129)
