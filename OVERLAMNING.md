@@ -9,10 +9,10 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 - Punkt 2 (besked när appen är stängd) inte byggd: kräver Web Push från väggdatorns tjänst, se tråden.
 - Test: `navx-o.js` ljust/mörkt, `navx-o2.js` (NOW morgon/kväll), navx-overlapp, navigering, alla-flikar telefon (navx=o och standard) + vägg.
 
-## Ekonomi: Gemensam/Procentuell, sparande, Månaden i korthet (förslag, Claude, gren `claude/project-thread-2zfpdk`)
+## Ekonomi: Gemensam/Procentuell, sparande, Månaden i korthet (publicerad ht-v433, ångra-gren `version-fore-ekonomi-lagen`, PR #129)
 - Henrik 29/11 (efter ht-v431): valet i Inställningar → Ekonomi som reglage Gemensam | Procentuell (`ekonomi.pott`). Lägena parallella: belopp delas, placering i Gemensam sparas separat (`c.gem` egen→potten, `c.pmp` gemensam→månadspeng), bekräftad överföring per läge (`c.ov` / `c.ovP`; i Gemensam gäller `ov` om utgiften ligger likadant).
 - Nytt: E13 Månaden i korthet (fasta, mat, presenter, sparande, lekpeng, kvar; röd när det inte går ihop), E14 Sparande + blad B29 (`ekonomi.spar`, konto SEB/Lysa/Avanza/Annat, dolt syns bara på ägarens telefon), E11 = överföringar från potten.
-- Test: `eko-pott.js` telefon ljust/mörkt, `eko-meny.js`, `eko-spara.js` (navigering via Hemmet lagad), alla-flikar telefon + vägg. Nästa: Henriks ok.
+- Test: `eko-pott.js` telefon ljust/mörkt, `eko-meny.js`, `eko-spara.js` (navigering via Hemmet lagad), alla-flikar telefon + vägg (f6fa0d9). CI-röktestet faller som på main. Nästa: Henriks intryck med riktiga belopp.
 
 ## Översikt-knappen i dammsugarens knapprad (publicerad ht-v429, ångra-gren `version-fore-navx-knapprad`, PR #124)
 - Henrik 28/11: Pausa hamnade bakom Översikt-knappen (navx=hem + Piller, scroll: `.ha-bar` följde menyradens krympning). Valde A: Översikt som rund knapp i raden (`NX_IRAD()`), den svävande döljs i dammsugarvyn (navx hem/kort). Med Levande knapp (navx=o) ligger raden ovanför den.
