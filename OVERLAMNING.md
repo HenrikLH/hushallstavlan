@@ -9,6 +9,11 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 - Henriks rättade planritning (godkänd 13/11) läses från onskelista `{h3d:1,plan:[{id,n,p}],skala}` (kartbildens pixlar, 12,5 mm/px) → `h3dPlanModell` med raka väggar och öppningar; utan plan används robotkartan. Planen ligger INTE i repot (publikt); kopia i projektfilerna hem3d/verktyg/plan.json (celler à 10 cm, ×8 = px). Nästa: spara planen i arket (Henriks ok), placera enheter, fråga om den grå zonen mellan kök/sovrum.
 - Test `verktyg/emu/hem3d.js` (LS haDemo+dev), telefon ljust/mörkt + vägg; alla-flikar telefon+vägg gröna.
 
+## Levande knappen som Dynamic Island (publicerad ht-v432, ångra-gren `version-fore-dynamic-island`, PR #128)
+- Henrik 29/11, navx=o. `navxLiv` samlar allt med prioritet (larm 100 … morgon 12), `navxO5` ritar ön (fjädrande storlek, bubbla för andra pågående sak), `navxGrid` alla delar i grupper (Ekonomi och Födelsedagar här, inte i Hemmet), `navxDra` tryck/håll/svep.
+- Runda 3: håll in = snabbval (`NX.q`, `q:` per sak: timer ±, dammsugaren Pausa/Åk hem, maskin Klar, Bocka av uppgift/städ, Släck allt, matsteg). Tid på dygnet (morgon väder + första händelse, eftermiddag middag/inköp, efter 22 lampor) går efter allt viktigt. Matsteg efter stängt kokläge (`A.kok`, 3 h). Inställningar → Navigering → Vad knappen visar (`ht.nxAv`, `ht.nxLjud`). Klickljud `nxLjud` (iPhone kan inte vibrera).
+- Punkt 2 (besked när appen är stängd) inte byggd: kräver Web Push från väggdatorns tjänst, se tråden.
+- Test: `navx-o.js` ljust/mörkt, `navx-o2.js` (NOW morgon/kväll), navx-overlapp, navigering, alla-flikar telefon (navx=o och standard) + vägg.
 
 ## Gemensam ekonomi med månadspeng (publicerad ht-v431, ångra-gren `version-fore-gemensam-pott`, PR #127)
 - Henrik 29/11: all inkomst i en pott, månadspeng per person, egna utgifter (gym, CSN) väljs: delas från gemensamt eller går på månadspengen; månadspengen budgeteras mot dem.
