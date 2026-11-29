@@ -2,7 +2,7 @@
 // Kör: T3DEMO=1 NOW=2026-11-28T12:10:00+01:00 LS='{"ovny":"h","glas":"1","haDemo":"1"}' node verktyg/emu/run.js verktyg/emu/glas.js
 const assert=require('node:assert/strict');
 module.exports=async(pg,h)=>{const r=s=>pg.evaluate(s=>window.__d(s),s),p=process.env.PRE||'glas';
- const wall=await r('S.wall');
+ const wall=await r('S.wall');if(process.env.CSS)await pg.addStyleTag({content:process.env.CSS});
  let glas=await r(`document.documentElement.classList.contains('glas')`);console.log('glas-klass',glas);
  if(!glas&&!wall&&!process.env.SKOG){ // byt från Skog till Glas i Inställningar → Utseende → Design
   await pg.locator('[data-act="settings"]').first().click();await h.idle(600);await pg.locator('[data-k="pref-utseende"]>summary').click();await h.idle(600);
