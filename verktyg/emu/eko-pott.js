@@ -37,6 +37,9 @@ module.exports=async(pg,h)=>{const c=async s=>{await pg.locator(s).first().click
  const csn=await J(`ekoList('${ps[0]}').find(x=>x.id==='c0')`);assert.equal(csn.gem,1);assert.ok(csn.ov,'procentuella bekräftelsen försvann');
  assert.equal(await rd(`ovState(ekoList('${ps[0]}').find(x=>x.id==='c0'),'${ps[0]}')`),'ok','samma konto: bekräftelsen gäller i båda');
  assert.ok(await pg.locator('.eko-band').count(),'bandet Betalas ur potten saknas');
+ // bokstäverna: G för gemensamma pengar, personens initial annars
+ const B=await pg.evaluate(()=>[...document.querySelectorAll('.bet-b')].map(b=>b.textContent));
+ assert.ok(B.includes('G')&&B.includes('H')&&B.includes('C'),'bokstäver saknas: '+B.join(','));
  // Hyran ligger likadant i båda: bekräftelsen gäller
  assert.equal(await rd(`ovState(ekoList('shared')[0],'shared')`),'ok');
  const P=await J('pottCalc(thisMonth())');

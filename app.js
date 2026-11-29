@@ -6290,11 +6290,17 @@ const ovEvery={'månad':'Varje månad','kvartal':'Var tredje månad','år':'En g
 // Presenter räknas fram från födelsedagarna; raden öppnar presentbudgeten i stället för utgiftsbladet
 function presRow(c,m){if(!bdays().length)return'';const P=presBud();
  return'<button class="cell link pb-row" data-act="presBud"><span class="pb-ic">'+I.cake+'</span><div class="grow"><div class="title">Presenter</div><div class="meta"><span>'+(P.satt==='jamn'?'Jämnt varje månad':presMan(m).length+' presenter i '+MON[+m.slice(5,7)-1])+'</span></div></div><span class="val num">'+kr(c.pres)+'</span>'+chevron+'</button>'}
-function costRow(c,list,split){const pm=perMonth(c),meta=[ekoPott()&&pottAgare(c,list)!==list?(list==='shared'?'Går på '+personLabel(c.pmp)+'s månadspeng':'Ur potten, dras från '+personLabel(list)+'s konto'):'',c.pay,dayTxt(c.day),c.note].filter(Boolean).join(' · '),ov=ovState(c,list);
+/* Vem står för utgiften i Gemensam: en rund bokstav före beloppet. G = gemensamma pengar (potten, ofylld ring så den inte
+   förväxlas med en personfärg), personer med sin initial i sin färg som profilbilden. Krockar två initialer, eller en med G,
+   används två bokstäver. */
+function betInit(k){if(k==='shared')return'G';const n=x=>String(personLabel(x)||x).trim(),a=n(k).slice(0,1).toUpperCase(),krock=a==='G'||people().some(q=>q!==k&&n(q).slice(0,1).toUpperCase()===a);return krock?n(k).slice(0,1).toUpperCase()+n(k).slice(1,2).toLowerCase():a}
+const betBadge=k=>'<span class="bet-b '+(k==='shared'?'g':pcls(k))+'" role="img" aria-label="Betalas med '+(k==='shared'?'gemensamma pengar':esc(personLabel(k))+'s pengar')+'">'+esc(betInit(k))+'</span>';
+const betLegend=()=>'<div class="foot bet-leg">'+['shared'].concat(people()).map(k=>'<span class="bet-i">'+betBadge(k)+(k==='shared'?'Gemensamt':esc(personLabel(k)))+'</span>').join('')+'</div>';
+function costRow(c,list,split){const pm=perMonth(c),meta=[c.pay,dayTxt(c.day),c.note].filter(Boolean).join(' · '),ov=ovState(c,list);
  return'<button class="cell link'+(ov?' ov-row':'')+'" data-act="ekoCost" data-id="'+esc(c.id)+'" data-list="'+esc(list)+'"'+holdAt('ekoMenu')+'>'+
   // ett tryck på utropstecknet bekräftar att överföringen är inlagd
   (ov==='ok'?'<span class="ovs ok" aria-label="Stående överföring inlagd">'+I.tick+'</span>':'<span class="ovs tap '+ov+'" data-act="ovDone" data-id="'+esc(c.id)+'" data-list="'+esc(list)+'" role="button" tabindex="0" aria-label="'+(ov==='andrad'?'Bekräfta att överföringen är ändrad':'Bekräfta att stående överföring är inlagd')+'">!</span>')+
-  '<div class="grow"><div class="title">'+esc(c.name)+'</div>'+
+  '<div class="grow"><div class="title">'+(ekoPott()?betBadge(pottAgare(c,list)):'')+esc(c.name)+'</div>'+
   (ov&&ov!=='ok'?'<div class="ovtxt">'+(ov==='andrad'?'Uppdatera överföringen':'Stående överföring saknas')+'</div>':'')+
   ((meta||c.period!=='månad')?'<div class="meta">'+(c.period!=='månad'?'<span class="num">'+kr(c.amount)+'/'+esc(c.period)+'</span>':'')+(meta?'<span>'+esc(meta)+'</span>':'')+'</div>':'')+
   (split?'<div class="meta num">'+split.map(x=>'<span class="pc pcn '+pcls(x.p)+'"><span class="pdot '+pcls(x.p)+'"></span>'+kr(pm*x.share)+'</span>').join('')+'</div>':'')+
@@ -6378,6 +6384,7 @@ V.ekonomi=function(){if(ekoLocked())return hemTop()+ekoLock();const m=S.ekoMonth
  h+='</div><div class="col">';
  people().forEach(p=>{const l=lst(p);h+='<div'+RF('E5')+' class="eko-pl pc '+pcls(p)+'">'+ekoSec(p,'<span class="pdot '+pcls(p)+'"></span>'+esc(personLabel(p))+'s fasta',kr(sumMonth(l.map(x=>x[0])))+'/mån',group((pott?l.filter(x=>!x[0].gem):l).map(([x,k])=>costRow(x,k)).join('')+(pott&&l.some(x=>x[0].gem)?'<div class="eko-band"><span>Betalas ur potten</span><span class="num">'+kr(sumMonth(l.filter(x=>x[0].gem).map(x=>x[0])))+'/mån</span></div>'+l.filter(x=>x[0].gem).map(([x,k])=>costRow(x,k)).join(''):'')+'<button class="cell link" data-act="ekoCost" data-list="'+esc(p)+'"><span class="grow eko-add">Lägg till utgift</span></button>')+ovAllOk(p))+'</div>'});
  h+='</div></div>';
+ if(pott)h+=betLegend();// G/H/C: vems pengar som betalar; listan visar vilket konto den dras från
  h+=sparSec();
  // Dela en kostnad
  if(!pott)h+=sh('Dela en kostnad')+rgroup('E6','<div class="cell"><input class="field" id="split-amt" inputmode="decimal" placeholder="Belopp att dela, t.ex. 1000" aria-label="Belopp att dela"></div><div class="cell eko-calc" id="split-out" aria-live="polite"></div>');
