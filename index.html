@@ -5069,8 +5069,8 @@ html.ny.ui5.skog.glas body{background:var(--lg-bg)}
 html.ny.ui5.skog.glas body::before,html.ny.ui5.skog.glas body.wall::before{inset:0;height:auto;background:radial-gradient(55% 38% at 8% 12%,var(--lg-f1),transparent 72%),radial-gradient(50% 36% at 96% 34%,var(--lg-f2),transparent 72%),radial-gradient(60% 40% at 18% 70%,var(--lg-f4),transparent 70%),radial-gradient(55% 38% at 88% 92%,var(--lg-f3),transparent 70%),var(--lg-bg)}
 html.ny.ui5.skog.glas body.wall::before{display:block;content:"";position:fixed;z-index:-1;pointer-events:none;animation:none}
 /* Glaset: kort och listor */
-html.ny.ui5.skog.glas :is(.group,.add-row,.wcard,.ws-card,.widget),html.ny.ui5.skog.glas body:not(.wall) .ov>.hero{background:var(--lg-glans),var(--lg-kort);border:0;box-shadow:var(--lg-kant),var(--lg-kontur),var(--lg-skugga);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur)}
-html.ny.ui5.skog.glas .ot{--ot-glas:var(--lg-kort);--ot-kb:transparent;--ot-ruta:var(--lg-ruta);--ot-skugga:var(--lg-kant),var(--lg-kontur),var(--lg-skugga);--ot-i2:var(--ink-2)}
+html.ny.ui5.skog.glas :is(.group,.add-row,.wcard,.ws-card,.widget,.wsum,.bcard,.wx2,.mswitch,.pin-k),html.ny.ui5.skog.glas body:not(.wall) .ov>.hero{background:var(--lg-glans),var(--lg-kort);border:0;box-shadow:var(--lg-kant),var(--lg-kontur),var(--lg-skugga);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur)}
+html.ny.ui5.skog.glas .ot{--ot-band:var(--sk-band);--ot-idag:var(--sk-idag);--ot-glas:var(--lg-kort);--ot-kb:transparent;--ot-ruta:var(--lg-ruta);--ot-skugga:var(--lg-kant),var(--lg-kontur),var(--lg-skugga);--ot-i2:var(--ink-2)}
 html.ny.ui5.skog.glas :is(.ot-c,.ot-t .ot-wxk,.nx-chips button){background:var(--lg-glans),var(--ot-glas);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur)}
 html.ny.ui5.skog.glas .pref-body .group{box-shadow:var(--lg-kant),var(--lg-kontur)}
 /* Hemmets rutor (lampor, uttag, apparater, högtalare, scener, brickorna överst): var och en en egen glasbit med kant och kontur */
@@ -5100,12 +5100,21 @@ html.ny.ui5.skog.glas body.wall .nav.sido button{color:var(--ink)}
 html.ny.ui5.skog.glas body.wall.t3 .nav.sido button[aria-current="page"]{background:var(--lg-tumme);box-shadow:var(--lg-kant);color:var(--sk-gron2)}
 /* Segmentväljare: infällt spår, tummen en glaslins */
 html.ny.ui5.skog.glas :is(.segc,.ot-dseg,.ot-flik,.wxC-k){background:var(--sk-spar);box-shadow:inset 0 1px 3px rgba(20,40,30,.12),inset 0 0 0 .5px rgba(25,45,35,.08)}
-html.ny.ui5.skog.glas .segc:not(.subseg .segc) .seg-thumb,html.ny.ui5.skog.glas .ot-flik>i,html.ny.ui5.skog.glas :is(.ot-dseg,.wxC-k) button[aria-pressed="true"]{background:var(--lg-glans),var(--lg-tumme);box-shadow:var(--lg-kant),var(--lg-kontur),0 2px 8px rgba(20,40,30,.14)}
+html.ny.ui5.skog.glas .segc:not(.subseg .segc) .seg-thumb,html.ny.ui5.skog.glas :is(.ot-flik,.ot-dseg)>i,html.ny.ui5.skog.glas :is(.ot-dseg,.wxC-k) button[aria-pressed="true"]{background:var(--lg-glans),var(--lg-tumme);box-shadow:var(--lg-kant),var(--lg-kontur),0 2px 8px rgba(20,40,30,.14)}
 /* Knappar: tonat glas (grönt), runda knappar och profilbilden som glas */
 html.ny.ui5.skog.glas .btn-tint{background:var(--lg-glans),rgba(110,154,90,.34);box-shadow:var(--lg-kant),var(--lg-kontur),0 4px 14px rgba(20,40,30,.1);-webkit-backdrop-filter:var(--lg-blur2);backdrop-filter:var(--lg-blur2)}
 html.ny.ui5.skog.glas .me-av{box-shadow:var(--lg-kant),var(--lg-kontur),0 4px 12px rgba(20,40,30,.2)}
-/* Blad (sheets): glas med mer täckning så att innehållet bakom inte stör */
-html.ny.ui5.skog.glas :is(.sheet,.dlg,.menu-pop){-webkit-backdrop-filter:blur(30px) saturate(185%);backdrop-filter:blur(30px) saturate(185%)}
+/* Blad (sheets) och menyer: glas med mer täckning så att innehållet bakom inte stör; korten i bladet utan egen oskärpa (bladet har den) */
+html.ny.ui5.skog.glas{--lg-blad:rgba(232,240,233,.74)}
+html.ny.ui5.skog.glas[data-theme="dark"]{--lg-blad:rgba(16,23,20,.76)}
+@media (prefers-color-scheme: dark){html.ny.ui5.skog.glas:not([data-theme="light"]){--lg-blad:rgba(16,23,20,.76)}}
+html.ny.ui5.skog.glas .sheet-panel{background:var(--lg-glans),var(--lg-blad);box-shadow:var(--lg-kant),var(--lg-kontur),0 -10px 40px rgba(20,40,30,.18);-webkit-backdrop-filter:blur(30px) saturate(185%);backdrop-filter:blur(30px) saturate(185%)}
+html.ny.ui5.skog.glas .sheet-panel :is(.group,.add-row,.widget,.wcard,.bcard){-webkit-backdrop-filter:none;backdrop-filter:none}
+html.ny.ui5.skog.glas :is(.create-options,.menu-pop,.dlg){background:var(--lg-glans),var(--lg-blad);border:0;box-shadow:var(--lg-kant),var(--lg-kontur),0 14px 40px rgba(20,40,30,.22);-webkit-backdrop-filter:blur(30px) saturate(185%);backdrop-filter:blur(30px) saturate(185%)}
+html.ny.ui5.skog.glas .sheet-head .tb.strong{background:var(--lg-glans),var(--accent);box-shadow:var(--lg-kant),0 4px 12px rgba(20,40,30,.18)}
+/* Filterknappar och små brickor: glas utan egen oskärpa (många på samma rad) */
+html.ny.ui5.skog.glas .fchips button{background:var(--lg-glans),var(--lg-fyll);box-shadow:var(--lg-kant),var(--lg-kontur)}
+html.ny.ui5.skog.glas .fchips button[aria-pressed="true"]{background:var(--lg-glans),rgba(141,187,119,.42)}
 @media (prefers-reduced-transparency: reduce){html.ny.ui5.skog.glas{--lg-kort:var(--sk-h2);--lg-fyll:var(--sk-h2);--bar:var(--sk-h2)}}
 </style>
 </head>
