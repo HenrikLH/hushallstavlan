@@ -1713,47 +1713,24 @@ function otHead(tel){const n=new Date(),t=today(),d=parse(t),hh=n.getHours(),dy=
  const brand='<div class="ot-brand"><span class="ot-bi">'+I.home+'</span><div><b>Hushållstavlan</b>'+(tel?'':'<span>'+esc(sub)+'</span>')+'</div>'+(tel?'<div class="ot-me">'+meBtn()+'</div>':'')+'</div>';
  if(tel)return'<section class="ot-head"'+RF('T17')+'>'+otLand(1)+'<div class="ot-frost" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>'+brand+otTopp()+kl+'<div class="ot-dat">'+esc(dat)+' · Vecka '+isoWeek(d)+'</div></section>';
  return'<section class="ot-head"'+RF('T17')+'>'+brand+'<div class="ot-tid">'+kl+'<i class="ot-sep"></i><div><div class="ot-dat">'+esc(dat)+'</div><div class="ot-vk">Vecka '+isoWeek(d)+'</div></div></div></section>'}
-/* Schema som horisontell vecka (förslag 29/11, ht.otSch a=tidsrutnät, b=pärlband): dagarna på en linje som i Kalender › Vecka, varje dag med egen lodrät tidslinje.
-   Tryck: dagbrickan och tom yta i dagen → Kalender › Dag, händelse → ändra (håll = bladet), middag → receptet, födelsedag → Födelsedagar, Vecka N › → Kalender › Vecka */
-function otVecka(tel,v){const t=today(),n=new Date(),nm=n.getHours()*60+n.getMinutes(),d=D(),N=7,dagar=[];for(let i=0;i<N;i++)dagar.push(addDays(t,i));
+/* Schema (T18): veckan vågrätt som i Kalender › Vecka (Henrik 29/11, pärlband): dagarna som brickor på en linje, varje dag med egen lodrät tidslinje och Nu-markör.
+   Tryck: dagbrickan och tom yta i dagen → Kalender › Dag, händelse → ändra (håll = bladet), middag → receptet, födelsedag → Födelsedagar, › → Kalender › Vecka */
+function otSchema(tel){const t=today(),n=new Date(),nm=n.getHours()*60+n.getMinutes(),d=D(),N=7,dagar=[];for(let i=0;i<N;i++)dagar.push(addDays(t,i));
  const all=dagar.map(k=>calItems(k).filter(x=>x.t!=='Laga').map(x=>(x.k=k,x))),hds=dagar.map(k=>d.events.filter(e=>e.date===k&&(isBdEv(e)||evMin(e.time)==null)));
  const knapp=(x,cls,st,inn)=>'<button type="button" class="ov-ev '+x.c+cls+'"'+(x.act?' data-act="'+x.act+'" data-id="'+esc(x.id)+'"'+(x.act==='evEdit'?holdAt('evMenu'):''):' data-act="otDagVy" data-id="'+esc(x.k)+'"')+(st?' style="'+st+'"':'')+'>'+inn+'</button>';
  const ikon=x=>/(^| )m( |$)/.test(x.c)?'<i class="ov-ic">'+I.fork+'</i>':'';
  const hd=dagar.map((k,i)=>{const dt=parse(k),H=hds[i];
   return'<div class="ov-dh'+(k===t?' idag':'')+'"><button type="button" class="ov-db" data-act="otDagVy" data-id="'+k+'" aria-label="'+esc(cap(dayHead(k)))+'"><small>'+(k===t?'Idag':cap(DAYS3[dt.getDay()]))+'</small><b class="num">'+dt.getDate()+'</b></button>'+
    (H.length?'<div class="ov-hd">'+H.slice(0,1).map(e=>'<button type="button"'+(isBdEv(e)?' class="bd" data-act="nav" data-id="fod"':' data-act="evEdit" data-id="'+d.events.indexOf(e)+'"'+holdAt('evMenu'))+'>'+(isBdEv(e)?I.cake:'')+'<span>'+esc(e.title)+'</span></button>').join('')+(H.length>1?'<em>+'+(H.length-1)+'</em>':'')+'</div>':'')+'</div>'}).join('');
- let kol='',gut='',hA=0;
- if(v==='a'){// tidsrutnät: läge efter klockslag, men ett block trycker ner nästa så att texten alltid får plats
-  const fl=all.flat(),lo=Math.min(8*60,...fl.map(x=>x.a))-30,hi=Math.max(21*60,...fl.map(x=>x.b),nm<21*60?0:nm),Hh=tel?236:210,px=Hh/(hi-lo),mh=tel?34:22,y=m=>Math.round((m-lo)*px);
-  [6,9,12,15,18,21].forEach(h=>{if(h*60>lo&&h*60<hi)gut+='<span class="num" style="top:'+y(h*60)+'px">'+pad(h)+'</span>'});
-  const lin=gut.replace(/<span class="num" style="top:(\d+)px">\d+<\/span>/g,'<i style="top:$1px"></i>');
-  let Hx=Hh;const K=dagar.map((k,i)=>{let ned=0;const L=all[i].map(x=>{const top=Math.max(y(x.a),ned),h=Math.max(mh,y(x.b)-top-2);ned=top+h+2;const pass=k===t&&x.b<=nm;
-    return knapp(x,pass?' pass':'','top:'+top+'px;height:'+h+'px','<b>'+ikon(x)+esc(x.t)+'</b>'+(h>=34?'<span class="num">'+tpKl(x.a)+'</span>':''))}).join('');Hx=Math.max(Hx,ned);
-   return[k,lin+L+(k===t&&nm>lo&&nm<hi?'<i class="ov-nu" style="top:'+y(nm)+'px"></i>':'')]});
-  hA=Hx;kol=K.map(([k,h])=>'<div class="ov-k" data-act="otDagVy" data-id="'+k+'" style="height:'+Hx+'px">'+h+'</div>').join('');
- }else{// pärlband: dagens saker i ordning på en lodrät linje, Nu-markören där tiden är
-  const max=tel?5:4;kol=dagar.map((k,i)=>{const A=all[i].filter(x=>!(k===t&&x.b<=nm));let h='',nu=k===t;A.slice(0,max).forEach(x=>{if(nu&&x.a>nm){h+='<i class="ov-nu"><b class="num">'+tpKl(nm)+'</b></i>';nu=false}
+ // pärlband: dagens saker i ordning på en lodrät linje, passerade idag döljs
+  const max=tel?5:4,kol=dagar.map((k,i)=>{const A=all[i].filter(x=>!(k===t&&x.b<=nm));let h='',nu=k===t;A.slice(0,max).forEach(x=>{if(nu&&x.a>nm){h+='<i class="ov-nu"><b class="num">'+tpKl(nm)+'</b></i>';nu=false}
     h+=knapp(x,'','','<span class="num">'+tpKl(x.a)+ikon(x)+'</span><b>'+esc(x.t)+'</b>')});
    if(nu&&A.length&&A.length<=max)h+='<i class="ov-nu"><b class="num">'+tpKl(nm)+'</b></i>';
    if(A.length>max)h+='<button type="button" class="ov-mer" data-act="otDagVy" data-id="'+k+'">+'+(A.length-max)+' till</button>';
-   return'<div class="ov-k" data-act="otDagVy" data-id="'+k+'">'+(h||'<span class="ov-tom">Ledigt</span>')+'</div>'}).join('')}
+   return'<div class="ov-k" data-act="otDagVy" data-id="'+k+'">'+(h||'<span class="ov-tom">Ledigt</span>')+'</div>'}).join('');
  const h0='<div class="ot-h"><span class="ot-hi">'+I.cal+'</span><b>Schema</b><span class="ot-h2">'+(tel?'veckan':'kommande 7 dagar')+'</span><button type="button" class="ot-lnk" data-act="otVeckaVy" aria-label="Visa kalender">'+I.chev+'</button></div>';
- return'<section class="ot-c ot-sch ov-'+v+'"'+RF('T18')+'>'+h0+'<div class="ov-w">'+(v==='a'?'<div class="ov-gut"><button type="button" class="ov-g0 num" data-act="otVeckaVy" aria-label="Visa veckan i kalendern">v'+isoWeek(parse(t))+'</button><div class="ov-gt" style="height:'+(tel?236:186)+'px">'+gut+'</div></div>':'')+
+ return'<section class="ot-c ot-sch ov-b"'+RF('T18')+'>'+h0+'<div class="ov-w">'+
   '<div class="ov-sc'+(hds.some(h=>h.length)?' hdx':'')+'"><div class="ov-row ov-hr">'+hd+'</div><div class="ov-row ov-kr">'+kol+'</div></div></div>'+'</section>'}
-/* Schema: tre dagar som listor med prick och tid. Idag har salviagrön rubrik och gröna prickar, övriga dagar neutrala */
-function otSchema(tel){const sv=lsGet('otSch');if(sv==='a'||sv==='b')return otVecka(tel,sv);const t=today(),n=new Date(),dg=Math.max(0,Math.min(2,+S.otDag||0));
- const dag=i=>{const k=addDays(t,i),dt=parse(k),A=D().events.filter(e=>e.date===k),bd=A.filter(isBdEv),E=A.filter(e=>!isBdEv(e)).sort((a,b)=>String(a.time||'').localeCompare(String(b.time||''))),st=i?new Map():evStates(E);
-  const rad=(cls,tm,tit,act,id,lbl,x)=>'<div class="ot-te'+cls+'" data-act="'+act+'" data-id="'+esc(id)+'"'+(lbl?' title="'+esc(lbl)+'"':'')+'><i></i><span class="ot-tm num">'+tm+'</span><span class="ot-tt"><b>'+tit+'</b>'+(x||'')+'</span></div>';
-  const L=bd.map(e=>rad(' bd',I.cake,esc(e.title),'nav','fod','Födelsedag')).concat(E.filter(e=>(st.get(e)||{}).st!=='past').map(e=>{const x=st.get(e)||{},w=evParts(e).name||evPerson(e),tm=String(e.time||'').replace(/\s*[–-].*$/,'');
-   const sl=(/[–-]\s*(\d{1,2}[.:]\d{2})/.exec(e.time||'')||[])[1],pb=x.st==='now'&&x.p!=null?'<span class="ot-pb"><i><b style="width:'+Math.max(3,Math.round(x.p*100))+'%"></b></i><small class="num">'+esc(x.left)+' kvar</small></span>':'';
-   return rad(x.st==='now'?' nu':'',esc(tm||'Heldag')+(sl&&tm?'<small>'+esc(sl)+'</small>':''),evTitle(e),'calOpen',k,w?personLabel(w):'',pb)}));
-  const max=tel?6:5,nm=!i?'Idag':i===1?'Imorgon':cap(DAYS[dt.getDay()]);
-  return'<div class="ot-dg'+(i?'':' idag')+'"><h3>'+nm+' <span class="num">'+(i<2?cap(DAYS[dt.getDay()].slice(0,3))+' ':'')+dt.getDate()+' '+MON[dt.getMonth()].slice(0,3)+'</span></h3><div class="ot-tl2">'+
-   (L.slice(0,max).join('')||'<div class="ot-tom">Inget inplanerat</div>')+(L.length>max?'<div class="ot-mer">+'+(L.length-max)+' till</div>':'')+'</div></div>'};
- const hd='<div class="ot-h"><span class="ot-hi">'+I.cal+'</span><b>Schema</b><span class="ot-h2">'+(tel?'3 dagar':'kommande 3 dagar')+'</span><button type="button" class="ot-lnk" data-act="nav" data-id="kalender" aria-label="Visa kalender">'+I.chev+'</button></div>';
- if(tel){const nm=i=>!i?'Idag':i===1?'Imorgon':cap(DAYS[parse(addDays(t,i)).getDay()].slice(0,3));
-  return'<section class="ot-c ot-sch"'+RF('T18')+'>'+hd+'<div class="ot-dseg" role="group" aria-label="Dag" data-seg="otDag" style="--i:'+dg+'"><i aria-hidden="true"></i>'+[0,1,2].map(i=>'<button type="button" data-act="otDag" data-id="'+i+'" aria-pressed="'+(i===dg)+'">'+nm(i)+'</button>').join('')+'</div>'+dag(dg).replace(/<h3>.*?<\/h3>/,'')+'</section>'}
- return'<section class="ot-c ot-sch"'+RF('T18')+'>'+hd+'<div class="ot-dagar">'+[0,1,2].map(dag).join('')+'</div></section>'}
 /* Smart hem per rum: lampor efter rummet i Home Assistant, apparater och högtalare efter eget val (onskelista {hab:1,arum}) */
 const OT_ARUM0={disk:'Kök',tvatt:'Badrum',tork:'Badrum'};
 const otRumEl=()=>[...document.querySelectorAll('.ot-ti3[data-rum="'+CSS.escape(S.otRum||'')+'"],.ot-ik[data-id="'+CSS.escape(S.otRum||'')+'"]>span')].find(e=>{const r=e.getBoundingClientRect();return r.width&&r.bottom>0&&r.top<innerHeight});
@@ -1878,9 +1855,7 @@ function otForslag(tel){const H=haOn(!tel)&&haData(),SM=otSmart(tel),sd=SM.filte
  N.forEach(z=>K.push({pr:z.pr+1,h:'<div class="smk smk-n">'+z.h+'</div>'}));
  if(!K.length)return'';K.sort((a,b)=>b.pr-a.pr);
  return'<section class="ot-c ot-sm"'+RF('T23')+'><div class="ot-nuh">Förslag<em class="num"> · '+K.length+'</em></div><div class="smk-r">'+K.map(z=>z.h).join('')+'</div></section>'}
-// rubrikerna på Översikt (förslag 29/11, ht.otRub): l = liten etikett, x = ingen rubrik där innehållet säger vad rutan är
-const otRubK=()=>{const r=lsGet('otRub');return r==='l'||r==='x'?' rub-'+r:''};
-function wallT3(){const fk=otFodKort();return'<div class="ot ot-v'+otRubK()+' ot-'+otFas()+(fk?' ovf-A':'')+'">'+otLand()+otHead(false)+otJustNu(false)+otWx(false)+otSchema(false)+(fk?'<div class="ot-hk">'+otHus(false)+fk+'</div>':otHus(false))+otGora(false)+'</div>'}
+function wallT3(){const fk=otFodKort();return'<div class="ot ot-v ot-'+otFas()+(fk?' ovf-A':'')+'">'+otLand()+otHead(false)+otJustNu(false)+otWx(false)+otSchema(false)+(fk?'<div class="ot-hk">'+otHus(false)+fk+'</div>':otHus(false))+otGora(false)+'</div>'}
 /* Väggen i Skog (Henrik 17/11): Födelsedagar som en låg ruta under Smart hem, en rad per person (de tre närmaste inom 60 dagar).
    Födelsedagarna visas då inte i Just nu. Smart hem krymper till sitt innehåll. */
 function otFodKort(){const L=bdNext(bdays()).filter(b=>b.days<=60).slice(0,3),P=presBud();if(!L.length)return'';
@@ -1888,8 +1863,8 @@ function otFodKort(){const L=bdNext(bdays()).filter(b=>b.days<=60).slice(0,3),P=
  return'<section class="ot-c ot-fk"><button type="button" class="ot-fh" data-act="nav" data-id="fod"><span class="ot-hi">'+I.cake+'</span><b>Födelsedagar</b>'+I.chev+'</button><div class="ot-fl">'+L.map(rad).join('')+'</div></section>'}
 /* Skog-telefonens topp: vädret till höger om klockan (ikon, temp, H/L); väderkortet under visar läge, råd och timmar */
 function otTopp(){const X=onWx();if(!X)return'';return'<button type="button" class="ot-tpc" data-act="nav" data-id="vader"><span class="ot-tpi"><i>'+wxIco(X.W.hours[0]||{s:X.W.now.s})+'</i><b class="num">'+deg(X.T)+'</b></span><small>'+esc('H '+deg(X.hi)+' L '+deg(X.lo))+'</small></button>'}
-function telT3(){if(SMX()==='b'){const g=otGora(false),i=g.indexOf('<section class="ot-c ot-stad"');return'<div class="ot ot-t smx-b'+otRubK()+' ot-'+otFas()+(onWx()?' ot-tpw':'')+'">'+otHead(true)+otJustNu(true)+g.slice(i)+otWx(true)+otSchema(true)+otHus(true)+g.slice(0,i)+'</div>'}
- return'<div class="ot ot-t'+otRubK()+' ot-'+otFas()+(onWx()?' ot-tpw':'')+'">'+otHead(true)+otJustNu(true)+otWx(true)+otSchema(true)+otHus(true)+otGora(true)+'</div>'}
+function telT3(){if(SMX()==='b'){const g=otGora(false),i=g.indexOf('<section class="ot-c ot-stad"');return'<div class="ot ot-t smx-b ot-'+otFas()+(onWx()?' ot-tpw':'')+'">'+otHead(true)+otJustNu(true)+g.slice(i)+otWx(true)+otSchema(true)+otHus(true)+g.slice(0,i)+'</div>'}
+ return'<div class="ot ot-t ot-'+otFas()+(onWx()?' ot-tpw':'')+'">'+otHead(true)+otJustNu(true)+otWx(true)+otSchema(true)+otHus(true)+otGora(true)+'</div>'}
 /* ---------- Smart hem (Home Assistant), bara på väggskärmen ----------
    Väggdatorns lokala tjänst (kiosk/ljussensor.py, /ha) håller HA-nyckeln och släpper bara igenom valda lampor, scener och
    givare. Appen frågar med lång väntan (?v=N svarar först vid en ändring), så rutan följer med inom en sekund när någon
@@ -7094,7 +7069,7 @@ const ACT={
  smileySkip(id,el){A.user=Date.now();saveSmiley(id,el.dataset.date,'x');toast('Okej, den räknas inte som lagad')},
  wakeBoard(){render()},
  presKopt(id){if(!id)return;A.user=Date.now();setFodEgna(e=>{const k=Object.assign({},e.kp);Object.keys(k).forEach(x=>{if(+x.slice(-4)<+today().slice(0,4))delete k[x]});k[id]=1;e.kp=k;return e});toast('Bra, presenten är köpt');render()},
- otDag(id){S.otDag=+id||0;render()},otDagVy(id){S.calDay=id||today();S.calMonth=ymKey(S.calDay);S.calVy='dag';lsSet('calVy','dag');ACT.nav('kalender')},otVeckaVy(){S.calDay=today();S.calMonth=ymKey(S.calDay);S.calVy='vecka';lsSet('calVy','vecka');ACT.nav('kalender')},smAlla(){S.smAlla=!S.smAlla;render()},otFlik(id){const v=id==='stad'?'stad':'gora';if(S.otFlik===v)return;S.otFlik=v;render()},
+ otDagVy(id){S.calDay=id||today();S.calMonth=ymKey(S.calDay);S.calVy='dag';lsSet('calVy','dag');ACT.nav('kalender')},otVeckaVy(){S.calDay=today();S.calMonth=ymKey(S.calDay);S.calVy='vecka';lsSet('calVy','vecka');ACT.nav('kalender')},smAlla(){S.smAlla=!S.smAlla;render()},otFlik(id){const v=id==='stad'?'stad':'gora';if(S.otFlik===v)return;S.otFlik=v;render()},
  otKvitt(id){const L=(lsGet('otKvitt')||'').split(',').filter(Boolean).slice(-9);L.push(id);lsSet('otKvitt',L.join(','));render()},otRum(id){S.otRum=id||'';S.otRumRed=0;S.sheet='otRum';render()},otRumRed(){S.otRumRed=1;render()},
  otArum(id,el){const r=el&&el.dataset?el.dataset.r||'':'',o=Object.assign({},(habGet()||{}).arum||{});o[id]=r;habSet({arum:o});render()},
  smartx(id){lsSet('smartx',/^[abc]$/.test(id)?id:null);S.smAlla=false;render()},navx(id){NAVX=['hem','kort','o'].includes(id)?id:'';NX.o=false;lsSet('navx',NAVX||null);render()},

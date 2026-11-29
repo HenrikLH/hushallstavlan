@@ -1,4 +1,4 @@
-// Förslag: Översiktens schema som horisontell vecka (Henrik 29/11). Fyller veckan med händelser och tar bilder.
+// Översiktens schema som vågrät vecka med pärlband (Henrik 29/11). Fyller veckan med händelser, tar bilder och provar trycken (KLICK=1).
 module.exports=async(pg,h)=>{
  const read=s=>pg.evaluate(s=>window.__d(s),s);
  const t=await read('today()');const dag=i=>pg.evaluate(([t,i])=>window.__d('addDays('+JSON.stringify(t)+','+i+')'),[t,i]);

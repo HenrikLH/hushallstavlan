@@ -5135,15 +5135,11 @@ html.ny.ui5.skog.glas .sheet-head .tb.strong{background:var(--lg-glans),var(--ac
 html.ny.ui5.skog.glas .fchips button{background:var(--lg-glans),var(--lg-fyll);box-shadow:var(--lg-kant),var(--lg-kontur)}
 html.ny.ui5.skog.glas .fchips button[aria-pressed="true"]{background:var(--lg-glans),rgba(141,187,119,.42)}
 @media (prefers-reduced-transparency: reduce){html.ny.ui5.skog.glas{--lg-kort:var(--sk-h2);--lg-fyll:var(--sk-h2);--bar:var(--sk-h2)}}
-/* Översikt: Schema som horisontell vecka (förslag 29/11, ht.otSch a/b). Dagarna på en linje, varje dag med lodrät tidslinje */
-html.ny.ui5 .ot-sch.ov-a,html.ny.ui5 .ot-sch.ov-b{--ov-hh:58px;--ov-kw:98px;--ov-rod:#E5484D}
+/* Översikt: Schema som vågrät vecka med pärlband (Henrik 29/11). Dagarna på en linje, varje dag med lodrät tidslinje */
+html.ny.ui5 .ot-sch.ov-b{--ov-hh:58px;--ov-kw:98px;--ov-rod:#E5484D}
 html.ny.ui5 .ov-w{display:flex;min-height:0;flex:1}
 html.ny.ui5 .ot-t .ov-w{margin-right:-20px}
-html.ny.ui5 .ov-gut{flex:none;width:28px;display:flex;flex-direction:column}
-html.ny.ui5 .ov-g0{height:var(--ov-hh);display:flex;align-items:flex-start;padding:15px 0 0;border:0;background:none;color:var(--ot-i2);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
 html.ny.ui5 .ot-sch:has(.hdx){--ov-hh:82px}
-html.ny.ui5 .ov-gt{position:relative}
-html.ny.ui5 .ov-gt span{position:absolute;left:0;transform:translateY(-50%);font-size:11px;line-height:14px;color:var(--ot-i2)}
 html.ny.ui5 .ov-sc{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 html.ny.ui5 .ov-sc::-webkit-scrollbar{display:none}
 html.ny.ui5 .ov-row{display:flex;width:max-content;min-width:100%}
@@ -5175,16 +5171,11 @@ html.ny.ui5 .ov-ev.p1{border-left-color:var(--p1);background:color-mix(in srgb,v
 html.ny.ui5 .ov-ev.p2{border-left-color:var(--p2);background:color-mix(in srgb,var(--p2) 18%,transparent)}
 html.ny.ui5 .ov-ev.m{border-left-color:var(--ot-gron);background:color-mix(in srgb,var(--ot-gron) 18%,transparent)}
 html.ny.ui5 .ov-ev.pass{opacity:.45}
-/* A: tidsrutnät */
-html.ny.ui5 .ov-a .ov-k>i{position:absolute;left:0;right:0;height:1px;background:var(--ot-linje);opacity:.6;pointer-events:none}
-html.ny.ui5 .ov-a .ov-ev{position:absolute;left:3px;right:3px}
-html.ny.ui5 .ov-a .ov-k>i.ov-nu{height:2px;opacity:1;background:var(--ov-rod);z-index:1}
-html.ny.ui5 .ov-a .ov-k>i.ov-nu:before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--ov-rod)}
 /* B: pärlband */
 html.ny.ui5 .ov-b .ov-k{display:flex;flex-direction:column;gap:2px;padding:2px 4px 4px 16px}
 html.ny.ui5 .ov-b .ov-k:before{content:"";position:absolute;left:7px;top:10px;bottom:10px;width:2px;border-radius:2px;background:var(--ot-linje)}
 html.ny.ui5 .ov-b .ov-ev{position:relative;overflow:visible}
-html.ny.ui5 .ot-v:has(.ov-a,.ov-b){grid-template-rows:200px auto minmax(0,1fr)}
+html.ny.ui5 .ot-v:has(.ov-b){grid-template-rows:200px auto minmax(0,1fr)}
 html.ny.ui5 .ot-v .ov-ev b{font-size:13px;line-height:16px}
 html.ny.ui5 .ov-b .ov-ev{padding:3px 0 5px;border:0;border-radius:0;background:none;white-space:normal}
 html.ny.ui5 .ov-b .ov-ev:before{content:"";position:absolute;left:-12px;top:7px;width:8px;height:8px;border-radius:50%;background:var(--ot-i2);box-shadow:0 0 0 2px var(--ot-glas)}
@@ -5198,17 +5189,16 @@ html.ny.ui5 .ov-b .ov-nu:after{content:"";position:absolute;left:4px;top:4px;wid
 html.ny.ui5 .ov-b .ov-nu b{position:absolute;right:2px;top:0;padding:0 4px;border-radius:4px;background:var(--ov-rod);color:#fff;font-size:10px;line-height:16px;font-weight:700}
 html.ny.ui5 .ov-mer{align-self:flex-start;border:0;background:none;padding:2px 0;color:var(--ot-i2);font:inherit;font-size:12px;cursor:pointer}
 html.ny.ui5 .ov-tom{font-size:12px;color:var(--ot-i2);padding:3px 0}
-/* rubrikerna (förslag 29/11, ht.otRub): l = liten etikett, x = ingen rubrik på Schema och Smart hem */
-html.ny.ui5 .ot.rub-l .ot-c .ot-h,html.ny.ui5 .ot.rub-x .ot-c .ot-h{min-height:20px;margin-bottom:8px;gap:6px}
-html.ny.ui5 .ot.rub-l .ot-c .ot-h>b,html.ny.ui5 .ot.rub-l .ot-c .ot-ht>b,html.ny.ui5 .ot.rub-x .ot-c .ot-h>b,html.ny.ui5 .ot.rub-x .ot-c .ot-ht>b{font-size:13px;line-height:18px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--ot-i2)}
-html.ny.ui5 .ot.rub-l .ot-c .ot-h2,html.ny.ui5 .ot.rub-x .ot-c .ot-h2{font-size:13px;line-height:18px;font-weight:500}
-html.ny.ui5 .ot.rub-l .ot-c .ot-h>.ot-h2:before,html.ny.ui5 .ot.rub-x .ot-c .ot-h>.ot-h2:before{content:"· "}
-html.ny.ui5 .ot.rub-l .ot-c .ot-ht,html.ny.ui5 .ot.rub-x .ot-c .ot-ht{flex-direction:row;align-items:baseline;gap:6px}html.ny.ui5 .ot.rub-l .ot-c .ot-ht .ot-h2:before,html.ny.ui5 .ot.rub-x .ot-c .ot-ht .ot-h2:before{content:"· "}
-html.ny.ui5 .ot.rub-l .ot-c .ot-hi,html.ny.ui5 .ot.rub-x .ot-c .ot-hi{width:16px;height:16px;color:var(--ot-i2)}html.ny.ui5 .ot.rub-l .ot-c .ot-hi svg,html.ny.ui5 .ot.rub-x .ot-c .ot-hi svg{width:16px;height:16px}
-html.ny.ui5 .ot.rub-l .ot-c .ot-hi.ot-ok,html.ny.ui5 .ot.rub-x .ot-c .ot-hi.ot-ok{width:13px;height:13px;border-width:1.5px}html.ny.ui5 .ot.rub-l .ot-c .ot-hi.ot-ok svg,html.ny.ui5 .ot.rub-x .ot-c .ot-hi.ot-ok svg{width:9px;height:9px}
-html.ny.ui5 .ot.rub-l .ot-c .ot-lnk,html.ny.ui5 .ot.rub-x .ot-c .ot-lnk{height:22px;margin:-2px 0}html.ny.ui5 .ot.rub-l .ot-c .ot-lnk svg,html.ny.ui5 .ot.rub-x .ot-c .ot-lnk svg{width:14px;height:14px}
-html.ny.ui5 .ot.rub-l .ot-c .ot-pr,html.ny.ui5 .ot.rub-x .ot-c .ot-pr{font-size:13px;line-height:18px;color:var(--ot-i2)}
-html.ny.ui5 .ot.rub-x .ot-sch>.ot-h,html.ny.ui5 .ot.rub-x .ot-hus>.ot-h{display:none}
+/* rubrikerna på Översikt som små versaler (Henrik 29/11) */
+html.ny.ui5 .ot .ot-c .ot-h{min-height:20px;margin-bottom:8px;gap:6px}
+html.ny.ui5 .ot .ot-c .ot-h>b,html.ny.ui5 .ot .ot-c .ot-ht>b{font-size:13px;line-height:18px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--ot-i2)}
+html.ny.ui5 .ot .ot-c .ot-h2{font-size:13px;line-height:18px;font-weight:500}
+html.ny.ui5 .ot .ot-c .ot-h>.ot-h2:before{content:"· "}
+html.ny.ui5 .ot .ot-c .ot-ht{flex-direction:row;align-items:baseline;gap:6px}html.ny.ui5 .ot .ot-c .ot-ht .ot-h2:before{content:"· "}
+html.ny.ui5 .ot .ot-c .ot-hi{width:16px;height:16px;color:var(--ot-i2)}html.ny.ui5 .ot .ot-c .ot-hi svg{width:16px;height:16px}
+html.ny.ui5 .ot .ot-c .ot-hi.ot-ok{width:13px;height:13px;border-width:1.5px}html.ny.ui5 .ot .ot-c .ot-hi.ot-ok svg{width:9px;height:9px}
+html.ny.ui5 .ot .ot-c .ot-lnk{height:22px;margin:-2px 0}html.ny.ui5 .ot .ot-c .ot-lnk svg{width:14px;height:14px}
+html.ny.ui5 .ot .ot-c .ot-pr{font-size:13px;line-height:18px;color:var(--ot-i2)}
 </style>
 </head>
 <body>
