@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 // Ekonomi: en ny utgift ska sparas. Bladet får inte tömmas av en omritning i bakgrunden när man tryckt på ett val,
 // och ändringen ska ligga i utkorgen direkt efter Spara (finns kvar om appen stängs innan den hunnit skickas).
 module.exports=async(pg,h)=>{const c=async s=>{await pg.locator(s).first().click();await h.idle(400)};const rd=s=>pg.evaluate(s=>window.__d(s),s);
- await c('[data-act="nav"][data-id="ekonomi"]');
+ await c('[data-act="nav"][data-id="hemmet"]');await c('.hem-kort button[data-id="ekonomi"]');
  if(await pg.locator('.pin').count())for(const k of '1912')await c('[data-act="pin"][data-id="'+k+'"]');
  await pg.evaluate(()=>window.__d("ACT.ekoCost('',{dataset:{list:'shared'}})"));await h.idle(400);
  assert.equal(await rd('S.sheet'),'cost');
