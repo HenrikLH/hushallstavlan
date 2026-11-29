@@ -5116,6 +5116,8 @@ html.ny.ui5.skog.glas body.wall.t3 .nav.sido button[aria-current="page"]{backgro
 /* Segmentväljare: infällt spår, tummen en glaslins */
 html.ny.ui5.skog.glas :is(.segc,.ot-dseg,.ot-flik,.wxC-k){background:var(--sk-spar);box-shadow:inset 0 1px 3px rgba(20,40,30,.12),inset 0 0 0 .5px rgba(25,45,35,.08)}
 html.ny.ui5.skog.glas .segc:not(.subseg .segc) .seg-thumb,html.ny.ui5.skog.glas :is(.ot-flik,.ot-dseg)>i,html.ny.ui5.skog.glas :is(.ot-dseg,.wxC-k) button[aria-pressed="true"]{background:var(--lg-glans),var(--lg-tumme);box-shadow:var(--lg-kant),var(--lg-kontur),0 2px 8px rgba(20,40,30,.14)}
+/* Väljare med egen glidande tumme (Schemas Idag/Imorgon, vädrets 3 h/1 h): bara tummen är glas, inte även den valda knappen (annars dubbla hörn) */
+html.ny.ui5.skog.glas :is(.ot-dseg,.wxC-k):has(>i) button[aria-pressed="true"]{background:transparent;box-shadow:none}
 /* Knappar: tonat glas (grönt), runda knappar och profilbilden som glas */
 html.ny.ui5.skog.glas .btn-tint{background:var(--lg-glans),rgba(110,154,90,.34);box-shadow:var(--lg-kant),var(--lg-kontur),0 4px 14px rgba(20,40,30,.1);-webkit-backdrop-filter:var(--lg-blur2);backdrop-filter:var(--lg-blur2)}
 html.ny.ui5.skog.glas .me-av{box-shadow:var(--lg-kant),var(--lg-kontur),0 4px 12px rgba(20,40,30,.2)}
