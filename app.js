@@ -217,7 +217,7 @@ function navxStatus(){const t=today(),U=upgDag(),cp=cleanPlan(),ST=[...cp.routin
  let ak=0;try{const H=haOn(false)&&haData();if(H)ak=(H.lampor||[]).filter(x=>x.on).length+(H.apparater||[]).filter(haAppAktiv).length+(H.media||[]).filter(m=>!m.grupp&&haMedSpelar(m)).length}catch(e){}
  return[{id:'uppgifter',l:'Att göra',ic:I.list,n:gN,txt:gN?gN+' idag':'Klart',lang:gN?gN+' att göra idag':'Inget att göra idag',sub:forst,hot:gN>0},
   {id:'stad',l:'Städ',ic:I.sparkles,n:sK,txt:sK?sK+' kvar':'Klart',lang:sK?sK+' städ kvar idag':'Städet är klart idag',sub:sK?(ST.find(x=>!doneToday(x))||{}).title||'':'',hot:sK>0},
-  {id:'mat',l:'Ikväll',ic:I.fork,txt:om?om.m.title:'Inget planerat',lang:om?'Ikväll: '+om.m.title:'Ingen middag planerad ikväll',sub:imo?'Imorgon: '+imo.m.title:'',hot:!om,mat:{om,imo,ink}},
+  {id:'mat',l:'Ikväll',ic:I.fork,txt:om?om.m.title:'Inget planerat',lang:om?'Ikväll: '+om.m.title:'Ingen middag planerad ikväll',sub:imo?'Imorgon: '+imo.m.title:'',hot:false,mat:{om,imo,ink}},
   {id:'mat:inkop',l:'Inköp',ic:I.basket,txt:ink?ink+(ink>1?' varor':' vara'):'Tomt',lang:ink+' att handla',hot:false},
   {id:'kalender',l:'Kalender',ic:I.cal,txt:ev?ev.e.title+(ev.s.trim()?' '+ev.s.replace(/^0/,''):''):'Inget mer idag',lang:ev?ev.e.title:'Inget mer idag',sub:ev&&ev.s.trim()?ev.s.replace(/^0/,'')+(ev.en.trim()?'–'+ev.en.replace(/^0/,''):''):'',hot:false},
   {id:'hemmet',l:'Hemmet',ic:I.home,txt:ak?ak+' igång':'Allt av',lang:ak?ak+(ak>1?' saker igång':' sak igång')+' hemma':'Allt avstängt hemma',hot:false}]}
@@ -265,7 +265,7 @@ const fb=(bdNext(bdays())[0])||null;if(fb&&fb.days===0)L.push({g:'del',k:'fod'+f
  if(hh>=5&&hh<10){const w=onWx();if(w)L.push({g:'dygn',k:'dy-morgon',pr:12,ic:'<span class="nx-emo">'+w.ic+'</span>',b:deg(w.T)+' · '+w.tx,s:forstEv?'Först idag: '+forstEv.e.title+' '+forstEv.kl:w.tip||'',act:'nav',id:'vader',q:[['Vädret','nav','vader'],forstEv?['Kalender','nav','kalender']:null].filter(Boolean)})}
  if(hh>=14&&hh<20){const m=ST.find(s=>s.id==='mat'),ik=ST.find(s=>s.id==='mat:inkop');if(m&&m.mat&&m.mat.om)L.push({g:'dygn',k:'dy-kvall',pr:14,ic:I.fork,b:m.lang,s:m.mat.ink?m.mat.ink+(m.mat.ink>1?' saker':' sak')+' att handla':'Inget att handla',act:'navxGa',id:'mat',q:[['Veckan','navxGa','mat'],m.mat.ink?['Inköp','navxGa','mat:inkop']:null].filter(Boolean)})}
  const C=L.filter(x=>!av.includes(x.g)).sort((a,b)=>b.pr-a.pr);
- if(!C.length){const f=ST.find(s=>s.id==='mat');C.push({k:'smat',ic:f.ic,b:f.lang,s:f.sub,act:'navxGa',id:'mat',q:[['Veckan','navxGa','mat']]})}
+ if(!C.length){const f=ST.find(s=>s.id==='mat'&&s.mat.om),k=ST.find(s=>s.id==='kalender');C.push(f?{k:'smat',ic:f.ic,b:f.lang,s:f.sub,act:'navxGa',id:'mat',q:[['Veckan','navxGa','mat']]}:{k:'skal',ic:k.ic,b:k.lang,s:k.sub||'',act:'navxGa',id:'kalender',q:[['Kalender','navxGa','kalender']]})}
  return C}
 const nxFj=(()=>{const c={};return(R,D)=>c[R+'|'+D]||(c[R+'|'+D]=(()=>{const k=(2*Math.PI/R)**2,cc=4*Math.PI*D/R,f=[0];let p=0,v=0;
  for(let n=0;n<150;n++){for(let m=0;m<4;m++){const d=1/240;v+=(-k*(p-1)-cc*v)*d;p+=v*d}f.push(p);if(n>8&&Math.abs(p-1)<.0015&&Math.abs(v)<.02)break}f[f.length-1]=1;return f})())})();
@@ -294,7 +294,10 @@ function navxGrid(ST,del){const g=id=>ST.find(s=>s.id===id),b=(bdNext(bdays())[0
  const grupp=(t,L)=>'<div class="nx-gh">'+t+'</div>'+L.filter(Boolean).map(s=>knapp(s)).join('');
  // Översikt är hemmet: alltid sist, stor och ljus, där tummen når (Henrik 29/11)
  return'<div class="nx-og">'+grupp('Idag',[g('uppgifter'),g('stad'),mat,g('mat:inkop')])+grupp('Planera och hemmet',[g('kalender'),fod,hem,eko])+knapp(ov,'nx-hel nx-hem')+(w?knapp({id:'inst',l:'Inställningar',ic:I.gear,txt:'Den här skärmen'},'nx-inst','settings'):'')+'</div>'}
-function navxO5(el,ST){if(el.__h!=='o'){el.innerHTML='<div class="nx-wrap"><div class="nx-o"></div></div>';el.__h='o';el.__in='';navxDra(el)}
+// väggen (Henrik 29/11): på Översikt ligger ön där namnet stod överst till vänster och fälls ut nedåt, så tavlan får hela höjden
+function navxTopp(el){const c=document.documentElement.classList,b=S.wall&&S.view==='oversikt'&&document.querySelector('#main .ot-brand');c.toggle('navx-topp',!!b);c.toggle('navx-smal',!!(b&&b.closest('.vt-c')));
+ if(b){const r=b.getBoundingClientRect();el.style.setProperty('--nxl',Math.round(r.left)+'px');el.style.setProperty('--nxt',Math.round(r.top)+'px')}}
+function navxO5(el,ST){navxTopp(el);if(el.__h!=='o'){el.innerHTML='<div class="nx-wrap"><div class="nx-o"></div></div>';el.__h='o';el.__in='';navxDra(el)}
  const del=S.view==='stad'?'stad':S.view==='mat'&&S.matTab==='inkop'?'mat:inkop':S.view==='ekonomi'||S.view==='fod'?S.view:HEM_UNDER.includes(S.view)?'hemmet':S.view,C=navxLiv(ST,del),L=C.filter(x=>x.live);
  if(C[0].k!==NXS.k0||C[0].larm){NXS.k0=C[0].k;NX.i=0}const i=((NX.i||0)%C.length+C.length)%C.length,c=C[i];NX.ck=c.k;
  const Q=NX.q&&C.find(x=>x.k===NX.q);if(NX.q&&!Q)NX.q=null;const ut=!!(NX.o||Q);
@@ -328,7 +331,7 @@ function navxO5(el,ST){if(el.__h!=='o'){el.innerHTML='<div class="nx-wrap"><div 
  if(!forst&&!stilla&&(nb||ab||Math.abs(r1.width-r0.width)>1||Math.abs(r1.height-r0.height)>1)){
   const f=Math.abs(r1.height-r0.height)>40?nxFj(.5,.74):nxFj(.42,.66),d=f.length*1000/60;ny.style.width=r1.width-12+'px';
   // öns mitt i förhållande till skärmens mitt, före och efter: flyttas i samma fjäder som storleken
-  const x0=wr.left+wr.width/2,s0=r0.left+r0.width/2-x0,s1=r1.left+r1.width/2-x0,fl=nb||ab,tx=p=>(fl?s0+(s1-s0)*p:0).toFixed(1)+'px 0';
+  const x0=wr.left+wr.width/2,s0=r0.left+r0.width/2-x0,s1=r1.left+r1.width/2-x0,fl=(nb||ab)&&!document.documentElement.classList.contains('navx-topp'),tx=p=>(fl?s0+(s1-s0)*p:0).toFixed(1)+'px 0';
   if(nb)nb.classList.add('nx-ab');
   const a=sh.animate(f.map(p=>({width:(r0.width+(r1.width-r0.width)*p).toFixed(1)+'px',height:Math.max(30,r0.height+(r1.height-r0.height)*p).toFixed(1)+'px',translate:tx(p)})),{duration:d,easing:'linear'});
   a.onfinish=()=>{ny.style.width='';if(nb){nb.getAnimations().forEach(x=>x.cancel());nb.classList.remove('nx-ab')}};a.oncancel=()=>{ny.style.width=''};
@@ -348,9 +351,9 @@ function navxDra(el){let p=null,svep=0,hT=0;const wrap=()=>el.querySelector('.nx
   clearTimeout(hT);if(!NX.o&&!NX.q&&e.target.closest('.nx-otop'))hT=setTimeout(()=>{if(!p||Math.hypot(p.dx,p.dy)>8)return;p.hold=1;svep=1;const sh=w.querySelector('.nx-o');if(sh)sh.classList.remove('tryck');NX.q=NX.ck;nxLjud('upp');render()},430)});
  el.addEventListener('pointermove',e=>{if(!p||e.pointerId!==p.id)return;const w=wrap();if(!w)return;p.dx=e.clientX-p.x;p.dy=e.clientY-p.y;if(Math.hypot(p.dx,p.dy)>8){clearTimeout(hT);const sh=w.querySelector('.nx-o');sh.classList.remove('tryck');if(!p.fang){p.fang=1;try{sh.setPointerCapture(p.id)}catch(e){}}
   const g=v=>Math.sign(v)*Math.min(Math.abs(v)*.32,30);w.style.transform='translate('+g(NX.o||NX.q?0:p.dx).toFixed(1)+'px,'+g(p.dy).toFixed(1)+'px)'}});
- const slut=e=>{clearTimeout(hT);if(!p)return;const w=wrap(),{dx,dy,hold}=p;p=null;if(!w)return;const sh=w.querySelector('.nx-o');if(sh)sh.classList.remove('tryck');
+ const slut=e=>{clearTimeout(hT);if(!p)return;const w=wrap(),{dx,dy:p0dy,hold}=p;p=null;if(!w)return;const sh=w.querySelector('.nx-o');if(sh)sh.classList.remove('tryck');
   w.style.transition=nxLugn()?'none':'transform .5s cubic-bezier(.3,1.45,.5,1)';w.style.transform='';if(e.type==='pointercancel'||hold)return;
-  const ut=NX.o||NX.q;
+  const ut=NX.o||NX.q,dy=document.documentElement.classList.contains('navx-topp')?-p0dy:p0dy;
   if(!ut&&dy<-28&&-dy>Math.abs(dx)){svep=1;NX.o=true;nxLjud('upp');render()}
   else if(ut&&dy>36&&dy>Math.abs(dx)){svep=1;NX.o=false;NX.q=null;nxLjud('ned');render()}
   else if(!ut&&Math.abs(dx)>36&&Math.abs(dx)>Math.abs(dy)){svep=1;NX.dir=dx<0?1:-1;NX.i=(NX.i||0)+NX.dir;nxLjud('byt');render()}};
@@ -1720,10 +1723,10 @@ function otSchema(tel){const t=today(),n=new Date(),nm=n.getHours()*60+n.getMinu
  const knapp=(x,cls,st,inn)=>'<button type="button" class="ov-ev '+x.c+cls+'"'+(x.act?' data-act="'+x.act+'" data-id="'+esc(x.id)+'"'+(x.act==='evEdit'?holdAt('evMenu'):''):' data-act="otDagVy" data-id="'+esc(x.k)+'"')+(st?' style="'+st+'"':'')+'>'+inn+'</button>';
  const ikon=x=>/(^| )m( |$)/.test(x.c)?'<i class="ov-ic">'+I.fork+'</i>':'';
  const hd=dagar.map((k,i)=>{const dt=parse(k),H=hds[i];
-  return'<div class="ov-dh'+(k===t?' idag':'')+'"><button type="button" class="ov-db" data-act="otDagVy" data-id="'+k+'" aria-label="'+esc(cap(dayHead(k)))+'"><small>'+(k===t?'Idag':cap(DAYS3[dt.getDay()]))+'</small><b class="num">'+dt.getDate()+'</b></button>'+
+  return'<div class="ov-dh'+(k===t?' idag':'')+'"><button type="button" class="ov-db" data-act="otDagVy" data-id="'+k+'" aria-label="'+esc(cap(dayHead(k)))+'"><small>'+(k===t?'Idag':cap(DAYS3[dt.getDay()]))+'</small><b class="num">'+dt.getDate()+'</b></button>'+(!tel&&VTOPP()==='b'?otDagWx(k):'')+
    (H.length?'<div class="ov-hd">'+H.slice(0,1).map(e=>'<button type="button"'+(isBdEv(e)?' class="bd" data-act="nav" data-id="fod"':' data-act="evEdit" data-id="'+d.events.indexOf(e)+'"'+holdAt('evMenu'))+'>'+(isBdEv(e)?I.cake:'')+'<span>'+esc(e.title)+'</span></button>').join('')+(H.length>1?'<em>+'+(H.length-1)+'</em>':'')+'</div>':'')+'</div>'}).join('');
  // pärlband: dagens saker i ordning på en lodrät linje, passerade idag döljs
-  const max=tel?5:4,kol=dagar.map((k,i)=>{const A=all[i].filter(x=>!(k===t&&x.b<=nm));let h='',nu=k===t;A.slice(0,max).forEach(x=>{if(nu&&x.a>nm){h+='<i class="ov-nu"><b class="num">'+tpKl(nm)+'</b></i>';nu=false}
+  const max=tel?5:VTOPP()?6:4,kol=dagar.map((k,i)=>{const A=all[i].filter(x=>!(k===t&&x.b<=nm));let h='',nu=k===t;A.slice(0,max).forEach(x=>{if(nu&&x.a>nm){h+='<i class="ov-nu"><b class="num">'+tpKl(nm)+'</b></i>';nu=false}
     h+=knapp(x,'','','<span class="num">'+tpKl(x.a)+ikon(x)+'</span><b>'+esc(x.t)+'</b>')});
    if(nu&&A.length&&A.length<=max)h+='<i class="ov-nu"><b class="num">'+tpKl(nm)+'</b></i>';
    if(A.length>max)h+='<button type="button" class="ov-mer" data-act="otDagVy" data-id="'+k+'">+'+(A.length-max)+' till</button>';
@@ -1855,7 +1858,25 @@ function otForslag(tel){const H=haOn(!tel)&&haData(),SM=otSmart(tel),sd=SM.filte
  N.forEach(z=>K.push({pr:z.pr+1,h:'<div class="smk smk-n">'+z.h+'</div>'}));
  if(!K.length)return'';K.sort((a,b)=>b.pr-a.pr);
  return'<section class="ot-c ot-sm"'+RF('T23')+'><div class="ot-nuh">Förslag<em class="num"> · '+K.length+'</em></div><div class="smk-r">'+K.map(z=>z.h).join('')+'</div></section>'}
-function wallT3(){const fk=otFodKort();return'<div class="ot ot-v ot-'+otFas()+(fk?' ovf-A':'')+'">'+otLand()+otHead(false)+otJustNu(false)+otWx(false)+otSchema(false)+(fk?'<div class="ot-hk">'+otHus(false)+fk+'</div>':otHus(false))+otGora(false)+'</div>'}
+/* Väggens topp, förslag 29/11 (Henrik: klocka och datum uppe till vänster, mindre väder, platsen till annat bra). Prov: ls ht.vTopp
+   a = topprad (klocka, ön, väderpiller), b = vädret i Schemas dagar, c = smal spalt till vänster. Alla får rutan Middag (T24). Tomt = som förut. */
+const VTOPP=()=>{const v=S.wall&&lsGet('vTopp')||'';return /^[abc]$/.test(v)?v:''};
+function otRad(v){const n=new Date(),d=parse(today()),dat=cap(DAYS[d.getDay()])+' '+d.getDate()+' '+MON[d.getMonth()].slice(0,3);
+ return'<section class="ot-head vt-h"'+RF('T17')+'><div class="ot-tid"><div class="ot-kl num" id="clock">'+pad(n.getHours())+':'+pad(n.getMinutes())+'</div><div class="vt-d"><div class="ot-dat">'+esc(dat)+'</div><div class="ot-vk">Vecka '+isoWeek(d)+'</div></div></div><div class="ot-brand vt-slot" aria-hidden="true"></div>'+(v==='a'?'':otWxMini(v))+'</section>'}
+function otWxMini(v){const X=onWx();if(!X)return'';const vn=varnNu()[0],P=X.R.wet?X.R.txt.split(' · ')[0]:vn?VARN_NAMN[vn.lv]+' varning':'H '+deg(X.hi)+' · L '+deg(X.lo);
+ const top='<span class="vt-wt"><i>'+wxIco(X.W.hours[0]||{s:X.W.now.s})+'</i><b class="num">'+deg(X.T)+'</b><span><em>'+esc(cap(X.tx))+'</em><small'+(X.R.wet||vn?' class="varn"':'')+'>'+esc(P)+'</small></span>'+I.chev+'</span>';
+ if(v!=='c')return'<button type="button" class="vt-wx" data-act="nav" data-id="vader"'+RF('T21')+'>'+top+'</button>';
+ return'<button type="button" class="vt-wx vt-wxc" data-act="nav" data-id="vader"'+RF('T21')+'>'+top+'<span class="vt-tim">'+X.W.hours.slice(1,6).map(x=>'<span><em class="num">'+pad(x.d.getHours())+'</em><i>'+wxIco(x)+'</i><b class="num">'+Math.round(x.T)+'°</b></span>').join('')+'</span>'+(X.tip?'<span class="vt-tip">'+esc(X.tip)+'</span>':'')+'</button>'}
+function otDagWx(k){const W=wxModel(),x=W&&W.days.find(z=>z.date===k);if(!x)return'';return'<span class="ov-dwx"><i>'+wxIco({s:x.sym})+'</i><b class="num">'+Math.round(x.max)+'°</b><small class="num">'+Math.round(x.min)+'°</small></span>'}
+function otMat(){const t=today(),M=onMat(t),M2=onMat(addDays(t,1)),L=D().shop.filter(i=>!i.done&&i.name),n=new Date(),nm=n.getHours()*60+n.getMinutes(),ti=m=>cap(m.m.title.replace(/^Storkok:\s*/i,'')),max=VTOPP()==='c'?3:5;
+ const kv=M?(nm<M.start?'Börja laga '+onKl(M.start):nm<18*60?'Lagas nu · äta 18.00':'Ikväll'):'';
+ const rad=i=>'<label class="ot-ti"><input type="checkbox" class="ot-cb" data-act="shopToggle" data-id="'+esc(i.id)+'"><i aria-hidden="true">'+I.tick+'</i><b>'+esc(i.name)+'</b>'+(i.qty?'<small>'+esc(i.qty)+'</small>':'')+'</label>';
+ return'<section class="ot-c ot-mat"'+RF('T24')+'><div class="ot-h"><span class="ot-hi">'+I.fork+'</span><b>Middag</b><button type="button" class="ot-lnk" data-act="nav" data-id="mat" aria-label="Visa veckosedeln">'+I.chev+'</button></div>'+
+  (M?'<button type="button" class="vt-mr" data-act="'+(M.r?'recipe':'nav')+'" data-id="'+esc(M.r?M.r.id:'mat')+'">'+dishThumb(M.r,M.m.title)+'<span><b>'+esc(ti(M))+'</b><small>'+esc(kv)+(M.r&&M.r.min?' · '+minTxt(M.r.min):'')+'</small>'+(M2?'<em>Imorgon: '+esc(ti(M2))+'</em>':'')+'</span></button>':'<button type="button" class="vt-mr tom" data-act="nav" data-id="mat"><span><b>Ingen middag planerad</b><small>Välj ur receptbanken</small></span></button>')+
+  '<button type="button" class="vt-ib" data-act="navxGa" data-id="mat:inkop"><i>'+I.basket+'</i><b>Inköp</b><span class="num">'+(L.length?L.length+(L.length>1?' varor':' vara'):'Listan är tom')+'</span>'+I.chev+'</button>'+
+  (L.length?'<div class="ot-tl">'+L.slice(0,max).map(rad).join('')+(L.length>max?'<div class="ot-mer">+'+(L.length-max)+' till</div>':'')+'</div>':'')+'</section>'}
+function wallT3v(v,fk){return'<div class="ot ot-v vt vt-'+v+' ot-'+otFas()+'">'+otLand()+otRad(v)+otJustNu(false)+(v==='a'?otWxMini('a'):'')+otSchema(false)+(fk?'<div class="ot-hk">'+otHus(false)+fk+'</div>':otHus(false))+otGora(false)+otMat()+'</div>'}
+function wallT3(){const fk=otFodKort(),v=VTOPP();if(v)return wallT3v(v,fk);return'<div class="ot ot-v ot-'+otFas()+(fk?' ovf-A':'')+'">'+otLand()+otHead(false)+otJustNu(false)+otWx(false)+otSchema(false)+(fk?'<div class="ot-hk">'+otHus(false)+fk+'</div>':otHus(false))+otGora(false)+'</div>'}
 /* Väggen i Skog (Henrik 17/11): Födelsedagar som en låg ruta under Smart hem, en rad per person (de tre närmaste inom 60 dagar).
    Födelsedagarna visas då inte i Just nu. Smart hem krymper till sitt innehåll. */
 function otFodKort(){const L=bdNext(bdays()).filter(b=>b.days<=60).slice(0,3),P=presBud();if(!L.length)return'';

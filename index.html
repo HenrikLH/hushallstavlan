@@ -3366,7 +3366,7 @@ form[data-form="haLampa"] .ha-ctl{flex:1;justify-content:center;padding-top:24px
 .ha-ap{grid-column:1/-1;position:relative;overflow:hidden}.ha-ap .ha-i{background:rgba(120,120,128,.16);color:var(--ink-2)}.ha-ap.on.ha-ap-robot .ha-i{background:#0A84FF;color:#fff}.ha-ap.on.ha-ap-disk .ha-i{background:#30B0C7;color:#fff}
 .ha-ap .ha-tx{flex:1}.ha-ap-p{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(120,120,128,.18)}.ha-ap-p::after{content:'';position:absolute;inset:0 auto 0 0;width:var(--p);background:#0A84FF;border-radius:0 2px 2px 0}.ha-ap-disk .ha-ap-p::after{background:#30B0C7}
 .ha-g .ha-t.ha-ap.on{background:var(--fill);box-shadow:none}.ha-g-v .ha-t.ha-ap.on{background:var(--surface)}
-/* Smart hem-rutan: fyra scener överst och favoriter under, blad för att anpassa (ht-v443) */
+/* Smart hem-rutan: fyra scener överst och favoriter under, blad för att anpassa (ht-v444) */
 .hab-h{display:flex;align-items:center;gap:8px}.hab-h .wh{flex:1;min-width:0}
 .hab-mer{flex:none;display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:var(--fill);color:var(--ink-2);cursor:pointer;-webkit-tap-highlight-color:transparent}.hab-mer svg{width:18px;height:18px}
 /* Designskillen (hushallstavlan-apple-design): rutan har hörn 26 och kant 16, därför hörn 16 innanför (inte kapslar), 8-avstånd, text 15/13 */
@@ -5006,6 +5006,15 @@ html #navx .nx-o.ut .nx-lr .nx-ot b,html #navx .nx-o.ut .nx-lr .nx-ot small,html
 html #navx .nx-og .nx-hem,html #navx .nx-og .nx-hem[aria-current]{background:#DCE8D2}html #navx .nx-og .nx-hem[aria-current]{box-shadow:0 0 0 2px rgba(220,232,210,.45)}html #navx .nx-og .nx-hem[aria-current] small{color:#2E6B3E}
 #navx .nx-bub.nx-bhem .nx-bi{background:#DCE8D2;color:#22402C}
 /* väggskärmen: ön mitt längst ner, öppen vy som ett bredare blad med fyra kolumner */
+/* väggen: ön tar bara sin egen höjd, ingen menyrad att reservera plats för (Henrik 29/11) */
+html.ny.navx-wall,html.ny.navx-wall body{--tabbar:56px!important;--tabgap:8px!important}
+html.navx-wall.navx-d body.wall[data-view="oversikt"] #main{padding-bottom:0}
+html.ny.navx-topp,html.ny.navx-topp body{--tabbar:0px!important;--tabgap:0px!important}
+html.navx-topp #main .ot-brand{visibility:hidden}
+html.navx-topp #navx .nx-wrap{top:var(--nxt,28px);left:var(--nxl,30px);bottom:auto;translate:none;align-items:flex-start}
+html.navx-topp #navx .nx-o{justify-content:flex-start}
+html.navx-topp #navx .nx-o.ut .nx-in{display:flex;flex-direction:column;max-height:calc(100dvh - var(--nxt,28px) - 20px)}
+html.navx-topp #navx .nx-o.ut .nx-grab{order:9}
 html.navx-wall #navx .nx-o.ut{width:min(calc(100vw - 28px),860px)}
 html.navx-wall #navx .nx-og{grid-template-columns:repeat(4,minmax(0,1fr))}
 html.navx-wall #navx .nx-og .nx-hem{grid-column:1/4}
@@ -5203,6 +5212,64 @@ html.ny.ui5 .ot .ot-c .ot-hi{width:16px;height:16px;color:var(--ot-i2)}html.ny.u
 html.ny.ui5 .ot .ot-c .ot-hi.ot-ok{width:13px;height:13px;border-width:1.5px}html.ny.ui5 .ot .ot-c .ot-hi.ot-ok svg{width:9px;height:9px}
 html.ny.ui5 .ot .ot-c .ot-lnk{height:22px;margin:-2px 0}html.ny.ui5 .ot .ot-c .ot-lnk svg{width:14px;height:14px}
 html.ny.ui5 .ot .ot-c .ot-pr{font-size:13px;line-height:18px;color:var(--ot-i2)}
+/* Väggens topp, förslag ht.vTopp a/b/c (29/11): smal klockrad, mindre väder, rutan Middag (T24) */
+html.ny.ui5 .ot-v.vt{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);grid-template-rows:64px minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);grid-template-areas:"h h w" "s s u" "g m u" "st m u"}
+html.ny.ui5 .ot-v.vt-b{grid-template-areas:"h h h" "s s u" "g m u" "st m u"}
+html.ny.ui5 .vt-b .ot-sch.ov-b{--ov-hh:84px}html.ny.ui5 .vt-b .ot-sch:has(.hdx){--ov-hh:108px}
+html.ny.ui5 .ot-v.vt-c{grid-template-columns:330px minmax(0,1fr) minmax(0,1fr) 390px;grid-template-rows:minmax(0,1fr) minmax(0,1fr) minmax(0,1.15fr);grid-template-areas:"h s s u" "h s s u" "m g st u"}
+html.ny.ui5 .ot-v.vt>.ot-mat{grid-area:m}html.ny.ui5 .ot-v.vt>.vt-wx{grid-area:w}
+html.ny.ui5 .ot-v .vt-h{flex-direction:row;align-items:center;justify-content:flex-start;gap:22px;padding:0 4px;min-width:0}
+html.ny.ui5 .ot-v .vt-h .ot-tid{gap:16px}
+html.ny.ui5 .ot-v .vt-h .ot-kl{font-size:58px;line-height:58px;letter-spacing:-1.6px}
+html.ny.ui5 .ot-v .vt-h .ot-dat{font-size:20px;line-height:24px;font-weight:600}html.ny.ui5 .ot-v .vt-h .ot-vk{font-size:15px;line-height:20px;margin-top:0}
+html.ny.ui5 .ot-v .vt-slot{width:270px;height:64px;flex:none}
+html.ny.ui5 .ot-v.vt>.ot-nu{grid-area:h;align-self:center;margin:0}
+html.ny.ui5.skog body.wall .ot-v.vt>.ot-nu{margin-right:0}
+html.ny.ui5 .ot-v.vt-b>.ot-nu{margin-right:250px}
+html.navx-smal #navx .nx-o:not(.ut) .nx-in{max-width:252px}
+html.ny.ui5 .vt-b .vt-h .vt-wx{min-width:0;padding:6px 14px}html.ny.ui5 .vt-b .vt-wt small{display:none}
+html.ny.ui5 .ot-v .vt-h .vt-d{white-space:nowrap}html.ny.ui5 .ot-v.vt:not(.vt-c) .vt-slot{width:340px}
+html.ny.ui5 .vt-wx{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:6px 18px;border:1px solid rgba(255,255,255,.14);border-radius:22px;background:var(--ot-wx);-webkit-backdrop-filter:blur(20px) saturate(1.2);backdrop-filter:blur(20px) saturate(1.2);color:#fff;font:inherit;text-align:left;cursor:pointer}
+html.ny.ui5 .vt-h .vt-wx{margin-left:auto;height:60px;flex:none;min-width:230px}
+html.ny.ui5 .vt-wt{display:flex;align-items:center;gap:10px;min-width:0}
+html.ny.ui5 .vt-wt>i{width:40px;height:40px;flex:none;font-size:32px;line-height:40px;text-align:center;font-style:normal}html.ny.ui5 .vt-wt>i svg,html.ny.ui5 .vt-wt>i img{width:100%;height:100%}
+html.ny.ui5 .vt-wt>b{font-size:34px;line-height:40px;font-weight:600;letter-spacing:-.8px}
+html.ny.ui5 .vt-wt>span{flex:1;min-width:0;display:flex;flex-direction:column}
+html.ny.ui5 .vt-wt em{font-style:normal;font-size:16px;line-height:20px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.ny.ui5 .vt-wt small{font-size:13px;line-height:17px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html.ny.ui5 .vt-wt small.varn{color:#FFD9A0;opacity:1}
+html.ny.ui5 .vt-wt>svg{width:18px;height:18px;opacity:.7;flex:none}
+/* C: spalten till vänster */
+html.ny.ui5 .ot-v.vt-c .vt-h{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:18px;padding:8px 2px 0}
+html.ny.ui5 .ot-v.vt-c .vt-h .ot-tid{flex-direction:column;align-items:flex-start;gap:4px}
+html.ny.ui5 .ot-v.vt-c .vt-h .ot-kl{font-size:82px;line-height:80px;letter-spacing:-2.4px}
+html.ny.ui5 .ot-v.vt-c .vt-h .ot-dat{font-size:22px;line-height:28px}
+html.ny.ui5 .ot-v.vt-c .vt-slot{width:100%}
+html.ny.ui5 .vt-h .vt-wxc{margin:0;height:auto;padding:14px 16px;border-radius:24px;gap:12px}
+html.ny.ui5 .vt-tim{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);text-align:center}
+html.ny.ui5 .vt-tim>span{display:flex;flex-direction:column;align-items:center;gap:1px}
+html.ny.ui5 .vt-tim em{font-style:normal;font-size:13px;line-height:17px;opacity:.85}
+html.ny.ui5 .vt-tim i{width:26px;height:26px;font-size:21px;line-height:26px;font-style:normal}html.ny.ui5 .vt-tim i svg,html.ny.ui5 .vt-tim i img{width:100%;height:100%}
+html.ny.ui5 .vt-tim b{font-size:15px;line-height:19px;font-weight:600}
+html.ny.ui5 .vt-tip{font-size:13px;line-height:17px;opacity:.85;padding-top:10px;border-top:1px solid rgba(255,255,255,.18)}
+html.ny.ui5 .ot-v.vt-c>.ot-nu{grid-area:s;align-self:start;justify-self:end;width:280px;margin:12px 12px 0 0;z-index:2}
+/* B: vädret i Schemas dagar */
+html.ny.ui5 .ov-dwx{display:flex;align-items:center;justify-content:center;gap:3px;margin-top:0;font-size:13px;line-height:16px;color:var(--ot-ink)}
+html.ny.ui5 .ov-dwx i{width:22px;height:22px;font-size:18px;line-height:22px;font-style:normal;text-align:center}html.ny.ui5 .ov-dwx i svg,html.ny.ui5 .ov-dwx i img{width:100%;height:100%}
+html.ny.ui5 .ov-dwx b{font-weight:600}html.ny.ui5 .ov-dwx small{opacity:.6;font-size:12px}
+/* Middag (T24) */
+html.ny.ui5 .ot-mat{gap:0}html.ny.ui5 .ot-mat .ot-h{margin-bottom:10px}
+html.ny.ui5 .vt-mr{display:flex;align-items:center;gap:14px;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;flex:1;min-height:0}
+html.ny.ui5 .vt-mr .dr-th{width:86px;height:86px;border-radius:18px;flex:none;font-size:38px}
+html.ny.ui5 .vt-mr>span:last-child{min-width:0;display:flex;flex-direction:column;gap:4px}
+html.ny.ui5 .vt-mr b{font-size:19px;line-height:24px;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html.ny.ui5 .vt-mr small{font-size:14px;line-height:18px;color:var(--ot-acc,#4C7A43);font-weight:600}
+html.ny.ui5 .vt-mr em{font-style:normal;font-size:13px;line-height:17px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.ny.ui5 .vt-ib{display:flex;align-items:center;gap:8px;margin:14px 0 4px;padding:10px 0 0;border:0;border-top:1px solid var(--ot-kb,rgba(0,0,0,.08));background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;flex:none}
+html.ny.ui5 .vt-ib i{width:20px;height:20px;opacity:.7}html.ny.ui5 .vt-ib i svg{width:20px;height:20px}
+html.ny.ui5 .vt-ib b{font-size:13px;line-height:18px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;opacity:.75}
+html.ny.ui5 .vt-ib span{flex:1;font-size:13px;opacity:.65}html.ny.ui5 .vt-ib>svg{width:16px;height:16px;opacity:.6}
+html.ny.ui5 .ot-mat .vt-mr{flex:none}
+html.ny.ui5 .ot-v.vt-c .vt-mr .dr-th{width:56px;height:56px;font-size:26px;border-radius:14px}html.ny.ui5 .ot-v.vt-c .vt-mr b{font-size:16px;line-height:21px}
 </style>
 </head>
 <body>
@@ -5217,7 +5284,7 @@ html.ny.ui5 .ot .ot-c .ot-pr{font-size:13px;line-height:18px;color:var(--ot-i2)}
 <script src="matpoang.js?v=1"></script>
 <script src="restpoang.js?v=1"></script>
 <script src="kottveg.js?v=2"></script>
-<script src="app.js?v=443"></script>
+<script src="app.js?v=444"></script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 </body>
 </html>
