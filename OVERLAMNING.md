@@ -3,6 +3,12 @@
 Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.claude/skills/`). Detaljer om publicerat arbete finns i git-loggen och PR:erna; denna fil har bara aktuell status.
 
 
+
+## Översikt: Schema som vågrät vecka + små rubriker (publicerad ht-v442, ångra-gren `version-fore-oversikt-vecka`)
+- Henrik 29/11 valde pärlband + små versaler. `otSchema` (T18) visar 7 dagar som brickor på en linje, varje dag med lodrät pärllinje och Nu-markör (passerade idag döljs). Telefon: svep i sidled, 3½ dag syns. Väggen: 7 kolumner, Schema-raden `auto` så den aldrig klipps. Rubrikerna `.ot-h` som små grå versaler på alla Översikt-kort (Skog/Glas).
+- Tryck: dagbricka/tom yta → `otDagVy` (Kalender › Dag), händelse → evEdit (håll evMenu), middag → recept, födelsedag → fod, › → `otVeckaVy`. Gamla tredagarsvyn och `otDag` borttagna.
+- Test: `verktyg/emu/ov-tidslinje.js` (NOW=2026-10-19T15:30 KLICK=1) telefon/vägg ljust/mörkt, alla-flikar telefon + vägg (Glas) gröna efter merge med main.
+
 ## Levande knappen som Dynamic Island (publicerad ht-v432, ångra-gren `version-fore-dynamic-island`, PR #128)
 - Henrik 29/11, navx=o. `navxLiv` samlar allt med prioritet (larm 100 … morgon 12), `navxO5` ritar ön (fjädrande storlek, bubbla för andra pågående sak), `navxGrid` alla delar i grupper (Ekonomi och Födelsedagar här, inte i Hemmet), `navxDra` tryck/håll/svep.
 - Runda 3: håll in = snabbval (`NX.q`, `q:` per sak: timer ±, dammsugaren Pausa/Åk hem, maskin Klar, Bocka av uppgift/städ, Släck allt, matsteg). Tid på dygnet (morgon väder + första händelse, eftermiddag middag/inköp, efter 22 lampor) går efter allt viktigt. Matsteg efter stängt kokläge (`A.kok`, 3 h). Inställningar → Navigering → Vad knappen visar (`ht.nxAv`, `ht.nxLjud`). Klickljud `nxLjud` (iPhone kan inte vibrera).
@@ -23,6 +29,7 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 - Henrik 29/11 (efter ht-v431): valet i Inställningar → Ekonomi som reglage Gemensam | Procentuell (`ekonomi.pott`). Lägena parallella: belopp delas, placering i Gemensam sparas separat (`c.gem` egen→potten, `c.pmp` gemensam→månadspeng), bekräftad överföring per läge (`c.ov` / `c.ovP`; i Gemensam gäller `ov` om utgiften ligger likadant).
 - Nytt: E13 Månaden i korthet (fasta, mat, presenter, sparande, lekpeng, kvar; röd när det inte går ihop), E14 Sparande + blad B29 (`ekonomi.spar`, konto SEB/Lysa/Avanza/Annat, dolt syns bara på ägarens telefon), E11 = överföringar från potten.
 - Test: `eko-pott.js` telefon ljust/mörkt, `eko-meny.js`, `eko-spara.js` (navigering via Hemmet lagad), alla-flikar telefon + vägg (f6fa0d9). CI-röktestet faller som på main. Nästa: Henriks intryck med riktiga belopp.
+- 29/11 publicerat ht-v441 (PR #130, ångra-gren `version-fore-bokstaver`): egen utgift ur potten (`c.gem`) ligger kvar i personens lista (egna först) och dras från eget konto; E11 har raden "Till Henriks fasta utgifter". I Gemensam ersätter bokstavsmärket (`betLead`) överföringsikonen: G = gemensamma pengar (ring), H/C = personens månadspeng, orange prick = överföring saknas (tryck bekräftar). Kalender > Vecka: tidslinjen går mellan dagcirklarna, inte bakom dem.
 
 ## Översikt-knappen i dammsugarens knapprad (publicerad ht-v429, ångra-gren `version-fore-navx-knapprad`, PR #124)
 - Henrik 28/11: Pausa hamnade bakom Översikt-knappen (navx=hem + Piller, scroll: `.ha-bar` följde menyradens krympning). Valde A: Översikt som rund knapp i raden (`NX_IRAD()`), den svävande döljs i dammsugarvyn (navx hem/kort). Med Levande knapp (navx=o) ligger raden ovanför den.
@@ -306,8 +313,9 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 ## Att göra-rutan: idag + imorgon (publicerad, ångra-gren `version-fore-att-gora-idag`)
 - Ö3/T8 och widgetläget: bara dagens och sena uppgifter (bockbara, kompakta rader) och Imorgon som en grå rad. Odaterade/senare bara under Alla N. Henrik: Översikt ska vara kompakt, inget vitt tomrum på väggen (T8 krymper till innehållet). Kod `upgDag`/`upgDagHtml`, CSS `.upg-*`.
 - Test `att-gora-idag.js` telefon/vägg, alla-flikar telefon+vägg gröna.
-## Röktestet grönt igen (2026-11-12, PR #100 + #101, bara testfiler)
-- Röktestet (emu.yml) var rött på alla PR:er sedan 10 nov p.g.a. inaktuella tester. Nytt hjälpverktyg `h.pref(sel)` i `verktyg/emu/run.js` öppnar den del av Inställningar där en inställning ligger just nu; använd det i stället för fasta `pref-<del>`. Ekonomi nås via Hemmet, Städ via Att göra; fäll ut `.nav-mini.on` före klick i flikraden. CI-körning 258 grön i alla 16 lägen.
+## Röktestet: 4 jobb, bara Apple + Skog (2026-11-29, bara testfiler)
+- Henrik fick mängder av mejl: alla 16 jobb föll på varje PR-push. Orsak: UI 2/3/4-jobben testade borttagna designval (`uiVersion` 2, jamfor-ui2) och tre tester var inaktuella (ui5.js valde Klassisk, matsedel-gester letade `.dm-g`/`.dm-t` som UI 5.0 inte har, vader-bildstilar mätte mitt i sidbytets glidning).
+- Nu: `bash verktyg/emu/ci.sh` (SCREEN/THEME/REDUCED) är hela röktestet, CI kör samma skript i telefon/vägg × ljust/mörkt (alla-flikar i Apple och Skog). Körs bara när app-/testfiler ändras. Håll det grönt: ett test som blir inaktuellt rättas i samma PR, inte "faller som på main".
 
 ## Smart hem: scen ritar om rutan en gång (publicerad ht-v358, ångra-gren `version-fore-scen-omritning`)
 - Orsak: väggdatorns tjänst läser HA varje sekund och lamporna i en scen rapporterar en i taget, så rutan ritades om per lampa (1 → 2 → 3 → 4 tända). Nu samlar `haRitaSnart` svaren (ritar efter 1,3 s tystnad, senast 3,5 s). Egna scener och Släck allt visas direkt och hålls via `HA.mal` (`haMalSatt`, släpps när lampan rapporterat). `haSend` ritar bara när sista anropet är klart. Ingen ändring i tjänsten eller Kod.gs.

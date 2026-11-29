@@ -1716,20 +1716,24 @@ function otHead(tel){const n=new Date(),t=today(),d=parse(t),hh=n.getHours(),dy=
  const brand='<div class="ot-brand"><span class="ot-bi">'+I.home+'</span><div><b>Hushållstavlan</b>'+(tel?'':'<span>'+esc(sub)+'</span>')+'</div>'+(tel?'<div class="ot-me">'+meBtn()+'</div>':'')+'</div>';
  if(tel)return'<section class="ot-head"'+RF('T17')+'>'+otLand(1)+'<div class="ot-frost" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>'+brand+otTopp()+kl+'<div class="ot-dat">'+esc(dat)+' · Vecka '+isoWeek(d)+'</div></section>';
  return'<section class="ot-head"'+RF('T17')+'>'+brand+'<div class="ot-tid">'+kl+'<i class="ot-sep"></i><div><div class="ot-dat">'+esc(dat)+'</div><div class="ot-vk">Vecka '+isoWeek(d)+'</div></div></div></section>'}
-/* Schema: tre dagar som listor med prick och tid. Idag har salviagrön rubrik och gröna prickar, övriga dagar neutrala */
-function otSchema(tel){const t=today(),n=new Date(),dg=Math.max(0,Math.min(2,+S.otDag||0));
- const dag=i=>{const k=addDays(t,i),dt=parse(k),A=D().events.filter(e=>e.date===k),bd=A.filter(isBdEv),E=A.filter(e=>!isBdEv(e)).sort((a,b)=>String(a.time||'').localeCompare(String(b.time||''))),st=i?new Map():evStates(E);
-  const rad=(cls,tm,tit,act,id,lbl,x)=>'<div class="ot-te'+cls+'" data-act="'+act+'" data-id="'+esc(id)+'"'+(lbl?' title="'+esc(lbl)+'"':'')+'><i></i><span class="ot-tm num">'+tm+'</span><span class="ot-tt"><b>'+tit+'</b>'+(x||'')+'</span></div>';
-  const L=bd.map(e=>rad(' bd',I.cake,esc(e.title),'nav','fod','Födelsedag')).concat(E.filter(e=>(st.get(e)||{}).st!=='past').map(e=>{const x=st.get(e)||{},w=evParts(e).name||evPerson(e),tm=String(e.time||'').replace(/\s*[–-].*$/,'');
-   const sl=(/[–-]\s*(\d{1,2}[.:]\d{2})/.exec(e.time||'')||[])[1],pb=x.st==='now'&&x.p!=null?'<span class="ot-pb"><i><b style="width:'+Math.max(3,Math.round(x.p*100))+'%"></b></i><small class="num">'+esc(x.left)+' kvar</small></span>':'';
-   return rad(x.st==='now'?' nu':'',esc(tm||'Heldag')+(sl&&tm?'<small>'+esc(sl)+'</small>':''),evTitle(e),'calOpen',k,w?personLabel(w):'',pb)}));
-  const max=tel?6:5,nm=!i?'Idag':i===1?'Imorgon':cap(DAYS[dt.getDay()]);
-  return'<div class="ot-dg'+(i?'':' idag')+'"><h3>'+nm+' <span class="num">'+(i<2?cap(DAYS[dt.getDay()].slice(0,3))+' ':'')+dt.getDate()+' '+MON[dt.getMonth()].slice(0,3)+'</span></h3><div class="ot-tl2">'+
-   (L.slice(0,max).join('')||'<div class="ot-tom">Inget inplanerat</div>')+(L.length>max?'<div class="ot-mer">+'+(L.length-max)+' till</div>':'')+'</div></div>'};
- const hd='<div class="ot-h"><span class="ot-hi">'+I.cal+'</span><b>Schema</b><span class="ot-h2">'+(tel?'3 dagar':'kommande 3 dagar')+'</span><button type="button" class="ot-lnk" data-act="nav" data-id="kalender" aria-label="Visa kalender">'+I.chev+'</button></div>';
- if(tel){const nm=i=>!i?'Idag':i===1?'Imorgon':cap(DAYS[parse(addDays(t,i)).getDay()].slice(0,3));
-  return'<section class="ot-c ot-sch"'+RF('T18')+'>'+hd+'<div class="ot-dseg" role="group" aria-label="Dag" data-seg="otDag" style="--i:'+dg+'"><i aria-hidden="true"></i>'+[0,1,2].map(i=>'<button type="button" data-act="otDag" data-id="'+i+'" aria-pressed="'+(i===dg)+'">'+nm(i)+'</button>').join('')+'</div>'+dag(dg).replace(/<h3>.*?<\/h3>/,'')+'</section>'}
- return'<section class="ot-c ot-sch"'+RF('T18')+'>'+hd+'<div class="ot-dagar">'+[0,1,2].map(dag).join('')+'</div></section>'}
+/* Schema (T18): veckan vågrätt som i Kalender › Vecka (Henrik 29/11, pärlband): dagarna som brickor på en linje, varje dag med egen lodrät tidslinje och Nu-markör.
+   Tryck: dagbrickan och tom yta i dagen → Kalender › Dag, händelse → ändra (håll = bladet), middag → receptet, födelsedag → Födelsedagar, › → Kalender › Vecka */
+function otSchema(tel){const t=today(),n=new Date(),nm=n.getHours()*60+n.getMinutes(),d=D(),N=7,dagar=[];for(let i=0;i<N;i++)dagar.push(addDays(t,i));
+ const all=dagar.map(k=>calItems(k).filter(x=>x.t!=='Laga').map(x=>(x.k=k,x))),hds=dagar.map(k=>d.events.filter(e=>e.date===k&&(isBdEv(e)||evMin(e.time)==null)));
+ const knapp=(x,cls,st,inn)=>'<button type="button" class="ov-ev '+x.c+cls+'"'+(x.act?' data-act="'+x.act+'" data-id="'+esc(x.id)+'"'+(x.act==='evEdit'?holdAt('evMenu'):''):' data-act="otDagVy" data-id="'+esc(x.k)+'"')+(st?' style="'+st+'"':'')+'>'+inn+'</button>';
+ const ikon=x=>/(^| )m( |$)/.test(x.c)?'<i class="ov-ic">'+I.fork+'</i>':'';
+ const hd=dagar.map((k,i)=>{const dt=parse(k),H=hds[i];
+  return'<div class="ov-dh'+(k===t?' idag':'')+'"><button type="button" class="ov-db" data-act="otDagVy" data-id="'+k+'" aria-label="'+esc(cap(dayHead(k)))+'"><small>'+(k===t?'Idag':cap(DAYS3[dt.getDay()]))+'</small><b class="num">'+dt.getDate()+'</b></button>'+
+   (H.length?'<div class="ov-hd">'+H.slice(0,1).map(e=>'<button type="button"'+(isBdEv(e)?' class="bd" data-act="nav" data-id="fod"':' data-act="evEdit" data-id="'+d.events.indexOf(e)+'"'+holdAt('evMenu'))+'>'+(isBdEv(e)?I.cake:'')+'<span>'+esc(e.title)+'</span></button>').join('')+(H.length>1?'<em>+'+(H.length-1)+'</em>':'')+'</div>':'')+'</div>'}).join('');
+ // pärlband: dagens saker i ordning på en lodrät linje, passerade idag döljs
+  const max=tel?5:4,kol=dagar.map((k,i)=>{const A=all[i].filter(x=>!(k===t&&x.b<=nm));let h='',nu=k===t;A.slice(0,max).forEach(x=>{if(nu&&x.a>nm){h+='<i class="ov-nu"><b class="num">'+tpKl(nm)+'</b></i>';nu=false}
+    h+=knapp(x,'','','<span class="num">'+tpKl(x.a)+ikon(x)+'</span><b>'+esc(x.t)+'</b>')});
+   if(nu&&A.length&&A.length<=max)h+='<i class="ov-nu"><b class="num">'+tpKl(nm)+'</b></i>';
+   if(A.length>max)h+='<button type="button" class="ov-mer" data-act="otDagVy" data-id="'+k+'">+'+(A.length-max)+' till</button>';
+   return'<div class="ov-k" data-act="otDagVy" data-id="'+k+'">'+(h||'<span class="ov-tom">Ledigt</span>')+'</div>'}).join('');
+ const h0='<div class="ot-h"><span class="ot-hi">'+I.cal+'</span><b>Schema</b><span class="ot-h2">'+(tel?'veckan':'kommande 7 dagar')+'</span><button type="button" class="ot-lnk" data-act="otVeckaVy" aria-label="Visa kalender">'+I.chev+'</button></div>';
+ return'<section class="ot-c ot-sch ov-b"'+RF('T18')+'>'+h0+'<div class="ov-w">'+
+  '<div class="ov-sc'+(hds.some(h=>h.length)?' hdx':'')+'"><div class="ov-row ov-hr">'+hd+'</div><div class="ov-row ov-kr">'+kol+'</div></div></div>'+'</section>'}
 /* Smart hem per rum: lampor efter rummet i Home Assistant, apparater och högtalare efter eget val (onskelista {hab:1,arum}) */
 const OT_ARUM0={disk:'Kök',tvatt:'Badrum',tork:'Badrum'};
 const otRumEl=()=>[...document.querySelectorAll('.ot-ti3[data-rum="'+CSS.escape(S.otRum||'')+'"],.ot-ik[data-id="'+CSS.escape(S.otRum||'')+'"]>span')].find(e=>{const r=e.getBoundingClientRect();return r.width&&r.bottom>0&&r.top<innerHeight});
@@ -4779,7 +4783,7 @@ if(k==='vara'){const n=S.varaK||'',ing=S.varaTyp==='ing',R=regGet(),F=parseJ(set
   const pays=['','E-faktura','Autogiro','Kort','Swish','Övrigt'];
   // vem som betalar; byts listan flyttas utgiften dit när den sparas
   const own='<div class="vpick">'+[['shared','Gemensam']].concat(people().map(p=>[p,personLabel(p)])).map(([v,l])=>'<label'+(v==='shared'?'':' class="pc '+pcls(v)+'"')+'><input type="radio" name="owner" value="'+esc(v)+'"'+((ekoPott()&&e.id&&e.list?pottAgare(c,e.list):(e.list||'shared'))===v?' checked':'')+'><span>'+esc(l)+'</span></label>').join('')+'</div>';
-  const gp=ekoPott()&&e.id?'<div class="foot" style="padding-top:8px">Gäller gemensam ekonomi. I procentuell ligger utgiften kvar hos '+esc(e.list==='shared'?'de gemensamma':personLabel(e.list))+'.</div>':'';
+  const gp=ekoPott()&&e.id?'<div class="foot" style="padding-top:8px">Vem som står för den i gemensam ekonomi. '+(e.list==='shared'?'Den ligger kvar bland de gemensamma.':'Den ligger kvar hos '+esc(personLabel(e.list))+' och dras från samma konto; väljer du Gemensam fyller potten på kontot.')+' Procentuell påverkas inte.</div>':'';
   const body=sh(ekoPott()?'Vem betalar i gemensam?':'Vem betalar?')+own+gp+'<div style="height:16px"></div>'+group('<div class="cell"><input class="field" name="name" required placeholder="Namn, t.ex. Spotify eller Hyra" value="'+esc(c.name||'')+'" aria-label="Namn" autocomplete="off"></div>'+
     fieldCell('Belopp','<input class="field r" name="amount" inputmode="decimal" required value="'+esc(c.amount!=null?c.amount:'')+'" placeholder="0 kr" style="max-width:140px">'))+
    sh('Betalas per')+'<div class="vpick">'+[['månad','Månad'],['kvartal','Kvartal'],['år','År']].map(([v,l])=>'<label><input type="radio" name="period" value="'+v+'"'+((c.period||'månad')===v?' checked':'')+'><span>'+l+'</span></label>').join('')+'</div>'+
@@ -6270,7 +6274,7 @@ const sparAlla=()=>(ekoData().spar||[]).filter(x=>x&&x.id);
 const sparList=()=>sparAlla().filter(x=>!x.dold||(x.who===S.me&&!S.wall));
 function pottCalc(m){const c=ekoCalc(m),mp=mpeng(m),mb=matBudget(m),L=pottListor(),SP=sparList(),sparG=SP.filter(x=>x.who==='shared');
  const fasta=sumMonth(L.shared.map(x=>x[0])),gemP=sumMonth(L.shared.filter(x=>x[1]!=='shared').map(x=>x[0])),spG=sumMonth(sparG);
- const per=people().map(p=>{const peng=Number(mp&&mp.v[p])||0,priv=L[p].map(x=>x[0]),sp=SP.filter(x=>x.who===p),ut=sumMonth(priv)+sumMonth(sp);return{p,peng,priv,sp,ut,kvar:peng-ut}});
+ const per=people().map(p=>{const peng=Number(mp&&mp.v[p])||0,priv=L[p].map(x=>x[0]),sp=SP.filter(x=>x.who===p),ut=sumMonth(priv)+sumMonth(sp),fyll=L.shared.filter(x=>x[1]===p).map(x=>x[0]);return{p,peng,priv,sp,ut,fyll,kvar:peng-ut}});
  const mat=mb?mb.b:0,mpTot=per.reduce((a,x)=>a+x.peng,0),ut=fasta+c.pres+mat+spG;
  return{c,mp,mat,fasta,gemP,pres:c.pres,spG,sparG,ut,mpTot,per,L,kvar:c.tot-ut-mpTot}}
 const ekoRad=(l,v,meta,cls)=>'<div class="cell'+(cls?' '+cls:'')+'"><span class="grow">'+l+(meta?'<span class="meta">'+meta+'</span>':'')+'</span><span class="val num">'+v+'</span></div>';
@@ -6279,7 +6283,9 @@ function pottSec(P,m){const pct=x=>P.c.tot?Math.max(0,x/P.c.tot*100):0;
  return sh('Att föra över från potten')+'<div class="group pott"'+RF('E11')+'><div class="cell eko-split"><div class="stack pott-bar" role="img" aria-label="Potten: fasta '+Math.round(pct(P.fasta+P.pres))+' %, mat '+Math.round(pct(P.mat))+' %, sparande '+Math.round(pct(P.spG))+' %, månadspeng '+Math.round(pct(P.mpTot))+' %">'+
   '<i class="k-fasta" style="width:'+pct(P.fasta+P.pres)+'%"></i>'+(P.mat?'<i class="k-mat" style="width:'+pct(P.mat)+'%"></i>':'')+(P.spG?'<i class="k-spar" style="width:'+pct(P.spG)+'%"></i>':'')+P.per.map(x=>'<i class="'+pcls(x.p)+'" style="width:'+pct(x.peng)+'%"></i>').join('')+'</div></div>'+
   ekoRad('Inkomster in',nv('e-pin',P.c.tot,'kr'),'','pott-in')+
-  ekoRad('Våra fasta utgifter','−'+kr(P.fasta+P.pres),[P.pres?'Presenter '+kr(P.pres):'',P.gemP?'Egna som delas '+kr(P.gemP):''].filter(Boolean).join(' · '))+
+  ekoRad('Våra fasta utgifter','−'+kr(P.fasta-P.gemP+P.pres),P.pres?'Varav presenter '+kr(P.pres):'')+
+  // egna utgifter som betalas ur potten dras fortfarande från personens konto: potten fyller på det kontot
+  P.per.filter(x=>x.fyll.length).map(x=>ekoRad('<span class="pdot '+pcls(x.p)+'"></span>Till '+esc(personLabel(x.p))+'s fasta utgifter','−'+kr(sumMonth(x.fyll)),x.fyll.map(c=>esc(c.name)).join(', '))).join('')+
   (P.mat?ekoRad('Matkontot','−'+kr(P.mat)):'')+
   P.sparG.map(x=>ekoRad(esc(x.name),'−'+kr(perMonth(x)),'Sparande · '+esc(x.konto||'Annat'))).join('')+
   (P.mpTot?P.per.filter(x=>x.peng).map(x=>ekoRad('<span class="pdot '+pcls(x.p)+'"></span>Månadspeng '+esc(personLabel(x.p)),'−'+kr(x.peng))).join(''):ekoRad('Månadspeng','<button class="linkbtn" data-act="ekoMp">Ange</button>'))+
@@ -6335,21 +6341,28 @@ function matSec(c,m){const mb=matBudget(m),pct=x=>(x*100).toFixed(1).replace('.'
    Våra fasta utgifter, egna utgifter från var och ens konto Mina fasta utgifter. När man bekräftar sparas
    beloppet, perioden och överföringsdagen i c.ov. Ändras något av dem måste överföringen i banken ändras
    också, och då visas utgiften som ändrad tills man bekräftar igen. */
-const ovFrom=(l,c)=>(ekoPott()&&c?pottAgare(c,l):l)==='shared'?'Våra fasta utgifter':'Mina fasta utgifter',ovTo='Betalkontot';
+const ovFrom=l=>l==='shared'?'Våra fasta utgifter':'Mina fasta utgifter',ovTo='Betalkontot';
 // bekräftelsen för det läge som visas; i Gemensam gäller den procentuella om utgiften ligger på samma konto i båda
 const ovK=()=>ekoPott()?'ovP':'ov';
-const ovOf=(c,l)=>{if(!ekoPott())return c.ov;if(c.ovP)return c.ovP;l=l||ekoHitta(c.id)[0];return l&&pottAgare(c,l)===l?c.ov:null};
+const ovOf=c=>ekoPott()?(c.ovP||c.ov):c.ov;// kontot är detsamma i båda lägena (en egen utgift ur potten dras ändå från eget konto)
 const ovTday=c=>String(c.tday||'').trim()||'28';
 const ovState=(c,l)=>{const v=ovOf(c,l);return!v?'saknas':(Number(v.a)!==Number(c.amount)||(v.p||'månad')!==(c.period||'månad')||String(v.d||'28')!==ovTday(c))?'andrad':'ok'};
-const ovOpen=l=>ekoPott()?(pottListor()[l]||[]).filter(x=>ovState(x[0],x[1])!=='ok').map(x=>x[0]):ekoList(l).filter(c=>ovState(c,l)!=='ok');
+const ovOpen=l=>ekoList(l).filter(c=>ovState(c,l)!=='ok');
 const ovEvery={'månad':'Varje månad','kvartal':'Var tredje månad','år':'En gång om året'};
 // Presenter räknas fram från födelsedagarna; raden öppnar presentbudgeten i stället för utgiftsbladet
 function presRow(c,m){if(!bdays().length)return'';const P=presBud();
  return'<button class="cell link pb-row" data-act="presBud"><span class="pb-ic">'+I.cake+'</span><div class="grow"><div class="title">Presenter</div><div class="meta"><span>'+(P.satt==='jamn'?'Jämnt varje månad':presMan(m).length+' presenter i '+MON[+m.slice(5,7)-1])+'</span></div></div><span class="val num">'+kr(c.pres)+'</span>'+chevron+'</button>'}
-function costRow(c,list,split){const pm=perMonth(c),meta=[ekoPott()&&pottAgare(c,list)!==list?(list==='shared'?'Går på '+personLabel(c.pmp)+'s månadspeng':personLabel(list)+'s, betalas ur potten'):'',c.pay,dayTxt(c.day),c.note].filter(Boolean).join(' · '),ov=ovState(c,list);
+/* Vem står för utgiften i Gemensam: en rund bokstav före beloppet. G = gemensamma pengar (potten, ofylld ring så den inte
+   förväxlas med en personfärg), personer med sin initial i sin färg som profilbilden. Krockar två initialer, eller en med G,
+   används två bokstäver. */
+function betInit(k){if(k==='shared')return'G';const n=x=>String(personLabel(x)||x).trim(),a=n(k).slice(0,1).toUpperCase(),krock=a==='G'||people().some(q=>q!==k&&n(q).slice(0,1).toUpperCase()===a);return krock?n(k).slice(0,1).toUpperCase()+n(k).slice(1,2).toLowerCase():a}
+// Gemensam: ett märke per rad. Bokstaven = vems pengar (G ring, person i sin färg), orange prick = överföringen saknas (tryck bekräftar)
+function betLead(c,list,ov){const k=pottAgare(c,list),vem=k==='shared'?'gemensamma pengar':esc(personLabel(k))+'s månadspeng',ok=ov==='ok';
+ return'<span class="ovs bet '+(k==='shared'?'g':pcls(k))+(ok?'':' tap')+'"'+(ok?' role="img" aria-label="Betalas med '+vem+'. Överföringen är inlagd"':' data-act="ovDone" data-id="'+esc(c.id)+'" data-list="'+esc(list)+'" role="button" tabindex="0" aria-label="Betalas med '+vem+'. '+(ov==='andrad'?'Bekräfta att överföringen är ändrad':'Bekräfta att stående överföring är inlagd')+'"')+'>'+esc(betInit(k))+(ok?'':'<i class="bet-dot"></i>')+'</span>'}
+function costRow(c,list,split){const pm=perMonth(c),meta=[c.pay,dayTxt(c.day),c.note].filter(Boolean).join(' · '),ov=ovState(c,list);
  return'<button class="cell link'+(ov?' ov-row':'')+'" data-act="ekoCost" data-id="'+esc(c.id)+'" data-list="'+esc(list)+'"'+holdAt('ekoMenu')+'>'+
   // ett tryck på utropstecknet bekräftar att överföringen är inlagd
-  (ov==='ok'?'<span class="ovs ok" aria-label="Stående överföring inlagd">'+I.tick+'</span>':'<span class="ovs tap '+ov+'" data-act="ovDone" data-id="'+esc(c.id)+'" data-list="'+esc(list)+'" role="button" tabindex="0" aria-label="'+(ov==='andrad'?'Bekräfta att överföringen är ändrad':'Bekräfta att stående överföring är inlagd')+'">!</span>')+
+  (ekoPott()?betLead(c,list,ov):ov==='ok'?'<span class="ovs ok" aria-label="Stående överföring inlagd">'+I.tick+'</span>':'<span class="ovs tap '+ov+'" data-act="ovDone" data-id="'+esc(c.id)+'" data-list="'+esc(list)+'" role="button" tabindex="0" aria-label="'+(ov==='andrad'?'Bekräfta att överföringen är ändrad':'Bekräfta att stående överföring är inlagd')+'">!</span>')+
   '<div class="grow"><div class="title">'+esc(c.name)+'</div>'+
   (ov&&ov!=='ok'?'<div class="ovtxt">'+(ov==='andrad'?'Uppdatera överföringen':'Stående överföring saknas')+'</div>':'')+
   ((meta||c.period!=='månad')?'<div class="meta">'+(c.period!=='månad'?'<span class="num">'+kr(c.amount)+'/'+esc(c.period)+'</span>':'')+(meta?'<span>'+esc(meta)+'</span>':'')+'</div>':'')+
@@ -6362,7 +6375,7 @@ function splitPreview(el){const v=Number(String(el.value).replace(/\s/g,'').repl
 function ekoSec(l,title,sum,inner){const open=!(S.ekoFold||{})[l],n=ovOpen(l).length,id='motion-eko-'+encodeURIComponent(l);
  return'<button class="sh eko-fold'+(open?' open':'')+'" data-act="ekoFold" data-id="'+esc(l)+'"'+(motionOn()?' aria-controls="'+id+'"':'')+' aria-expanded="'+open+'"><span>'+title+'</span><span class="r">'+
   (n?'<span'+(open?' hidden':'')+' class="ovs saknas eko-fn" aria-label="'+n+' saknar stående överföring">'+n+'</span>':'')+sum+'<span class="eko-chev">'+I.chev+'</span></span></button>'+(motionOn()?'<div class="motion-panel" id="'+id+'"'+(!open?' hidden inert':'')+'>'+inner+'</div>':open?inner:'')}
-function ovAllOk(l){const n=ekoPott()?(pottListor()[l]||[]).length:ekoList(l).length;return n&&!ovOpen(l).length?'<div class="foot ov-allok">'+I.tick+(n===1?'Har':'Alla '+n+' har')+' en stående överföring från '+esc(l==='shared'?'Våra fasta utgifter':'Mina fasta utgifter')+'</div>':''}
+function ovAllOk(l){const n=ekoList(l).length;return n&&!ovOpen(l).length?'<div class="foot ov-allok">'+I.tick+(n===1?'Har':'Alla '+n+' har')+' en stående överföring från '+esc(l==='shared'?'Våra fasta utgifter':'Mina fasta utgifter')+'</div>':''}
 // I väggläge och på gemensam skärm (ingen vald person) är Ekonomi låst med en kod, oavsett skärmstorlek.
 // Låset går i igen när man lämnar Ekonomi. Inga gränser för antal försök.
 const EKO_PIN='1912',ekoLocked=()=>(S.wall||!people().includes(S.me))&&!S.ekoOpen;
@@ -6429,11 +6442,11 @@ V.ekonomi=function(){if(ekoLocked())return hemTop()+ekoLock();const m=S.ekoMonth
  h+='<div class="foot">Avrundat uppåt till '+kr(o.round||100)+' med '+(o.buffer!=null?o.buffer:2)+' % buffert, som i kalkylen.</div>'}
  h+=matSec(c,m);
  // Fasta utgifter. I Gemensam visas de där de ligger i potten (en egen utgift som delas står bland de gemensamma)
- const PL=pott?P.L:null,lst=k=>pott?PL[k]:(k==='shared'?(o.shared||[]):((o.personal||{})[k]||[])).map(x=>[x,k]);
+ const lst=k=>(k==='shared'?(o.shared||[]):((o.personal||{})[k]||[])).map(x=>[x,k]);
  h+='<div class="split"><div class="col">';
  h+=ekoSec('shared','Gemensamma fasta',kr(sumMonth(lst('shared').map(x=>x[0]))+c.pres)+'/mån',rgroup('E4',lst('shared').map(([x,l])=>costRow(x,l,pott||l!=='shared'?null:c.per)).join('')+presRow(c,m)+'<button class="cell link" data-act="ekoCost" data-list="shared"><span class="grow" style="color:var(--accent)">Lägg till utgift</span></button>')+ovAllOk('shared'));
  h+='</div><div class="col">';
- people().forEach(p=>{const l=lst(p);h+='<div'+RF('E5')+' class="eko-pl pc '+pcls(p)+'">'+ekoSec(p,'<span class="pdot '+pcls(p)+'"></span>'+esc(personLabel(p))+'s fasta',kr(sumMonth(l.map(x=>x[0])))+'/mån',group(l.map(([x,k])=>costRow(x,k)).join('')+'<button class="cell link" data-act="ekoCost" data-list="'+esc(p)+'"><span class="grow eko-add">Lägg till utgift</span></button>')+ovAllOk(p))+'</div>'});
+ people().forEach(p=>{const l=lst(p);h+='<div'+RF('E5')+' class="eko-pl pc '+pcls(p)+'">'+ekoSec(p,'<span class="pdot '+pcls(p)+'"></span>'+esc(personLabel(p))+'s fasta',kr(sumMonth(l.map(x=>x[0])))+'/mån',group((pott?l.filter(x=>!x[0].gem).concat(l.filter(x=>x[0].gem)):l).map(([x,k])=>costRow(x,k)).join('')+'<button class="cell link" data-act="ekoCost" data-list="'+esc(p)+'"><span class="grow eko-add">Lägg till utgift</span></button>')+ovAllOk(p))+'</div>'});
  h+='</div></div>';
  h+=sparSec();
  // Dela en kostnad
@@ -7068,7 +7081,7 @@ const ACT={
  smileySkip(id,el){A.user=Date.now();saveSmiley(id,el.dataset.date,'x');toast('Okej, den räknas inte som lagad')},
  wakeBoard(){render()},
  presKopt(id){if(!id)return;A.user=Date.now();setFodEgna(e=>{const k=Object.assign({},e.kp);Object.keys(k).forEach(x=>{if(+x.slice(-4)<+today().slice(0,4))delete k[x]});k[id]=1;e.kp=k;return e});toast('Bra, presenten är köpt');render()},
- otDag(id){S.otDag=+id||0;render()},smAlla(){S.smAlla=!S.smAlla;render()},otFlik(id){const v=id==='stad'?'stad':'gora';if(S.otFlik===v)return;S.otFlik=v;render()},
+ otDagVy(id){S.calDay=id||today();S.calMonth=ymKey(S.calDay);S.calVy='dag';lsSet('calVy','dag');ACT.nav('kalender')},otVeckaVy(){S.calDay=today();S.calMonth=ymKey(S.calDay);S.calVy='vecka';lsSet('calVy','vecka');ACT.nav('kalender')},smAlla(){S.smAlla=!S.smAlla;render()},otFlik(id){const v=id==='stad'?'stad':'gora';if(S.otFlik===v)return;S.otFlik=v;render()},
  otKvitt(id){const L=(lsGet('otKvitt')||'').split(',').filter(Boolean).slice(-9);L.push(id);lsSet('otKvitt',L.join(','));render()},otRum(id){S.otRum=id||'';S.otRumRed=0;S.sheet='otRum';render()},otRumRed(){S.otRumRed=1;render()},
  otArum(id,el){const r=el&&el.dataset?el.dataset.r||'':'',o=Object.assign({},(habGet()||{}).arum||{});o[id]=r;habSet({arum:o});render()},
  smartx(id){lsSet('smartx',/^[abc]$/.test(id)?id:null);S.smAlla=false;render()},navx(id){NAVX=['hem','kort','o'].includes(id)?id:'';NX.o=false;lsSet('navx',NAVX||null);render()},
@@ -7397,7 +7410,7 @@ const ACT={
  ekoLage(id){const on=id==='pott';if(on===ekoPott())return;A.user=Date.now();updJSON('ekonomi',{},o=>{if(on)o.pott=1;else delete o.pott;return o});render();toast(on?'Gemensam ekonomi':'Procentuell ekonomi')},
  ekoSpar(id){S.sparEdit=id||null;S.sheet='spar';render()},
  sparDel(){const id=S.sparEdit;if(!id)return;closeSheets();A.user=Date.now();updJSON('ekonomi',{},o=>{o.spar=(o.spar||[]).filter(y=>y.id!==id);return o});S.sparEdit=null;render();toast('Sparandet är borttaget')},
- ekoGem(id,el){const L=el.dataset.list;if(!L||L==='shared')return;closeSheets();A.user=Date.now();let g=false;updJSON('ekonomi',{},o=>{ekoListIn(o,L,l=>l.map(x=>{if(x.id!==id)return x;const y=Object.assign({},x);g=!y.gem;if(g)y.gem=1;else delete y.gem;delete y.ovP;return y}));return o});render();toast(g?'Betalas ur potten':'Går på månadspengen')},
+ ekoGem(id,el){const L=el.dataset.list;if(!L||L==='shared')return;closeSheets();A.user=Date.now();let g=false;updJSON('ekonomi',{},o=>{ekoListIn(o,L,l=>l.map(x=>{if(x.id!==id)return x;const y=Object.assign({},x);g=!y.gem;if(g)y.gem=1;else delete y.gem;return y}));return o});render();toast(g?'Betalas ur potten, dras från ditt konto':'Går på månadspengen')},
  ekoCost(id,el){S.ekoEdit={list:el.dataset.list,id:id||null};S.sheet='cost';render()},
  ovShow(id,el){S.ekoEdit=null;S.ovEdit={list:el&&el.dataset.list||'shared',id};S.sheet='ov';render()},
  ekoFold(id,el){if(!motionOn()){S.ekoFold=Object.assign({},S.ekoFold,{[id]:!(S.ekoFold||{})[id]});render();return}const open=!!(S.ekoFold||{})[id];S.ekoFold=Object.assign({},S.ekoFold,{[id]:!open});el.classList.toggle('open',open);el.setAttribute('aria-expanded',String(open));const n=el.querySelector('.eko-fn');if(n)n.hidden=open;motionPanel(el.nextElementSibling,open)},
@@ -7410,7 +7423,7 @@ const ACT={
   updJSON('ekonomi',{},o=>{ekoListIn(o,L,l=>l.map(x=>x.id===id?Object.assign({},x,{[k]:{a:Number(x.amount),p:x.period||'månad',d:ovTday(x),t:today()}}):x));return o});
   toast(c.name+' är bekräftad')},
  ovUndo(){const e=S.ekoEdit;if(!e||!e.id)return;A.user=Date.now();
-  updJSON('ekonomi',{},o=>{ekoListIn(o,e.list,l=>l.map(x=>{if(x.id!==e.id)return x;const y=Object.assign({},x);delete y[ovK()];if(ekoPott()&&pottAgare(x,e.list)===e.list)delete y.ov;return y}));return o})},
+  updJSON('ekonomi',{},o=>{ekoListIn(o,e.list,l=>l.map(x=>{if(x.id!==e.id)return x;const y=Object.assign({},x);delete y[ovK()];if(ekoPott())delete y.ov;return y}));return o})},
  ekoDel(){const e=S.ekoEdit;if(!e||!e.id)return;closeSheets();A.user=Date.now();A.flip=true;
   updJSON('ekonomi',{},o=>{ekoListIn(o,e.list,l=>l.filter(x=>x.id!==e.id));return o});toast('Utgiften är borttagen')},
  wxVar(){const W=wxModel();if(!W)return;const sc=wxScene(W),L=[...new Set(figVariants(sc.sleep))],cur=figVariant(sc);S.wxVar=L[(L.indexOf(cur)+1)%L.length];render()},
@@ -7836,13 +7849,13 @@ document.addEventListener('submit',async e=>{const f=e.target.closest('[data-for
   if(pl){if(e.list==='shared'){if(to==='shared')delete c.pmp;else c.pmp=to;to='shared'}
    else if(to==='shared'){c.gem=1;to=e.list}else if(to===e.list)delete c.gem}
   const moved=e.id&&to!==e.list;if(moved){delete c.gem;delete c.pmp}
-  const bytt=old&&!moved&&pottAgare(old,e.list)!==pottAgare(c,to);// annat konto i Gemensam: ny överföring där, procentuell orörd
-  if(old&&!moved){if(old.ov)c.ov=old.ov;if(old.ovP&&!bytt)c.ovP=old.ovP}   // flyttas utgiften dras den från ett annat konto, så då behövs en ny överföring
+  const bytt=old&&!moved&&pottAgare(old,e.list)!==pottAgare(c,to);// vem som står för den i Gemensam; kontot och överföringen är desamma
+  if(old&&!moved){if(old.ov)c.ov=old.ov;if(old.ovP)c.ovP=old.ovP}   // flyttas utgiften dras den från ett annat konto, så då behövs en ny överföring
   closeSheets();A.user=Date.now();A.flip=true;
   // en ny utgift, eller en vars belopp, period eller överföringsdag ändrats, behöver en stående överföring
-  if(ovState(c,to)!=='ok'&&(!old||moved||bytt||ovState(old,e.list)==='ok')){S.ovEdit={list:to,id:c.id};S.sheet='ov'}
+  if(ovState(c,to)!=='ok'&&(!old||moved||ovState(old,e.list)==='ok')){S.ovEdit={list:to,id:c.id};S.sheet='ov'}
   updJSON('ekonomi',{},o=>{if(to!==e.list&&e.id)ekoListIn(o,e.list,l=>l.filter(x=>x.id!==c.id));ekoListIn(o,to,l=>l.some(x=>x.id===c.id)?l.map(x=>x.id===c.id?c:x):l.concat([c]));return o});
-  if(S.sheet!=='ov')toast(moved?'Flyttad till '+(to==='shared'?'gemensamma':personLabel(to)+'s')+' utgifter':bytt?(pottAgare(c,to)==='shared'?'Betalas ur potten i gemensam':'Går på '+personLabel(pottAgare(c,to))+'s månadspeng i gemensam'):e.id?'Sparat':'Utgiften är tillagd');return}
+  if(S.sheet!=='ov')toast(moved?'Flyttad till '+(to==='shared'?'gemensamma':personLabel(to)+'s')+' utgifter':bytt?(pottAgare(c,to)==='shared'?'Betalas ur potten, dras från ditt konto':'Går på '+personLabel(pottAgare(c,to))+'s månadspeng i gemensam'):e.id?'Sparat':'Utgiften är tillagd');return}
  if(f.dataset.form==='rate'){const r=recipeById(S.rate&&S.rate.id),who=S.me||d.who;if(!r||!who||!d.s)return;
   const sN=Number(d.s),v=d.v||(sN>=4?'igen':sN===3?'okej':'aldrig'),e={s:sN,v,c:String(d.c||'').trim(),d:today()};
   closeSheets();A.user=Date.now();
