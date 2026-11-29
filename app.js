@@ -250,14 +250,22 @@ const navxTid0=el=>{const n=Date.now();el.querySelectorAll('[data-nxend]').forEa
 // ikon med förloppsring (p) runt, och det som står längst till höger: nedräkning, procent, minuter eller antal
 const nxIk=(c,cls)=>'<span class="'+cls+(c.p!=null?' ring':'')+'"'+(c.p!=null?' style="--p:'+c.p+'"':'')+'>'+c.ic+'</span>';
 const nxSlut=c=>c.end?'<span class="nx-num num" data-nxend="'+c.end+'"></span>':c.at?'<span class="nx-num" data-nxat="'+c.at+'"></span>':c.num?'<span class="nx-num num">'+esc(c.num)+'</span>':c.n?'<em class="num">'+c.n+'</em>':'';
+// alla delar i ön, i grupper (Henrik 29/11): Översikt överst, Idag (det som görs i dag), Planera och hemmet. Väntar något: orange siffra/prick
+// och orange undertext; delen du är i har en ljus ring och "Du är här". Ekonomi och Födelsedagar ligger här i stället för i Hemmet.
+function navxGrid(ST,del){const g=id=>ST.find(s=>s.id===id),b=(bdNext(bdays())[0])||null;
+ const fod={id:'fod',l:'Födelsedagar',ic:I.cake,txt:b?b.name+(b.days===0?' idag':b.days===1?' imorgon':' om '+b.days+' dagar'):'Inga inlagda',hot:!!b&&b.days===0},
+  eko={id:'ekonomi',l:'Ekonomi',ic:I_EKO,txt:'Budget och överföringar'},ov={id:'oversikt',l:'Översikt',ic:I_OV,txt:'Hemskärmen'};
+ const knapp=(s,cls)=>{const har=s.id===del;return'<button type="button" data-act="navxGa" data-id="'+s.id+'" class="'+(cls||'')+(s.hot?' hot':'')+'"'+(har?' aria-current="page"':'')+'>'+s.ic+'<span><b>'+esc(s.l)+'</b><small>'+esc(har?'Du är här':s.txt)+'</small></span>'+(s.hot?(s.n?'<em class="num">'+s.n+'</em>':'<em class="nx-pr" aria-label="Väntar"></em>'):'')+'</button>'};
+ const grupp=(t,L)=>'<div class="nx-gh">'+t+'</div>'+L.filter(Boolean).map(s=>knapp(s)).join('');
+ return'<div class="nx-og">'+knapp(ov,'nx-hel')+grupp('Idag',[g('uppgifter'),g('stad'),g('mat'),g('mat:inkop')])+grupp('Planera och hemmet',[g('kalender'),fod,g('hemmet'),eko])+'</div>'}
 function navxO5(el,ST){if(el.__h!=='o'){el.innerHTML='<div class="nx-wrap"><div class="nx-o"></div></div>';el.__h='o';el.__in='';navxDra(el)}
- const del=S.view==='stad'?'stad':S.view==='mat'&&S.matTab==='inkop'?'mat:inkop':HEM_UNDER.includes(S.view)?'hemmet':S.view,L=navxLiv();
+ const del=S.view==='stad'?'stad':S.view==='mat'&&S.matTab==='inkop'?'mat:inkop':S.view==='ekonomi'||S.view==='fod'?S.view:HEM_UNDER.includes(S.view)?'hemmet':S.view,L=navxLiv();
  const C=L.concat(ST.filter(s=>s.hot&&s.id!==del).map(s=>({k:'s'+s.id,ic:s.ic,b:s.lang,s:s.sub,act:'navxGa',id:s.id,n:s.n})));
  if(!C.length){const f=ST.find(s=>s.id==='mat');C.push({k:'smat',ic:f.ic,b:f.lang,s:f.sub,act:'navxGa',id:'mat'})}
  if(C[0].k!==NXS.k0||C[0].larm){NXS.k0=C[0].k;NX.i=0}const i=((NX.i||0)%C.length+C.length)%C.length,c=C[i],bub=L.length>1?L.find(x=>x!==c):null,fler=C.length-1-(bub?1:0);
  const wrap=el.querySelector('.nx-wrap'),sh=wrap.querySelector('.nx-o');
  let h;if(NX.o){const lr=L.slice(0,3).map(x=>'<button type="button" class="nx-lr" data-act="'+x.act+'" data-id="'+esc(x.id)+'">'+nxIk({...x,p:null},'nx-li')+'<span class="nx-ot"><b>'+esc(x.b)+'</b>'+(x.s?'<small>'+esc(x.s)+'</small>':'')+'</span>'+nxSlut(x)+(x.p!=null?'<i class="nx-bar" style="--p:'+x.p+'"></i>':'')+'</button>').join('');
-  h='<button type="button" class="nx-grab" data-act="navxO" aria-label="Stäng"></button>'+lr+'<div class="nx-og">'+[{id:'oversikt',l:'Översikt',ic:I_OV,txt:S.view==='oversikt'?'Du är här':'Hemskärmen'}].concat(ST).map(s=>'<button type="button" data-act="navxGa" data-id="'+s.id+'"'+(s.hot?' class="hot"':'')+(s.id===del?' aria-current="page"':'')+'>'+s.ic+'<span><b>'+esc(s.l)+'</b><small>'+esc(s.txt)+'</small></span></button>').join('')+'</div>'}
+  h='<button type="button" class="nx-grab" data-act="navxO" aria-label="Stäng"></button>'+lr+navxGrid(ST,del)}
  else h='<button type="button" class="nx-otop" data-act="'+(c.larm&&c.act==='timerStop'?'timerStop" data-id="'+esc(c.id):'navxO')+'" aria-expanded="false" aria-label="'+esc(c.b)+'. Visa alla delar">'+nxIk(c,'nx-oi')+'<span class="nx-ot"><b>'+esc(c.b)+'</b>'+(c.s?'<small>'+esc(c.s)+'</small>':'')+'</span>'+nxSlut(c)+(fler>0?'<span class="nx-fler">+'+fler+'</span>':'')+'</button>';
  // struktur = vad som visas (inte siffror som tickar). Byts den tonar innehållet om och ön fjädrar till nya storleken; annars skrivs det bara om.
  const sk=(NX.o?'o|'+L.slice(0,3).map(x=>x.k).join():'s|'+c.k)+'|'+(bub?bub.k:''),bytt=sk!==NXS.sk,dir=NX.dir||0;NX.dir=0;
@@ -6195,7 +6203,7 @@ function ekoLock(){const n=(S.pin||'').length;
   '<div class="pin-dots" aria-label="'+n+' av 4 siffror">'+[0,1,2,3].map(i=>'<i class="'+(i<n?'on':'')+'"></i>').join('')+'</div>'+
   '<div class="pin-pad">'+['1','2','3','4','5','6','7','8','9','','0','del'].map(k=>k===''?'<span></span>':'<button class="pin-k'+(k==='del'?' del':'')+'" data-act="pin" data-id="'+k+'" aria-label="'+(k==='del'?'Radera':k)+'">'+(k==='del'?'Radera':k)+'</button>').join('')+'</div></div>'}
 // bakåt från en sida under Hemmet: dit den öppnades från (Hemmet eller Översikt)
-const hemTill=()=>S.hemFran==='oversikt'?['oversikt','Översikt']:['hemmet','Hemmet'];
+const hemTill=()=>S.hemFran==='oversikt'||navxOn()==='o'?['oversikt','Översikt']:['hemmet','Hemmet'];
 const hemTop=()=>S.hemFran==='sido'&&sidoOn()?'':'<div class="rcp-top"><button class="back" data-act="nav" data-id="'+hemTill()[0]+'">'+I.back+hemTill()[1]+'</button></div>';
 /* ---------- Hemmet ---------- */
 // Hemmet: i första hand hela Smart hem (alla reglage och enheter) överst, sedan korten Födelsedagar och Ekonomi.
@@ -6224,7 +6232,7 @@ V.hemmet=function(){if(S.haRum!=null)return V.hus();
  let h=head(sidoOn()?'Lampor':'Hemmet',{sub:S.haTest?'Testläge · inget skickas till Home Assistant':D&&HA.fel&&!haDemo()?esc(HA.fel):'',tools:D?husPlus():''});
  const kort=()=>'<div class="widgets hem-kort"'+RF('H1')+'>'+hemFod()+hemEko()+'</div>';
  h+='<div'+RF('H3')+'>'+(D?husAlla(D):'<div class="group"><div class="cell"><span class="grow">'+(haUrl()?'Får ingen kontakt med väggdatorn. Är Tailscale på i telefonen?':'Lägg in väggdatorns adress under Inställningar → Enheten för att styra hemmet från telefonen.')+'</span></div></div>')+'</div>';
- if(!sidoOn())h+='<div class="ha-rh">Hushållet</div>'+kort();// väggen: Födelsedagar och Ekonomi ligger i sidomenyn
+ if(!sidoOn()&&navxOn()!=='o')h+='<div class="ha-rh">Hushållet</div>'+kort();// Dynamic Island: de ligger i ön// väggen: Födelsedagar och Ekonomi ligger i sidomenyn
  h+=rgroup('H2','<button type="button" class="cell link hem-r" data-act="settings"><span class="hem-ic" style="background:#8E8E93">'+I.gear+'</span><span class="grow">Inställningar</span>'+chevron+'</button>');
  return h};
 V.ekonomi=function(){if(ekoLocked())return hemTop()+ekoLock();const m=S.ekoMonth||thisMonth(),c=ekoCalc(m),o=c.o;

@@ -6,6 +6,7 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 ## Levande knappen som Dynamic Island (förslag, gren `claude/project-thread-20bp0i`)
 - Henrik 29/11: knappen (navx=o) ska vara tydligt animerad och visa det som ska visas. `navxO5`/`navxLiv`/`navxDra` i app.js, CSS "Levande knapp" i index.html.
 - Pågående först: timer (nedräkning, larm som tar över ön, hörntimern dold), dammsugaren (ring + %), maskiner, händelse inom 60 min, musik; sedan delar som väntar. Andra pågående sak = bubbla bredvid. Fjädrande storlek (förräknad fjäder, WAAPI), tryck krymper, svep upp/ned öppnar/stänger, svep åt sidan = nästa.
+- Henrik 29/11 runda 2: Ekonomi och Födelsedagar i ön (`navxGrid`: Översikt, Idag, Planera och hemmet), borta ur Hemmet när navx=o (`hemTill` → Översikt). Väntar = orange siffra/prick + orange undertext; aktuell del = ljus ring + "Du är här".
 - Test: `verktyg/emu/navx-o.js` ljust/mörkt, navx-overlapp, navigering, alla-flikar telefon (navx=o) + vägg gröna. Video /mnt/project-files/navigering/dynamic-island/. Nästa: Henriks ok → versionshöjning och publicering.
 
 

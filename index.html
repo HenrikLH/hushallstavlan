@@ -4993,13 +4993,21 @@ html.navx-kort .ot-t.nx-brad>.ot-gora,html.navx-kort .ot-t>.nx-matk{order:-1}
 #navx .nx-bar{position:absolute;left:58px;right:16px;bottom:6px;height:3px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}
 #navx .nx-bar::after{content:'';position:absolute;inset:0;right:auto;width:calc(var(--p)*1%);border-radius:inherit;background:#9AD58F}
 #navx .nx-og{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:0 0 2px}
-#navx .nx-og button{min-width:0;display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 12px;border:0;border-radius:20px;background:rgba(255,255,255,.08);color:inherit;font:inherit;text-align:left;cursor:pointer;transition:scale .4s cubic-bezier(.3,1.5,.5,1)}
+#navx .nx-og .nx-hel{grid-column:1/-1;min-height:48px}
+#navx .nx-gh{grid-column:1/-1;padding:8px 6px 0;font-size:12.5px;font-weight:650;letter-spacing:.02em;color:rgba(240,245,240,.5)}
+#navx .nx-og button{position:relative}
+#navx .nx-og em{position:absolute;top:8px;right:9px;font-style:normal;min-width:20px;height:20px;border-radius:10px;background:#E8692E;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 5px}
+#navx .nx-og em.nx-pr{min-width:0;width:9px;height:9px;padding:0;top:12px;right:12px}
+#navx .nx-og button.hot small{color:#F6A877}#navx .nx-og button.hot{padding-right:32px}
+#navx .nx-o.ut .nx-in{max-height:calc(100dvh - var(--sat,0px) - 40px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+#navx .nx-o.ut{touch-action:pan-y}
+#navx .nx-og button{min-width:0;display:flex;align-items:center;gap:10px;min-height:54px;padding:8px 12px;border:0;border-radius:20px;background:rgba(255,255,255,.08);color:inherit;font:inherit;text-align:left;cursor:pointer;transition:scale .4s cubic-bezier(.3,1.5,.5,1)}
 #navx .nx-og button:active,#navx .nx-lr:active{scale:.96;transition-duration:.12s}
 #navx .nx-og button svg{width:22px;height:22px;flex:none;color:#DCE8D2}
 #navx .nx-og button span{min-width:0}#navx .nx-og b{display:block;font-size:15px;font-weight:650}
 #navx .nx-og small{display:block;font-size:12.5px;color:rgba(240,245,240,.66);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#navx .nx-og button.hot{background:#DCE8D2;color:#2F5D3A}#navx .nx-og button.hot svg,#navx .nx-og button.hot small{color:#2F5D3A}
-#navx .nx-og button[aria-current]{box-shadow:inset 0 0 0 1.5px rgba(220,232,210,.6)}
+#navx .nx-og button[aria-current]{background:rgba(220,232,210,.14);box-shadow:inset 0 0 0 1.5px rgba(220,232,210,.7)}
+#navx .nx-og button[aria-current] small{color:#B9E3AE}
 #navx .nx-dim{position:fixed;inset:0;background:rgba(20,30,25,.32);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);z-index:60;animation:nxIn .22s ease-out}
 @keyframes nxIn{from{opacity:0}}
 html.navx-o body:not(.cook-open) #timers{display:none}

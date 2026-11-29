@@ -22,10 +22,15 @@ module.exports=async(pg,h)=>{const r=s=>pg.evaluate(s=>window.__d(s),s);
  await pg.locator('#navx .nx-otop').click();await pg.waitForTimeout(120);
  const mid=await r(`Math.round(document.querySelector('#navx .nx-o').getBoundingClientRect().height)`);await h.idle(1200);const full=await r(`Math.round(document.querySelector('#navx .nx-o').getBoundingClientRect().height)`);
  console.log('höjd mitt i',mid,'klar',full);assert.ok(mid<full,'ön växer med animation');
- assert.ok(await r(`document.querySelectorAll('#navx .nx-lr').length`)>=2,'pågående rader');assert.equal(await r(`document.querySelectorAll('#navx .nx-og button').length`),7);
+ assert.ok(await r(`document.querySelectorAll('#navx .nx-lr').length`)>=2,'pågående rader');assert.equal(await r(`document.querySelectorAll('#navx .nx-og button').length`),9);assert.equal(await r(`document.querySelectorAll('#navx .nx-og .nx-gh').length`),2,'grupper');
  await h.shot('navx-o-3-utfalld');
  await pg.locator('#navx .nx-og button[data-id="uppgifter"]').click();await h.idle(1200);assert.equal(await r('S.view'),'uppgifter');assert.equal(await r('NX.o'),false);
  assert.equal(await r(`document.querySelectorAll('#navx .nx-dim').length`),0,'dimman borta');
+ // Ekonomi och Födelsedagar i ön, inte i Hemmet
+ await pg.locator('#navx .nx-otop').click();await h.idle(900);await pg.locator('#navx .nx-og button[data-id="ekonomi"]').click();await h.idle(1200);assert.equal(await r('S.view'),'ekonomi');
+ assert.match(await r(`(document.querySelector('main .rcp-top .back')||{}).textContent||''`),/Översikt/,'tillbaka till Översikt');
+ await r(`(S.view='hemmet',render(),1)`);await h.idle(900);assert.equal(await r(`!!document.querySelector('main .hem-kort')`),false,'Hemmet utan Ekonomi/Födelsedagar');
+ await pg.locator('#navx .nx-otop').click();await h.idle(1200);assert.equal(await r(`!!document.querySelector('#navx .nx-og [aria-current][data-id="hemmet"]')`),true,'du är här');await h.shot('navx-o-5-hemmet');await pg.locator('#navx .nx-dim').click({position:{x:20,y:60}});await h.idle(800);
  // svep upp öppnar, svep ned stänger
  const b2=await pg.locator('#navx .nx-o').boundingBox();const x2=b2.x+b2.width/2,y2=b2.y+b2.height/2;
  await pg.mouse.move(x2,y2);await pg.mouse.down();for(let i=1;i<=6;i++){await pg.mouse.move(x2,y2-i*10);await pg.waitForTimeout(16)}await pg.mouse.up();await h.idle(900);assert.equal(await r('NX.o'),true,'svep upp');
