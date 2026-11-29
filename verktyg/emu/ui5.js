@@ -13,7 +13,7 @@ module.exports=async(pg,h)=>{const click=async s=>{await pg.locator(s).first().c
  assert(await pg.evaluate(()=>document.documentElement.classList.contains('ui5')));
  await click('[data-act="settings"]');assert.match(await pg.locator('.foot.ver').textContent(),/UI 5\.0/);
  if(!await pg.locator('[data-k="pref-utseende"]').evaluate(x=>x.open))await click('[data-k="pref-utseende"]>summary');
- await click('[data-act="uiVersion"][data-id="2"]');
- assert(!await pg.evaluate(()=>document.documentElement.classList.contains('ui5')));
+ await click('[data-act="uiVersion"][data-id="h"]');
+ assert.equal(await pg.evaluate(()=>localStorage.getItem('ht.ovny')),'h','Skog går att välja');assert(await pg.evaluate(()=>document.documentElement.classList.contains('ui5')),'Skog bygger på UI 5.0');
  console.log('PASS UI5');
 };

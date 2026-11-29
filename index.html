@@ -1153,6 +1153,14 @@ button.day-row{width:100%;background:none;border:0;border-top:.5px solid var(--l
 .kh-r .sw{flex:none}.kh-p{color:var(--ink-3,var(--ink-2));font-size:13px;min-width:44px;text-align:right;margin-right:12px}
 .kh-tot{font-weight:600}
 .kh-r .val{min-width:92px;text-align:right}.kh-brist .grow,.kh-brist .val{color:var(--red)!important;font-weight:600}
+/* Egen utgift som betalas ur potten: eget band i personens lista */
+/* Vem betalar i Gemensam: rund bokstav före beloppet (G = gemensamma pengar, ofylld ring) */
+.ovs.bet{position:relative;width:26px;height:26px;font-size:12px;font-weight:700;color:#fff;letter-spacing:0;align-self:flex-start;text-box:trim-both cap alphabetic}
+.cell .ovs.bet,.ov-row .ovs.bet{margin:-2px 0}/* mitt på titelns första rad (22px radhöjd) */
+.ovs.bet.p1{background:var(--p1)}.ovs.bet.p2{background:var(--p2)}
+.ovs.bet.g{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink-2)}
+.bet-dot{position:absolute;top:-2px;right:-2px;width:10px;height:10px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 2px var(--surface)}
+html.ny.ui5 .bet-dot{background:var(--obs)}
 /* E14 Sparande */
 .spar-k{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:#5E8FD6;color:#fff;font-weight:700;font-size:14px;margin-right:12px}
 [data-form=spar]:has(input[name=who][value=shared]:checked) .spar-dold{display:none}
@@ -2513,7 +2521,7 @@ html.ny .cv-stack i{position:absolute;top:7px;width:30px;height:30px;border-radi
 html.ny .cv-stack i:nth-child(2){left:7px}html.ny .cv-stack i:nth-child(3){left:14px;display:grid;place-items:center;font-size:12px;font-style:normal;font-weight:700;color:var(--accent)}
 html.ny .cv-tr{position:relative;display:flex;gap:12px;padding-left:14px}
 html.ny .cv-tr:before{content:'';position:absolute;left:35px;top:0;bottom:0;width:2px;background:var(--line)}
-html.ny .cv-tr.first:before{top:22px}html.ny .cv-tr.last:before{bottom:auto;height:22px}html.ny .cv-tr.first.last:before{display:none}
+html.ny .cv-tr:before{top:48px}html.ny .cv-tr.last:before{display:none}/* linjen går mellan cirklarna, aldrig bakom dem (glas är genomskinligt) */
 html.ny .cv-tr.past:before{background:color-mix(in srgb,var(--accent) 40%,transparent)}
 html.ny .cv-tn{position:relative;z-index:1;flex:none;width:44px;height:44px;margin-top:2px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:2px solid var(--line);color:var(--ink);line-height:1}
 html.ny .cv-tn small{display:block;font-size:10px;font-weight:600;text-transform:uppercase;color:var(--ink-2);margin-bottom:1px}
@@ -3358,7 +3366,7 @@ form[data-form="haLampa"] .ha-ctl{flex:1;justify-content:center;padding-top:24px
 .ha-ap{grid-column:1/-1;position:relative;overflow:hidden}.ha-ap .ha-i{background:rgba(120,120,128,.16);color:var(--ink-2)}.ha-ap.on.ha-ap-robot .ha-i{background:#0A84FF;color:#fff}.ha-ap.on.ha-ap-disk .ha-i{background:#30B0C7;color:#fff}
 .ha-ap .ha-tx{flex:1}.ha-ap-p{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(120,120,128,.18)}.ha-ap-p::after{content:'';position:absolute;inset:0 auto 0 0;width:var(--p);background:#0A84FF;border-radius:0 2px 2px 0}.ha-ap-disk .ha-ap-p::after{background:#30B0C7}
 .ha-g .ha-t.ha-ap.on{background:var(--fill);box-shadow:none}.ha-g-v .ha-t.ha-ap.on{background:var(--surface)}
-/* Smart hem-rutan: fyra scener överst och favoriter under, blad för att anpassa (ht-v440) */
+/* Smart hem-rutan: fyra scener överst och favoriter under, blad för att anpassa (ht-v441) */
 .hab-h{display:flex;align-items:center;gap:8px}.hab-h .wh{flex:1;min-width:0}
 .hab-mer{flex:none;display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:var(--fill);color:var(--ink-2);cursor:pointer;-webkit-tap-highlight-color:transparent}.hab-mer svg{width:18px;height:18px}
 /* Designskillen (hushallstavlan-apple-design): rutan har hörn 26 och kant 16, därför hörn 16 innanför (inte kapslar), 8-avstånd, text 15/13 */
@@ -5213,7 +5221,7 @@ html.ny.ui5 .ot .ot-c .ot-pr{font-size:13px;line-height:18px;color:var(--ot-i2)}
 <script src="matpoang.js?v=1"></script>
 <script src="restpoang.js?v=1"></script>
 <script src="kottveg.js?v=2"></script>
-<script src="app.js?v=440"></script>
+<script src="app.js?v=441"></script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 </body>
 </html>
