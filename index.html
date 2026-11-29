@@ -3366,7 +3366,7 @@ form[data-form="haLampa"] .ha-ctl{flex:1;justify-content:center;padding-top:24px
 .ha-ap{grid-column:1/-1;position:relative;overflow:hidden}.ha-ap .ha-i{background:rgba(120,120,128,.16);color:var(--ink-2)}.ha-ap.on.ha-ap-robot .ha-i{background:#0A84FF;color:#fff}.ha-ap.on.ha-ap-disk .ha-i{background:#30B0C7;color:#fff}
 .ha-ap .ha-tx{flex:1}.ha-ap-p{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(120,120,128,.18)}.ha-ap-p::after{content:'';position:absolute;inset:0 auto 0 0;width:var(--p);background:#0A84FF;border-radius:0 2px 2px 0}.ha-ap-disk .ha-ap-p::after{background:#30B0C7}
 .ha-g .ha-t.ha-ap.on{background:var(--fill);box-shadow:none}.ha-g-v .ha-t.ha-ap.on{background:var(--surface)}
-/* Smart hem-rutan: fyra scener överst och favoriter under, blad för att anpassa (ht-v442) */
+/* Smart hem-rutan: fyra scener överst och favoriter under, blad för att anpassa (ht-v443) */
 .hab-h{display:flex;align-items:center;gap:8px}.hab-h .wh{flex:1;min-width:0}
 .hab-mer{flex:none;display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:var(--fill);color:var(--ink-2);cursor:pointer;-webkit-tap-highlight-color:transparent}.hab-mer svg{width:18px;height:18px}
 /* Designskillen (hushallstavlan-apple-design): rutan har hörn 26 och kant 16, därför hörn 16 innanför (inte kapslar), 8-avstånd, text 15/13 */
@@ -5160,17 +5160,13 @@ body.wall .h3d{height:calc(100vh - 290px)}
 .h3d-kn .pill{font-size:14px;padding:7px 12px;min-height:0;background:var(--surface);box-shadow:0 1px 6px rgba(0,0,0,.14);white-space:nowrap}.h3d-kn .pill.on{background:var(--accent);color:var(--on-accent)}
 .h3d-tips{margin:8px 20px 4px;font-size:13px;color:var(--ink-2);text-align:center}
 @media (prefers-reduced-motion:reduce){.h3d.fl .h3d-p .ha-i{animation:none}}
-/* Översikt: Schema som vågrät vecka med pärlband (Henrik 29/11). Dagarna på en linje, varje dag med lodrät tidslinje */
-html.ny.ui5 .ot-sch.ov-b{--ov-hh:58px;--ov-kw:98px;--ov-rod:#E5484D}
+/* Översikt: Schema som tre dagar vågrätt med pärlband (Henrik 29/11). Dagarna på en linje, varje dag med lodrät tidslinje */
+html.ny.ui5 .ot-sch.ov-b{--ov-hh:58px;--ov-rod:#E5484D}
 html.ny.ui5 .ov-w{display:flex;min-height:0;flex:1}
-html.ny.ui5 .ot-t .ov-w{margin-right:-20px}
 html.ny.ui5 .ot-sch:has(.hdx){--ov-hh:82px}
-html.ny.ui5 .ov-sc{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-html.ny.ui5 .ov-sc::-webkit-scrollbar{display:none}
-html.ny.ui5 .ov-row{display:flex;width:max-content;min-width:100%}
-html.ny.ui5 .ov-row>*{flex:0 0 var(--ov-kw);width:var(--ov-kw);box-sizing:border-box;scroll-snap-align:start}
-html.ny.ui5 .ot-t .ov-row>:last-child{flex-basis:calc(var(--ov-kw) + 20px);padding-right:20px}
-html.ny.ui5 .ot-v .ov-sc{overflow:hidden}html.ny.ui5 .ot-v .ov-row{width:100%}html.ny.ui5 .ot-v .ov-row>*{flex:1 1 0;width:auto}
+html.ny.ui5 .ov-sc{flex:1;min-width:0;overflow:hidden}
+html.ny.ui5 .ov-rad{display:flex;width:100%}
+html.ny.ui5 .ov-rad>*{flex:1 1 0;min-width:0;box-sizing:border-box}
 /* dagarna på en linje */
 html.ny.ui5 .ov-hr{position:relative;height:var(--ov-hh)}
 html.ny.ui5 .ov-hr:before{content:"";position:absolute;left:0;right:0;top:21px;height:2px;border-radius:2px;background:var(--ot-linje)}
@@ -5238,7 +5234,7 @@ html.ny.ui5 .ot .ot-c .ot-pr{font-size:13px;line-height:18px;color:var(--ot-i2)}
 <script src="matpoang.js?v=1"></script>
 <script src="restpoang.js?v=1"></script>
 <script src="kottveg.js?v=2"></script>
-<script src="app.js?v=442"></script>
+<script src="app.js?v=443"></script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 </body>
 </html>

@@ -10,8 +10,8 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 - Test `verktyg/emu/hem3d.js` (LS haDemo+dev), telefon ljust/mörkt + vägg; alla-flikar telefon+vägg gröna.
 
 
-## Översikt: Schema som vågrät vecka + små rubriker (publicerad ht-v442, ångra-gren `version-fore-oversikt-vecka`)
-- Henrik 29/11 valde pärlband + små versaler. `otSchema` (T18) visar 7 dagar som brickor på en linje, varje dag med lodrät pärllinje och Nu-markör (passerade idag döljs). Telefon: svep i sidled, 3½ dag syns. Väggen: 7 kolumner, Schema-raden `auto` så den aldrig klipps. Rubrikerna `.ot-h` som små grå versaler på alla Översikt-kort (Skog/Glas).
+## Översikt: Schema som vågrät vecka + små rubriker (publicerad ht-v443, ångra-gren `version-fore-oversikt-3dagar`; först ht-v442)
+- Henrik 29/11 valde pärlband + små versaler. `otSchema` (T18) visar 3 dagar på telefonen och 7 på väggen (Henrik 29/11 kväll; mer via › till Kalender › Vecka, inget svep) som brickor på en linje, varje dag med lodrät pärllinje och Nu-markör (passerade idag döljs). Telefon: svep i sidled, 3½ dag syns. Väggen: 7 kolumner, Schema-raden `auto` så den aldrig klipps. Rubrikerna `.ot-h` som små grå versaler på alla Översikt-kort (Skog/Glas).
 - Tryck: dagbricka/tom yta → `otDagVy` (Kalender › Dag), händelse → evEdit (håll evMenu), middag → recept, födelsedag → fod, › → `otVeckaVy`. Gamla tredagarsvyn och `otDag` borttagna.
 - Test: `verktyg/emu/ov-tidslinje.js` (NOW=2026-10-19T15:30 KLICK=1) telefon/vägg ljust/mörkt, alla-flikar telefon + vägg (Glas) gröna efter merge med main.
 
