@@ -203,7 +203,7 @@ function addToBank(r,quiet,fav){if(!r||inBank(r.id))return false;const snap=bank
    och kort som leder in i delarna, bråttom först (2026-11-28) · o: Levande knapp längst ner som visar det viktigaste, tryck = alla delar.
    Utan menyrad har varje del "‹ Översikt" i rubriken; undermenyn högst upp (Vecka/Inköp/Recept, Uppgifter/Städ) ligger kvar vid scroll. */
 let NAVX=lsGet('navx')==='d'?'hem':['hem','kort','o'].includes(lsGet('navx'))?lsGet('navx'):'';const NX={o:false,q:null};
-function navxOn(){return U5&&!S.wall&&NAVX&&innerWidth<900?NAVX:''}
+function navxOn(){if(S.wall)return U5&&!U6&&VMENY==='o'&&wallBoardOn()?'o':'';return U5&&NAVX&&innerWidth<900?NAVX:''}
 function navxSeg(){const g=navxOn()&&document.querySelector('#main>.segc');return g&&getComputedStyle(g).position==='sticky'?g.getBoundingClientRect().bottom+8:0}
 const NAVX_GENV=[['mat','Mat',()=>I.fork,'Vecka, inköp och recept'],['hemmet','Hemmet',()=>I.home,'Lampor och apparater'],['kalender','Kalender',()=>I.cal,'Schema och händelser'],['uppgifter','Att göra',()=>I.list,'Uppgifter och städ']];
 // Översikt-knappen i dammsugarens knapprad (Henrik 28/11 valde A): ersätter den svävande knappen där, så de aldrig krockar. Levande knappen (o) är hela navigeringen och ligger kvar; raden lyfts över den.
@@ -212,7 +212,7 @@ const NX_IRAD=()=>{const x=navxOn();return x&&x!=='o'?'<button type="button" cla
 function navxStatus(){const t=today(),U=upgDag(),cp=cleanPlan(),ST=[...cp.routines,...cp.doneRot,...cp.todo],sK=ST.filter(x=>!doneToday(x)).length,PU=presUpg(),VB=robVatten(),gN=U.idag.length+PU.length+VB.length,forst=(PU[0]||VB[0]||U.idag[0]||{}).title||'';
  const om=onMat(t),imo=onMat(addDays(t,1)),ink=D().shop.filter(x=>!x.done&&x.name&&x.name!==PLATS).length;
  const nu=new Date(),hm=String(nu.getHours()).padStart(2,'0')+':'+String(nu.getMinutes()).padStart(2,'0');
- const ev=D().events.filter(e=>e.date===t&&!isBdEv(e)).map(e=>{const tm=String(e.time||''),s=(tm.match(/\d\d?:\d\d/)||[''])[0].padStart(5,'0'),en=((tm.match(/[–-]\s*(\d\d?:\d\d)/)||[])[1]||'').padStart(5,'0');return{e,s,en}}).filter(x=>!x.s||(x.en.trim()?x.en:x.s)>=hm).sort((a,b)=>a.s.localeCompare(b.s))[0];
+ const ev=D().events.filter(e=>e.date===t&&!isBdEv(e)).map(e=>{const tm=String(e.time||''),s0=(tm.match(/\d\d?:\d\d/)||[''])[0],s=s0?s0.padStart(5,'0'):'',en0=(tm.match(/[–-]\s*(\d\d?:\d\d)/)||[])[1],en=en0?en0.padStart(5,'0'):'';return{e,s,en}}).filter(x=>!x.s||(x.en.trim()?x.en:x.s)>=hm).sort((a,b)=>a.s.localeCompare(b.s))[0];
  let ak=0;try{const H=haOn(false)&&haData();if(H)ak=(H.lampor||[]).filter(x=>x.on).length+(H.apparater||[]).filter(haAppAktiv).length+(H.media||[]).filter(m=>!m.grupp&&haMedSpelar(m)).length}catch(e){}
  return[{id:'uppgifter',l:'Att göra',ic:I.list,n:gN,txt:gN?gN+' idag':'Klart',lang:gN?gN+' att göra idag':'Inget att göra idag',sub:forst,hot:gN>0},
   {id:'stad',l:'Städ',ic:I.sparkles,n:sK,txt:sK?sK+' kvar':'Klart',lang:sK?sK+' städ kvar idag':'Städet är klart idag',sub:sK?(ST.find(x=>!doneToday(x))||{}).title||'':'',hot:sK>0},
@@ -247,7 +247,7 @@ function navxLiv(ST,del){const L=[],nu=Date.now(),hh=new Date().getHours(),av=nx
     else if(a.vantar&&a.vantar.t)L.push({...o,pr:35,b:n+' startar '+omKl(a.vantar.t),s:'Fördröjd start',at:a.vantar.t*1e3,q:[['Starta nu','haRobOmNu',a.id],['Avbryt','haRobOmStopp',a.id]]})}
    else if(a.st==='finished'&&!kv.includes(otKvitt(a)))L.push({...o,pr:85,b:n+' är klar',s:{disk:'Dags att plocka ur',tvatt:'Häng tvätten',tork:'Ta ur tvätten'}[a.typ]||'Dags att tömma',q:[['Klar','otKvitt',otKvitt(a)],opp]});
    else if(/run|pause/.test(a.st||'')){const q=haKvar(a);L.push({...o,pr:55,b:n,s:a.st==='pause'?'Pausad':({disk:'Diskar',tvatt:'Tvättar',tork:'Torkar'}[a.typ]||'Igång')+(a.slut?' · klar '+haKl(a.slut):''),p:a.pct!=null?Math.round(a.pct):null,num:q!=null?q+' min':'',q:[opp]})}});
-  const m=(H.media||[]).find(x=>!x.grupp&&haMedSpelar(x));if(m)L.push({g:'mus',live:1,k:'me'+m.id,pr:20,ic:'<i class="nx-eq"><i></i><i></i><i></i></i>',b:m.titel||'Spelar',s:[m.artist,m.n].filter(Boolean).join(' · '),act:'nav',id:'hemmet',q:[['Pausa','haMedTog',m.id],['Hemmet','nav','hemmet']]})}}catch(e){}
+  const m=(H.media||[]).find(x=>!x.grupp&&haMedSpelar(x));if(m)L.push({g:'mus',live:1,k:'me'+m.id,pr:20,ic:'<i class="nx-eq"><i></i><i></i><i></i></i>',b:m.titel||'Spelar',s:[m.artist,m.n].filter(Boolean).join(' · '),act:'nav',id:'hemmet',q:[['Pausa','haMedTog',m.id],['Lampor','nav','hemmet']]})}}catch(e){}
  const t=today(),EV=D().events.filter(e=>e.date===t&&!isBdEv(e));let forstEv=null;
  EV.forEach(e=>{const tm=String(e.time||''),a=tm.match(/(\d\d?)[:.](\d\d)/),b=tm.match(/[–-]\s*(\d\d?)[:.](\d\d)/);if(!a)return;
   const ts=new Date();ts.setHours(+a[1],+a[2],0,0);const te=b?new Date(ts).setHours(+b[1],+b[2],0,0):+ts,d=(ts-nu)/6e4,kl=pad(+a[1])+':'+a[2],o={g:'kal',live:1,k:'ev'+e.title+kl,ic:I.cal,b:e.title,act:'nav',id:'kalender',q:[['Kalender','nav','kalender']]};
@@ -258,8 +258,9 @@ function navxLiv(ST,del){const L=[],nu=Date.now(),hh=new Date().getHours(),av=nx
  ST.filter(s=>s.hot&&s.id!==del).forEach(s=>{const pr={uppgifter:sen?46:40,stad:38,mat:hh>=15?47:26}[s.id]||24,
   q=s.id==='uppgifter'&&f1?[['Bocka av: '+f1.title,'taskToggle',f1.id],['Att göra','navxGa','uppgifter']]:s.id==='stad'&&c1?[['Bocka av: '+c1.title,'cleanToggle',c1.id],['Städ','navxGa','stad']]:[[s.l,'navxGa',s.id]];
   L.push({g:'del',k:'s'+s.id,pr,ic:s.ic,b:s.lang,s:s.sub,act:'navxGa',id:s.id,n:s.n,q})});
+const fb=(bdNext(bdays())[0])||null;if(fb&&fb.days===0)L.push({g:'del',k:'fod'+fb.name,pr:44,ic:I.cake,b:'Grattis '+fb.name+'!',s:'Fyller år idag',act:'navxGa',id:'fod',q:[['Födelsedagar','navxGa','fod']]});
  // tid på dygnet: morgon väder och dagens första händelse, eftermiddag kvällens middag, efter kl. 22 tända lampor
- if((hh>=22||hh<4)&&ton)L.push({g:'dygn',k:'dy-slack',pr:42,ic:HAI.moon,b:ton+(ton>1?' lampor tända':' lampa tänd'),s:'Dags att släcka?',act:'nav',id:'hemmet',q:[['Släck allt','haScen','av'],['Hemmet','nav','hemmet']]});
+ if((hh>=22||hh<4)&&ton)L.push({g:'dygn',k:'dy-slack',pr:42,ic:HAI.moon,b:ton+(ton>1?' lampor tända':' lampa tänd'),s:'Dags att släcka?',act:'nav',id:'hemmet',q:[['Släck allt','haScen','av'],['Lampor','nav','hemmet']]});
  if(hh>=5&&hh<10){const w=onWx();if(w)L.push({g:'dygn',k:'dy-morgon',pr:12,ic:'<span class="nx-emo">'+w.ic+'</span>',b:deg(w.T)+' · '+w.tx,s:forstEv?'Först idag: '+forstEv.e.title+' '+forstEv.kl:w.tip||'',act:'nav',id:'vader',q:[['Vädret','nav','vader'],forstEv?['Kalender','nav','kalender']:null].filter(Boolean)})}
  if(hh>=14&&hh<20){const m=ST.find(s=>s.id==='mat'),ik=ST.find(s=>s.id==='mat:inkop');if(m&&m.mat&&m.mat.om)L.push({g:'dygn',k:'dy-kvall',pr:14,ic:I.fork,b:m.lang,s:m.mat.ink?m.mat.ink+(m.mat.ink>1?' saker':' sak')+' att handla':'Inget att handla',act:'navxGa',id:'mat',q:[['Veckan','navxGa','mat'],m.mat.ink?['Inköp','navxGa','mat:inkop']:null].filter(Boolean)})}
  const C=L.filter(x=>!av.includes(x.g)).sort((a,b)=>b.pr-a.pr);
@@ -284,44 +285,64 @@ const nxSlut=c=>c.end?'<span class="nx-num num" data-nxend="'+c.end+'"></span>':
 const nxRad=(c,cls,act)=>'<button type="button" class="'+cls+'" data-act="'+(act||c.act)+'" data-id="'+esc(c.id)+'">'+nxIk({...c,p:null},'nx-li')+'<span class="nx-ot"><b>'+esc(c.b)+'</b>'+(c.s?'<small>'+esc(c.s)+'</small>':'')+'</span>'+nxSlut(c)+(c.p!=null?'<i class="nx-bar" style="--p:'+c.p+'"></i>':'')+'</button>';
 // alla delar i ön, i grupper (Henrik 29/11): Översikt överst, Idag (det som görs i dag), Planera och hemmet. Väntar något: orange siffra/prick
 // och orange undertext; delen du är i har en ljus ring och "Du är här". Ekonomi och Födelsedagar ligger här i stället för i Hemmet.
-function navxGrid(ST,del){const g=id=>ST.find(s=>s.id===id),b=(bdNext(bdays())[0])||null;
+function navxGrid(ST,del){const g=id=>ST.find(s=>s.id===id),b=(bdNext(bdays())[0])||null,w=!!S.wall;
  const fod={id:'fod',l:'Födelsedagar',ic:I.cake,txt:b?b.name+(b.days===0?' idag':b.days===1?' imorgon':' om '+b.days+' dagar'):'Inga inlagda',hot:!!b&&b.days===0},
-  eko={id:'ekonomi',l:'Ekonomi',ic:I_EKO,txt:'Budget och överföringar'},ov={id:'oversikt',l:'Översikt',ic:I_OV,txt:'Hemskärmen'};
- const knapp=(s,cls)=>{const har=s.id===del;return'<button type="button" data-act="navxGa" data-id="'+s.id+'" class="'+(cls||'')+(s.hot?' hot':'')+'"'+(har?' aria-current="page"':'')+'>'+s.ic+'<span><b>'+esc(s.l)+'</b><small>'+esc(har?'Du är här':s.txt)+'</small></span>'+(s.hot?(s.n?'<em class="num">'+s.n+'</em>':'<em class="nx-pr" aria-label="Väntar"></em>'):'')+'</button>'};
+  eko={id:'ekonomi',l:'Ekonomi',ic:I_EKO,txt:'Budget och överföringar'},ov={id:'oversikt',l:'Översikt',ic:I_OV,txt:'Hemskärmen'},
+  mat={...g('mat'),l:'Mat'},hem={...g('hemmet'),l:'Lampor'};
+ const knapp=(s,cls,act)=>{const har=s.id===del;return'<button type="button" data-act="'+(act||'navxGa')+'" data-id="'+s.id+'" class="'+(cls||'')+(s.hot?' hot':'')+'"'+(har?' aria-current="page"':'')+'>'+s.ic+'<span><b>'+esc(s.l)+'</b><small>'+esc(har?'Du är här':s.txt)+'</small></span>'+(s.hot?(s.n?'<em class="num">'+s.n+'</em>':'<em class="nx-pr" aria-label="Väntar"></em>'):'')+'</button>'};
  const grupp=(t,L)=>'<div class="nx-gh">'+t+'</div>'+L.filter(Boolean).map(s=>knapp(s)).join('');
- return'<div class="nx-og">'+knapp(ov,'nx-hel')+grupp('Idag',[g('uppgifter'),g('stad'),g('mat'),g('mat:inkop')])+grupp('Planera och hemmet',[g('kalender'),fod,g('hemmet'),eko])+'</div>'}
+ // Översikt är hemmet: alltid sist, stor och ljus, där tummen når (Henrik 29/11)
+ return'<div class="nx-og">'+grupp('Idag',[g('uppgifter'),g('stad'),mat,g('mat:inkop')])+grupp('Planera och hemmet',[g('kalender'),fod,hem,eko])+knapp(ov,'nx-hel nx-hem')+(w?knapp({id:'inst',l:'Inställningar',ic:I.gear,txt:'Den här skärmen'},'nx-inst','settings'):'')+'</div>'}
 function navxO5(el,ST){if(el.__h!=='o'){el.innerHTML='<div class="nx-wrap"><div class="nx-o"></div></div>';el.__h='o';el.__in='';navxDra(el)}
  const del=S.view==='stad'?'stad':S.view==='mat'&&S.matTab==='inkop'?'mat:inkop':S.view==='ekonomi'||S.view==='fod'?S.view:HEM_UNDER.includes(S.view)?'hemmet':S.view,C=navxLiv(ST,del),L=C.filter(x=>x.live);
  if(C[0].k!==NXS.k0||C[0].larm){NXS.k0=C[0].k;NX.i=0}const i=((NX.i||0)%C.length+C.length)%C.length,c=C[i];NX.ck=c.k;
  const Q=NX.q&&C.find(x=>x.k===NX.q);if(NX.q&&!Q)NX.q=null;const ut=!!(NX.o||Q);
- const bub=!ut&&L.length>1?L.find(x=>x!==c):null,fler=C.length-1-(bub?1:0);
+ const dit=x=>x&&(x.act==='nav'||x.act==='navxGa')?x.id:null;
+ let bub=!ut?L.find(x=>x!==c&&dit(x)!==del)||null:null;if(!ut&&!bub&&del!=='oversikt')bub={k:'hem',ic:I_OV,b:'Översikt',act:'navxGa',id:'oversikt',hem:1};
+ const fler=C.length-1-(bub&&!bub.hem?1:0);
  const wrap=el.querySelector('.nx-wrap'),sh=wrap.querySelector('.nx-o');
  let h;if(Q)h='<button type="button" class="nx-grab" data-act="navxQ" aria-label="Stäng"></button>'+nxRad(Q,'nx-lr nx-qh')+'<div class="nx-q">'+Q.q.map(([l,act,id,a])=>'<button type="button" data-act="'+act+'" data-id="'+esc(id)+'"'+(a?' data-a="'+a+'"':'')+'>'+esc(l)+'</button>').join('')+'</div><button type="button" class="nx-qalla" data-act="navxO">Alla delar</button>';
  else if(NX.o)h='<button type="button" class="nx-grab" data-act="navxO" aria-label="Stäng"></button>'+L.slice(0,3).map(x=>nxRad(x,'nx-lr')).join('')+navxGrid(ST,del);
  else h='<button type="button" class="nx-otop" data-act="'+(c.larm&&c.act==='timerStop'?'timerStop" data-id="'+esc(c.id):'navxO')+'" aria-expanded="false" aria-label="'+esc(c.b)+'. Tryck för alla delar, håll in för snabbval">'+nxIk(c,'nx-oi')+'<span class="nx-ot"><b>'+esc(c.b)+'</b>'+(c.s?'<small>'+esc(c.s)+'</small>':'')+'</span>'+nxSlut(c)+(fler>0?'<span class="nx-fler">+'+fler+'</span>':'')+'</button>';
  // struktur = vad som visas (inte siffror som tickar). Byts den tonar innehållet om och ön fjädrar till nya storleken; annars skrivs det bara om.
  const sk=(Q?'q|'+Q.k:NX.o?'o|'+L.slice(0,3).map(x=>x.k).join():'s|'+c.k)+'|'+(bub?bub.k:''),bytt=sk!==NXS.sk,dir=NX.dir||0;NX.dir=0;
- const bh=bub?'<button type="button" class="nx-bub" data-act="'+bub.act+'" data-id="'+esc(bub.id)+'" aria-label="'+esc(bub.b)+'">'+nxIk(bub,'nx-bi')+'</button>':'';
+ const bh=bub?'<button type="button" class="nx-bub'+(bub.hem?' nx-bhem':'')+'" data-act="'+bub.act+'" data-id="'+esc(bub.id)+'" aria-label="'+esc(bub.hem?'Till Översikt':bub.b)+'">'+nxIk(bub,'nx-bi')+'</button>':'';
  const hel=h+'¤'+bh+(c.larm&&!ut?'L':'');if(el.__in===hel){navxTid0(el);return}
  const forst=!el.__in,stilla=nxLugn(),r0=sh.getBoundingClientRect();el.__in=hel;sh.getAnimations().forEach(a=>a.cancel());
+ // avbruten övergång: bubblan tillbaka i flödet, en som var på väg bort tas bort direkt
+ wrap.querySelectorAll('.nx-bub.nx-ab').forEach(b=>{if(b.classList.contains('nx-av'))b.remove();else{b.getAnimations().forEach(a=>a.cancel());b.classList.remove('nx-ab')}});
  const gl=sh.querySelector('.nx-in:not(.nx-gl)'),ny=document.createElement('div');ny.className='nx-in';ny.innerHTML=h;
  sh.classList.toggle('ut',ut);sh.classList.toggle('snabb',!!Q);sh.classList.toggle('larm',!!(c.larm&&!ut));
  let dim=el.querySelector('.nx-dim:not(.nx-av)');if(ut&&!dim)el.insertAdjacentHTML('afterbegin','<div class="nx-dim" data-act="'+(Q?'navxQ':'navxO')+'"></div>');
  else if(ut&&dim)dim.dataset.act=Q?'navxQ':'navxO';
- else if(!ut&&dim){dim.classList.add('nx-av');if(stilla)dim.remove();else dim.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-out',fill:'forwards'}).onfinish=()=>dim.remove()}
- const ob=wrap.querySelector('.nx-bub:not(.nx-av)');if(bh){if(!ob||ob.__h!==bh){const t=document.createElement('div');t.innerHTML=bh;const nb=t.firstChild;nb.__h=bh;if(ob)ob.replaceWith(nb);else{wrap.appendChild(nb);if(!forst&&!stilla)nb.animate([{transform:'scale(.2)',opacity:0},{transform:'scale(1.1)',opacity:1,offset:.55},{transform:'none',opacity:1}],{duration:460,easing:'cubic-bezier(.2,.9,.3,1)'})}}}
- else if(ob){ob.classList.add('nx-av');if(stilla)ob.remove();else ob.animate([{transform:'none',opacity:1},{transform:'scale(.2)',opacity:0}],{duration:200,easing:'ease-in',fill:'forwards'}).onfinish=()=>ob.remove()}
+ else if(!ut&&dim){dim.classList.add('nx-av');const bort=()=>{dim.remove();const a=sh.getAnimations().filter(x=>x.playState==='running');Promise.all(a.map(x=>x.finished.catch(()=>0))).then(()=>{if(!el.querySelector('.nx-dim'))document.documentElement.classList.remove('nx-ut')})};if(stilla)bort();else dim.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-out',fill:'forwards'}).onfinish=bort}
+ // under dimman: sidans glaseffekter (backdrop-filter) av, annars ritas alla om för varje bildruta när ön växer och det hackar
+ if(ut)document.documentElement.classList.add('nx-ut');else if(!el.querySelector('.nx-dim'))document.documentElement.classList.remove('nx-ut');
+ // bubbla som kommer/går: ligger utanför flödet under övergången och följer öns kant, så att ön växer åt sidan och uppåt i ett svep
+ const ob=wrap.querySelector('.nx-bub:not(.nx-av)');let nb=null,ab=null;if(bh){if(!ob||ob.__h!==bh){const t=document.createElement('div');t.innerHTML=bh;const b=t.firstChild;b.__h=bh;if(ob){ob.replaceWith(b);if(!forst&&!stilla)b.animate([{transform:'scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:320,easing:'cubic-bezier(.2,.9,.3,1.2)'})}else{wrap.appendChild(b);if(!forst&&!stilla)nb=b}}}
+ else if(ob){ob.classList.add('nx-av');if(forst||stilla)ob.remove();else{ab=ob;ab.classList.add('nx-ab')}}
  const tona=bytt&&!forst&&!stilla;NXS.sk=sk;
  if(gl){if(!tona)gl.remove();else{gl.classList.add('nx-gl');gl.style.width=r0.width-12+'px';gl.animate([{opacity:1,transform:'translateX(-50%)'},{opacity:0,transform:'translateX(calc(-50% + '+(-dir*28)+'px)) scale(.9)'}],{duration:ut?130:180,easing:'ease-in',fill:'forwards'}).onfinish=()=>gl.remove()}}
- sh.querySelectorAll('.nx-gl').forEach(g=>{if(g!==gl)g.remove()});sh.appendChild(ny);navxTid0(el);const r1=sh.getBoundingClientRect();
- if(!forst&&!stilla&&(Math.abs(r1.width-r0.width)>1||Math.abs(r1.height-r0.height)>1)){
-  const f=Math.abs(r1.height-r0.height)>40?nxFj(.5,.74):nxFj(.42,.66);ny.style.width=r1.width-12+'px';
-  const a=sh.animate(f.map(p=>({width:(r0.width+(r1.width-r0.width)*p).toFixed(1)+'px',height:Math.max(30,r0.height+(r1.height-r0.height)*p).toFixed(1)+'px'})),{duration:f.length*1000/60,easing:'linear'});
-  a.onfinish=a.oncancel=()=>{ny.style.width=''}}
- if(tona){if(ut)ny.querySelectorAll('.nx-lr,.nx-og>button,.nx-q>button,.nx-qalla').forEach((b,j)=>b.animate([{opacity:0,transform:'translateY(16px) scale(.94)'},{opacity:1,transform:'none'}],{duration:360,delay:60+j*24,easing:'cubic-bezier(.2,.9,.25,1.05)',fill:'backwards'}));
+ sh.querySelectorAll('.nx-gl').forEach(g=>{if(g!==gl)g.remove()});sh.appendChild(ny);navxTid0(el);const r1=sh.getBoundingClientRect(),wr=wrap.getBoundingClientRect();
+ if(!forst&&!stilla&&(nb||ab||Math.abs(r1.width-r0.width)>1||Math.abs(r1.height-r0.height)>1)){
+  const f=Math.abs(r1.height-r0.height)>40?nxFj(.5,.74):nxFj(.42,.66),d=f.length*1000/60;ny.style.width=r1.width-12+'px';
+  // öns mitt i förhållande till skärmens mitt, före och efter: flyttas i samma fjäder som storleken
+  const x0=wr.left+wr.width/2,s0=r0.left+r0.width/2-x0,s1=r1.left+r1.width/2-x0,fl=nb||ab,tx=p=>(fl?s0+(s1-s0)*p:0).toFixed(1)+'px 0';
+  if(nb)nb.classList.add('nx-ab');
+  const a=sh.animate(f.map(p=>({width:(r0.width+(r1.width-r0.width)*p).toFixed(1)+'px',height:Math.max(30,r0.height+(r1.height-r0.height)*p).toFixed(1)+'px',translate:tx(p)})),{duration:d,easing:'linear'});
+  a.onfinish=()=>{ny.style.width='';if(nb){nb.getAnimations().forEach(x=>x.cancel());nb.classList.remove('nx-ab')}};a.oncancel=()=>{ny.style.width=''};
+  [nb,ab].forEach(b=>{if(b)b.animate(f.map(p=>({translate:tx(p)})),{duration:d,easing:'linear',fill:'forwards'})});
+  if(nb)nb.animate([{transform:'scale(.2)',opacity:0},{transform:'scale(1.1)',opacity:1,offset:.55},{transform:'none',opacity:1}],{duration:420,delay:Math.min(160,d*.3),easing:'cubic-bezier(.2,.9,.3,1)',fill:'backwards'});
+  if(ab)ab.animate([{transform:'none',opacity:1},{transform:'translateX(-24px) scale(.3)',opacity:0}],{duration:220,easing:'ease-in',fill:'forwards'}).onfinish=()=>ab.remove()}
+ else if(ab)ab.remove()
+ if(tona){if(ut){ny.querySelectorAll('.nx-lr,.nx-og>button,.nx-q>button,.nx-qalla').forEach((b,j)=>b.animate([{opacity:0,transform:'translateY(16px) scale(.94)'},{opacity:1,transform:'none'}],{duration:360,delay:60+j*24,easing:'cubic-bezier(.2,.9,.25,1.05)',fill:'backwards'}));
+  ny.querySelectorAll('.nx-og em').forEach((e,j)=>e.animate([{transform:'scale(0)'},{transform:'scale(1.3)',offset:.6},{transform:'none'}],{duration:420,delay:260+j*40,easing:'ease-out',fill:'backwards'}))}
   else ny.animate([{opacity:0,transform:'translateX('+(dir*28)+'px) scale(.92)'},{opacity:1,transform:'none'}],{duration:300,delay:dir?40:90,easing:'cubic-bezier(.2,.9,.25,1)',fill:'backwards'});try{u5Tick()}catch(e){}}}
 // tryck trycker ihop ön, håll in = snabbval för det som visas, dra följer fingret med motstånd: upp = öppna, ned = stäng, åt sidan = nästa sak
 function navxDra(el){let p=null,svep=0,hT=0;const wrap=()=>el.querySelector('.nx-wrap');
+ // öppen ö: sidan bakom scrollar inte (Henrik 29/11). Bara listan i ön får scrolla, och bara om den är längre än skärmen.
+ const las=e=>{if(!(NX.o||NX.q))return;const sc=e.target.closest&&e.target.closest('.nx-o.ut .nx-in');if(!sc||sc.scrollHeight<=sc.clientHeight+1)e.preventDefault()};
+ el.addEventListener('touchmove',las,{passive:false});el.addEventListener('wheel',las,{passive:false});
  el.addEventListener('pointerdown',e=>{const w=wrap();if(!w||!e.target.closest('.nx-o'))return;p={x:e.clientX,y:e.clientY,id:e.pointerId,dx:0,dy:0};svep=0;w.querySelector('.nx-o').classList.add('tryck');w.style.transition='none';
   clearTimeout(hT);if(!NX.o&&!NX.q&&e.target.closest('.nx-otop'))hT=setTimeout(()=>{if(!p||Math.hypot(p.dx,p.dy)>8)return;p.hold=1;svep=1;const sh=w.querySelector('.nx-o');if(sh)sh.classList.remove('tryck');NX.q=NX.ck;nxLjud('upp');render()},430)});
  el.addEventListener('pointermove',e=>{if(!p||e.pointerId!==p.id)return;const w=wrap();if(!w)return;p.dx=e.clientX-p.x;p.dy=e.clientY-p.y;if(Math.hypot(p.dx,p.dy)>8){clearTimeout(hT);const sh=w.querySelector('.nx-o');sh.classList.remove('tryck');if(!p.fang){p.fang=1;try{sh.setPointerCapture(p.id)}catch(e){}}
@@ -337,7 +358,7 @@ function navxDra(el){let p=null,svep=0,hT=0;const wrap=()=>el.querySelector('.nx
  el.addEventListener('click',e=>{if(svep){svep=0;e.stopPropagation();e.preventDefault();return}
   const b=e.target.closest('[data-act]'),a=b&&b.dataset.act;if(!b)return;
   if(a!=='navxO'&&a!=='navxQ'){if(NX.o||NX.q)nxLjud('tryck');NX.o=false;NX.q=null}},true)}
-function navxRita(m){const x=navxOn(),c=document.documentElement.classList;['hem','kort','o'].forEach(k=>c.toggle('navx-'+k,x===k));c.toggle('navx-d',!!x);c.toggle('navx',!!x);
+function navxRita(m){const x=navxOn(),c=document.documentElement.classList;['hem','kort','o'].forEach(k=>c.toggle('navx-'+k,x===k));c.toggle('navx-wall',!!x&&!!S.wall);c.toggle('navx-d',!!x);c.toggle('navx',!!x);
  let el=document.getElementById('navx');if(!x||!S.key||S.cook){if(el)el.remove();NX.o=false;return}
  if(!el){el=document.createElement('div');el.id='navx';document.body.appendChild(el)}
  const ST=x==='hem'?null:navxStatus();
@@ -545,6 +566,7 @@ const vaggTill=()=>{const v=lsGet('vaggTill');return['0','1','5','10'].includes(
  document.addEventListener('pointerdown',touch,true);
  setInterval(()=>{if(!S.wall||motionDrag||sheetDrag)return;const tm=vaggTill(),idle=Date.now()-(A.touch||0)>(tm||2)*60000;
   if(idle&&S.arrange){arrCancel();render()}
+  if(idle&&(NX.o||NX.q)){NX.o=false;NX.q=null;render()}
   if(idle&&tm&&(S.view!=='oversikt'||S.sheet||S.shopAdd||S.taskAdd||S.recipe||VSIDO&&VSIDOL==='over'||window.scrollY>0)&&!S.cook){closeSheets();S.recipe=null;S.otRum=null;if(VSIDOL==='over')VSIDO=false;ACT.nav('oversikt')}
   else if(S.view==='oversikt'&&(document.body.classList.contains('is-night')!==nightOn()||!!document.querySelector('.onv')!==vilaOn()))render();
   autoTheme()},20000)})();
@@ -2111,6 +2133,18 @@ const hamSpUri=s=>{s=String(s||'').trim();let m=s.match(/^spotify:(playlist|albu
 function hamMedSend(body,lok){const M=haMedia(),was=JSON.stringify(M);lok&&lok(M);render();haSend(body,()=>{const o=JSON.parse(was);M.forEach((m,i)=>Object.assign(m,o[i]))})}
 // tjänsten svarar med kanalens id: inbyggt id, Spotify-uri, adress eller "rb:<namn>"
 const haMedKId=k=>!k.egen?k.id:k.sp||k.url||'rb:'+String(k.rb||'').toLowerCase();
+// Web Push via väggdatorn: telefonen prenumererar på /ha/push, väggdatorn bevakar apparater och timrar och skickar notisen även när appen är stängd
+const PUSH_VIL=[['klar','Disken är klar'],['robot','Dammsugaren'],['tm','Timrar']],pushKan=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+function pushVal(){let v=null;try{v=JSON.parse(lsGet('push')||'null')}catch(e){}return v&&typeof v==='object'?v:{on:0,vill:PUSH_VIL.map(x=>x[0])}}
+function b64u8(s){s=s.replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
+async function pushSub(){if(!pushKan())return null;const r=await navigator.serviceWorker.ready;return r.pushManager.getSubscription()}
+const pushTimers=()=>S.timers.filter(t=>t.p==null&&!t.ring&&tmKvar(t)>0).map(t=>({id:t.k,t:(Date.now()+tmKvar(t))/1000,titel:t.label||'Timern'}));
+async function pushSync(extra){const v=pushVal();if(!v.on||!haUrl()||wallBoardOn()||haDemo())return null;const s=await pushSub();if(!s)return null;
+ const r=await fetch(haUrl()+'/push',{method:'POST',body:JSON.stringify(Object.assign({prenum:s.toJSON(),vill:v.vill,timers:pushTimers()},extra||{}))});return r.ok?r.json():null}
+let pushSig='';function pushTick(){if(!pushVal().on)return;const sig=pushTimers().map(t=>t.id+Math.round(t.t)).join();if(sig!==pushSig){pushSig=sig;pushSync().catch(()=>{})}}
+function pushDel(){if(wallBoardOn()||!lsGet('haUrl'))return'';const v=pushVal();
+ if(!v.on)return sh('Notiser')+group('<button type="button" class="cell link" data-act="pushPa"><span class="grow">Slå på notiser</span><span class="chev">'+I.chev+'</span></button>')+'<div class="foot">Få en notis när disken är klar, dammsugaren behöver hjälp eller en timer ringer, även när appen är stängd. På iPhone måste appen vara tillagd på hemskärmen.</div>';
+ return sh('Notiser')+group(PUSH_VIL.map(([k,l])=>fieldCell(l,'<input type="checkbox" role="switch" class="switch" data-act="pushVill" data-id="'+k+'" aria-label="'+l+'"'+(v.vill.includes(k)?' checked':'')+'>')).join('')+'<button type="button" class="cell link" data-act="pushTest"><span class="grow">Skicka en testnotis</span></button><button type="button" class="cell link" data-act="pushAv"><span class="grow">Stäng av notiser</span></button>')+'<div class="foot">Väggdatorn skickar notiserna. Fungerar hemma och borta så länge Tailscale är på.</div>'}
 async function hamPost(body){const r=await fetch(haUrl(),{method:'POST',body:JSON.stringify(body)});let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.fel||'Kunde inte nå Home Assistant')}
 function hamMedSend(body,lok){const M=haMedia(),was=JSON.stringify(M);lok&&lok(M);render();if(haDemo())return;HA.pend=(HA.pend||0)+1;
  hamPost(body).catch(e=>{const o=JSON.parse(was);M.forEach((m,i)=>Object.assign(m,o[i]));toast(e.message||'Kunde inte nå Home Assistant')}).finally(()=>{HA.pend--;render()})}
@@ -3743,7 +3777,7 @@ applyRefs();
 // Var inställningsknappen sitter på väggskärmen: i menyraden, egen knapp nere till höger eller rubrikrad överst
 // Väggskärmen (UI 5.0): menyn som sidofält till vänster (standard) eller längst ner; sidofältet ihopfällt eller utfällt. Per enhet.
 // Utfällt sidofält: 'over' (standard) lägger sig över innehållet och fälls ihop när man väljer en flik eller trycker utanför; 'skjut' flyttar innehållet och stannar utfällt.
-let VMENY=lsGet('vaggmeny')==='vanster'?'vanster':'nere',VSIDOL=lsGet('vaggsidolage')==='skjut'?'skjut':'over',VSIDO=VSIDOL==='skjut'&&lsGet('vaggsido')==='ut';
+let VMENY=['vanster','o'].includes(lsGet('vaggmeny'))?lsGet('vaggmeny'):'nere',VSIDOL=lsGet('vaggsidolage')==='skjut'?'skjut':'over',VSIDO=VSIDOL==='skjut'&&lsGet('vaggsido')==='ut';
 function sidoOn(){return !!S.wall&&U5&&!U6&&VMENY==='vanster'}
 /* Väggens sidomeny (Henrik 17/11): Översikt först med hemikonen (hemskärmen), Kalender, Att göra, Mat, Lampor (Hemmet-vyn med
    lampikon), Ekonomi, Födelsedagar och Väder. Sidor som öppnas härifrån har ingen bakåtknapp. Telefonens flikrad är oförändrad. */
@@ -4687,7 +4721,7 @@ function renderOverlay(){
    ['personer','Personer',settingsPeople()],
    '|',
    ['mat','Mat',sh('Matbudget per vecka')+group(fieldCell('Kronor','<input class="field r" id="set-budget" name="budget" inputmode="numeric" value="'+esc(st.matbudget||'')+'" style="max-width:110px">'))+'<div class="foot">Vad maten på veckosedeln får kosta. Gäller hela hushållet.</div>'+sh('Priser från Willys')+group('<button type="button" class="cell link" data-act="varor"><span class="grow">Varor och priser</span>'+(varaGranska()?'<span class="val">'+varaGranska()+' att granska</span>':'')+chevron+'</button>')+'<div class="foot">Välj vilken produkt hos Willys varje vara ska ha och vad nya ingredienser räknas som.</div>'+sh('Låsta rätter markeras')+'<div class="seg-wrap">'+segc('Låsta rätter markeras','lasstil',[['rad','Hela rätten'],['bild','Bara bilden']],LASSTIL)+'</div><div class="foot">'+'Tryck på låset för att låsa en rätt. Håll in rätten för att ändra den.'+' Föreslå en ny vecka behåller låsta rätter. Gäller bara den här enheten.</div>'+sh('Planera veckan som')+'<div class="seg-wrap">'+segc('Planera veckan som','mbild',[['a','Bildkort'],['c','Lista']],MATBILD)+'</div><div class="foot">Hur rätterna visas när du planerar veckan: bildkort två i bredd eller en lista med stora bilder. Gäller bara den här enheten.</div>'+(DEV?sh('Förslag i Planera med portioner')+'<div class="seg-wrap">'+segc('Förslag i Planera med portioner','flStyle',[['karusell','Stort kort'],['lista','Lista']],FL_STYLE)+'</div>':'')],
-   ['hemmet','Hemmet',!wallBoardOn()?sh('Smart hem')+group(fieldCell('Adress','<input class="field r" name="haurl" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://….ts.net" value="'+esc(lsGet('haUrl')||'')+'" style="max-width:220px">'))+'<div class="foot">Med Tailscale på telefonen kan du styra hemmets lampor och uttag härifrån, hemma och borta. Adressen får du från väggdatorn.</div>':sh('Smart hem')+'<div class="foot">Väggskärmen styr lampor, scener och apparater direkt via väggdatorn. Inget behöver ställas in här.</div>'],
+   ['hemmet','Hemmet',!wallBoardOn()?sh('Smart hem')+group(fieldCell('Adress','<input class="field r" name="haurl" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://….ts.net" value="'+esc(lsGet('haUrl')||'')+'" style="max-width:220px">'))+'<div class="foot">Med Tailscale på telefonen kan du styra hemmets lampor och uttag härifrån, hemma och borta. Adressen får du från väggdatorn.</div>'+pushDel():sh('Smart hem')+'<div class="foot">Väggskärmen styr lampor, scener och apparater direkt via väggdatorn. Inget behöver ställas in här.</div>'],
    ['oversikt','Översikt',(skogVal()?'':sh('Rutorna')+group('<button type="button" class="cell link" data-act="arrange"><span class="grow">Flytta rutorna</span>'+chevron+'</button>'+(prevGet(layoutKey(S.wall))?'<button type="button" class="cell link" data-act="boxPrev"><span class="grow">Återställ förra ordningen</span>'+chevron+'</button>':''))+'<div class="foot">Gäller bara den här enheten. Du kan också hålla fingret på en ruta en stund.</div>'+sh('Storlek')+group(fieldCell('Rutor i tre storlekar','<input type="checkbox" role="switch" class="switch" data-act="exp" aria-label="Rutor i tre storlekar"'+(expOn()?' checked':'')+'>'))+'<div class="foot">Rutorna kan vara Liten, Mellan eller Stor och visar mer ju större de är. Dra i hörnknappen i Flytta rutorna. Av ger de vanliga rutorna, som du gör halva eller hela genom att dra i hörnet.</div>')+
   sh('Vädersidan')+'<div class="seg-wrap">'+segc('Vädersidan','wxvy',[['kurva','Kurva'],['bild','Bild']],WXVY)+'</div><div class="foot">Kurvan visar temperaturen de närmaste 24 timmarna. Gäller bara den här enheten.</div>'+(!wallBoardOn()&&!U3&&!skogVal()?sh('Natthimmel i ljust läge')+'<div class="seg-wrap">'+segc('Natthimmel i ljust läge','natthimmel',[['vanlig','Vanlig'],['pol','Månen'],['kort','Mörk'],['kvall','Ljusblå']],NATTHIM)+'</div><div class="foot">Hur stjärnor och måne syns i Översikten på natten när telefonen är i ljust läge. Månen: natten tränger in runt månen. Mörk: hela rutan blir mörk. Ljusblå: ljusblå kvällshimmel. Gäller bara den här enheten.</div>':'')+(skogVal()?'':sh('Timmarna under bilden')+'<div class="seg-wrap">'+segc('Timmarna under bilden','ovwx',[['tim','Bara timmar'],['graf','Med kurva']],OVWX)+'</div><div class="foot">'+(motionOn()?'Dra handtaget under timmarna nedåt för kurvan, uppåt för att fälla ihop. Du kan också trycka på handtaget.':'Håll in timmarna i Översikt för att visa eller dölja kurvan.')+' Gäller bara den här enheten.</div>')+(skogVal()&&WXVY!=='bild'&&!wallBoardOn()?'':sh('Väderbildens stil')+'<div class="seg-wrap">'+segc('Väderbildens stil','wxart',WX_ART,WXART)+'</div><div class="foot">Geometrisk har tydliga färgplan, inspirerade av Kurzgesagt. Alla stilar följer samma väder, årstider och himmel. Gäller bilden i '+(skogVal()?'Väder':'Väder och Översikt')+' på den här enheten.</div>'+sh('Hundarna')+'<div class="seg-wrap">'+segc('Hundarna','hundar',[['vaxla','Turas om'],['bada','Båda'],['brun','Bruna'],['svart','Svarta']],HUNDAR)+'</div><div class="foot">Turas om byter hund var tredje timme. Du kan också trycka på hundarna i Väder för att byta. Gäller bara den här enheten.</div>')],
    ['kalender','Kalender',sh('Kalendern börjar med')+'<div class="seg-wrap">'+segc('Kalendern börjar med','calVy',[['dag','Dag'],['vecka','Vecka'],['manad','Månad']],S.calVy)+'</div><div class="foot">Ändras också när du byter vy i kalendern. Händelser från Google Kalender hämtas var 15:e minut. Gäller bara den här enheten.</div>'],
@@ -4702,7 +4736,7 @@ function renderOverlay(){
   (sh('Rörelse')+group(fieldCell('Animationer','<input type="checkbox" role="switch" class="switch" data-act="motion" aria-label="Animationer"'+(MOTION?' checked':'')+'>'))+'<div class="foot">Riktade sidbyten, glidande menyval och mjuk expansion. Systemets inställning för minskad rörelse går alltid före. Gäller den här enheten.</div>')],
    ['enhet','Enheten',sh('Skärm')+group(fieldCell('Väggskärm','<input type="checkbox" role="switch" class="switch" data-act="wall" aria-label="Väggskärm"'+(S.wall?' checked':'')+'>')+
    (S.wall?'<button type="button" class="cell link" data-act="vagg"><span class="grow">Nattläge</span><span class="meta">'+esc((!NATT.on?'Av':NATT.sol?'Solnedgång–soluppgång':nattTid(NATT.a)+'–'+nattTid(NATT.b))+(CAM.on?' · kamera':''))+'</span>'+chevron+'</button>':'')+statusHtml())+
-  (topic?sh('Notiser')+group('<div class="cell"><span class="grow copy">'+esc(topic)+'</span><button type="button" class="pill" data-act="copy" data-id="'+esc(topic)+'">Kopiera</button></div>')+'<div class="foot">Installera appen ntfy och prenumerera på det här ämnet. Använd servern ntfy.sh.</div>':'')+(S.wall&&U5&&!U6?sh('Menyn')+'<div class="seg-wrap">'+segc('Menyn','vaggmeny',[['nere','Längst ner'],['vanster','Till vänster']],VMENY)+'</div><div class="foot">Till vänster ger mer plats på höjden. Knappen överst i menyn visar eller döljer namnen. Gäller bara den här enheten.</div>'+(VMENY==='vanster'?sh('Utfälld meny')+'<div class="seg-wrap">'+segc('Utfälld meny','vaggsidolage',[['over','Över innehållet'],['skjut','Flyttar innehållet']],VSIDOL)+'</div><div class="foot">Över innehållet fälls ihop när du valt en flik. Flyttar innehållet stannar utfälld.</div>':''):'')+(S.wall?sh('Tillbaka till Översikt')+'<div class="seg-wrap">'+segc('Tillbaka till Översikt','vaggTill',[['1','1 min'],['2','2 min'],['5','5 min'],['10','10 min'],['0','Aldrig']],String(vaggTill()))+'</div><div class="foot">När ingen rört skärmen så länge går tavlan tillbaka till Översikt och stänger öppna blad. Matlagningsläget lämnas i fred.</div>':'')+(S.wall?sh('Inställningsknappen')+'<div class="seg-wrap">'+segc('Inställningsknappen','vaggknapp',[['meny','I menyraden'],['knapp','Egen knapp'],['rubrik','Överst']],VKNAPP)+'</div><div class="foot">I menyraden sitter cirkeln längst till höger i menyn. Egen knapp är en rund knapp nere till höger. Överst lägger en rad överst med cirkeln till höger, som på telefonen. Gäller bara den här enheten.</div>':'')+sh('Konto')+group('<button type="button" class="cell link center red" data-act="logout">Logga ut</button>')],
+  (topic?sh('Notiser')+group('<div class="cell"><span class="grow copy">'+esc(topic)+'</span><button type="button" class="pill" data-act="copy" data-id="'+esc(topic)+'">Kopiera</button></div>')+'<div class="foot">Installera appen ntfy och prenumerera på det här ämnet. Använd servern ntfy.sh.</div>':'')+(S.wall&&U5&&!U6?sh('Menyn')+'<div class="seg-wrap">'+segc('Menyn','vaggmeny',[['nere','Längst ner'],['vanster','Till vänster'],['o','Dynamic Island']],VMENY)+'</div><div class="foot">Till vänster ger mer plats på höjden. Knappen överst i menyn visar eller döljer namnen. Dynamic Island: en levande knapp längst ner visar det som pågår, tryck för alla delar. Gäller bara den här enheten.</div>'+(VMENY==='vanster'?sh('Utfälld meny')+'<div class="seg-wrap">'+segc('Utfälld meny','vaggsidolage',[['over','Över innehållet'],['skjut','Flyttar innehållet']],VSIDOL)+'</div><div class="foot">Över innehållet fälls ihop när du valt en flik. Flyttar innehållet stannar utfälld.</div>':''):'')+(S.wall?sh('Tillbaka till Översikt')+'<div class="seg-wrap">'+segc('Tillbaka till Översikt','vaggTill',[['1','1 min'],['2','2 min'],['5','5 min'],['10','10 min'],['0','Aldrig']],String(vaggTill()))+'</div><div class="foot">När ingen rört skärmen så länge går tavlan tillbaka till Översikt och stänger öppna blad. Matlagningsläget lämnas i fred.</div>':'')+(S.wall?sh('Inställningsknappen')+'<div class="seg-wrap">'+segc('Inställningsknappen','vaggknapp',[['meny','I menyraden'],['knapp','Egen knapp'],['rubrik','Överst']],VKNAPP)+'</div><div class="foot">I menyraden sitter cirkeln längst till höger i menyn. Egen knapp är en rund knapp nere till höger. Överst lägger en rad överst med cirkeln till höger, som på telefonen. Gäller bara den här enheten.</div>':'')+sh('Konto')+group('<button type="button" class="cell link center red" data-act="logout">Logga ut</button>')],
    ['avancerat','Utvecklarläge',group(fieldCell('Utvecklarläge','<input type="checkbox" role="switch" class="switch" data-act="dev" aria-label="Utvecklarläge"'+(DEV?' checked':'')+'>'))+'<div class="foot">Visar menyer som inte är färdiga, just nu Planera nästa vecka och Planera med portioner. Gäller bara den här enheten.</div>'+
   (DEV?sh('Smart hem')+group('<button type="button" class="cell link" data-act="haTest"><span class="grow">Låtsaslampor</span><span class="chev">'+I.chev+'</span></button>')+'<div class="foot">Låtsaslampor för att prova knappar och animationer. Inget skickas till Home Assistant.</div>':'')+
   (DEV?sh('Förhandsvisning')+group('<button type="button" class="cell link" data-act="familjOpen"><span class="grow">Testa Familj och släktträd</span><span class="meta">Förhandsvisning</span>'+chevron+'</button>')+'<div class="foot">Testa I fokus och Hela trädet med exempelpersoner. Ingenting sparas i era familjeuppgifter.</div>':'')+
@@ -6444,7 +6478,7 @@ function hemFod(){const L=bdNext(bdays());if(!L.length)return widget('fod','hem-
  return widget('fod','hem-k',I.cake,'Födelsedagar','','<div class="wl hem-fl">'+(K.length?K:[L[0]]).slice(0,M).map(rad).join('')+'</div>')}
 V.hemmet=function(){if(S.haRum!=null)return V.hus();
  const D=(haUrl()||haDemo())?haData():null;
- let h=head(sidoOn()?'Lampor':'Hemmet',{sub:S.haTest?'Testläge · inget skickas till Home Assistant':D&&HA.fel&&!haDemo()?esc(HA.fel):'',tools:D?husPlus():''});
+ let h=head(sidoOn()||navxOn()==='o'?'Lampor':'Hemmet',{sub:S.haTest?'Testläge · inget skickas till Home Assistant':D&&HA.fel&&!haDemo()?esc(HA.fel):'',tools:D?husPlus():''});
  const kort=()=>'<div class="widgets hem-kort"'+RF('H1')+'>'+hemFod()+hemEko()+'</div>';
  h+='<div'+RF('H3')+'>'+(D?husAlla(D):'<div class="group"><div class="cell"><span class="grow">'+(haUrl()?'Får ingen kontakt med väggdatorn. Är Tailscale på i telefonen?':'Lägg in väggdatorns adress under Inställningar → Enheten för att styra hemmet från telefonen.')+'</span></div></div>')+'</div>';
  if(!sidoOn()&&navxOn()!=='o')h+='<div class="ha-rh">Hushållet</div>'+kort();// Dynamic Island: de ligger i ön// väggen: Födelsedagar och Ekonomi ligger i sidomenyn
@@ -7122,6 +7156,16 @@ const ACT={
  navxO(){NX.q=null;NX.o=!NX.o;nxLjud(NX.o?'upp':'ned');render()},navxQ(){NX.q=null;NX.o=false;nxLjud('ned');render()},
  nxRob(id){const[g,i]=String(id).split('|');S.haAppId=i;ACT.haRob(g)},
  nxKok(id){if(!A.kok)return;if(id==='x')A.kok=null;else{const r=recipeById(A.kok.id),n=r?stegFor(r).length:0;S.step[A.kok.id]=Math.min(n-1,(S.step[A.kok.id]||0)+1);A.kok.t=Date.now()}render()},
+ async pushPa(){if(!pushKan()){toast('Lägg först till appen på hemskärmen och öppna den därifrån');return}
+  let ok;try{ok=await Notification.requestPermission()}catch(e){}if(ok!=='granted'){toast('Notiser är avstängda för appen i telefonens inställningar');return}
+  try{const r=await fetch(haUrl()+'/push',{cache:'no-store'}),j=r.ok?await r.json():{};if(!j.nyckel){toast('Väggdatorn kan inte skicka notiser än');return}
+   const reg=await navigator.serviceWorker.ready,k=b64u8(j.nyckel);let s=await reg.pushManager.getSubscription();
+   if(s){const o=s.options&&s.options.applicationServerKey;if(o&&new Uint8Array(o).join()!==k.join()){await s.unsubscribe();s=null}}
+   if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k});
+   lsSet('push',JSON.stringify(Object.assign(pushVal(),{on:1})));pushSig='';await pushSync();toast('Notiser påslagna')}catch(e){toast('Kunde inte nå väggdatorn')}render()},
+ async pushAv(){try{const s=await pushSub();if(s){fetch(haUrl()+'/push',{method:'POST',body:JSON.stringify({bort:s.endpoint})}).catch(()=>{});await s.unsubscribe()}}catch(e){}lsSet('push',JSON.stringify(Object.assign(pushVal(),{on:0})));render()},
+ pushVill(id){const v=pushVal();v.vill=v.vill.includes(id)?v.vill.filter(x=>x!==id):v.vill.concat(id);lsSet('push',JSON.stringify(v));pushSync().catch(()=>{});render()},
+ async pushTest(){let r=null;try{r=await pushSync({test:1})}catch(e){}toast(r&&r.ok?'Skickad, titta efter notisen':'Kunde inte skicka. Är Tailscale på?')},
  nxVis(id){if(id==='ljud'){lsSet('nxLjud',lsGet('nxLjud')==='0'?null:'0');render();return}const v=nxAv();lsSet('nxAv',(v.includes(id)?v.filter(x=>x!==id):v.concat(id)).join(',')||null);render()},
  navxGa(id){NX.o=false;const[v,t]=String(id).split(':');if(v==='mat'&&t){if(S.view!=='mat')ACT.nav('mat');ACT.matTab(t);return}if(v==='stad'){ACT.taskTab('stad');return}if(v==='uppgifter'){ACT.taskTab('lista');return}ACT.nav(v)},
  ovny(id){OVNY=/^[abcdefgh]$/.test(id)?id:'';lsSet('ovny',OVNY||null);applyNy();A.touch=Date.now();render()},
@@ -7323,7 +7367,7 @@ const ACT={
  rymlig(){rememberSettings();RYMLIG=!RYMLIG;lsSet('rymlig',RYMLIG?'1':null);applyStil();render()},
  segstil(id){SEGSTIL=['kapsel','klassisk'].includes(id)?id:'standard';lsSet('segstil',SEGSTIL==='standard'?null:SEGSTIL);applyStil();render()},
  vaggTill(id){lsSet('vaggTill',id==='2'?null:id);A.touch=Date.now();render()},
- vaggmeny(id){VMENY=id==='nere'?'nere':'vanster';lsSet('vaggmeny',VMENY==='vanster'?'vanster':null);render()},
+ vaggmeny(id){VMENY=['vanster','o'].includes(id)?id:'nere';NX.o=false;NX.q=null;lsSet('vaggmeny',VMENY==='nere'?null:VMENY);render()},
  vaggsidolage(id){VSIDOL=id==='skjut'?'skjut':'over';lsSet('vaggsidolage',VSIDOL==='skjut'?'skjut':null);VSIDO=VSIDOL==='skjut'&&lsGet('vaggsido')==='ut';render()},
  sidoFall(){VSIDO=!VSIDO;if(VSIDOL==='skjut')lsSet('vaggsido',VSIDO?'ut':null);render()},
  vaggknapp(id){VKNAPP=['knapp','rubrik'].includes(id)?id:'meny';lsSet('vaggknapp',VKNAPP==='meny'?null:VKNAPP);render()},
@@ -8096,7 +8140,7 @@ const trGlow=()=>lsGet('trAnim')==='glow';
 let actx=null;function unlockAudio(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}}
 function beep(){if(!actx)return;try{for(let i=0;i<3;i++){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);const t=actx.currentTime+i*.35;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.25);o.start(t);o.stop(t+.3)}}catch(e){}}
 function tick(){
- if(NAVX==='o')navxTid();
+ if(NAVX==='o')navxTid();pushTick();
  const c=document.getElementById('clock');if(c){const n=new Date(),txt=pad(n.getHours())+':'+pad(n.getMinutes());
   if(c.dataset.v!==txt){flipClock(c,txt);const cr=document.getElementById('cal-rows');if(cr)cr.innerHTML=idagRows(cr.dataset.d)}}
  const ni=document.querySelector('.night-in');if(ni){const h=String(new Date().getHours());if(ni.dataset.h!==h){ni.dataset.h=h;ni.style.transform=nightPos()}}

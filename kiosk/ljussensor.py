@@ -181,7 +181,7 @@ def vakthund():
 # HA_FIL: {"url": "http://127.0.0.1:8123", "token": "<långlivad token för en HA-användare som inte är admin>",
 #          "lampor": ["light.kok", "switch.fonster"], "scener": ["scene.kvall"], "givare": ["sensor.inne_temperatur"]}
 # Tjänsten frågar HA en gång i sekunden så länge tavlan visar rutan (har frågat senaste minuten).
-import urllib.request, urllib.parse
+import urllib.request, urllib.parse, urllib.error
 HA = {'v': 0, 'data': None, 'fel': None, 'fragad': 0, 'cfg': None, 'mtid': None}
 HA_VILLKOR = threading.Condition()
 STYRBARA = ('light', 'switch', 'fan', 'input_boolean')
@@ -1668,6 +1668,172 @@ def ha_automationer(alla):
            'senast': (x.get('attributes') or {}).get('last_triggered')} for e, x in alla.items() if e.startswith('automation.') and e not in SOL_AUTO.values()]
     return sorted(ut, key=lambda z: z['n'].lower())
 
+# ---------- Notiser (Web Push, Henrik 29/11) ----------
+# Telefonerna prenumererar via /ha/push (samma Tailscale-adress som Smart hem). Tjänsten bevakar apparaterna och skickar ett krypterat
+# besked (RFC 8291 aes128gcm, VAPID RFC 8292) till Apples/Googles push-server när disken/tvätten blir klar, dammsugaren är klar eller
+# behöver hjälp, och när en timer från telefonen ska ringa. Nyckeln och prenumerationerna sparas i PUSH_FIL (bara ägaren kan läsa).
+# Kräver python3-cryptography (sudo apt-get install python3-cryptography); saknas den svarar /ha/push 503 och inget annat påverkas.
+import base64, hashlib, hmac
+PUSH_FIL = os.path.expanduser('~/.config/hushallstavlan-push.json')
+PUSH = {'lock': threading.Lock(), 'd': None, 'k': None, 'forra': None, 'stadade': set()}
+PUSH_TYPER = ('klar', 'robot', 'tm')
+PUSH_STADAR = re.compile(r'clean|mopping|going_to_target')
+
+def b64u(b): return base64.urlsafe_b64encode(b).rstrip(b'=').decode()
+def b64d(s): return base64.urlsafe_b64decode(str(s) + '=' * (-len(str(s)) % 4))
+
+def push_las():
+    if PUSH['d'] is None:
+        try: PUSH['d'] = json.load(open(PUSH_FIL))
+        except Exception: PUSH['d'] = {}
+        PUSH['d'].setdefault('prenum', [])
+    return PUSH['d']
+
+def push_spara():
+    os.makedirs(os.path.dirname(PUSH_FIL), exist_ok=True)
+    tmp = PUSH_FIL + '.tmp'
+    with open(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), 'w') as f: json.dump(PUSH['d'], f)
+    os.replace(tmp, PUSH_FIL)
+
+def push_ec():
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    return ec, hashes, serialization, decode_dss_signature, AESGCM
+
+def push_pub(k):
+    _, _, ser, _, _ = push_ec()
+    return k.public_key().public_bytes(ser.Encoding.X962, ser.PublicFormat.UncompressedPoint)
+
+def push_nyckel():
+    ec = push_ec()[0]
+    with PUSH['lock']:
+        if PUSH['k'] is None:
+            d = push_las()
+            if d.get('vapid'): PUSH['k'] = ec.derive_private_key(int.from_bytes(b64d(d['vapid']), 'big'), ec.SECP256R1())
+            else:
+                PUSH['k'] = ec.generate_private_key(ec.SECP256R1())
+                d['vapid'] = b64u(PUSH['k'].private_numbers().private_value.to_bytes(32, 'big')); push_spara()
+        return PUSH['k']
+
+def hkdf(salt, ikm, info, n):
+    prk = hmac.new(salt, ikm, hashlib.sha256).digest()
+    return hmac.new(prk, info + b'\x01', hashlib.sha256).digest()[:n]
+
+def push_kryptera(keys, data, eph=None, salt=None):
+    ec, _, _, _, AESGCM = push_ec()
+    ua, auth = b64d(keys['p256dh']), b64d(keys['auth'])
+    eph = eph or ec.generate_private_key(ec.SECP256R1()); ep = push_pub(eph)
+    delad = eph.exchange(ec.ECDH(), ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), ua))
+    ikm = hkdf(auth, delad, b'WebPush: info\x00' + ua + ep, 32)
+    salt = salt or os.urandom(16)
+    cek = hkdf(salt, ikm, b'Content-Encoding: aes128gcm\x00', 16)
+    nonce = hkdf(salt, ikm, b'Content-Encoding: nonce\x00', 12)
+    return salt + (4096).to_bytes(4, 'big') + bytes([65]) + ep + AESGCM(cek).encrypt(nonce, data + b'\x02', None)
+
+def push_jwt(aud):
+    ec, hashes, _, dss, _ = push_ec()
+    k = push_nyckel()
+    h = b64u(json.dumps({'typ': 'JWT', 'alg': 'ES256'}).encode())
+    c = b64u(json.dumps({'aud': aud, 'exp': int(time.time()) + 12 * 3600, 'sub': 'https://henriklh.github.io/hushallstavlan/'}).encode())
+    r, s = dss(k.sign((h + '.' + c).encode(), ec.ECDSA(hashes.SHA256())))
+    return h + '.' + c + '.' + b64u(r.to_bytes(32, 'big') + s.to_bytes(32, 'big')), b64u(push_pub(k))
+
+def push_skicka_en(sub, msg):
+    """True = skickat, None = prenumerationen finns inte längre, False = annat fel"""
+    u = urllib.parse.urlsplit(sub['endpoint'])
+    if u.scheme != 'https': return None
+    jwt, pub = push_jwt(u.scheme + '://' + u.netloc)
+    r = urllib.request.Request(sub['endpoint'], data=push_kryptera(sub['keys'], json.dumps(msg).encode()), method='POST',
+                               headers={'TTL': '3600', 'Urgency': 'high', 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream',
+                                        'Authorization': 'vapid t=' + jwt + ', k=' + pub})
+    try:
+        with urllib.request.urlopen(r, timeout=10) as svar: svar.read()
+        return True
+    except urllib.error.HTTPError as e:
+        if e.code in (404, 410): return None
+        logg('push: %s %s' % (e.code, e.read()[:200])); return False
+    except Exception as e:
+        logg('push: ' + repr(e)[:200]); return False
+
+def push_skicka(typ, titel, text, tag=None, bara=None):
+    with PUSH['lock']: L = [p for p in push_las()['prenum'] if (not bara or p['sub']['endpoint'] == bara) and (not typ or typ in p.get('vill', PUSH_TYPER))]
+    borta = [p['sub']['endpoint'] for p in L if push_skicka_en(p['sub'], {'titel': titel, 'text': text, 'tag': tag or typ or 'test'}) is None]
+    if borta:
+        with PUSH['lock']:
+            d = push_las(); d['prenum'] = [p for p in d['prenum'] if p['sub']['endpoint'] not in borta]; push_spara()
+        logg('push: tog bort %d gamla prenumerationer' % len(borta))
+    return len(L) - len(borta)
+
+def push_bakgrund(*a, **k):
+    threading.Thread(target=push_skicka, args=a, kwargs=k, daemon=True).start()
+
+# jämför apparaterna med förra läget: maskin klar, dammsugaren klar efter en städning eller behöver hjälp
+def push_kolla(data):
+    A = {a['id']: a for a in (data or {}).get('apparater') or [] if a.get('id')}
+    forra, PUSH['forra'] = PUSH['forra'], {i: a.get('st') for i, a in A.items()}
+    if forra is None: return []
+    ut = []
+    for i, a in A.items():
+        st, fore, n = a.get('st') or '', forra.get(i) or '', a.get('n') or ('Dammsugaren' if a.get('typ') == 'robot' else 'Maskinen')
+        if st == fore: continue
+        if a.get('typ') == 'robot':
+            if PUSH_STADAR.search(st): PUSH['stadade'].add(i)
+            if 'error' in st and 'error' not in fore: ut.append(('robot', n + ' behöver hjälp', 'Öppna appen för att se vad som hänt.', 'robot-' + i))
+            elif st in ('charging', 'charging_complete', 'docked', 'idle') and i in PUSH['stadade']:
+                PUSH['stadade'].discard(i); ut.append(('robot', n + ' är klar', 'Städningen är klar och den är tillbaka i dockan.', 'robot-' + i))
+        elif st == 'finished' and fore:
+            ut.append(('klar', n + ' är klar', {'disk': 'Dags att plocka ur.', 'tvatt': 'Dags att hänga tvätten.', 'tork': 'Dags att ta ur tvätten.'}.get(a.get('typ'), 'Dags att tömma.'), 'klar-' + i))
+    return ut
+
+def push_bevakare():
+    while True:
+        try:
+            if push_las()['prenum']:
+                if time.time() - HA['fragad'] > 20 and time.time() - PUSH.get('las', 0) > 15:
+                    PUSH['las'] = time.time(); ha_uppdatera()
+                for h in push_kolla(HA['data']): push_bakgrund(*h[:3], tag=h[3])
+                nu = time.time()
+                with PUSH['lock']:
+                    d = push_las(); due = []
+                    for p in d['prenum']:
+                        T = p.get('timers') or []
+                        if any(t['t'] <= nu for t in T):
+                            due += [(p['sub']['endpoint'], t) for t in T if t['t'] <= nu]
+                            p['timers'] = [t for t in T if t['t'] > nu]
+                    if due: push_spara()
+                for ep, t in due:
+                    if nu - t['t'] < 600: push_bakgrund('tm', (t.get('titel') or 'Timern') + ' är klar', 'Tiden är ute.', tag='tm-' + str(t.get('id')), bara=ep)
+        except Exception as e:
+            logg('push bevakare: ' + repr(e)[:200])
+        time.sleep(2)
+
+def push_post(d):
+    sub = d.get('prenum') or {}
+    if d.get('bort'):
+        with PUSH['lock']:
+            P = push_las(); P['prenum'] = [p for p in P['prenum'] if p['sub']['endpoint'] != d['bort']]; push_spara()
+        return 200, {'ok': True}
+    ep, keys = sub.get('endpoint'), sub.get('keys') or {}
+    if not (isinstance(ep, str) and ep.startswith('https://') and keys.get('p256dh') and keys.get('auth')):
+        return 400, {'fel': 'skicka {prenum: PushSubscription}'}
+    push_nyckel()
+    with PUSH['lock']:
+        P = push_las(); p = next((x for x in P['prenum'] if x['sub']['endpoint'] == ep), None)
+        if not p:
+            p = {'sub': {'endpoint': ep, 'keys': {'p256dh': keys['p256dh'], 'auth': keys['auth']}}, 't': int(time.time())}
+            P['prenum'] = (P['prenum'] + [p])[-10:]
+        p['sub']['keys'] = {'p256dh': keys['p256dh'], 'auth': keys['auth']}
+        if isinstance(d.get('vill'), list): p['vill'] = [x for x in d['vill'] if x in PUSH_TYPER]
+        if isinstance(d.get('namn'), str): p['namn'] = d['namn'][:40]
+        if isinstance(d.get('timers'), list):
+            p['timers'] = [{'id': str(t.get('id'))[:40], 't': float(t['t']), 'titel': str(t.get('titel') or 'Timern')[:60]} for t in d['timers'][:20] if isinstance(t, dict) and isinstance(t.get('t'), (int, float))]
+        push_spara()
+    if d.get('test'):
+        return 200, {'ok': push_skicka(None, 'Notiser fungerar', 'Väggdatorn kan nå den här telefonen.', 'test', bara=ep) > 0}
+    return 200, {'ok': True}
+
 class H(http.server.BaseHTTPRequestHandler):
     def huvuden(self, kod):
         self.send_response(kod)
@@ -1720,6 +1886,11 @@ class H(http.server.BaseHTTPRequestHandler):
             try:
                 self.huvuden(200); self.send_header('Content-Type', 'image/png'); self.end_headers(); self.wfile.write(png)
             except (BrokenPipeError, ConnectionResetError): pass
+        elif p == '/ha/push':
+            if self.headers.get('Origin') not in TILLATNA:
+                return self.svara(403, {'fel': 'bara tavlan får prenumerera'})
+            try: self.svara(200, {'nyckel': b64u(push_pub(push_nyckel()))})
+            except ImportError: self.svara(503, {'fel': 'python3-cryptography saknas på väggdatorn'})
         elif p == '/ha':
             if self.headers.get('Origin') not in TILLATNA:
                 return self.svara(403, {'fel': 'bara tavlan får läsa hemmet'})
@@ -1743,6 +1914,16 @@ class H(http.server.BaseHTTPRequestHandler):
                 json.dump({'aktiv': True}, open(VAKT_FIL, 'w'))
                 logg('vakt: första pulsen, vakten är på')
             return self.svara(200, {'ok': True, 'tyst': VAKT_TYST})
+        if self.path.split('?')[0] == '/ha/push':
+            if self.headers.get('Origin') not in TILLATNA:
+                return self.svara(403, {'fel': 'bara tavlan får prenumerera'})
+            try:
+                n = int(self.headers.get('Content-Length') or 0)
+                kod, svar = push_post(json.loads(self.rfile.read(min(n, 8000)) or b'{}'))
+            except ImportError: kod, svar = 503, {'fel': 'python3-cryptography saknas på väggdatorn'}
+            except Exception as e:
+                logg('push: ' + repr(e)[:200]); kod, svar = 400, {'fel': 'kunde inte spara'}
+            return self.svara(kod, svar)
         if self.path.split('?')[0] in ('/ha', '/ha/val', '/ha/vanor'):
             if self.headers.get('Origin') not in TILLATNA:
                 return self.svara(403, {'fel': 'bara tavlan får styra hemmet'})
@@ -1790,4 +1971,5 @@ if __name__ == '__main__':
     threading.Thread(target=ha_bevakare, daemon=True).start()
     threading.Thread(target=schema_bevakare, daemon=True).start()
     threading.Thread(target=vanor_bevakare, daemon=True).start()
+    threading.Thread(target=push_bevakare, daemon=True).start()
     http.server.ThreadingHTTPServer(('127.0.0.1', 8777), H).serve_forever()

@@ -12,8 +12,16 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 ## Levande knappen som Dynamic Island (publicerad ht-v432, ångra-gren `version-fore-dynamic-island`, PR #128)
 - Henrik 29/11, navx=o. `navxLiv` samlar allt med prioritet (larm 100 … morgon 12), `navxO5` ritar ön (fjädrande storlek, bubbla för andra pågående sak), `navxGrid` alla delar i grupper (Ekonomi och Födelsedagar här, inte i Hemmet), `navxDra` tryck/håll/svep.
 - Runda 3: håll in = snabbval (`NX.q`, `q:` per sak: timer ±, dammsugaren Pausa/Åk hem, maskin Klar, Bocka av uppgift/städ, Släck allt, matsteg). Tid på dygnet (morgon väder + första händelse, eftermiddag middag/inköp, efter 22 lampor) går efter allt viktigt. Matsteg efter stängt kokläge (`A.kok`, 3 h). Inställningar → Navigering → Vad knappen visar (`ht.nxAv`, `ht.nxLjud`). Klickljud `nxLjud` (iPhone kan inte vibrera).
-- Punkt 2 (besked när appen är stängd) inte byggd: kräver Web Push från väggdatorns tjänst, se tråden.
+- ht-v436 runda 4 (ångra-gren `version-fore-o-runda4`): bubblan pekar aldrig dit du redan är, annars Översikt (`bub.hem`); sidan låst bakom öppen ö (`html.nx-ut` overflow + touchmove/wheel-vakt); Översikt sist och ljus i rutnätet; ingen avklippt text; Mat/Lampor; födelsedag idag i ön; väggen: Enheten → Menyn → Dynamic Island (`ht.vaggmeny=o`, `html.navx-wall`, fyra kolumner, Inställningar i ön). Test `navx-o4.js` telefon+vägg.
+- ht-v435: under dimman stängs sidans backdrop-filter av (`html.nx-ut`), annars ritades Skogs glas om varje bildruta och ön hackade. Mätt med CPU-strypning: 17 ms/bildruta.
+- ht-v434: ön växer åt sidan och uppåt i ett svep när en bubbla ligger bredvid (bubblan ur flödet under övergången, `.nx-ab`, öns mitt i samma fjäder). Test `navx-o-bubbla.js` mäter sena ryck i sidled. Ångra-gren `version-fore-o-bubbla`.
 - Test: `navx-o.js` ljust/mörkt, `navx-o2.js` (NOW morgon/kväll), navx-overlapp, navigering, alla-flikar telefon (navx=o och standard) + vägg.
+
+## Notiser via Web Push (publicerad ht-v435, ångra-gren `version-fore-webpush`)
+- Väggdatorns tjänst (`kiosk/ljussensor.py`, avsnitt "Notiser") har VAPID-nyckel och prenumerationer i `~/.config/hushallstavlan-push.json`, `/ha/push` GET nyckel / POST {prenum, vill, timers, test, bort}. `push_bevakare` skickar: disken klar, dammsugaren klar/fel, telefonens timrar.
+- Appen: Inställningar → Hemmet → Notiser (bara telefon med Smart hem-adress), `ht.push`, `pushSync` skickar timrar när de ändras. `sw.js` visar notisen. iPhone: appen måste vara på hemskärmen.
+- **Väntar på Henrik:** kör `bash kiosk/notiser.sh` på väggdatorn (installerar python3-cryptography, backup `ljussensor.py.fore-notiser`), sedan Slå på notiser i telefonen.
+- Test: `python3 verktyg/push-test.py` (kryptering, VAPID, händelser, http, timer), `verktyg/emu/push.js`. Riktig leverans till Apple ej testad från molnet.
 
 ## Ekonomi: Gemensam/Procentuell, sparande, Månaden i korthet (publicerad ht-v433, ångra-gren `version-fore-ekonomi-lagen`, PR #129)
 - Henrik 29/11 (efter ht-v431): valet i Inställningar → Ekonomi som reglage Gemensam | Procentuell (`ekonomi.pott`). Lägena parallella: belopp delas, placering i Gemensam sparas separat (`c.gem` egen→potten, `c.pmp` gemensam→månadspeng), bekräftad överföring per läge (`c.ov` / `c.ovP`; i Gemensam gäller `ov` om utgiften ligger likadant).
@@ -24,9 +32,11 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 - Henrik 28/11: Pausa hamnade bakom Översikt-knappen (navx=hem + Piller, scroll: `.ha-bar` följde menyradens krympning). Valde A: Översikt som rund knapp i raden (`NX_IRAD()`), den svävande döljs i dammsugarvyn (navx hem/kort). Med Levande knapp (navx=o) ligger raden ovanför den.
 - Test: `verktyg/emu/navx-overlapp.js` (LS haDemo/ovny h/navx hem/krymp5 piller, SAB=34) ljust/mörkt, alla-flikar telefon (navx=hem) + vägg gröna. CI-röktestet faller även på andra grenar (vader-bildstilar, uiVersion 2).
 
-## Liquid Glass som designval Glas (publicerad ht-v430, ångra-gren `version-fore-glas`, PR #126)
-- Henrik 28/11. Inställningar → Utseende → Design → Glas = Skog (ht.ovny=h) + `ht.glas=1`, klass `html.skog.glas`; `skogVal()` gäller, så alla Skog-funktioner finns kvar. CSS sist i index.html ("Glas"). Ingen SVG-brytning (Safari saknar backdrop-filter:url, kostar på väggen).
-- Test: `verktyg/emu/glas.js`, alla-flikar telefon + vägg gröna på ht-v430. CI-röktestet faller på alla grenar (vader-bildstilar.js efter UI4, scenarier som söker borttagna valet Klassisk). Nästa: Henriks intryck på iPhone/väggen.
+## Liquid Glass som designval Glas (publicerad ht-v437, ångra-gren `version-fore-glas2`; första ht-v430)
+- Henrik 28/11. Inställningar → Utseende → Design → Glas = Skog (ht.ovny=h) + `ht.glas=1`, klass `html.skog.glas`; `skogVal()` gäller. CSS sist i index.html ("Glas"). Ingen SVG-brytning (Safari saknar backdrop-filter:url).
+- Henrik 29/11: rutorna i Hemmet syntes inte och det såg inte ut som Liquid Glass; sedan "Liquid Glass genom hela appen". Nu: djupare bakgrund (även väggen), klart glas med ljus kant/lins + mörk kontur på kort, Hemmets rutor, receptkort, filterknappar, väder, Ekonomi, blad och menyer. Inre rutor i kort/blad och på väggen utan egen oskärpa.
+- Ny yta? Kör `LS='{"ovny":"h","glas":"1"}' node verktyg/emu/run.js verktyg/emu/glas-granskning.js`: listar ytor utan glas i alla vyer (dimbakgrunden bakom blad och Spara-knappen är avsiktliga).
+- Test: glas.js, glas-granskning, alla-flikar telefon ljust/mörkt + vägg + Skog gröna. Bilder /mnt/project-files/liquid-glass/.
 
 ## Kalender vecka som tidslinje + passerade dagar ihopfällda (publicerad ht-v426, ångra-gren `version-fore-kalender-tidslinje`)
 - Ägare Claude, gren `claude/project-thread-j8f8i6`. Henrik 28/11: idag först, passerade dagar dolda ovanför; valde tidslinje A (B "inte anpassad för veckoschema").
