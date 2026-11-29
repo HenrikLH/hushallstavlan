@@ -4,10 +4,10 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 
 
-## Översikt: Schema som vågrät vecka + små rubriker (väntar på "Pusha", gren `claude/project-thread-xkjdd0`)
+## Översikt: Schema som vågrät vecka + små rubriker (publicerad ht-v442, ångra-gren `version-fore-oversikt-vecka`)
 - Henrik 29/11 valde pärlband + små versaler. `otSchema` (T18) visar 7 dagar som brickor på en linje, varje dag med lodrät pärllinje och Nu-markör (passerade idag döljs). Telefon: svep i sidled, 3½ dag syns. Väggen: 7 kolumner, Schema-raden `auto` så den aldrig klipps. Rubrikerna `.ot-h` som små grå versaler på alla Översikt-kort (Skog/Glas).
 - Tryck: dagbricka/tom yta → `otDagVy` (Kalender › Dag), händelse → evEdit (håll evMenu), middag → recept, födelsedag → fod, › → `otVeckaVy`. Gamla tredagarsvyn och `otDag` borttagna.
-- Test: `verktyg/emu/ov-tidslinje.js` (NOW=2026-10-19T15:30 KLICK=1) telefon/vägg ljust/mörkt, alla-flikar telefon + vägg (Glas) gröna.
+- Test: `verktyg/emu/ov-tidslinje.js` (NOW=2026-10-19T15:30 KLICK=1) telefon/vägg ljust/mörkt, alla-flikar telefon + vägg (Glas) gröna efter merge med main.
 
 ## Levande knappen som Dynamic Island (publicerad ht-v432, ångra-gren `version-fore-dynamic-island`, PR #128)
 - Henrik 29/11, navx=o. `navxLiv` samlar allt med prioritet (larm 100 … morgon 12), `navxO5` ritar ön (fjädrande storlek, bubbla för andra pågående sak), `navxGrid` alla delar i grupper (Ekonomi och Födelsedagar här, inte i Hemmet), `navxDra` tryck/håll/svep.
