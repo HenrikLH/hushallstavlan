@@ -4,10 +4,10 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 
 
-## Klickljud och vibration vid knapptryck (publicerad ht-v448, ångra-gren `version-fore-knapptryck`, PR #133)
-- Henrik 29/11. `fb(typ)` i app.js (vid `nxLjud`): en klicklyssnare på document ger kort klick (brusknäpp, brytare på/av med ton, håll-in djupare) + vibration. Android `navigator.vibrate`; iPhone via dold `<input switch>` i head som klickas (Safari iOS 18+, Systemhaptik på), stoppas i window-capture så appens klicklyssnare aldrig ser den. Gamla vibrate-anrop går via `vib()`.
-- Inställningar → Enheten → Knapptryck: Klickljud (`ht.klick=0` av), Vibration (`ht.vib=0` av, visas inte på väggen). Ön (`nxLjud`) delar spärren `FB.t` så inget dubbelklick.
-- Test: `verktyg/emu/knapptryck.js` telefon (inkl. låtsad iPhone) + vägg, alla-flikar telefon + vägg gröna. Riktig iPhone-haptik måste Henrik prova (väntar på hans intryck).
+## Klickljud och vibration vid knapptryck (publicerad ht-v448, iPhone-rättning ht-v450, ångra-gren `version-fore-knapptryck`)
+- Henrik 29/11. `fb(typ)` i app.js: en klicklyssnare på document ger kort klick + vibration (Android `navigator.vibrate`). Inställningar → Enheten → Knapptryck: Klickljud (`ht.klick=0` av), Vibration (`ht.vib=0` av, inte på väggen).
+- iPhone (Henrik testade 30/11 på iOS 27.3 med `verktyg/haptik-test.html`): bara ett riktigt fingertryck på en `<input switch>` vibrerar, även med egen stil och preventDefault. Programmerade klick och en brytare som flyttas under fingret vid touchstart vibrerar inte. Därför får appens brytare `switch`-attributet (`SWA()`); vanliga knappar har bara klickljud på iPhone.
+- Test: `verktyg/emu/knapptryck.js` telefon (inkl. låtsad iPhone) + vägg, alla-flikar telefon + vägg gröna.
 
 ## Inställningar hoppar inte upp vid brytare (publicerad ht-v446, ångra-gren `version-fore-installningar-scroll`, PR #132)
 - Henrik 29/11. Orsak: omritningen skapar `.pref-section[open]` på nytt, det ger `toggle` och UI5-lyssnaren satte `scrollTop=0`. Nu nollställs bara när en annan del öppnas (`A.prefK`).

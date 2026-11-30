@@ -1,5 +1,5 @@
 // Knapptryck: klickljud och vibration (Henrik 29/11). Räknar ljud (AudioContext) och vibrationer per klick,
-// provar brytarna i Inställningar → Enheten och iPhone-vägen (dold <input switch> som inte får nå appens klicklyssnare).
+// provar brytarna i Inställningar → Enheten och iPhone-vägen (appens brytare blir <input switch>).
 module.exports=async(pg,h)=>{
  await pg.addInitScript(()=>{window.__fb={ljud:0,vib:0,doc:0};const ios=sessionStorage.getItem('fbios');
   if(ios){Object.defineProperty(navigator,'userAgent',{get:()=>'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)'});Object.defineProperty(Navigator.prototype,'vibrate',{value:undefined,configurable:true})}
@@ -23,9 +23,14 @@ module.exports=async(pg,h)=>{
  await pg.evaluate(()=>localStorage.setItem('ht.klick','0'));
  await pg.reload();await h.idle(1500);await las();await flik('uppgifter');vant('flik utan ljud',await las(),false,!vagg);
  if(!vagg){await pg.evaluate(()=>{localStorage.setItem('ht.vib','0');localStorage.removeItem('ht.klick')});await pg.reload();await h.idle(1500);await las();await flik('kalender');vant('flik utan vib',await las(),true,false);
-  await pg.evaluate(()=>{localStorage.removeItem('ht.vib');sessionStorage.setItem('fbios','1')});await pg.reload();await h.idle(1500);await las();await flik('uppgifter');
-  const r=await pg.evaluate(()=>({sw:document.querySelectorAll('head label input[switch]').length,doc:window.__fb.doc,v:typeof navigator.vibrate}));const r2=await las();
-  console.log('iPhone: vibrate '+r.v+', dold switch '+r.sw+', label-klick '+r2.vib+', klick som nådde appen '+r.doc);if(r.sw!==1||!r2.vib||r.doc)fel.push('iPhone-vägen');
+  // iPhone-vägen: inget navigator.vibrate; appens brytare blir <input switch> (riktigt tryck ger haptik), av när Vibration är av
+  const iph=async vibAv=>{await pg.evaluate(v=>{if(v)localStorage.setItem('ht.vib','0');else localStorage.removeItem('ht.vib');sessionStorage.setItem('fbios','1')},vibAv);await pg.reload();await h.idle(1500);
+   await pg.locator('[data-act="settings"]').first().click();await h.idle(500);await pg.locator('[data-k="pref-enhet"]>summary').click();await h.idle(400);
+   const r=await pg.evaluate(()=>({sw:document.querySelectorAll('#overlay input.switch[switch]').length,alla:document.querySelectorAll('#overlay input.switch').length,head:document.querySelectorAll('head input').length,v:typeof navigator.vibrate}));
+   console.log('iPhone'+(vibAv?' vib av':'')+': vibrate '+r.v+', brytare med switch '+r.sw+'/'+r.alla+', dolda i head '+r.head);return r};
+  let r=await iph(false);if(!r.sw||r.sw!==r.alla||r.head)fel.push('iPhone: brytarna saknar switch');
+  r=await iph(true);if(r.sw)fel.push('iPhone: switch trots Vibration av');
+  await pg.evaluate(()=>localStorage.removeItem('ht.vib'));
   await pg.evaluate(()=>sessionStorage.removeItem('fbios'))}
  if(fel.length)throw new Error('Knapptryck: '+fel.join(' | '));console.log('PASS knapptryck');
 };
