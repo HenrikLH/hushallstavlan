@@ -7703,6 +7703,8 @@ function hlOff(el){if(!el||!el.classList.contains('hl-on'))return;el.classList.a
  document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-hold-lock]'))e.preventDefault()})})();
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act;if(!ACT[a])return;
  if(el.tagName==='INPUT'&&el.type==='checkbox')e.preventDefault();
+ // iPhone: haptiken kommer först när brytarens klick är klart; ritas den om i klicket uteblir den. Därför väntar handlingen ett ögonblick.
+ const t=e.target;if(FB.ios&&t.tagName==='INPUT'&&t.hasAttribute('switch')){setTimeout(()=>ACT[a](el.dataset.id,el,e),0);return}
  ACT[a](el.dataset.id,el,e)});
 // Kom ihåg vilka hopfällbara sektioner som är öppna mellan renderingar
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.k&&!d.dataset.motionClosing)S.open[d.dataset.k]=d.open},true);

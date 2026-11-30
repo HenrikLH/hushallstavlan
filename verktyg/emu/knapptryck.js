@@ -37,6 +37,8 @@ module.exports=async(pg,h)=>{
   console.log('iPhone: tryck träffar '+tr+', inställningar öppnas '+!!ok+', ljud '+ls.ljud);if(tr!=='hap'||!ok||!ls.ljud)fel.push('iPhone: knapp med brytare');
   await pg.keyboard.press('Escape');
   let r=await iph(false);if(!r.sw||r.sw!==r.alla||r.head)fel.push('iPhone: brytarna saknar switch');
+  await pg.locator('#overlay input[data-act="fbKlick"]').click();await h.idle(400);const kv=await pg.evaluate(()=>[localStorage.getItem('ht.klick'),document.querySelector('#overlay input[data-act="fbKlick"]').checked]);
+  console.log('iPhone: Klickljud-brytaren (väntar ett ögonblick) → '+JSON.stringify(kv));if(kv[0]!=='0'||kv[1])fel.push('iPhone: brytaren växlar inte');await pg.evaluate(()=>localStorage.removeItem('ht.klick'));
   r=await iph(true);if(r.sw)fel.push('iPhone: switch trots Vibration av');if(await pg.locator('input.hap').count())fel.push('iPhone: osynliga brytare trots Vibration av');
   await pg.evaluate(()=>localStorage.removeItem('ht.vib'));
   await pg.evaluate(()=>sessionStorage.removeItem('fbios'))}
