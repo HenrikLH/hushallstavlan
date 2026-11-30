@@ -324,7 +324,8 @@ function navxO5(el,ST){if(el.__h!=='o'){el.innerHTML='<div class="nx-wrap"><div 
  if(C[0].k!==NXS.k0||C[0].larm){NXS.k0=C[0].k;NX.i=0}const i=((NX.i||0)%C.length+C.length)%C.length,c=C[i];NX.ck=c.k;
  const Q=NX.q&&C.find(x=>x.k===NX.q);if(NX.q&&!Q)NX.q=null;const ut=!!(NX.o||Q);
  const dit=x=>x&&(x.act==='nav'||x.act==='navxGa')?x.id:null;
- let bub=!ut?L.find(x=>x!==c&&dit(x)!==del)||null:null;if(!ut&&!bub&&del!=='oversikt')bub={k:'hem',ic:I_OV,b:'Översikt',act:'navxGa',id:'oversikt',hem:1};
+ // bubblan: utanför Översikt leder den alltid hem till Översikt (Henrik 30/11), på Översikt pekar den på nästa relevanta sak
+ let bub=!ut&&del==='oversikt'?L.find(x=>x!==c&&dit(x)!==del)||null:null;if(!ut&&del!=='oversikt')bub={k:'hem',ic:I_OV,b:'Översikt',act:'navxGa',id:'oversikt',hem:1};
  const fler=C.length-1-(bub&&!bub.hem?1:0);
  const wrap=el.querySelector('.nx-wrap'),sh=wrap.querySelector('.nx-o');
  let h;if(Q)h='<button type="button" class="nx-grab" data-act="navxQ" aria-label="Stäng"></button>'+nxRad(Q,'nx-lr nx-qh')+'<div class="nx-q">'+Q.q.map(([l,act,id,a])=>'<button type="button" data-act="'+act+'" data-id="'+esc(id)+'"'+(a?' data-a="'+a+'"':'')+'>'+esc(l)+'</button>').join('')+'</div><button type="button" class="nx-qalla" data-act="navxO">Alla delar</button>';
