@@ -28,8 +28,16 @@ module.exports=async(pg,h)=>{
    await pg.locator('[data-act="settings"]').first().click();await h.idle(500);await pg.locator('[data-k="pref-enhet"]>summary').click();await h.idle(400);
    const r=await pg.evaluate(()=>({sw:document.querySelectorAll('#overlay input.switch[switch]').length,alla:document.querySelectorAll('#overlay input.switch').length,head:document.querySelectorAll('head input').length,v:typeof navigator.vibrate}));
    console.log('iPhone'+(vibAv?' vib av':'')+': vibrate '+r.v+', brytare med switch '+r.sw+'/'+r.alla+', dolda i head '+r.head);return r};
+  // små knappar får en osynlig brytare; ett tryck på den ska fortfarande göra knappens sak
+  await pg.evaluate(()=>{localStorage.removeItem('ht.vib');sessionStorage.setItem('fbios','1')});await pg.reload();await h.idle(1500);
+  const hq=await pg.evaluate(()=>({n:document.querySelectorAll('input.hap').length,fel:document.querySelectorAll('#nav input.hap,.segc input.hap,form button[type=submit] input.hap').length,inst:!!document.querySelector('[data-act="settings"]>input.hap')}));
+  console.log('iPhone: osynliga brytare '+hq.n+', på fel ställe '+hq.fel+', på inställningsknappen '+hq.inst);if(!hq.n||hq.fel||!hq.inst)fel.push('iPhone: osynliga brytare');
+  const tr=await pg.evaluate(()=>{const b=document.querySelector('[data-act="settings"]'),r=b.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2).className});
+  await las();await pg.locator('[data-act="settings"]').first().click();await h.idle(600);const ok=await pg.locator('form[data-form="settings"]').count();const ls=await las();
+  console.log('iPhone: tryck träffar '+tr+', inställningar öppnas '+!!ok+', ljud '+ls.ljud);if(tr!=='hap'||!ok||!ls.ljud)fel.push('iPhone: knapp med brytare');
+  await pg.keyboard.press('Escape');
   let r=await iph(false);if(!r.sw||r.sw!==r.alla||r.head)fel.push('iPhone: brytarna saknar switch');
-  r=await iph(true);if(r.sw)fel.push('iPhone: switch trots Vibration av');
+  r=await iph(true);if(r.sw)fel.push('iPhone: switch trots Vibration av');if(await pg.locator('input.hap').count())fel.push('iPhone: osynliga brytare trots Vibration av');
   await pg.evaluate(()=>localStorage.removeItem('ht.vib'));
   await pg.evaluate(()=>sessionStorage.removeItem('fbios'))}
  if(fel.length)throw new Error('Knapptryck: '+fel.join(' | '));console.log('PASS knapptryck');
