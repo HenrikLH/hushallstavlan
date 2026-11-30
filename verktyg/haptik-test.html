@@ -40,6 +40,14 @@ button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:12px 16p
 <div class="k"><div class="g"><b>17. Ritas om efter ett ögonblick</b><small>Samma knapp</small></div><span id="w17"></span></div>
 <div class="k"><div class="g"><b>18. Brytare, ritas om direkt</b><small>Tryck på brytaren</small></div><span id="w18"></span></div>
 <div class="k"><div class="g"><b>19. Brytare, ritas om efter ett ögonblick</b><small>Tryck på brytaren</small></div><span id="w19"></span></div>
+<h1 style="margin-top:24px">Etiketter</h1>
+<p>Tryck en gång på raderna och prova att börja scrolla på dem. Säg vilka som vibrerar och om scrollningen fungerar.</p>
+<p><b>20.</b> Raden är en etikett, brytaren är gömd inuti.</p>
+<div class="lx" style="background:#fff;border-radius:14px;overflow:hidden"><label class="r20" style="display:block;padding:14px 16px;border-bottom:1px solid #ddd">Rad 1<input type="checkbox" switch style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none"></label><label class="r20" style="display:block;padding:14px 16px;border-bottom:1px solid #ddd">Rad 2<input type="checkbox" switch style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none"></label><label class="r20" style="display:block;padding:14px 16px;border-bottom:1px solid #ddd">Rad 3<input type="checkbox" switch style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none"></label><label class="r20" style="display:block;padding:14px 16px;border-bottom:1px solid #ddd">Rad 4<input type="checkbox" switch style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none"></label><label class="r20" style="display:block;padding:14px 16px;border-bottom:1px solid #ddd">Rad 5<input type="checkbox" switch style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none"></label><label class="r20" style="display:block;padding:14px 16px;border-bottom:1px solid #ddd">Rad 6<input type="checkbox" switch style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none"></label></div>
+<p><b>21.</b> Raden är en etikett som pekar på en brytare någon annanstans.</p>
+<div class="lx" style="background:#fff;border-radius:14px;overflow:hidden"><label for="sw21" class="r20" style="display:block;padding:14px 16px;border-bottom:1px solid #ddd">Rad 1</label><label for="sw21" class="r20" style="display:block;padding:14px 16px;border-bottom:1px solid #ddd">Rad 2</label><label for="sw21" class="r20" style="display:block;padding:14px 16px;border-bottom:1px solid #ddd">Rad 3</label><label for="sw21" class="r20" style="display:block;padding:14px 16px;border-bottom:1px solid #ddd">Rad 4</label><label for="sw21" class="r20" style="display:block;padding:14px 16px;border-bottom:1px solid #ddd">Rad 5</label><label for="sw21" class="r20" style="display:block;padding:14px 16px;border-bottom:1px solid #ddd">Rad 6</label></div>
+<input type="checkbox" switch id="sw21" style="position:fixed;left:0;bottom:0;opacity:.011;width:20px;height:20px;pointer-events:none">
+<p><b>22.</b> Knapp som är en etikett: <label for="sw21" style="display:inline-block;background:#1f7a3a;color:#fff;border-radius:12px;padding:12px 16px;font-weight:600">Tryck</label></p>
 <p style="height:300px"></p><p id="ua"></p>
 <script>
 document.getElementById('ua').textContent=navigator.userAgent+(navigator.standalone?' · hemskärm':'')+(navigator.vibrate?' · vibrate finns':' · vibrate saknas');
@@ -69,5 +77,6 @@ const st={};const rita=id=>{const w=document.getElementById(id),n=st[id]||0;
  w.innerHTML=id==='w16'||id==='w17'?'<button class="hk">'+(n?'Tryckt '+n:'Tryck')+'<input type="checkbox" switch class="hap"></button>':'<input type="checkbox" switch class="sw7"'+(n%2?' checked':'')+'>'};
 ['w16','w17','w18','w19'].forEach(id=>{rita(id);document.getElementById(id).addEventListener('click',e=>{if(e.target.tagName!=='INPUT')return;if(id==='w18'||id==='w19')e.preventDefault();
  const g=()=>{st[id]=(st[id]||0)+1;rita(id)};if(id==='w16'||id==='w18')g();else setTimeout(g,0)})});
+document.querySelectorAll('.r20').forEach(r=>r.addEventListener('click',e=>{if(e.target.tagName==='INPUT')return;const t=r.firstChild;t.textContent=/✓/.test(t.textContent)?t.textContent.replace(' ✓',''):t.textContent+' ✓'}));
 </script>
 </body></html>
