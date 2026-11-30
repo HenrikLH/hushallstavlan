@@ -278,13 +278,16 @@ const fbLjudPa=()=>lsGet('klick')!=='0',fbVibKan=()=>!S.wall&&(FB.ios||!!navigat
 function vib(ms){if(!fbVibPa()||!navigator.vibrate)return;try{navigator.vibrate(ms)}catch(e){}}
 // iPhone (testat 30/11, iOS 27): bara ett riktigt tryck på en <input switch> ger haptik, inte programmerade klick. Därför får appens brytare switch-attributet när Vibration är på.
 const SWA=()=>FB.ios&&fbVibPa()?'switch ':'';
-// Små knappar på iPhone (Henrik testade 30/11): en osynlig <input switch> inuti knappen tar emot fingret och ger haptik, klicket bubblar till knappens data-act.
-// Bara knappar man sällan börjar scrolla eller dra på (brytaren stjäl scroll): inte menyraden, reglage, listrader, rutor eller ön. Inte submit-knappar (de skulle inte skickas).
-const HAP_SEL='.ib[data-act],.pill[data-act],.btn-tint[data-act],.back[data-act]';
-function hapIn(){const pa=FB.ios&&fbVibPa();if(!pa){document.querySelectorAll('input.hap').forEach(x=>x.remove());return}
- document.querySelectorAll(HAP_SEL).forEach(b=>{if(b.tagName!=='BUTTON'||(b.form&&b.type==='submit')||b.querySelector(':scope>input.hap'))return;
-  const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.className='hap';i.tabIndex=-1;i.setAttribute('aria-hidden','true');b.classList.add('hap-on');b.appendChild(i)})}
-if(FB.ios){let k=0;new MutationObserver(()=>{if(!k)k=requestAnimationFrame(()=>{k=0;hapIn()})}).observe(document.documentElement,{childList:true,subtree:true})}
+// Knappar, rader och rutor på iPhone (Henrik testade 30/11, prov 20–22): ett riktigt tryck på en <label for> som pekar på en <input switch> ger haptik och stjäl inte scroll.
+// hapIn lägger en tom etikett över varje tryckbar sak utan egna tryckbara barn; klicket bubblar som vanligt till data-act. Den delade brytaren #hapsw ligger fast och dess klick/ändring stoppas i window-capture.
+// Inte: submit-knappar (etiketten skulle ta över knappens skicka), länkar, summary, fält, saker inuti en label, eller rutor med knappar i (etiketten skulle täcka dem).
+const HAP_SEL='button,[data-act]',HAP_NEJ='a,summary,input,select,textarea,label,option,[contenteditable]',HAP_BARN='button,[data-act],a,input,select,textarea,summary,label,[data-hold]';
+function hapIn(){const pa=FB.ios&&fbVibPa();if(!pa){document.querySelectorAll('label.hap').forEach(x=>x.remove());return}
+ let sw=document.getElementById('hapsw');if(!sw){sw=document.createElement('input');sw.type='checkbox';sw.setAttribute('switch','');sw.id='hapsw';sw.tabIndex=-1;sw.setAttribute('aria-hidden','true');document.body.appendChild(sw);
+  ['click','change','input'].forEach(k=>window.addEventListener(k,e=>{if(e.target===sw)e.stopImmediatePropagation()},true))}
+ document.querySelectorAll(HAP_SEL).forEach(b=>{if(!(b instanceof HTMLElement)||getComputedStyle(b).display==='contents'||b.matches(HAP_NEJ)||b.disabled||(b.tagName==='BUTTON'&&b.form&&b.type==='submit')||b.querySelector(':scope>label.hap')||b.closest('label,#navx')||b.querySelector(HAP_BARN))return;
+  const l=document.createElement('label');l.htmlFor='hapsw';l.className='hap';l.setAttribute('aria-hidden','true');b.classList.add('hap-on');b.appendChild(l)})}
+if(FB.ios){let k=0;new MutationObserver(()=>{if(!k)k=requestAnimationFrame(()=>{k=0;hapIn()})}).observe(document.body||document.documentElement,{childList:true,subtree:true})}
 function fbLjud(typ){if(!fbLjudPa())return;try{unlockAudio();if(!actx)return;const t=actx.currentTime+.002,ut=actx.destination,v=S.wall?.7:1;
  if(typ==='tryck'||typ==='hold'){if(!FB.brus){const n=Math.round(actx.sampleRate*.02),b=actx.createBuffer(1,n,actx.sampleRate),d=b.getChannelData(0);for(let k=0;k<n;k++)d[k]=(Math.random()*2-1)*Math.pow(1-k/n,3);FB.brus=b}
   const s=actx.createBufferSource(),f=actx.createBiquadFilter(),g=actx.createGain();s.buffer=FB.brus;f.type='bandpass';f.frequency.value=typ==='hold'?1400:2600;f.Q.value=1.1;g.gain.value=(typ==='hold'?.5:.32)*v;s.connect(f);f.connect(g);g.connect(ut);s.start(t)}

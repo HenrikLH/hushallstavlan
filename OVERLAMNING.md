@@ -4,10 +4,11 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 
 
-## Klickljud och vibration vid knapptryck (publicerad ht-v448, iPhone-rättning ht-v450, ångra-gren `version-fore-knapptryck`)
-- Henrik 29/11. `fb(typ)` i app.js: en klicklyssnare på document ger kort klick + vibration (Android `navigator.vibrate`). Inställningar → Enheten → Knapptryck: Klickljud (`ht.klick=0` av), Vibration (`ht.vib=0` av, inte på väggen).
-- iPhone (Henrik testade 30/11 på iOS 27.3 med `verktyg/haptik-test.html`): bara ett riktigt fingertryck på en `<input switch>` vibrerar, även med egen stil och preventDefault. Programmerade klick och en brytare som flyttas under fingret vid touchstart vibrerar inte. Därför får appens brytare `switch`-attributet (`SWA()`), och små knappar (`HAP_SEL`: .ib, .pill, .btn-tint, .back, inte submit) en osynlig `input.hap` inuti (`hapIn`, MutationObserver, bara iPhone). Brytaren stjäl scroll (Henrik prov 13–15, även med touch-action), så listrader, rutor, menyraden, reglage och ön får den inte. Ritas brytaren om i klicket uteblir haptiken: på iPhone väntar `ACT` ett ögonblick (setTimeout 0) när klicket kom från en `input[switch]` (prov 16–19 på testsidan).
-- Test: `verktyg/emu/knapptryck.js` telefon (inkl. låtsad iPhone) + vägg, alla-flikar telefon + vägg gröna.
+## Klickljud och vibration vid knapptryck (publicerad ht-v448–v455, ångra-gren `version-fore-knapptryck-etiketter`)
+- Henrik 29/11. `fb(typ)` i app.js: en klicklyssnare ger kort klick + vibration (Android `navigator.vibrate`). Inställningar → Enheten → Knapptryck: Klickljud (`ht.klick=0`), Vibration (`ht.vib=0`, inte på väggen).
+- iPhone (Henrik testade 30/11 på iOS 27.3, `verktyg/haptik-test.html`): haptik bara vid ett riktigt fingertryck på `<input switch>` eller på en `<label for>` som pekar på en sådan. Programmerade klick ger inget; en switch över listrader stjäl scroll, en label gör det inte.
+- Därför: appens brytare har `switch` (`SWA()`), och `hapIn` (MutationObserver, bara iPhone) lägger en tom `label.hap for=hapsw` över varje button/[data-act] utan tryckbara barn (inte submit, länkar, summary, fält, inuti label, ön). Delade `#hapsw` stoppas i window-capture. `:where(.hap-on){position:relative}`; label utan z-index så syskon som låset `.bq-lk` ligger över.
+- Test: `knapptryck.js` (låtsad iPhone), alla-flikar telefon/vägg + iPhone, matsedel-gester/kalender-svep/blad-svep/inkop-kollaps i låtsad iPhone gröna (flytta-rutor m.fl. faller lika på main).
 
 ## Inställningar hoppar inte upp vid brytare (publicerad ht-v446, ångra-gren `version-fore-installningar-scroll`, PR #132)
 - Henrik 29/11. Orsak: omritningen skapar `.pref-section[open]` på nytt, det ger `toggle` och UI5-lyssnaren satte `scrollTop=0`. Nu nollställs bara när en annan del öppnas (`A.prefK`).
