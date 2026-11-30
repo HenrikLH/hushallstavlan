@@ -12,9 +12,9 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 ## Inställningar hoppar inte upp vid brytare (publicerad ht-v446, ångra-gren `version-fore-installningar-scroll`, PR #132)
 - Henrik 29/11. Orsak: omritningen skapar `.pref-section[open]` på nytt, det ger `toggle` och UI5-lyssnaren satte `scrollTop=0`. Nu nollställs bara när en annan del öppnas (`A.prefK`).
 - Test: `verktyg/emu/installningar-scroll.js` (DELAR=1 alla delar) faller på gamla main, grönt nu; alla-flikar telefon + vägg gröna.
-## Översikt: Schema som vågrät vecka + små rubriker (publicerad ht-v443, ångra-gren `version-fore-oversikt-3dagar`; först ht-v442)
+## Översikt: Schema som vågrät vecka + små rubriker (publicerad ht-v452, ångra-gren `version-fore-oversikt-forlopp`; tidigare ht-v442/443)
 - Henrik 29/11 valde pärlband + små versaler. `otSchema` (T18) visar 3 dagar på telefonen och 7 på väggen (Henrik 29/11 kväll; mer via › till Kalender › Vecka, inget svep) som brickor på en linje, varje dag med lodrät pärllinje och Nu-markör (passerade idag döljs). Telefon: svep i sidled, 3½ dag syns. Väggen: 7 kolumner, Schema-raden `auto` så den aldrig klipps. Rubrikerna `.ot-h` som små grå versaler på alla Översikt-kort (Skog/Glas).
-- Tryck: dagbricka/tom yta → `otDagVy` (Kalender › Dag), händelse → evEdit (håll evMenu), middag → recept, födelsedag → fod, › → `otVeckaVy`. Gamla tredagarsvyn och `otDag` borttagna.
+- Tryck: dagbricka/tom yta → `otDagVy` (Kalender › Dag), händelse → evEdit (håll evMenu), middag → recept, födelsedag → fod, › → `otVeckaVy`. Pågående händelse med sluttid: förloppsstapel + tid kvar (`.ov-pb`, ht-v452). `otDag` borttagen.
 - Test: `verktyg/emu/ov-tidslinje.js` (NOW=2026-10-19T15:30 KLICK=1) telefon/vägg ljust/mörkt, alla-flikar telefon + vägg (Glas) gröna efter merge med main.
 
 ## Levande knappen som Dynamic Island (publicerad ht-v432, ångra-gren `version-fore-dynamic-island`, PR #128)
