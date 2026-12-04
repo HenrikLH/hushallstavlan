@@ -162,7 +162,7 @@ const isFav=id=>bankRaw().some(x=>recipeRoot(x.id)===recipeRoot(id)&&x.fav);
 function kcalOf(id){const v=parseJ(settings().kcal,{})[recipeRoot(id)];if(v==null||v==='')return null;const n=Number(Array.isArray(v)?v[0]:v);return n>0?{n:Math.round(n)}:null}
 const ratings=()=>recipeAliases(parseJ(settings().betyg,{}));
 // Veckans efterrätt och låsta rätter ligger också i önskelistan (som {efter:1,...} och {las:1,...}) men är inga önskemål
-const wishes=()=>recipeWishes(parseJ(settings().onskelista,[])).filter(x=>x&&!x.efter&&!x.las&&!x.fod&&!x.bort&&!x.vreg&&!x.haf&&!x.hab);
+const wishes=()=>recipeWishes(parseJ(settings().onskelista,[])).filter(x=>x&&!x.efter&&!x.las&&!x.fod&&!x.bort&&!x.vreg&&!x.haf&&!x.hab&&!x.frys);
 function ratingOf(id){const x=ratings()[id];if(!x||!x.p)return null;const ps=Object.entries(x.p).filter(([,e])=>e&&e.s);if(!ps.length)return null;
  return{avg:ps.reduce((a,[,e])=>a+Number(e.s),0)/ps.length,people:ps,never:ps.some(([,e])=>e.v==='aldrig')}}
 const VERD={igen:'Laga igen',okej:'Okej',aldrig:'Aldrig mer'};
@@ -3068,6 +3068,13 @@ function doSwap(r){const sw=S.swap;if(!sw)return;if(!navigator.onLine){toast('At
  // den gamla raden i arket och gav fel när rätten bara fanns i telefonen än, t.ex. när man bytte en rätt man nyss lagt till
  shopImport(true,{msg:r?'Bytt till '+r.title+'. Inköpslistan uppdateras.':'Rätten är borttagen',force:1})}
 /* Veckan: rätterna indelade i Storkok, Vardag och Helg i stället för dag för dag */
+/* I frysen (genomgången 4/12, M6): portioner som finns i frysen, i onskelista som {frys:1,l:[{id,t,n,d,r}]} (ingen ny Kod.gs).
+   Mat → Vecka visar listan (M30); − = åt en portion, plus i bladet lägger till (veckans rätter som knappar, egen text på telefonen). */
+const frysL=()=>{const o=parseJ(settings().onskelista,[]).find(x=>x&&x.frys);return o&&Array.isArray(o.l)?o.l.filter(x=>x&&x.t&&x.n>0):[]};
+function frysSet(fn){A.user=Date.now();updJSON('onskelista',[],a=>{a=Array.isArray(a)?a:[];const o=a.find(x=>x&&x.frys),l=fn((o&&Array.isArray(o.l)?o.l:[]).slice()).filter(x=>x&&x.t&&x.n>0).slice(0,30);return a.filter(x=>!(x&&x.frys)).concat(l.length?[{frys:1,l}]:[])})}
+function frysKort(){const L=frysL().slice().sort((a,b)=>String(a.d).localeCompare(String(b.d))),tot=L.reduce((a,x)=>a+x.n,0),gml=x=>isDate(x.d)&&daysSince(x.d)>90,dat=d=>parse(d).getDate()+' '+MON3[parse(d).getMonth()];
+ const rad=x=>'<div class="cell frys-r"><span class="frys-i" aria-hidden="true">❄︎</span><div class="grow"><div class="title">'+esc(x.t)+'</div><div class="meta'+(gml(x)?' bad':'')+'">'+x.n+(x.n===1?' portion':' portioner')+(isDate(x.d)?' · fryst '+esc(dat(x.d))+(gml(x)?' · ät snart':''):'')+'</div></div><span class="stepper"><button type="button" data-act="frysStep" data-id="'+esc(x.id)+'" data-d="-1" aria-label="Åt en portion '+esc(x.t)+'">−</button><span class="num"><b>'+x.n+'</b></span><button type="button" data-act="frysStep" data-id="'+esc(x.id)+'" data-d="1" aria-label="En portion till">+</button></span></div>';
+ return sh('I frysen'+(tot?' · '+tot+(tot===1?' portion':' portioner'):''))+rgroup('M30',L.map(rad).join('')+'<button type="button" class="cell link" data-act="frysNy"><span class="grow" style="color:var(--accent)">'+(L.length?'Lägg till i frysen':'Lägg något i frysen')+'</span><span class="frys-plus" aria-hidden="true">'+I.plus+'</span></button>')+(L.length?'':'<div class="foot">Storkok och rester ni fryser. Veckosedeln påminner om det som legat länge.</div>')}
 function weekDishes(){const d=D(),st=settings(),seen=new Set(),out=[];
  const inV=m=>!isDate(st.vecka_start)||!isDate(st.vecka_slut)||!isDate(m.date)||(m.date>=st.vecka_start&&m.date<=st.vecka_slut);
  d.menu.filter(inV).forEach(m=>{if(m.who==='Borta'||(!m.recipe&&/^(macka$|rester:|ledig$)/i.test(m.title)))return;const key=m.recipe||(m.who+'|'+m.title);const prev=out.find(x=>x.key===key);
@@ -3203,6 +3210,7 @@ function matWeek(){
  const dl=dr&&weekLocks(st.vecka_start).has(dr.id);
  const dn=dr&&dessPort(dr);
  vd+='<div class="bt-sec"'+RF('M5')+'>'+gh('Efterrätt',dr?'<span class="num">'+dn+(dn===1?' portion':' portioner')+'</span>':'Valfri')+'<div class="bt-g">'+(dr?bt(null,dr,dn,'d',dr.id,dl,dr.title):btTom('dessPick','','Lägg till efterrätt'))+'</div></div>';h+='<div class="g-one">'+group('<div class="bt-all">'+vd+'</div>')+'</div>';
+ h+='<div class="g-one">'+frysKort()+'</div>';
  return h}
 /* ---------- Valfritt protein (kategorin Kött/Veg) ----------
    Rätter med ett tydligt huvudprotein lagas som en grundrätt där var och en väljer sitt eget protein.
@@ -4724,7 +4732,7 @@ function overlayKeepScroll(){const o=document.getElementById('overlay'),k=o.data
  const nb=o.querySelector('.sheet-body');if(y&&k&&o.dataset.k===k&&nb&&nb!==b)nb.scrollTop=y}
 function renderOverlay(){
  const o=document.getElementById('overlay');
- const k=S.cook?'cook':S.sheet==='settings'?'settings':S.sheet==='farg'?'farg':S.sheet==='vagg'?'vagg':S.sheet==='ljuskal'?'ljuskal':S.sheet==='rate'?'rate':S.sheet==='income'?'income':S.sheet==='matb'?'matb':S.sheet==='kvitto'?'kvitto':S.sheet==='mpeng'?'mpeng':S.sheet==='spar'?'spar':S.sheet==='vara'?'vara':S.sheet==='cost'?'cost':S.sheet==='ov'?'ov':S.sheet==='prefs'?'prefs':S.sheet==='swap'?'swap':S.sheet==='prot'?'prot':S.sheet==='wish'?'wish':S.sheet==='shopMore'?'shopMore':S.sheet==='dess'?'dess':S.sheet==='slot'?'slot':S.sheet==='delLas'?'delLas':S.sheet==='dish'?'dish':S.sheet==='tmr'?'tmr':S.sheet==='tmrMenu'?'tmrMenu':S.rcpSheet?'rcpSheet':S.sheet==='cleanAdd'?'cleanAdd':S.sheet==='fodAdd'?'fodAdd':S.sheet==='slaktRel'?'slaktRel':S.sheet==='fodFam'?'fodFam':S.sheet==='presBud'?'presBud':S.sheet==='haLampa'?'haLampa':S.sheet==='haApp'?'haApp':S.sheet==='haEdit'?'haEdit':S.sheet==='haSol'?'haSol':S.sheet==='haFav'?'haFav':S.sheet==='haAdd'?'haAdd':S.sheet==='habRuta'?'habRuta':S.sheet==='habSc'?'habSc':S.sheet==='habOrd'?'habOrd':S.sheet==='otRum'?'otRum':S.sheet==='stadRum'?'stadRum':S.sheet==='haMedia'?'haMedia':S.sheet==='taskMenu'?'taskMenu':S.sheet==='ekoMenu'?'ekoMenu':S.sheet==='evMenu'?'evMenu':S.sheet==='cleanMenu'?'cleanMenu':S.sheet==='robRum'?'robRum':S.sheet==='taskEdit'?'taskEdit':S.sheet==='evEdit'?'evEdit':S.sheet==='evNew'?'evNew':S.sheet==='wxDay'?'wxDay':S.shopAdd?'shop':S.taskAdd?'task':'';
+ const k=S.cook?'cook':S.sheet==='settings'?'settings':S.sheet==='farg'?'farg':S.sheet==='vagg'?'vagg':S.sheet==='ljuskal'?'ljuskal':S.sheet==='rate'?'rate':S.sheet==='income'?'income':S.sheet==='matb'?'matb':S.sheet==='kvitto'?'kvitto':S.sheet==='frys'?'frys':S.sheet==='mpeng'?'mpeng':S.sheet==='spar'?'spar':S.sheet==='vara'?'vara':S.sheet==='cost'?'cost':S.sheet==='ov'?'ov':S.sheet==='prefs'?'prefs':S.sheet==='swap'?'swap':S.sheet==='prot'?'prot':S.sheet==='wish'?'wish':S.sheet==='shopMore'?'shopMore':S.sheet==='dess'?'dess':S.sheet==='slot'?'slot':S.sheet==='delLas'?'delLas':S.sheet==='dish'?'dish':S.sheet==='tmr'?'tmr':S.sheet==='tmrMenu'?'tmrMenu':S.rcpSheet?'rcpSheet':S.sheet==='cleanAdd'?'cleanAdd':S.sheet==='fodAdd'?'fodAdd':S.sheet==='slaktRel'?'slaktRel':S.sheet==='fodFam'?'fodFam':S.sheet==='presBud'?'presBud':S.sheet==='haLampa'?'haLampa':S.sheet==='haApp'?'haApp':S.sheet==='haEdit'?'haEdit':S.sheet==='haSol'?'haSol':S.sheet==='haFav'?'haFav':S.sheet==='haAdd'?'haAdd':S.sheet==='habRuta'?'habRuta':S.sheet==='habSc'?'habSc':S.sheet==='habOrd'?'habOrd':S.sheet==='otRum'?'otRum':S.sheet==='stadRum'?'stadRum':S.sheet==='haMedia'?'haMedia':S.sheet==='taskMenu'?'taskMenu':S.sheet==='ekoMenu'?'ekoMenu':S.sheet==='evMenu'?'evMenu':S.sheet==='cleanMenu'?'cleanMenu':S.sheet==='robRum'?'robRum':S.sheet==='taskEdit'?'taskEdit':S.sheet==='evEdit'?'evEdit':S.sheet==='evNew'?'evNew':S.sheet==='wxDay'?'wxDay':S.shopAdd?'shop':S.taskAdd?'task':'';
  const prev=o.dataset.k||'';
  // Behåll markerade barn/föräldrar medan relationsbladet är öppet.
  if(k==='slaktRel'&&prev===k)return;
@@ -4868,6 +4876,11 @@ if(k==='vara'){const n=S.varaK||'',ing=S.varaTyp==='ing',R=regGet(),F=parseJ(set
   body+=fs.length?sh('Produkt hos Willys')+group(fs.map(opt).join('')+(ing?'':'<label class="cell vval"><input type="radio" name="val" value="auto"'+(sel?'':'')+'><div class="grow"><div class="title">Automatiskt</div><div class="meta">Billigaste som passar, kan bli en annan vara</div></div></label>'))+'<div class="foot">Den valda produkten hämtas med sitt varunummer varje morgon.</div>':
    '<div class="foot">'+(ing?'Willys söker på namnet vid nästa hämtning, och då kommer förslag här.':'Inga förslag ännu. De kommer efter nästa hämtning från Willys (varje morgon kl. 05).')+'</div>';
   o.innerHTML=sheetHtml('vara',ing?'Vilken vara är det här?':cap(n),'<button class="tb strong">Spara</button>',(ing?'<div class="sh"><span>'+esc(cap(n))+'</span></div>':'')+body,enter);S.varaFs=fs;return}
+ if(k==='frys'){const vagg=wallBoardOn(),F=S.frysNy||(S.frysNy={t:'',n:2}),har=new Set(frysL().map(x=>x.t.toLocaleLowerCase('sv'))),V=weekDishes().filter(x=>x.r&&!isDessert(x.r)).map(x=>{const t=x.r.title.replace(/^Storkok:\s*/i,'');return t.charAt(0).toLocaleUpperCase('sv')+t.slice(1)}).filter((t,i,a)=>a.indexOf(t)===i);
+  const ch=V.length?sh('Från veckan')+'<div class="slut-g'+(vagg?' vagg':'')+'">'+V.map(t=>'<button type="button" class="slut-b'+(F.t===t?' vald':'')+'" data-act="frysVal" data-id="'+esc(t)+'" aria-pressed="'+(F.t===t)+'">'+(har.has(t.toLocaleLowerCase('sv'))?'❄︎ ':'')+'<span>'+esc(t)+'</span></button>').join('')+'</div>':'';
+  const body=ch+(vagg?'':sh('Eller skriv')+group('<div class="cell"><input class="field" name="ft" maxlength="60" placeholder="T.ex. köttfärssås" value="'+esc(F.t)+'" aria-label="Vad fryser ni" autocomplete="off"></div>'))+
+   sh('Portioner')+group('<div class="cell"><span class="grow">Antal</span><span class="stepper"><button type="button" data-act="frysNyN" data-d="-1" aria-label="Färre">−</button><span class="num"><b>'+F.n+'</b></span><button type="button" data-act="frysNyN" data-d="1" aria-label="Fler">+</button></span></div>');
+  o.innerHTML=sheetHtml('frys','I frysen','<button class="tb strong">Lägg till</button>',body,enter);return}
  if(k==='kvitto'){const L=kvittoVecka();
   const body=sh('Vad kostade handlingen?')+group(fieldCell('Kvittots summa','<input class="field r" name="kv" inputmode="decimal" placeholder="0 kr" style="max-width:150px" aria-label="Kvittots summa" autofocus>'))+
    (L.length?'<div class="foot">Den här veckan: '+L.map(kr).join(' + ')+' = '+kr(L.reduce((a,b)=>a+b,0))+'. Handlar ni flera gånger läggs kvittona ihop.</div>'+group('<button type="button" class="cell link" data-act="kvittoAngra"><span class="grow" style="color:var(--red,#d33)">Ta bort senaste kvittot ('+kr(L[L.length-1])+')</span></button>'):'<div class="foot">Jämförs med veckans matbudget, så att ni ser vad maten faktiskt kostade. Handlar ni flera gånger läggs kvittona ihop.</div>');
@@ -7637,6 +7650,10 @@ const ACT={
  shopFold(id,el){const closed=!((S.shopClosed||{})[id]);S.shopClosed=Object.assign({},S.shopClosed,{[id]:closed});el.classList.toggle('open',!closed);el.setAttribute('aria-expanded',String(!closed));motionPanel(el.nextElementSibling,!closed)},
  slutPa(id){if(id)slutAdd(id)},
  kvitto(){S.sheet='kvitto';render()},
+ frysNy(){S.frysNy={t:'',n:2};S.sheet='frys';render()},
+ frysVal(id){const F=S.frysNy||(S.frysNy={t:'',n:2});F.t=F.t===id?'':id;const i=document.querySelector('form[data-form="frys"] [name="ft"]');if(i)i.value=F.t;render()},
+ frysNyN(id,el){const F=S.frysNy||(S.frysNy={t:'',n:2});const i=document.querySelector('form[data-form="frys"] [name="ft"]');if(i)F.t=i.value;F.n=Math.max(1,Math.min(20,F.n+Number(el.dataset.d||0)));render()},
+ frysStep(id,el){const dd=Number(el.dataset.d||0),x=frysL().find(y=>y.id===id);if(!x)return;frysSet(l=>l.map(y=>y.id===id?Object.assign({},y,{n:y.n+dd}):y));if(dd<0&&x.n+dd<=0)toast(x.t+' är slut i frysen')},
  kvittoAngra(){const w=kvittoNyckel();closeSheets();updJSON('ekonomi',{},o=>{const L=((o.kvitto||{})[w]||[]).slice(0,-1);o.kvitto=Object.assign({},o.kvitto);if(L.length)o.kvitto[w]=L;else delete o.kvitto[w];return o});toast('Kvittot är borttaget')},
  shopAdd(){S.shopAdd=!S.shopAdd;render();if(S.shopAdd)setTimeout(()=>document.getElementById('shop-name')?.focus(),30)},
  shopDel(id){const x=D().shop.find(y=>y.id===id);if(x)delStart([x],x.name+' togs bort')},
@@ -7976,6 +7993,8 @@ document.addEventListener('submit',async e=>{const f=e.target.closest('[data-for
  if(f.dataset.form==='vara'){const n=S.varaK,ing=S.varaTyp==='ing',fs=S.varaFs||[],b=ing?String(d.bas||''):'',kk=ing?(b&&b!=='gratis'?b:n):n,i=d.val,f=i!=null&&i!=='auto'?fs[Number(i)]:null;
   regSet(r=>{if(ing)r.ing[n]=b||n;if(b==='gratis')return;if(f)r.v[kk]={c:f.c||'',n:f.n};else if(i==='auto')delete r.v[kk]});
   closeSheets();toast(f?'Sparat. Priset gäller '+String(f.n).split(',')[0]:'Sparat');render();return}
+ if(f.dataset.form==='frys'){const F=S.frysNy||{n:2},t=String(d.ft!=null&&String(d.ft).trim()?d.ft:F.t||'').trim().replace(/\s+/g,' ');if(!t){toast('Välj eller skriv vad ni fryser');return}
+  const n=Math.max(1,Math.min(20,F.n||2));S.frysNy=null;closeSheets();frysSet(l=>{const x=l.find(y=>y.t.toLocaleLowerCase('sv')===t.toLocaleLowerCase('sv'));if(x){x.n+=n;x.d=today()}else l.push({id:'f'+Date.now().toString(36),t,n,d:today()});return l});toast(n+(n===1?' portion ':' portioner ')+t+' i frysen');return}
  if(f.dataset.form==='kvitto'){const v=Math.round(Number(String(d.kv||'').replace(/\s|kr/g,'').replace(',','.')));if(!(v>0)){toast('Skriv kvittots summa');return}
   const w=kvittoNyckel();closeSheets();A.user=Date.now();updJSON('ekonomi',{},o=>{o.kvitto=Object.assign({},o.kvitto);o.kvitto[w]=(o.kvitto[w]||[]).concat([v]);const k=Object.keys(o.kvitto).sort();k.slice(0,-12).forEach(x=>delete o.kvitto[x]);return o});toast(kr(v)+' sparat för veckan');return}
  if(f.dataset.form==='matb'){const m=S.ekoMonth||thisMonth(),v=Math.round(Number(String(d.b||'').replace(/\s/g,'').replace(',','.')));
