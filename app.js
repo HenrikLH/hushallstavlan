@@ -1031,6 +1031,9 @@ var VHEL=true;
 // Veckans pris per portion; "minst" när någon rätt har varor utan pris
 // Veckans matkostnad mot budgeten: det som köps till veckan, men aldrig mindre än vad rätterna faktiskt använder (annars blev veckan nästan gratis när varorna fanns hemma eller listan tömts efter handling)
 function veckaMatKr(){return Math.max(veckaKostnad(),Math.round(veckaAnvant()))}
+// Verklig matkostnad (genomgången 4/12): kvittonas summor per vecka i ekonomi.kvitto[vecka_start] (befintlig nyckel, ingen ny Kod.gs)
+const kvittoNyckel=()=>{const vs=settings().vecka_start;return isDate(vs)?vs:today()};
+const kvittoVecka=()=>{const k=(ekoData().kvitto||{})[kvittoNyckel()];return Array.isArray(k)?k.map(Number).filter(x=>x>0):[]};
 function veckaPortTxt(total,port){const a=veckaAnvant();return(a&&!VHEL?'minst ':'')+kr((a||total)/port)}
 function veckaPortioner(){let n=0;weekDishes().forEach(x=>{if(!x.m||x.r&&x.r.course==='efterrätt')return;n+=dishPort(x.m,x.r)});return n||planPortions()}
 // Portioner för en rätt på veckosedeln: talet i noten ("Lagas 4 portioner", "(10 portioner)"), annars 5 för storkok och 2 för middag
@@ -3993,12 +3996,12 @@ function prisVarning(){const st=settings();if(!st.priser||st.priser==='{}')retur
 function inkopParts(){
  const d=D(),all=d.shop,st=settings(),items=all,left=all.filter(i=>!i.done),bought=all.filter(i=>i.done);
  // Hela listan och Kvar att betala gäller allt på listan. Per portion och budget gäller veckans mat, samma siffror som på veckosedeln
- const total=shopCost(all),port=veckaPortioner(),mealCost=veckaMatKr(),B=Number(st.matbudget)||0;
+ const total=shopCost(all),port=veckaPortioner(),mealCost=veckaMatKr(),B=Number(st.matbudget)||0,KV=kvittoVecka(),KVS=KV.reduce((a,b)=>a+b,0);
  let sub=left.length+' kvar · ca '+kr(shopCost(left)),tools='<button class="ib plus" data-act="shopAdd" aria-label="Ny vara">'+I.plus+'</button>',h='';
  const vs=st.vecka_start,wk=isDate(vs)?'Vecka '+isoWeek(parse(vs)):'veckan';
  sub='';
   h+='<div class="wsum"'+RF('M6')+'><div class="wsum-n"><b class="num">'+left.length+'</b><span>'+(left.length===1?'vara kvar':'varor kvar')+' · ca '+kr(shopCost(left))+'</span></div>'+prisVarning()+
-   (B?'<div class="wsum-m">Veckans mat '+kr(mealCost)+' av '+kr(B)+(mealCost>B?' · '+kr(mealCost-B)+' över':' · '+kr(B-mealCost)+' kvar')+'</div><div class="thin '+(mealCost>B?'bad':mealCost>B*.9?'warn':'')+'"><i style="width:'+Math.min(100,Math.round(mealCost/B*100))+'%"></i></div>':'')+'</div>'+
+   (KV.length?'<div class="wsum-m wsum-kv">Handlat för '+kr(KVS)+(B?' av '+kr(B)+(KVS>B?' · '+kr(KVS-B)+' över':' · '+kr(B-KVS)+' kvar'):'')+'</div>':'')+(B?'<div class="wsum-m">'+(KV.length?'Beräknat ':'Veckans mat ')+kr(mealCost)+' av '+kr(B)+(mealCost>B?' · '+kr(mealCost-B)+' över':' · '+kr(B-mealCost)+' kvar')+'</div><div class="thin '+(mealCost>B?'bad':mealCost>B*.9?'warn':'')+'"><i style="width:'+Math.min(100,Math.round(mealCost/B*100))+'%"></i></div>':'')+'</div>'+
    '<form class="add-row"'+RF('M7')+' data-form="shopQuick"><input class="field" name="name" placeholder="Lägg till vara" aria-label="Lägg till vara" autocomplete="off" enterkeyhint="done"><button type="button" class="add-go" data-act="quickGo" data-alt="shopAdd" aria-label="Lägg till">'+I.plus+'</button></form>';
  // Två knappar under siffrorna: hämta veckans varor och töm listan. Frågan visas i samma kort innan något händer
  // Håll in knappen för att bekräfta: en fyllning går över knappen och åtgärden körs när den är full
@@ -4009,6 +4012,8 @@ function inkopParts(){
  const delar=CATS.map(c=>{const g=items.filter(i=>shopKat(i)===c).sort((a,b)=>(a.done-b.done)||(a.order||0)-(b.order||0));if(!g.length)return'';const open=!(S.shopClosed||{})[c],id='shop-category-'+CATS.indexOf(c),n=g.filter(i=>!i.done).length;return'<button type="button" class="gh shop-fold'+(open?' open':'')+'" data-act="shopFold" data-id="'+esc(c)+'" aria-controls="'+id+'" aria-expanded="'+open+'"><span>'+esc(c)+'</span><span class="r">'+n+' kvar · '+kr(shopCost(g))+'<span class="eko-chev" aria-hidden="true">'+I.chev+'</span></span></button><div class="motion-panel" id="'+id+'"'+(!open?' hidden inert':'')+' aria-hidden="'+!open+'">'+g.map(shopRow).join('')+'</div>'}).join('');
  if(delar)h+='<div class="g-one">'+rgroup('M10',delar)+'</div>';
  if(bought.length)h+='<div class="pills" style="padding:12px 16px 0 24px">'+(S.confirm==='clearShop'?'<span class="sub">Ta bort '+bought.length+' avbockade?</span><button class="tb red strong" data-act="clearShopYes">Ja, ta bort</button><button class="tb" data-act="confirmNo">Avbryt</button>':'<button class="tb red" data-act="clearShop">Rensa avbockade ('+bought.length+')</button>')+'</div>';
+ // kvittot: efter handling (något avbockat) eller när veckan redan har kvitton; inte på väggen (tangentbord behövs)
+ if(!wallBoardOn()&&(bought.length||KV.length))h+='<div class="pills" style="padding:8px 16px 0 24px"><button class="tb" data-act="kvitto">'+(KV.length?'Lägg till kvitto ('+kr(KVS)+' hittills)':'Skriv in vad handlingen kostade')+'</button></div>';
  h+='</div><div class="col">';
 
  const offers=all.filter(i=>i.offer);
@@ -4658,6 +4663,14 @@ function pickSheet(k,enter){
  // Knappen ligger under listan, utanför det som scrollar, så inga rader syns under den
  const foot='<div class="sw-foot"><button type="button" class="btn-fill" data-act="pickGo"'+(S.psel?'':' disabled')+'>'+esc(pickBtnTxt(k,S.psel))+'</button></div>';
  return sheetHtml(k,title,'<span class="tb" aria-hidden="true"></span>',body,enter).replace(/<\/form><\/div>$/,foot+'</form></div>')}
+// "Slut på…" (genomgången 4/12): vanliga varor som knappar i Ny vara, så att väggen (utan tangentbord) och telefonen lägger till med ett tryck.
+// Ordningen lär sig av vad som lagts till för hand på den här enheten (ht.slutHist), förval SLUT_BAS. Det som redan står kvar på listan visas inte.
+const SLUT_BAS=['Mjölk','Bröd','Smör','Ost','Yoghurt','Kaffe','Bananer','Äpplen','Havregryn','Pasta','Ris','Krossade tomater','Toalettpapper','Hushållspapper','Diskmedel','Tvättmedel'];
+const slutHist=()=>{try{return JSON.parse(lsGet('slutHist')||'{}')||{}}catch(e){return{}}};
+function slutRakna(n){n=String(n||'').trim();if(!n)return;const h=slutHist(),k=n.toLocaleLowerCase('sv'),x=Object.keys(h).find(y=>y.toLocaleLowerCase('sv')===k)||n;h[x]=(h[x]||0)+1;const L=Object.entries(h).sort((a,b)=>b[1]-a[1]).slice(0,40);lsSet('slutHist',JSON.stringify(Object.fromEntries(L)))}
+function slutPa(max){const h=slutHist(),pa=new Set(D().shop.filter(i=>!i.done).map(i=>String(i.name||'').toLocaleLowerCase('sv'))),ut=[],sett=new Set();
+ Object.entries(h).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).concat(SLUT_BAS).forEach(n=>{const k=n.toLocaleLowerCase('sv');if(!sett.has(k)&&!pa.has(k)){sett.add(k);ut.push(n)}});return ut.slice(0,max||12)}
+function slutAdd(n){const cat=katGissa(n);D().shop.push({id:'tmp'+Date.now(),done:false,name:n,qty:'',cat,meals:[],price:null,offer:'',source:'egen',addedBy:S.me,order:1000});slutRakna(n);apiPost({action:'shopAdd',name:n,qty:'',cat,price:''});toast(n+' står på listan');render()}
 function sheetHtml(form,title,right,body,enter,left){return'<div class="sheet'+enter+'" data-act="sheetBg"><form class="sheet-panel"'+RF({settings:'B1',prefs:'B2',shop:'B3',task:'B4',taskEdit:'B5',evEdit:'B6',cleanQuick:'B7',cost:'B8',income:'B9',matb:'B23',mpeng:'B28',spar:'B29',wxDay:'B24',dish:'B10',farg:'B11',fodAdd:'B12',fodFam:'B25',presBud:'B26',ljuskal:'B13',ov:'B14',prot:'B15',rate:'B16',tmr:'B17',vagg:'B18',wish:'B19',taskMenu:'B20',evMenu:'B21',cleanMenu:'B22',stadRum:'B27'}[form])+' data-form="'+form+'" role="dialog" aria-modal="true" aria-label="'+title+'"><button type="button" class="grabber" data-sheet-grip aria-label="Dra ned för att stänga eller tryck"></button><div class="sheet-head">'+(left||'<button type="button" class="tb" data-act="sheetClose">Avbryt</button>')+'<h2>'+title+'</h2>'+right+'</div><div class="sheet-body">'+body+'</div></form></div>'}
 // slider i en rad: rubrik och värde överst, reglaget under och förklaring i ändarna
 const ljVal=(id,v)=>id==='ljMork'?luxTxt(morkLux(v)):v+(id==='ljKans'?'':' %');
@@ -4711,7 +4724,7 @@ function overlayKeepScroll(){const o=document.getElementById('overlay'),k=o.data
  const nb=o.querySelector('.sheet-body');if(y&&k&&o.dataset.k===k&&nb&&nb!==b)nb.scrollTop=y}
 function renderOverlay(){
  const o=document.getElementById('overlay');
- const k=S.cook?'cook':S.sheet==='settings'?'settings':S.sheet==='farg'?'farg':S.sheet==='vagg'?'vagg':S.sheet==='ljuskal'?'ljuskal':S.sheet==='rate'?'rate':S.sheet==='income'?'income':S.sheet==='matb'?'matb':S.sheet==='mpeng'?'mpeng':S.sheet==='spar'?'spar':S.sheet==='vara'?'vara':S.sheet==='cost'?'cost':S.sheet==='ov'?'ov':S.sheet==='prefs'?'prefs':S.sheet==='swap'?'swap':S.sheet==='prot'?'prot':S.sheet==='wish'?'wish':S.sheet==='shopMore'?'shopMore':S.sheet==='dess'?'dess':S.sheet==='slot'?'slot':S.sheet==='delLas'?'delLas':S.sheet==='dish'?'dish':S.sheet==='tmr'?'tmr':S.sheet==='tmrMenu'?'tmrMenu':S.rcpSheet?'rcpSheet':S.sheet==='cleanAdd'?'cleanAdd':S.sheet==='fodAdd'?'fodAdd':S.sheet==='slaktRel'?'slaktRel':S.sheet==='fodFam'?'fodFam':S.sheet==='presBud'?'presBud':S.sheet==='haLampa'?'haLampa':S.sheet==='haApp'?'haApp':S.sheet==='haEdit'?'haEdit':S.sheet==='haSol'?'haSol':S.sheet==='haFav'?'haFav':S.sheet==='haAdd'?'haAdd':S.sheet==='habRuta'?'habRuta':S.sheet==='habSc'?'habSc':S.sheet==='habOrd'?'habOrd':S.sheet==='otRum'?'otRum':S.sheet==='stadRum'?'stadRum':S.sheet==='haMedia'?'haMedia':S.sheet==='taskMenu'?'taskMenu':S.sheet==='ekoMenu'?'ekoMenu':S.sheet==='evMenu'?'evMenu':S.sheet==='cleanMenu'?'cleanMenu':S.sheet==='robRum'?'robRum':S.sheet==='taskEdit'?'taskEdit':S.sheet==='evEdit'?'evEdit':S.sheet==='evNew'?'evNew':S.sheet==='wxDay'?'wxDay':S.shopAdd?'shop':S.taskAdd?'task':'';
+ const k=S.cook?'cook':S.sheet==='settings'?'settings':S.sheet==='farg'?'farg':S.sheet==='vagg'?'vagg':S.sheet==='ljuskal'?'ljuskal':S.sheet==='rate'?'rate':S.sheet==='income'?'income':S.sheet==='matb'?'matb':S.sheet==='kvitto'?'kvitto':S.sheet==='mpeng'?'mpeng':S.sheet==='spar'?'spar':S.sheet==='vara'?'vara':S.sheet==='cost'?'cost':S.sheet==='ov'?'ov':S.sheet==='prefs'?'prefs':S.sheet==='swap'?'swap':S.sheet==='prot'?'prot':S.sheet==='wish'?'wish':S.sheet==='shopMore'?'shopMore':S.sheet==='dess'?'dess':S.sheet==='slot'?'slot':S.sheet==='delLas'?'delLas':S.sheet==='dish'?'dish':S.sheet==='tmr'?'tmr':S.sheet==='tmrMenu'?'tmrMenu':S.rcpSheet?'rcpSheet':S.sheet==='cleanAdd'?'cleanAdd':S.sheet==='fodAdd'?'fodAdd':S.sheet==='slaktRel'?'slaktRel':S.sheet==='fodFam'?'fodFam':S.sheet==='presBud'?'presBud':S.sheet==='haLampa'?'haLampa':S.sheet==='haApp'?'haApp':S.sheet==='haEdit'?'haEdit':S.sheet==='haSol'?'haSol':S.sheet==='haFav'?'haFav':S.sheet==='haAdd'?'haAdd':S.sheet==='habRuta'?'habRuta':S.sheet==='habSc'?'habSc':S.sheet==='habOrd'?'habOrd':S.sheet==='otRum'?'otRum':S.sheet==='stadRum'?'stadRum':S.sheet==='haMedia'?'haMedia':S.sheet==='taskMenu'?'taskMenu':S.sheet==='ekoMenu'?'ekoMenu':S.sheet==='evMenu'?'evMenu':S.sheet==='cleanMenu'?'cleanMenu':S.sheet==='robRum'?'robRum':S.sheet==='taskEdit'?'taskEdit':S.sheet==='evEdit'?'evEdit':S.sheet==='evNew'?'evNew':S.sheet==='wxDay'?'wxDay':S.shopAdd?'shop':S.taskAdd?'task':'';
  const prev=o.dataset.k||'';
  // Behåll markerade barn/föräldrar medan relationsbladet är öppet.
  if(k==='slaktRel'&&prev===k)return;
@@ -4855,6 +4868,10 @@ if(k==='vara'){const n=S.varaK||'',ing=S.varaTyp==='ing',R=regGet(),F=parseJ(set
   body+=fs.length?sh('Produkt hos Willys')+group(fs.map(opt).join('')+(ing?'':'<label class="cell vval"><input type="radio" name="val" value="auto"'+(sel?'':'')+'><div class="grow"><div class="title">Automatiskt</div><div class="meta">Billigaste som passar, kan bli en annan vara</div></div></label>'))+'<div class="foot">Den valda produkten hämtas med sitt varunummer varje morgon.</div>':
    '<div class="foot">'+(ing?'Willys söker på namnet vid nästa hämtning, och då kommer förslag här.':'Inga förslag ännu. De kommer efter nästa hämtning från Willys (varje morgon kl. 05).')+'</div>';
   o.innerHTML=sheetHtml('vara',ing?'Vilken vara är det här?':cap(n),'<button class="tb strong">Spara</button>',(ing?'<div class="sh"><span>'+esc(cap(n))+'</span></div>':'')+body,enter);S.varaFs=fs;return}
+ if(k==='kvitto'){const L=kvittoVecka();
+  const body=sh('Vad kostade handlingen?')+group(fieldCell('Kvittots summa','<input class="field r" name="kv" inputmode="decimal" placeholder="0 kr" style="max-width:150px" aria-label="Kvittots summa" autofocus>'))+
+   (L.length?'<div class="foot">Den här veckan: '+L.map(kr).join(' + ')+' = '+kr(L.reduce((a,b)=>a+b,0))+'. Handlar ni flera gånger läggs kvittona ihop.</div>'+group('<button type="button" class="cell link" data-act="kvittoAngra"><span class="grow" style="color:var(--red,#d33)">Ta bort senaste kvittot ('+kr(L[L.length-1])+')</span></button>'):'<div class="foot">Jämförs med veckans matbudget, så att ni ser vad maten faktiskt kostade. Handlar ni flera gånger läggs kvittona ihop.</div>');
+  o.innerHTML=sheetHtml('kvitto','Kvitto','<button class="tb strong">Spara</button>',body,enter);return}
  if(k==='matb'){const m=S.ekoMonth||thisMonth(),mb=matBudget(m);
   const body=sh('Matbudget från '+monthName(m))+group(fieldCell('Belopp per månad','<input class="field r" name="b" inputmode="numeric" value="'+esc(mb?mb.b:'')+'" placeholder="0 kr" style="max-width:150px" aria-label="Matbudget per månad">'))+
    '<div class="foot">Gäller '+esc(monthName(m))+' och månaderna efter tills du ändrar. Var och ens del räknas fram från inkomsterna.</div>';
@@ -4941,8 +4958,11 @@ if(k==='vara'){const n=S.varaK||'',ing=S.varaTyp==='ing',R=regGet(),F=parseJ(set
    '<div class="foot">Bra betyg sparar receptet i receptbanken, och veckoplaneringen tar hänsyn till betygen.</div>';
   o.innerHTML=sheetHtml('rate','Betyg','<button class="tb strong">Spara</button>',body,enter);return}
  if(k==='shop'){
+  const vagg=wallBoardOn(),sl=slutPa(vagg?16:10),chips=sl.length?(vagg?'':sh('Slut på…'))+'<div class="slut-g'+(vagg?' vagg':'')+'">'+sl.map(x=>'<button type="button" class="slut-b" data-act="slutPa" data-id="'+esc(x)+'">'+I.plus+'<span>'+esc(x)+'</span></button>').join('')+'</div>':'';
+  // väggen har inget tangentbord: bara knapparna
+  if(vagg){o.innerHTML=sheetHtml('shop','Slut på…','<button type="button" class="tb strong" data-act="shopAdd">Klar</button>','<div style="height:8px"></div>'+(chips||'<div class="foot">Allt vanligt står redan på listan.</div>'),enter);return}
   const body='<div style="height:16px"></div>'+group('<div class="cell"><input class="field" id="shop-name" name="name" placeholder="Vara, t.ex. havregryn" required autocomplete="off" aria-label="Vara"></div><div class="cell"><input class="field" id="shop-qty" name="qty" placeholder="Mängd" aria-label="Mängd"></div><div class="cell"><input class="field" id="shop-price" name="price" inputmode="decimal" placeholder="Pris kr" aria-label="Pris kr"></div>'+
-   fieldCell('Avdelning',menuSel('id="shop-cat" name="cat"','<option value="">Automatiskt</option>'+CATS.map(c=>'<option>'+c+'</option>').join(''))));
+   fieldCell('Avdelning',menuSel('id="shop-cat" name="cat"','<option value="">Automatiskt</option>'+CATS.map(c=>'<option>'+c+'</option>').join(''))))+chips;
   o.innerHTML=sheetHtml('shop','Ny vara','<button class="tb strong">Lägg till</button>',body,enter);return}
  if(k==='cleanAdd'){
   o.innerHTML=sheetHtml('cleanQuick','Ny syssla','<button class="tb strong">Lägg till</button>',group('<div class="cell"><input class="field" id="clean-title" name="title" placeholder="Vad behöver göras?" aria-label="Syssla" required autocomplete="off" enterkeyhint="done"></div>')+'<div class="foot">Rummet väljs utifrån namnet. Du kan ändra sysslan efteråt.</div>',enter);return}
@@ -7615,6 +7635,9 @@ const ACT={
  tmrStep(id,el){S.tmr.min=Math.max(1,Math.min(180,S.tmr.min+Number(el.dataset.d)));tmrPaint()},
  tmrStart(){unlockAudio();const m=S.tmr.min;lsSet('tmrMin',m);S.timers.push({k:Math.random().toString(36).slice(2),label:'Egen timer',end:Date.now()+m*60000,ring:false,rid:S.tmr.rid,si:-1,egen:1,dur:m*60000});S.sheet=null;tick();render();toast('Timer: '+tmrTxt(m))},
  shopFold(id,el){const closed=!((S.shopClosed||{})[id]);S.shopClosed=Object.assign({},S.shopClosed,{[id]:closed});el.classList.toggle('open',!closed);el.setAttribute('aria-expanded',String(!closed));motionPanel(el.nextElementSibling,!closed)},
+ slutPa(id){if(id)slutAdd(id)},
+ kvitto(){S.sheet='kvitto';render()},
+ kvittoAngra(){const w=kvittoNyckel();closeSheets();updJSON('ekonomi',{},o=>{const L=((o.kvitto||{})[w]||[]).slice(0,-1);o.kvitto=Object.assign({},o.kvitto);if(L.length)o.kvitto[w]=L;else delete o.kvitto[w];return o});toast('Kvittot är borttaget')},
  shopAdd(){S.shopAdd=!S.shopAdd;render();if(S.shopAdd)setTimeout(()=>document.getElementById('shop-name')?.focus(),30)},
  shopDel(id){const x=D().shop.find(y=>y.id===id);if(x)delStart([x],x.name+' togs bort')},
  shopUndo(){if(!DEL.items)return;clearTimeout(DEL.t);const keep=new Set(DEL.items.map(x=>x.id)),now=new Set(D().shop.map(x=>x.id));
@@ -7879,7 +7902,7 @@ document.addEventListener('submit',async e=>{const f=e.target.closest('[data-for
  if(f.dataset.form==='shop'){if(!d.name.trim())return;const price=parseFloat(String(d.price||'').replace(',','.'));
   const cat=d.cat||katGissa(d.name);D().shop.push({id:'tmp'+Date.now(),done:false,name:d.name.trim(),qty:d.qty.trim(),cat,meals:[],price:isNaN(price)?null:price,offer:'',source:'egen',addedBy:S.me,order:1000});
   f.reset();render();setTimeout(()=>document.getElementById('shop-name')?.focus(),30);
-  apiPost({action:'shopAdd',name:d.name.trim(),qty:d.qty.trim(),cat,price:isNaN(price)?'':price});toast('Tillagd')}
+  slutRakna(d.name);apiPost({action:'shopAdd',name:d.name.trim(),qty:d.qty.trim(),cat,price:isNaN(price)?'':price});toast('Tillagd')}
  // Snabbfältet i Uppgifter (nya designen): utan datum och person, de går att lägga till genom att trycka på uppgiften
  // Ny syssla i ett rum. Id:t skapas här så att sysslan går att ändra direkt
  if(f.dataset.form==='cleanQuick'){const t=String(d.title||'').trim(),room=f.dataset.room||rumGissa(t);if(!t)return;
@@ -7953,6 +7976,8 @@ document.addEventListener('submit',async e=>{const f=e.target.closest('[data-for
  if(f.dataset.form==='vara'){const n=S.varaK,ing=S.varaTyp==='ing',fs=S.varaFs||[],b=ing?String(d.bas||''):'',kk=ing?(b&&b!=='gratis'?b:n):n,i=d.val,f=i!=null&&i!=='auto'?fs[Number(i)]:null;
   regSet(r=>{if(ing)r.ing[n]=b||n;if(b==='gratis')return;if(f)r.v[kk]={c:f.c||'',n:f.n};else if(i==='auto')delete r.v[kk]});
   closeSheets();toast(f?'Sparat. Priset gäller '+String(f.n).split(',')[0]:'Sparat');render();return}
+ if(f.dataset.form==='kvitto'){const v=Math.round(Number(String(d.kv||'').replace(/\s|kr/g,'').replace(',','.')));if(!(v>0)){toast('Skriv kvittots summa');return}
+  const w=kvittoNyckel();closeSheets();A.user=Date.now();updJSON('ekonomi',{},o=>{o.kvitto=Object.assign({},o.kvitto);o.kvitto[w]=(o.kvitto[w]||[]).concat([v]);const k=Object.keys(o.kvitto).sort();k.slice(0,-12).forEach(x=>delete o.kvitto[x]);return o});toast(kr(v)+' sparat för veckan');return}
  if(f.dataset.form==='matb'){const m=S.ekoMonth||thisMonth(),v=Math.round(Number(String(d.b||'').replace(/\s/g,'').replace(',','.')));
   if(!(v>=0)){toast('Skriv ett belopp');return}
   closeSheets();A.user=Date.now();updJSON('ekonomi',{},o=>{o.matM=Object.assign({},o.matM);o.matM[m]=v;return o});toast('Matbudgeten från '+monthName(m)+' är sparad');return}
