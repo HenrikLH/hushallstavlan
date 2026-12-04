@@ -1371,9 +1371,17 @@ function wallWx(){const W=wxModel();if(!W)return'';
  return'<div class="bwx"><div class="bwx-r'+(R.wet?' wet':'')+'">'+(R.wet?UMB:I.tick)+'<span>'+esc(R.txt)+'</span></div>'+wxLarmHtml(W)+wxStrip(W)+'</div>'}
 // ett dygn framåt, timme för timme; svep i sidled för fler timmar, tryck för att öppna vädret
 // H och X (översiktens graf): timmarna från Nu med grafens x-lägen, så att remsan kan pressas ihop till var tredje timme under kurvan
-function wxStrip(W,H,X){return'<div class="bwx-h" data-act="nav" data-id="vader" role="link" aria-label="Väder timme för timme, öppna vädret">'+(H||W.hours.slice(1,25)).map((x,j)=>{const hr=x.d.getHours(),nd=hr===0;
+function wxStrip(W,H,X){return'<div class="bwx-h" data-act="nav" data-id="vader" role="link" aria-label="Väder timme för timme, öppna vädret">'+wxSol(H||W.hours.slice(1,25)).map((x,q)=>{if(x.sol)return solCol(x,1);const j=X?H.indexOf(x):q,hr=x.d.getHours(),nd=hr===0;
   if(X)return'<div class="'+(nd?'nd':'')+(j%3?'':' k3')+(j?'':' nu0')+'" style="--x:'+X[j].toFixed(1)+'px"><span class="fn num">'+(!j?'Nu':nd?capS(DAYS3[x.d.getDay()])+' 00':pad(hr))+'</span><span class="hi">'+wxIco(x)+'</span><b class="num">'+deg(x.T)+'</b>'+(x.pr>=0.1?'<span class="pr num">'+mm(x.pr)+'</span>':'<span class="pr"></span>')+'</div>';
   return'<div class="'+(nd?'nd':'')+'"><span class="fn num">'+(nd?capS(DAYS3[x.d.getDay()])+' 00':pad(hr))+'</span><span class="hi">'+wxIco(x)+'</span><b class="num">'+deg(x.T)+'</b>'+(x.pr>=0.1?'<span class="pr num">'+mm(x.pr)+'</span>':'<span class="pr"></span>')+'</div>'}).join('')+'</div>'}
+// Soluppgång och solnedgång som egen kolumn mellan timmarna, som i iPhones Väder: klockslaget, en halv sol med pil och "Sol ↑/↓".
+// wxSol lägger in dem i timlistan (bara kommande, inte före första timmen); n kortar listan efteråt så att antalet kolumner är detsamma.
+const SOL_IC=(u,at)=>'<svg viewBox="0 0 24 24" '+(at||'class="sol-ic"')+' aria-hidden="true"><path d="M6.5 19a5.5 5.5 0 0 1 11 0Z" fill="#FFD60A"/><path d="M3.6 14.6l1.7 1M20.4 14.6l-1.7 1M7.4 10.9l1 1.5M16.6 10.9l-1 1.5" stroke="#FFD60A" stroke-width="1.8" stroke-linecap="round"/><path d="M2.5 19.5h19M12 2.8v7.4'+(u?'M9.3 5.5 12 2.8l2.7 2.7':'M9.3 7.5 12 10.2l2.7-2.7')+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function wxSol(H,n){if(!H.length)return H;const P=WX_POS(),a=Math.max(+H[0].d,Date.now()),b=+H[H.length-1].d,E=[];
+ for(let k=-1;k<4;k++){const st=sunTimes(addDays(today(),k),P.lat,P.lon);if(st)st.forEach((t,i)=>{if(+t>a&&+t<b)E.push({d:t,sol:i?'ned':'upp'})})}
+ const L=H.concat(E).sort((x,y)=>x.d-y.d);return n?L.slice(0,n):L}
+const solCol=(x,div)=>{const u=x.sol==='upp',t=hhmm(x.d),a=' aria-label="'+(u?'Soluppgång':'Solnedgång')+' '+t+'"',b='<b>Sol '+(u?'↑':'↓')+'</b>';
+ return div?'<div class="hr sol" role="listitem"'+a+'><span class="fn num">'+t+'</span><span class="hi">'+SOL_IC(u)+'</span>'+b+'<span class="hp pr"></span></div>':'<span class="sol"'+a+'><em class="num">'+t+'</em><i>'+SOL_IC(u)+'</i>'+b+'</span>'};
 // Ikon i väderremsan: solen eller månen bakom samma moln som i vädergrafen (☁️), större ju molnigare (met.no cloud_area_fraction när den finns)
 function wxIco(x){const b=symBase(x.s),night=/_night$/.test(x.s||''),sh=/showers/.test(b)&&!/thunder/.test(b);
  // regn utan skurar: bara molnet, ingen sol bakom (telefonens emoji för lätt regn har alltid en sol)
@@ -1728,7 +1736,7 @@ function otWx(tel){const X=onWx();if(!X)return'';const P=WX_POS(),hh=new Date().
  const rt=X.R.wet?(X.sp?(X.sp.a<=hh?(X.sp.b>=24?'Regn resten av dagen':'Regn nu, till ca kl. '+pad(X.sp.b)):X.sp.a-hh<=3?'Regn väntas om '+(X.sp.a-hh)+' timm'+(X.sp.a-hh>1?'ar':'e'):'Regn kl. '+pad(X.sp.a)+'–'+pad(X.sp.b)):X.R.txt.split(' · ')[0]):'';
  const vn=varnNu()[0],ex=vn||rt?null:otWxExtra(X),v=ex?'<span class="ot-wv varn ot-wx-'+ex.k+'"><i>'+ex.ic+'</i><span><b>'+esc(ex.t)+'</b><small>'+esc(ex.b)+'</small></span></span>':vn?'<span class="ot-wv varn wv'+vn.lv+'"><i>'+OT_VARN+'</i><span><b>'+esc(VARN_NAMN[vn.lv]+' varning: '+vn.ev.toLowerCase())+'</b><small>'+esc('SMHI · '+varnTid(vn))+'</small></span></span>':rt?'<span class="ot-wv varn"><i>'+OT_VARN+'</i><span><b>'+esc(rt)+'</b><small>'+esc(X.tip||'Ta med paraply')+'</small></span></span>':'<span class="ot-wv"><span><b>'+esc(cap(X.tx))+'</b><small>'+esc(X.tip||P.name+' · H '+deg(X.hi)+' L '+deg(X.lo))+'</small></span></span>';
  return'<button type="button" class="ot-wxk" data-act="nav" data-id="vader"'+(tel?'':RF('T21'))+'><span class="ot-wt"><span class="ot-ic">'+wxIco(X.W.hours[0]||{s:X.W.now.s})+'</span><span class="ot-deg num">'+deg(X.T)+'</span>'+v+I.chev+'</span>'+
-  '<span class="ot-tim">'+X.W.hours.slice(0,tel?6:7).map((x,i)=>'<span><em>'+(i?pad(x.d.getHours()):'Nu')+'</em><i>'+wxIco(x)+'</i><b class="num">'+Math.round(x.T)+'°</b></span>').join('')+'</span></button>'}
+  '<span class="ot-tim">'+wxSol(X.W.hours.slice(0,tel?6:7),tel?6:7).map((x,i)=>x.sol?solCol(x):'<span><em>'+(i?pad(x.d.getHours()):'Nu')+'</em><i>'+wxIco(x)+'</i><b class="num">'+Math.round(x.T)+'°</b></span>').join('')+'</span></button>'}
 // väderkortets rad när det inte regnar och SMHI inte varnar: frost i natt/nu, mycket pollen, chans för norrsken
 function otWxExtra(X){const n=new Date(),hh=n.getHours(),H=(X.W.all||X.W.hours);
  if(hh>=15||hh<9){const slut=new Date(n.getFullYear(),n.getMonth(),n.getDate()+(hh>=15?1:0),9),L=H.filter(x=>x.d>=n&&x.d<=slut),mn=L.length?Math.min(...L.map(x=>x.T)):99;
@@ -1893,7 +1901,7 @@ function otRad(v){const n=new Date(),d=parse(today()),dat=cap(DAYS[d.getDay()])+
 function otWxMini(v){const X=onWx();if(!X)return'';const vn=varnNu()[0],P=X.R.wet?X.R.txt.split(' · ')[0]:vn?VARN_NAMN[vn.lv]+' varning':'H '+deg(X.hi)+' · L '+deg(X.lo);
  const top='<span class="vt-wt"><i>'+wxIco(X.W.hours[0]||{s:X.W.now.s})+'</i><b class="num">'+deg(X.T)+'</b><span><em>'+esc(cap(X.tx))+'</em><small'+(X.R.wet||vn?' class="varn"':'')+'>'+esc(P)+'</small></span>'+I.chev+'</span>';
  if(v!=='c')return'<button type="button" class="vt-wx" data-act="nav" data-id="vader"'+RF('T21')+'>'+top+'</button>';
- return'<button type="button" class="vt-wx vt-wxc" data-act="nav" data-id="vader"'+RF('T21')+'>'+top+'<span class="vt-tim">'+X.W.hours.slice(1,6).map(x=>'<span><em class="num">'+pad(x.d.getHours())+'</em><i>'+wxIco(x)+'</i><b class="num">'+Math.round(x.T)+'°</b></span>').join('')+'</span>'+(X.tip?'<span class="vt-tip">'+esc(X.tip)+'</span>':'')+'</button>'}
+ return'<button type="button" class="vt-wx vt-wxc" data-act="nav" data-id="vader"'+RF('T21')+'>'+top+'<span class="vt-tim">'+wxSol(X.W.hours.slice(1,6),5).map(x=>x.sol?solCol(x):'<span><em class="num">'+pad(x.d.getHours())+'</em><i>'+wxIco(x)+'</i><b class="num">'+Math.round(x.T)+'°</b></span>').join('')+'</span>'+(X.tip?'<span class="vt-tip">'+esc(X.tip)+'</span>':'')+'</button>'}
 function otDagWx(k){const W=wxModel(),x=W&&W.days.find(z=>z.date===k);if(!x)return'';return'<span class="ov-dwx"><i>'+wxIco({s:x.sym})+'</i><b class="num">'+Math.round(x.max)+'°</b><small class="num">'+Math.round(x.min)+'°</small></span>'}
 function otMat(){const t=today(),M=onMat(t),M2=onMat(addDays(t,1)),L=D().shop.filter(i=>!i.done&&i.name),n=new Date(),nm=n.getHours()*60+n.getMinutes(),ti=m=>cap(m.m.title.replace(/^Storkok:\s*/i,'')),max=VTOPP()==='c'?3:5;
  const kv=M?(nm<M.start?'Börja laga '+onKl(M.start):nm<18*60?'Lagas nu · äta 18.00':'Ikväll'):'';
@@ -6129,7 +6137,7 @@ function wxHeroC(W,P,ic,tx,d0,F,sun){const K=WXC_K,F0=wxHours(W),PA=wxPast(F0[0]
  const sunM=[];
  for(let k=-2;k<3;k++){const st=sunTimes(addDays(today(),k),P.lat,P.lon),nx=sunTimes(addDays(today(),k+1),P.lat,P.lon);if(!st)continue;
   sunM.push([st[0],'↑'],[st[1],'↓']);if(nx){const a=Math.max(0,tX(st[1].getTime())),b=Math.min(w,tX(nx[0].getTime()));if(b>a)s+='<rect x="'+f(a)+'" y="0" width="'+f(b-a)+'" height="'+h+'" class="wxC-night"/>'}}
- sunM.forEach(([t,a])=>{const xx=tX(t.getTime());if(xx<4||xx>w-4)return;s+='<line x1="'+f(xx)+'" x2="'+f(xx)+'" y1="14" y2="'+base+'" class="wxC-sun"/><text x="'+f(xx)+'" y="9" class="wxC-st">'+a+' '+hhmm(t)+'</text>'});
+ sunM.forEach(([t,a])=>{const xx=tX(t.getTime());if(xx<26||xx>w-26)return;s+='<line x1="'+f(xx)+'" x2="'+f(xx)+'" y1="17" y2="'+base+'" class="wxC-sun"/>'+SOL_IC(a==='↑','x="'+f(xx-24)+'" y="0" width="16" height="16" class="wxC-si"')+'<text x="'+f(xx-6)+'" y="12" class="wxC-st">'+hhmm(t)+'</text>'});
  const sel=Math.max(0,Math.min(np+(S.wxSel||0),n-1));
  s+='<path d="'+d+' L'+f(xe)+' '+base+' L'+f(HX(0))+' '+base+'Z" fill="url(#'+gid+'f)"/><rect class="wxC-sel" x="'+f(sel*cw)+'" y="0" width="'+f(cw)+'" height="'+h+'" rx="12"/>'+
   (dPast?'<path d="'+dPast+'" fill="none" stroke="url(#'+gid+')" stroke-width="3" stroke-linecap="round" class="wxC-was"/>':'')+
@@ -6164,7 +6172,7 @@ V.vader=function(){const W=wxModel(),P=WX_POS();
   skyFx(W)+arcHtml(W,'w')+'<div class="gs wx2-gs">'+(BAKGRUND?backdropSvg(wxScene(W)):'')+'<button class="fig-box grass" data-act="wxVar" aria-label="Visa andra hundar">'+figSvg(wxScene(W),{bare:1,patch:1,nocl:1})+'</button>'+fogMist(W)+'</div>'+
   '<div class="wx2-bar"><div><b>'+esc(capS(F.when))+'</b><span>'+esc(F.tip)+'</span></div><div><b>Vind</b><span>'+esc(windText(W.now))+'</span></div></div></section>';
  // Timmar (ingår i dagskurvan)
- if(WXVY!=='kurva')h+='<div class="group wx-card"'+RF('W3')+'><div class="wx-cap">'+I.clock+'Kommande timmar</div><div class="hours" role="list">'+W.hours.slice(0,25).map((x,k)=>{const[ii]=symInfo(x.s);
+ if(WXVY!=='kurva')h+='<div class="group wx-card"'+RF('W3')+'><div class="wx-cap">'+I.clock+'Kommande timmar</div><div class="hours" role="list">'+wxSol(W.hours.slice(0,25)).map((x,k)=>{if(x.sol)return solCol(x,1);const[ii]=symInfo(x.s);
   return'<div class="hr" role="listitem"><span class="fn">'+(k?pad(x.d.getHours()):'Nu')+'</span><span class="hi" aria-hidden="true">'+ii+'</span><b class="num">'+deg(x.T)+'</b><span class="hp num">'+(x.pr>=0.1?mm(x.pr).replace(' mm',''):'')+'</span></div>'}).join('')+'</div></div>';
  // Dagar
  const lo=Math.min(...W.days.map(x=>x.min)),hi=Math.max(...W.days.map(x=>x.max)),span=Math.max(1,hi-lo);
