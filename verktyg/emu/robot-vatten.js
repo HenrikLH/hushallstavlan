@@ -9,7 +9,7 @@ module.exports=async(pg,h)=>{
  assert.equal(await ov.count(),1,'Uppgiften syns i Att göra på översikten');
  assert.match(await ov.innerText(),/16 d sedan/);
  await h.shot('oversikt');
- await pg.locator('#nav [data-id="uppgifter"]').click();await h.idle(1200);
+ await pg.locator('#nav [data-id="uppgifter"]').click();await h.idle(1200);if(await pg.locator('[data-act="taskTab"][data-id="lista"]').count()){await pg.locator('[data-act="taskTab"][data-id="lista"]').click();await h.idle(600)}
  assert.equal(await pg.locator('main .cell',{hasText:'Byt robotens vatten'}).count(),1,'Uppgiften syns i Uppgifter');
  await h.shot('uppgifter');
  await pg.locator('#nav [data-id="hemmet"]').click();await h.idle(1200);
