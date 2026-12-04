@@ -7,7 +7,10 @@ gas.book.sheets['Städ'].rows.push(
  ['stad-bild-4','Vardagsrum','Dammsug vardagsrummet',7,10,'2026-10-10','','','','','','','']);
 module.exports=async(pg,h)=>{
  const click=async s=>{await pg.locator(s).first().click();await h.idle(400)},read=s=>pg.evaluate(s=>window.__d(s),s),quick='form[data-form="cleanQuick"][data-room=""]';
- await click('#nav [data-act="nav"][data-id="uppgifter"]');await click('[data-act="taskTab"][data-id="stad"]');
+ await click('#nav [data-act="nav"][data-id="uppgifter"]');
+ // Väggen (Henrik 4/12): Uppgifter och Städ sida vid sida; Städ har eget plus i kolumnen, inget snabbfält eller plus i rubriken
+ if(await read('gsSida()')){assert.equal(await pg.locator(quick+':visible').count(),0);assert.equal(await pg.locator('.head [data-act="cleanAdd"]').count(),0);await click('.gs-s [data-act="cleanAdd"]');assert(await pg.locator('#clean-title').isVisible());await pg.locator('#clean-title').fill('Dammtorka väggens hylla');await pg.locator('form[data-form="cleanQuick"] .sheet-head button.strong').click();await h.idle(600);await h.waitFlush();assert(h.sheet('Städ').some(r=>r.includes('Dammtorka väggens hylla')));assert(await pg.locator('.gs2').count());await h.shot('stad-vagg');console.log('PASS STÄD (vägg): kolumnens plus sparar en syssla.');return}
+ await click('[data-act="taskTab"][data-id="stad"]');
  const original=await read('JSON.stringify(D().clean)'),choose=async mode=>{await click('[data-act="settings"]');if(!await pg.locator('[data-k="pref-utseende"]').evaluate(x=>x.open))await click('[data-k="pref-utseende"]>summary');await click('[data-act="addPlace"][data-id="'+mode+'"]');await click('[data-act="sheetClose"]',await pg.evaluate(()=>window.__d('ACT.prefBack()')))};
  for(const mode of ['profil','flytande','rad']){
   await choose(mode);await pg.reload();await h.idle(1300);assert.equal(await read('addPlace()'),mode);
