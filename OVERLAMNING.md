@@ -4,6 +4,10 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 
 
+## Att göra och Städ turas om (förslag, gren `claude/project-thread-kixwdc`, ägare Claude)
+- Henrik 4/12: visades Att göra senast ska Städ visas nästa gång, särskilt på väggen. `gsNasta(k)`/`gsVisad` i app.js: menyns Att göra (från annan vy) öppnar det man inte såg senast (`ht.gsSist`), utom när det är tomt idag och det andra inte. Skogs växlare på telefonens Översikt (T20) väljer likadant vid varje ny öppning (`ht.otSist`, ny efter >5 min i bakgrunden), byter aldrig under användning. Ön/rutnätets egna Att göra/Städ-knappar orörda.
+- Test: `vaxla-gora-stad.js` (NOW=2026-10-20T09:00, telefon Skog + vägg), alla-flikar telefon (Skog, Apple) + vägg gröna; alla-flikar rad 25 följer nya regeln. Väntar på Henriks ok.
+
 ## Klickljud och vibration vid knapptryck (publicerad ht-v448–v455, ångra-gren `version-fore-knapptryck-etiketter`)
 - Henrik 29/11. `fb(typ)` i app.js: en klicklyssnare ger kort klick + vibration (Android `navigator.vibrate`). Inställningar → Enheten → Knapptryck: Klickljud (`ht.klick=0`), Vibration (`ht.vib=0`, inte på väggen).
 - iPhone (Henrik testade 30/11 på iOS 27.3, `verktyg/haptik-test.html`): haptik bara vid ett riktigt fingertryck på `<input switch>` eller på en `<label for>` som pekar på en sådan. Programmerade klick ger inget; en switch över listrader stjäl scroll, en label gör det inte.
