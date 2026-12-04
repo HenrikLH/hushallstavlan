@@ -4763,7 +4763,7 @@ function renderOverlay(){
    (DEV?sh('Rutnummer')+group(fieldCell('Visa rutnummer','<input type="checkbox" '+SWA()+'role="switch" class="switch" data-act="refs" aria-label="Visa rutnummer"'+(refsOn()?' checked':'')+'>'))+'<div class="foot">Varje ruta får sitt fasta nummer i hörnet, till exempel M2. Tryck på numret för att kopiera det. Gäller bara den här enheten.</div>':'')]])+'<div class="foot ver">Hushållstavlan · '+(U6?'Aura':/^[gh]$/.test(ovNy())?(ovNy()==='g'?'Tavla 2':lsGet('glas')==='1'?'Glas':'Skog'):'UI '+(U5?'5.0':U4?'4.0':U3?'3.0':UI_VER))+' · version '+esc(APP_VER)+'</div>';
   // Synk var 30:e sekund, Smart hem, väder och sparstatus ritar om appen. Samma blad byggs inte om (då gled den öppna delen in igen, flera gånger i rad);
   // har något ändrats byts innehållet, men en del som redan var öppen glider inte in på nytt
-  const sH=sheetHtml('settings','Inställningar','<button class="tb strong">Spara</button>',body,enter,'<div class="pref-l"><button type="button" class="tb pref-avb" data-act="sheetClose">Avbryt</button><button type="button" class="tb pref-bk" data-act="prefBack" aria-label="Tillbaka till Inställningar">'+I.back+'<span>Inställningar</span></button></div>');
+  const sH=sheetHtml('settings','Inställningar','<button class="tb strong">Klar</button>',body,enter,'<div class="pref-l"><button type="button" class="tb pref-bk" data-act="prefBack" aria-label="Tillbaka till Inställningar">'+I.back+'<span>Inställningar</span></button></div>');
   const sK=enter?sH.replace('<div class="sheet'+enter+'"','<div class="sheet"'):sH;
   if(!enter&&o.__sH===sK&&o.querySelector('form[data-form="settings"]')){prefHead(o);return}
   o.innerHTML=sH;o.__sH=sK;if(!enter)o.querySelectorAll('.pref-section[open]>.pref-body').forEach(b=>b.getAnimations().forEach(a=>a.finish()));prefHead(o);if(S.prefDraft){Object.entries(S.prefDraft).forEach(([k,v])=>{const f=o.querySelector('[name="'+k+'"]');if(f&&!/radio|checkbox/.test(f.type))f.value=v})}segSlide(o);restoreColorStrips(o);return}
@@ -7994,11 +7994,14 @@ document.addEventListener('submit',async e=>{const f=e.target.closest('[data-for
  if(f.dataset.form==='prefs'){const st=settings();
   const ch=PREFS.map(([k])=>[k,String(d[k]||'').replace(/\s+\n/g,'\n').trim()]).filter(([k,v])=>String(st[k]||'')!==v);
   closeSheets();ch.forEach(([k,v])=>{st[k]=v;apiPost({action:'setting',k,v})});render();toast(ch.length?'Preferenserna är sparade':'Inget ändrades');return}
- if(f.dataset.form==='settings'){if('haurl' in d){const u=String(d.haurl||'').trim().replace(/\/+$/,'');if(u!==(lsGet('haUrl')||'')){lsSet('haUrl',/^https:\/\//.test(u)?u:null);HA.d=null;HA.v=0;HA.retry=0;setTimeout(haLoop,100)}}const L=personList().slice(0,2),names=[d.p1,d.p2].map(x=>String(x||'').trim().replace(/\s+/g,' '));if(names.some(n=>!n)||names[0].toLocaleLowerCase('sv')===names[1].toLocaleLowerCase('sv')){toast('Skriv två olika namn');return}
+ if(f.dataset.form==='settings'){prefSpara(d,true);return}
+});
+// Inställningarna sparas direkt (Henrik 4/12, genomgången): namn, färg, städtid, matbudget och Smart hem-adress när fältet ändras; Klar stänger
+function prefSpara(d,stang){if('haurl' in d){const u=String(d.haurl||'').trim().replace(/\/+$/,'');if(u!==(lsGet('haUrl')||'')){lsSet('haUrl',/^https:\/\//.test(u)?u:null);HA.d=null;HA.v=0;HA.retry=0;setTimeout(haLoop,100)}}const L=personList().slice(0,2),names=[d.p1,d.p2].map(x=>String(x||'').trim().replace(/\s+/g,' '));if(names.some(n=>!n)||names[0].toLocaleLowerCase('sv')===names[1].toLocaleLowerCase('sv')){toast('Skriv två olika namn');return false}
   L.forEach((x,i)=>{x.label=names[i];x.c=d['c'+(i+1)]});const p=personSetting(L),st=settings();
   const ch=[['personer',p],['stadtid_vardag',String(Number(d.wd)||20)],['stadtid_helg',String(Number(d.we)||40)],['matbudget',String(Number(d.budget)||0)]].filter(([k,v])=>String(st[k]||'')!==v);
-  ch.forEach(([k,v])=>{st[k]=v;apiPost({action:'setting',k,v})});S.prefDraft=null;S.sheet=null;render();if(ch.length)toast('Sparat')}
-});
+  ch.forEach(([k,v])=>{st[k]=v;apiPost({action:'setting',k,v})});if(stang){S.prefDraft=null;S.sheet=null;render();if(ch.length)toast('Sparat')}return true}
+document.addEventListener('change',e=>{const t=e.target,f=t&&t.closest&&t.closest('form[data-form="settings"]');if(!f||!/^(p1|p2|c1|c2|wd|we|budget|haurl)$/.test(t.name||''))return;prefSpara(Object.fromEntries(new FormData(f)),false)});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(!VIEW_IDS.includes(h)&&!OLD_VIEWS[h])return;const tab=S.matTab,v=normView(h);if(v!==S.view||tab!==S.matTab||S.recipe)ACT.nav(v)});
 document.addEventListener('keydown',e=>{if(S.cook){if(e.key==='ArrowRight')ACT.cookStep(null,{dataset:{d:1}});if(e.key==='ArrowLeft')ACT.cookStep(null,{dataset:{d:-1}});if(e.key==='Escape')ACT.cookClose()}else if((S.sheet||S.shopAdd||S.taskAdd)&&e.key==='Escape'){closeSheets();render()}});
 
@@ -8191,7 +8194,10 @@ const trGlow=()=>lsGet('trAnim')==='glow';
    if(t.ring||tmKvar(t)<=0){PILL.k=null;ACT.timerStop(k)}else ACT.tpTimer(null,{dataset:{k}})}},true)})();
 let actx=null;function unlockAudio(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}}
 function beep(){if(!actx)return;try{for(let i=0;i<3;i++){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);const t=actx.currentTime+i*.35;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.25);o.start(t);o.stop(t+.3)}}catch(e){}}
-function tick(){
+// Utkorgen syns: ligger en ändring kvar osänd i över 10 s får profilknappen en orange prick; när allt skickats visas "Sparat" en kort stund
+let UTK0=0,UTKV=false;function utkTick(){if(OUTBOX.length){if(!UTK0)UTK0=Date.now()}else UTK0=0;const on=!!UTK0&&Date.now()-UTK0>1e4;
+ if(on!==UTKV){if(UTKV&&!on&&!OUTBOX.length)toast('Sparat');UTKV=on;document.documentElement.classList.toggle('utk',on);document.querySelectorAll('.me-av').forEach(e=>e.setAttribute('aria-description',on?'Ändringar väntar på att skickas':''))}}
+function tick(){utkTick();
  if(NAVX==='o')navxTid();pushTick();
  const c=document.getElementById('clock');if(c){const n=new Date(),txt=pad(n.getHours())+':'+pad(n.getMinutes());
   if(c.dataset.v!==txt){flipClock(c,txt);const cr=document.getElementById('cal-rows');if(cr)cr.innerHTML=idagRows(cr.dataset.d)}}
@@ -8212,6 +8218,8 @@ async function wake(){const want=S.wall||!!S.cook;try{if(want&&!lock&&navigator.
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){wake();refresh(true);loadExt()}});
 // Hämta nytt var 30:e sekund när appen syns (var 60:e i väggläge räcker också), och rita om vid ny dag
 setInterval(()=>{if(document.visibilityState==='visible')refresh(true)},30000);
+// Inköp öppet (ni handlar med varsin telefon): hämta var 8:e sekund i stället för var 30:e, så att den andras bockar syns direkt
+setInterval(()=>{if(document.visibilityState==='visible'&&S.view==='mat'&&S.matTab==='inkop'&&!wallBoardOn())refresh(true)},8000);
 let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}},30000);
 
 /* Ny version: en skärm som alltid står på (gemensam skärm, väggtavlan) laddar aldrig om sig själv och kan därför
