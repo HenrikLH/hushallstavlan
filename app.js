@@ -3784,7 +3784,7 @@ function sidoQInfo(x){const H=haOn(false)&&haData(),a=x.g==='app'&&H&&(H.apparat
  if(!L.length&&x.s&&!/^Tryck/.test(x.s))L=[x.s];return{L,K}}
 function sidoQHtml(x){const t=sidoTon(x),{L:I2,K}=sidoQInfo(x),Q=(x.q||[]).filter(q=>q&&!(q[1]===x.act&&String(q[2])===String(x.id)&&q[0]==='Öppna')).concat(K),gaTill=x.act&&!Q.some(q=>q[1]===x.act)?'<button type="button" class="sido-qg" data-act="'+x.act+'" data-id="'+esc(x.id)+'">'+(t==='rod'?'Åtgärda':'Öppna')+I.chev+'</button>':'';
  return'<div class="sido-q'+(t?' '+t:'')+'" role="dialog" aria-label="'+esc(x.b)+'"><div class="sido-qh"><span class="sido-oi'+(x.p!=null?' ring':'')+'"'+(x.p!=null?' style="--p:'+x.p+'"':'')+'>'+x.ic+'</span><span><b>'+esc(x.b)+'</b>'+(x.num?'<small class="num">'+esc(x.num)+'</small>':'')+'</span><button type="button" class="sido-qx" data-act="sidoQx" aria-label="Stäng">✕</button></div>'+
-  (x.p!=null?'<div class="sido-qp"><i style="width:'+x.p+'%"></i></div>':'')+(I2.length?'<ul class="sido-qi">'+I2.map(z=>'<li>'+esc(z)+'</li>').join('')+'</ul>':'')+
+  (I2.length?'<ul class="sido-qi">'+I2.map(z=>'<li>'+esc(z)+'</li>').join('')+'</ul>':'')+
   '<div class="sido-qk">'+Q.map(([l,act,qid,a])=>'<button type="button" data-act="'+act+'" data-id="'+esc(qid)+'"'+(a?' data-a="'+a+'"':'')+'>'+esc(l)+'</button>').join('')+'</div>'+gaTill+'</div>'}
 function sidoOn(){return !!S.wall&&U5&&!U6&&(VMENY==='vanster'||VMENY==='o')}
 /* Väggens sidomeny (Henrik 17/11): Översikt först med hemikonen (hemskärmen), Kalender, Att göra, Mat, Lampor (Hemmet-vyn med
