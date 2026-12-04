@@ -2522,11 +2522,13 @@ function haSvep(K,namn){const n=Math.min(K.length-1,Math.max(0,S.haSwX|0));retur
 const ROB_VATTEN=14,robVattenD=a=>{const t=a&&a.tank;if(!t)return false;if(!t.fylld)return null;const d=Math.floor((Date.now()/1e3-t.fylld)/86400);return d>=ROB_VATTEN?d:false};
 function robVatten(){const H=haOn(false)&&haData();if(!H)return[];return(H.apparater||[]).filter(a=>a.typ==='robot'&&robVattenD(a)!==false&&!(a.tank&&a.tank.brist)).map(a=>{const d=robVattenD(a);return{id:a.id,title:'Byt robotens vatten',nar:d==null?'Töm smutsvattnet och fyll på rent':'Senast bytt för '+d+' dagar sedan',kort:d==null?'':d+' d sedan',d}})}
 function robVattenRow(x){return'<div class="cell ck pres"><input type="checkbox" class="check" data-act="haTankFylld" data-id="'+esc(x.id)+'" aria-label="'+esc(x.title)+'"><div class="grow"><div class="title">'+esc(x.title)+'</div><div class="meta"><span>'+esc(x.nar)+'</span></div></div></div>'}
+// silen kvitteras (Henrik 4/12): gäller i 30 dagar eller tills Home Assistants räknare nollställts; sparas på väggdatorn och i enheten
+const silKvittad=a=>{const k=Math.max(+(a.silKvitt||0),+(lsGet('silKvitt_'+a.id)||0));return k>0&&Date.now()/1e3-k<30*86400};
 // dockans kort (Henrik valde A: stor genomskuren docka; läget syns i bilden, text bara när något ska göras)
 function haDockLage(a){const dv=a.dockVarn||[],t=a.tank,st=a.st||'';
  const smuts=dv.some(v=>/dirty/i.test(v)),tom=t&&t.brist!=null?!!t.brist:dv.some(v=>/clean water/i.test(v)),fel=dv.filter(v=>!/dirty|clean water/i.test(v)).map(x=>x.replace(/^Dock error: /,''));
  const q=t?(tom?0:Math.max(0,Math.min(100,Math.round(t.pct||0)))):tom?0:null,d=smuts?100:q==null?null:Math.max(5,Math.min(95,100-q));
- const hemma=/charging|docked|emptying|washing|drying|idle|paused/.test(st)&&!haStadar(a)&&!/returning|docking/.test(st),tork=!!(a.dockTork||/drying/.test(st)&&!/stopping/.test(st)),tv=/wash/.test(st),tm=/emptying/.test(st),sil=a.dockSil!=null&&a.dockSil<=0;
+ const hemma=/charging|docked|emptying|washing|drying|idle|paused/.test(st)&&!haStadar(a)&&!/returning|docking/.test(st),tork=!!(a.dockTork||/drying/.test(st)&&!/stopping/.test(st)),tv=/wash/.test(st),tm=/emptying/.test(st),sil=a.dockSil!=null&&a.dockSil<=0&&!silKvittad(a);
  const byt=robVattenD(a),gor=[tom&&'Fyll på rent vatten',smuts&&'Töm smutsvattnet',sil&&'Rengör silen',!tom&&byt!==false&&'Byt vattnet'+(byt!=null?', '+byt+' dagar gammalt':''),...fel].filter(Boolean);
  return{t,q,d,tom,smuts,sil,fel,hemma,tork,tv,tm,gor,byt,lagQ:tom||q!=null&&q<15,bat:a.bat,ladd:/charging/.test(st)&&st!=='charging_complete'}}
 // genomskuren docka: tankarna med vattennivå och procent, dammpåsen, roboten med batteri när den är hemma
@@ -2553,7 +2555,7 @@ function haDockSvg(L,stor){const rv=L.lagQ?'dk-rv lag':'dk-rv',sv=L.smuts?'dk-sv
 function haDockKnapp(L,id,ikon,n,on,stop,rund){return'<button type="button" class="'+(rund?'dkx-rb':'dkk-b')+(on?' on':'')+'" data-act="haDock" data-id="'+(on&&stop?stop:id)+'" aria-label="'+(on&&stop?'Stoppa':n)+'">'+(rund?'<i>'+ikon+'</i>':ikon)+'<span>'+(on&&stop?'Stoppa':n)+'</span></button>'}
 function haDockKort(a){const L=haDockLage(a),K=haDockKnapp(L,'tom',HAI_DK.tom,'Töm',L.tm,null,1)+haDockKnapp(L,'tvatt',HAI_DK.tvatt,'Tvätta',L.tv,'tvattstopp',1)+haDockKnapp(L,'tork',HAI_DK.tork,'Torka',L.tork,'torkstopp',1);
  const gor=L.gor.length?'<div class="dkx-gor">'+L.gor.map(g=>'<span>'+esc(g)+'</span>').join('')+'</div>':'',fyll=L.byt!==false&&L.t?'<button type="button" class="ha-pill" data-act="haTankFylld" data-id="'+esc(a.id)+'">Vattnet bytt</button>':L.t&&L.t.brist==null?'<button type="button" class="ha-pill" data-act="haTankFylld">Påfylld</button>':'';
- return'<div class="ha-dkk dka">'+haDockSvg(L,true)+gor+fyll+'<div class="dkx-k">'+K+'</div></div>'}
+ return'<div class="ha-dkk dka">'+haDockSvg(L,true)+gor+fyll+(L.sil?'<button type="button" class="ha-pill" data-act="haSilRen" data-id="'+esc(a.id)+'">Silen rengjord</button>':'')+'<div class="dkx-k">'+K+'</div></div>'}
 const HAI_DK={tom:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.3 11.2a2 2 0 0 1-2 1.8H8.3a2 2 0 0 1-2-1.8z"/><path d="M4 8h16M9 5h6"/><path d="M12 11v6M9.5 14.5 12 17l2.5-2.5"/></svg>',
  tvatt:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c3 3.6 5.5 6.6 5.5 9.8a5.5 5.5 0 0 1-11 0c0-3.2 2.5-6.2 5.5-9.8z"/><path d="M9.5 14a2.6 2.6 0 0 0 2.5 2.5"/></svg>',
  tork:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4c-1.5 1.6 1.5 3.4 0 5s1.5 3.4 0 5M12 4c-1.5 1.6 1.5 3.4 0 5s1.5 3.4 0 5M16 4c-1.5 1.6 1.5 3.4 0 5s1.5 3.4 0 5"/><path d="M5 19h14"/></svg>'};
@@ -3765,13 +3767,24 @@ let VMENY=['vanster','o'].includes(lsGet('vaggmeny'))?lsGet('vaggmeny'):'nere',V
 // Dynamic Island på väggen (Henrik 4/12 valde A): menyn till vänster sköter navigeringen, det som är igång ligger som ringar i en egen svart kapsel längst ner i spalten
 const SIDO_O=()=>sidoOn()&&VMENY==='o';
 function sidoLivL(){try{return navxLiv(navxStatus(),S.view).filter(x=>x.live).sort((a,b)=>b.pr-a.pr).slice(0,2)}catch(e){return[]}}
-// tryck = samma som öns punkt, håll in = snabbval bredvid spalten (sidoQ)
-function sidoLiv(L){return L.map(x=>'<button type="button" class="sido-o'+(x.larm||x.pr>=85?' larm':'')+'" data-act="'+x.act+'" data-id="'+esc(x.id)+'"'+(x.q&&x.q.length?' data-hold-lift="sidoQ"':'')+' aria-label="'+esc(x.b+(x.s?', '+x.s:''))+'"><span class="sido-oi'+(x.p!=null?' ring':'')+'"'+(x.p!=null?' style="--p:'+x.p+'"':'')+'>'+x.ic+'</span><span class="sido-ot"><b>'+esc(x.b)+'</b><small>'+esc(x.s||'')+'</small></span>'+(x.num?'<em class="num">'+esc(x.num)+'</em>':x.larm||x.pr>=85?'<em>'+(x.g==='app'&&x.larm?'Hjälp':'Klar')+'</em>':'')+'</button>').join('')}
-// ritas bara om när innehållet ändrats (inte vid varje omritning), så att knappen man trycker på står still. Kapseln pulserar rött när något behöver dig.
-function sidoLivRita(nav,so){let c=nav.querySelector('.sido-liv');if(!(so&&SIDO_O())){if(c)c.remove();return}
+// läget: röd = behöver åtgärd, grön = klart (Henrik 4/12: ikonen blinkar i rätt färg)
+const sidoTon=x=>x.larm&&!(x.g==='tm')?'rod':x.larm||x.pr>=85?'gron':'';
+// tryck eller håll = kapseln fälls ut med information och knappar (sidoQ)
+function sidoLiv(L){return L.map(x=>{const t=sidoTon(x);return'<button type="button" class="sido-o'+(t?' '+t:'')+'" data-act="sidoQ" data-id="'+esc(x.k)+'" data-hold-lift="sidoQ" aria-haspopup="dialog" aria-label="'+esc(x.b+(x.s?', '+x.s:''))+'"><span class="sido-oi'+(x.p!=null?' ring':'')+'"'+(x.p!=null?' style="--p:'+x.p+'"':'')+'>'+x.ic+'</span><span class="sido-ot"><b>'+esc(x.b)+'</b><small>'+esc(x.s||'')+'</small></span>'+(x.num?'<em class="num">'+esc(x.num)+'</em>':t?'<em>'+(t==='rod'?'Åtgärda':'Klar')+'</em>':'')+'</button>'}).join('')}
+// ritas bara om när innehållet ändrats (inte vid varje omritning), så att knappen man trycker på står still
+function sidoLivRita(nav,so){let c=nav.querySelector('.sido-liv');if(!(so&&SIDO_O())){if(c)c.remove();sidoQStang(1);return}
  const L=sidoLivL(),h=sidoLiv(L);if(!c){nav.insertAdjacentHTML('beforeend','<div class="sido-liv sido-a" aria-label="Igång nu"></div>');c=nav.querySelector('.sido-liv')}
- c.classList.toggle('tom',!h);c.classList.toggle('larm',L.some(x=>x.larm||x.pr>=85));if(c.__h!==h){c.innerHTML=h;c.__h=h}}
-function sidoQStang(){document.querySelectorAll('.sido-q').forEach(e=>e.remove())}
+ c.classList.toggle('tom',!h);if(c.__h!==h){c.innerHTML=h;c.__h=h}}
+let SIDOQF=null;
+function sidoQStang(direkt){if(SIDOQF){document.removeEventListener('click',SIDOQF,true);SIDOQF=null}document.querySelectorAll('.sido-q').forEach(e=>{if(direkt||!MOTION||matchMedia('(prefers-reduced-motion:reduce)').matches){e.remove();return}e.classList.add('stang');setTimeout(()=>e.remove(),200)});document.querySelectorAll('.sido-o.vald').forEach(e=>e.classList.remove('vald'))}
+// vad som är fel och vad man ska göra (röd): dockans uppgifter för dammsugaren, annars statusraden
+function sidoQInfo(x){const H=haOn(false)&&haData(),a=x.g==='app'&&H&&(H.apparater||[]).find(z=>z.id===x.id);let L=[];
+ let K=[];if(a&&a.typ==='robot'){const d=haDockLage(a);L=d.gor.slice();if(d.sil)K.push(['Silen rengjord','haSilRen',a.id]);if(d.byt!==false&&d.t&&!d.tom)K.push(['Vattnet bytt','haTankFylld',a.id])}
+ if(!L.length&&x.s&&!/^Tryck/.test(x.s))L=[x.s];return{L,K}}
+function sidoQHtml(x){const t=sidoTon(x),{L:I2,K}=sidoQInfo(x),Q=(x.q||[]).filter(q=>q&&!(q[1]===x.act&&String(q[2])===String(x.id)&&q[0]==='Öppna')).concat(K),gaTill=x.act&&!Q.some(q=>q[1]===x.act)?'<button type="button" class="sido-qg" data-act="'+x.act+'" data-id="'+esc(x.id)+'">'+(t==='rod'?'Åtgärda':'Öppna')+I.chev+'</button>':'';
+ return'<div class="sido-q'+(t?' '+t:'')+'" role="dialog" aria-label="'+esc(x.b)+'"><div class="sido-qh"><span class="sido-oi'+(x.p!=null?' ring':'')+'"'+(x.p!=null?' style="--p:'+x.p+'"':'')+'>'+x.ic+'</span><span><b>'+esc(x.b)+'</b>'+(x.num?'<small class="num">'+esc(x.num)+'</small>':'')+'</span><button type="button" class="sido-qx" data-act="sidoQx" aria-label="Stäng">✕</button></div>'+
+  (x.p!=null?'<div class="sido-qp"><i style="width:'+x.p+'%"></i></div>':'')+(I2.length?'<ul class="sido-qi">'+I2.map(z=>'<li>'+esc(z)+'</li>').join('')+'</ul>':'')+
+  '<div class="sido-qk">'+Q.map(([l,act,qid,a])=>'<button type="button" data-act="'+act+'" data-id="'+esc(qid)+'"'+(a?' data-a="'+a+'"':'')+'>'+esc(l)+'</button>').join('')+'</div>'+gaTill+'</div>'}
 function sidoOn(){return !!S.wall&&U5&&!U6&&(VMENY==='vanster'||VMENY==='o')}
 /* Väggens sidomeny (Henrik 17/11): Översikt först med hemikonen (hemskärmen), Kalender, Att göra, Mat, Lampor (Hemmet-vyn med
    lampikon), Ekonomi, Födelsedagar och Väder. Sidor som öppnas härifrån har ingen bakåtknapp. Telefonens flikrad är oförändrad. */
@@ -7214,6 +7227,8 @@ const ACT={
  haRumIv(id){const[r0,x,d]=String(id).split(':'),a=haAppX();if(!a)return;const r=(a.rum||[]).find(q=>q.id===+r0);if(!r)return;const was=r['i'+x]||0,v=Math.max(0,Math.min(60,was+(+d)));if(v===was)return;
   clearTimeout(S.haIvT);r['i'+x]=v;render();S.haIvT=setTimeout(()=>haValj({rumnr:r.id,rumnamn:r.n||'',intervall:{v:r.iv||0,m:r.im||0}},()=>{}),700)},
  haRobDags(){const a=haAppX();if(!a||haStadar(a))return;const D=haDags(a),W=S.haRobV={},V=[];haRumRutt(a).forEach(r=>{const v=D.v.includes(r),m=D.m.includes(r);if(v||m){V.push(r.id);W[r.id]=(v?'v':'')+(m?'m':'')}});S.haRobRum=V;S.haLager=D.v.length?'v':'m';render()},
+ haSilRen(id){const a=(haData()&&haData().apparater||[]).find(x=>x.id===id);if(!a)return;const nu=Math.round(Date.now()/1e3);lsSet('silKvitt_'+id,String(nu));a.silKvitt=nu;A.user=Date.now();render();toast('Bra, silen är rengjord');
+  if(!haDemo())fetch(haUrl()+'/val',{method:'POST',body:JSON.stringify({app:id,sil:'rensad'})}).catch(()=>{})},
  haTankFylld(id){const a=id?(haData()&&haData().apparater||[]).find(x=>x.id===id):haAppX();if(!a||!a.tank)return;A.user=Date.now();const byt=robVattenD(a)!==false;haValj({app:a.id,tank:'fylld'},()=>{Object.assign(a.tank,{m2:0,pct:100,brist:false,fylld:Date.now()/1e3})});if(byt)toast('Bra, vattnet är bytt. Nästa gång om '+ROB_VATTEN+' dagar')},
  haRumStor(id){const a=haAppX();if(!a)return;const r=(a.rum||[]).find(x=>x.id===+id);if(!r)return;const was=r.stor;haValj({rumnr:r.id,rumnamn:r.n||'',stor:!was},()=>{r.stor=!was})},
  haRumNamnV(v){const a=haAppX();if(!a)return;const i=v.indexOf(':'),nr=+v.slice(0,i),n=v.slice(i+1),r=(a.rum||[]).find(x=>x.id===nr);if(!r)return;S.haRumNamn=null;haValj({rumnr:nr,rumnamn:n},()=>{r.n=n})},
@@ -7374,9 +7389,11 @@ const ACT={
  rymlig(){rememberSettings();RYMLIG=!RYMLIG;lsSet('rymlig',RYMLIG?'1':null);applyStil();render()},
  segstil(id){SEGSTIL=['kapsel','klassisk'].includes(id)?id:'standard';lsSet('segstil',SEGSTIL==='standard'?null:SEGSTIL);applyStil();render()},
  vaggTill(id){lsSet('vaggTill',id==='2'?null:id);A.touch=Date.now();render()},
- sidoQ(id){sidoQStang();const x=sidoLivL().find(z=>String(z.id)===String(id)),b=document.querySelector('.sido-liv .sido-o[data-id="'+CSS.escape(String(id))+'"]');if(!x||!x.q||!b)return;const r=b.getBoundingClientRect(),n=document.getElementById('nav').getBoundingClientRect();
-  document.body.insertAdjacentHTML('beforeend','<div class="sido-q" role="menu" style="left:'+Math.round(n.right+10)+'px;bottom:'+Math.round(innerHeight-r.bottom)+'px"><div class="sido-qh"><span class="sido-oi'+(x.p!=null?' ring':'')+'"'+(x.p!=null?' style="--p:'+x.p+'"':'')+'>'+x.ic+'</span><span><b>'+esc(x.b)+'</b><small>'+esc(x.s||'')+'</small></span></div><div class="sido-qk">'+x.q.filter(Boolean).map(([l,act,qid,a])=>'<button type="button" data-act="'+act+'" data-id="'+esc(qid)+'"'+(a?' data-a="'+a+'"':'')+'>'+esc(l)+'</button>').join('')+'</div></div>');
-  setTimeout(()=>document.addEventListener('click',sidoQStang,{once:true}),0)},
+ sidoQ(k){const ny=!document.querySelector('.sido-q[data-k="'+CSS.escape(String(k))+'"]');sidoQStang(1);if(!ny)return;const x=sidoLivL().find(z=>String(z.k)===String(k)),b=document.querySelector('.sido-liv .sido-o[data-id="'+CSS.escape(String(k))+'"]');if(!x||!b)return;
+  const r=b.getBoundingClientRect(),n=document.getElementById('nav').getBoundingClientRect();b.classList.add('vald');document.body.insertAdjacentHTML('beforeend',sidoQHtml(x));const q=document.body.lastElementChild;q.dataset.k=k;
+  q.style.left=Math.round(n.right+10)+'px';q.style.bottom=Math.max(12,Math.round(innerHeight-r.bottom-8))+'px';q.style.setProperty('--oy',Math.round(r.top+r.height/2)+'px');
+  setTimeout(()=>{SIDOQF=e=>{if(e.target.closest('.sido-q .sido-qk,.sido-q .sido-qg'))setTimeout(()=>sidoQStang(),60);else if(!e.target.closest('.sido-q'))sidoQStang()};document.addEventListener('click',SIDOQF,true)},0)},
+ sidoQx(){sidoQStang()},
  vaggmeny(id){VMENY=['vanster','o'].includes(id)?id:'nere';NX.o=false;NX.q=null;lsSet('vaggmeny',VMENY==='nere'?null:VMENY);render()},
  vaggsidolage(id){VSIDOL=id==='skjut'?'skjut':'over';lsSet('vaggsidolage',VSIDOL==='skjut'?'skjut':null);VSIDO=VSIDOL==='skjut'&&lsGet('vaggsido')==='ut';render()},
  sidoFall(){VSIDO=!VSIDO;if(VSIDOL==='skjut')lsSet('vaggsido',VSIDO?'ut':null);render()},

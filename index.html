@@ -5294,25 +5294,48 @@ html.ny.ui5 body.wall .nav.sido .sido-liv.sido-a::before{content:'';position:abs
 html.ny.ui5 body.wall .nav.sido .sido-liv.sido-a.tom{display:none}
 html.ny.ui5 body.wall .nav.sido .sido-a .sido-o{background:none;padding:2px 0}
 html.ny.ui5 body.wall .nav.sido:has(.sido-a) .nav-tog{margin-top:12px}
-html.ny.ui5 body.wall .nav.sido .sido-liv.sido-a::after{content:'';position:absolute;inset:-3px;border-radius:33px;box-shadow:0 0 0 3px #E5484D,0 0 18px rgba(229,72,77,.6);opacity:0;pointer-events:none}
-html.ny.ui5 body.wall .nav.sido .sido-liv.sido-a.larm::after{animation:sidoLarm 2.4s ease-in-out infinite}
-@keyframes sidoLarm{0%,100%{opacity:0}50%{opacity:1}}
-@media (prefers-reduced-motion:reduce){html.ny.ui5 body.wall .nav.sido .sido-liv.sido-a.larm::after{animation:none;opacity:.8}}
-html.ny.ui5 body.wall .nav.sido .sido-a .sido-o.larm em{color:#FF9C94}html.ny.ui5 body.wall .nav.sido .sido-a .sido-o.larm .sido-oi{background:rgba(229,72,77,.35);color:#FFD9D6}
 html.ny.ui5 body.wall .nav.sido.sido-ut .sido-a{border-radius:24px}
 html.ny.ui5 body.wall .nav.sido.sido-ut .sido-a .sido-o{display:grid;grid-template-columns:34px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;padding:4px 6px}
 html.ny.ui5 body.wall .nav.sido.sido-ut .sido-a .sido-oi{grid-row:1/3}
 html.ny.ui5 body.wall .nav.sido.sido-ut .sido-a .sido-ot small{display:none}
 html.ny.ui5 body.wall .nav.sido.sido-ut .sido-a .sido-o em{grid-column:2}
-/* håll in på en ring: snabbval bredvid spalten */
-html.ny.ui5 body.wall .sido-q{position:fixed;z-index:80;width:280px;padding:14px;border-radius:24px;background:#0A0E0D;color:#F1F5F0;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 18px 44px rgba(0,0,0,.4)}
-html.ny.ui5 body.wall .sido-qh{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+/* kapseln fälls ut: en svart panel som växer ut från ringen, med information och knappar */
+html.ny.ui5 body.wall .sido-q{position:fixed;z-index:80;width:300px;padding:14px;border-radius:26px;background:#0A0E0D;color:#F1F5F0;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 18px 44px rgba(0,0,0,.4);transform-origin:0 100%;animation:sidoUt .42s cubic-bezier(.32,1.28,.5,1) both}
+html.ny.ui5 body.wall .sido-q.stang{animation:sidoIn .2s cubic-bezier(.4,0,1,1) both}
+@keyframes sidoUt{from{opacity:0;transform:translateX(-26px) scale(.42,.3);border-radius:40px}60%{opacity:1}to{opacity:1;transform:none}}
+@keyframes sidoIn{to{opacity:0;transform:translateX(-20px) scale(.5,.35)}}
+html.ny.ui5 body.wall .sido-q>*{animation:sidoInn .3s .1s ease-out both}
+@keyframes sidoInn{from{opacity:0;transform:translateY(4px)}}
+html.ny.ui5 body.wall .sido-q.rod{box-shadow:0 0 0 1.5px rgba(229,72,77,.7),0 18px 44px rgba(0,0,0,.4)}
+html.ny.ui5 body.wall .sido-q.gron{box-shadow:0 0 0 1.5px rgba(124,200,110,.7),0 18px 44px rgba(0,0,0,.4)}
+html.ny.ui5 body.wall .sido-qh{display:flex;align-items:center;gap:12px}
+html.ny.ui5 body.wall .sido-qh>span:nth-child(2){flex:1;min-width:0}
 html.ny.ui5 body.wall .sido-qh .sido-oi{position:relative;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(220,232,210,.14);color:#DCE8D2;flex:none}
+html.ny.ui5 body.wall .sido-q.rod .sido-qh .sido-oi{background:rgba(229,72,77,.3);color:#FFD9D6}html.ny.ui5 body.wall .sido-q.gron .sido-qh .sido-oi{background:rgba(124,200,110,.3);color:#E2F6DC}
 html.ny.ui5 body.wall .sido-qh .sido-oi svg{width:22px;height:22px}
 html.ny.ui5 body.wall .sido-qh .sido-oi.ring::after{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(#9AD58F calc(var(--p)*1%),rgba(255,255,255,.16) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3.5px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 3.5px),#000 calc(100% - 3px))}
-html.ny.ui5 body.wall .sido-qh b{display:block;font-size:17px;line-height:22px;font-weight:600}html.ny.ui5 body.wall .sido-qh small{display:block;font-size:14px;line-height:18px;opacity:.7}
-html.ny.ui5 body.wall .sido-qk{display:flex;flex-wrap:wrap;gap:8px}
+html.ny.ui5 body.wall .sido-qh b{display:block;font-size:17px;line-height:22px;font-weight:600}html.ny.ui5 body.wall .sido-qh small{display:block;font-size:14px;line-height:18px;color:#9AD58F;font-weight:600}
+html.ny.ui5 body.wall .sido-qx{width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:15px;cursor:pointer;flex:none}
+html.ny.ui5 body.wall .sido-qp{height:6px;margin:12px 0 0;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}html.ny.ui5 body.wall .sido-qp i{display:block;height:100%;border-radius:3px;background:#9AD58F}
+html.ny.ui5 body.wall .sido-qi{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+html.ny.ui5 body.wall .sido-qi li{position:relative;padding-left:16px;font-size:15px;line-height:20px;color:rgba(241,245,240,.88)}
+html.ny.ui5 body.wall .sido-qi li::before{content:'';position:absolute;left:2px;top:7px;width:6px;height:6px;border-radius:50%;background:#9AD58F}html.ny.ui5 body.wall .sido-q.rod .sido-qi li::before{background:#FF7A72}
+html.ny.ui5 body.wall .sido-qk{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}html.ny.ui5 body.wall .sido-qk:empty{display:none}
 html.ny.ui5 body.wall .sido-qk button{flex:1 1 auto;min-height:48px;padding:0 16px;border:0;border-radius:24px;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+html.ny.ui5 body.wall .sido-qg{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:48px;margin-top:10px;border:0;border-radius:24px;background:#DCE8D2;color:#1F3A27;font:inherit;font-size:16px;font-weight:650;cursor:pointer}
+html.ny.ui5 body.wall .sido-q.rod .sido-qg{background:#E5484D;color:#fff}html.ny.ui5 body.wall .sido-qg svg{width:18px;height:18px}
+/* ringen: blinkar grönt när något är klart, rött när något behöver åtgärdas (bara opacitet och skala, går på grafikkretsen) */
+html.ny.ui5 body.wall .nav.sido .sido-a .sido-oi::before{content:'';position:absolute;inset:-3px;border-radius:50%;opacity:0;pointer-events:none}
+html.ny.ui5 body.wall .nav.sido .sido-a .sido-o.gron .sido-oi::before{background:radial-gradient(circle,rgba(124,200,110,.95) 55%,rgba(124,200,110,0) 72%);animation:sidoBlink 1.6s ease-in-out infinite}
+html.ny.ui5 body.wall .nav.sido .sido-a .sido-o.rod .sido-oi::before{background:radial-gradient(circle,rgba(229,72,77,.95) 55%,rgba(229,72,77,0) 72%);animation:sidoBlink 1.1s ease-in-out infinite}
+html.ny.ui5 body.wall .nav.sido .sido-a .sido-o.gron .sido-oi,html.ny.ui5 body.wall .nav.sido .sido-a .sido-o.rod .sido-oi{color:#fff}
+html.ny.ui5 body.wall .nav.sido .sido-a .sido-o:is(.gron,.rod) .sido-oi svg{position:relative;animation:sidoIkon 1.6s ease-in-out infinite}
+html.ny.ui5 body.wall .nav.sido .sido-a .sido-o.gron em{color:#9AD58F}html.ny.ui5 body.wall .nav.sido .sido-a .sido-o.rod em{color:#FF8A80}
+html.ny.ui5 body.wall .nav.sido .sido-a .sido-o.vald{background:rgba(255,255,255,.12)}
+@keyframes sidoBlink{0%,100%{opacity:.15;transform:scale(.92)}50%{opacity:1;transform:scale(1)}}
+@keyframes sidoIkon{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+@media (prefers-reduced-motion:reduce){html.ny.ui5 body.wall .sido-q,html.ny.ui5 body.wall .sido-q>*{animation:none}html.ny.ui5 body.wall .nav.sido .sido-a .sido-oi::before,html.ny.ui5 body.wall .nav.sido .sido-a .sido-oi svg{animation:none!important}html.ny.ui5 body.wall .nav.sido .sido-a .sido-o:is(.gron,.rod) .sido-oi::before{opacity:.8}}
+html.ny.ui5:not(.motion-dev) body.wall .sido-q,html.ny.ui5:not(.motion-dev) body.wall .sido-q>*{animation:none}
 </style>
 </head>
 <body>

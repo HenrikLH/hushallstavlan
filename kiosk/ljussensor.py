@@ -337,6 +337,7 @@ def ha_robot(c, alla, e):
     if rv: r['vbrist'] = any(x['state'] == 'on' for x in rv)
     if any(e2.startswith('sensor.') and x.get('state') in ('water_empty', 'clean_water_tank_empty') for e2, x in D.items()): r['vbrist'] = True
     if 'mop' in r['lageAlt']: r['tank'] = ha_tank_info(c, r['vbrist'])
+    if c.get('silKvitt'): r['silKvitt'] = c['silKvitt']
     v0 = VANTA.get(e); r['vantar'] = {'t': v0['t'], 'n': v0['n'], 'rum': v0['rum']} if v0 else 0   # 0 = tjänsten kan fördröja start
     if e in PLAN:
         q = PLAN[e]; r['plan'] = {'steg': q['steg'], 'i': q['i'], 'klara': q['klara'], 'nu': q['nu'], 'hemma': not q.get('avbr') and (bool(q['hemma']) or (q['sett'] and v.get('state') == 'docked')), 'klar': bool(q['klar']), 'avbr': bool(q.get('avbr')),
@@ -1009,6 +1010,13 @@ def ha_val(d):
         for x in ('v', 'm'):
             if x in d['intervall']: iv[x] = max(0, min(60, int(d['intervall'][x])))
         ha_spara(c); ha_uppdatera(); return 200, {'ok': True, 'v': HA['v']}
+    if d.get('sil') == 'rensad':   # dockans sil rengjord: tryck Home Assistants återställningsknapp om den finns, och spara kvittensen
+        try:
+            G = {x['entity_id']: x for x in (ha_anrop(c, '/api/states') or [])}
+            b = next((k for k in sorted(G) if k.startswith('button.') and re.search(r'strainer|sil', k) and re.search(r'reset|aterstall|nollst', k)), None)
+            if b: ha_anrop(c, '/api/services/button/press', {'entity_id': b})
+        except Exception: pass
+        c['silKvitt'] = int(time.time()); ha_spara(c); ha_uppdatera(); return 200, {'ok': True, 'v': HA['v']}
     if d.get('tank') == 'fylld':
         ha_tank(c, 'fylld'); ha_uppdatera(); return 200, {'ok': True, 'v': HA['v']}
     if 'rumnr' in d and 'stor' in d:   # stort rum: dammsugs ensamt med tömning efteråt
