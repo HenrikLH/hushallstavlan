@@ -5336,6 +5336,18 @@ html.ny.ui5 body.wall .nav.sido .sido-a .sido-o.vald{background:rgba(255,255,255
 @keyframes sidoIkon{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
 @media (prefers-reduced-motion:reduce){html.ny.ui5 body.wall .sido-q,html.ny.ui5 body.wall .sido-q>*{animation:none}html.ny.ui5 body.wall .nav.sido .sido-a .sido-oi::before,html.ny.ui5 body.wall .nav.sido .sido-a .sido-oi svg{animation:none!important}html.ny.ui5 body.wall .nav.sido .sido-a .sido-o:is(.gron,.rod) .sido-oi::before{opacity:.8}}
 html.ny.ui5:not(.motion-dev) body.wall .sido-q,html.ny.ui5:not(.motion-dev) body.wall .sido-q>*{animation:none}
+/* balans (Henrik 4/12): panelen centrerad, ikonen överst, knappar lika breda */
+html.ny.ui5 body.wall .sido-q{width:280px;padding:18px 16px 16px;text-align:center}
+html.ny.ui5 body.wall .sido-qh{position:relative;flex-direction:column;gap:8px}
+html.ny.ui5 body.wall .sido-qh>span:nth-child(2){flex:none;width:100%}
+html.ny.ui5 body.wall .sido-qh .sido-oi{width:52px;height:52px}html.ny.ui5 body.wall .sido-qh .sido-oi svg{width:26px;height:26px}
+html.ny.ui5 body.wall .sido-qh b{font-size:18px;line-height:23px}
+html.ny.ui5 body.wall .sido-qx{position:absolute;top:-6px;right:-4px;width:32px;height:32px;font-size:13px}
+html.ny.ui5 body.wall .sido-qp{margin:14px 8px 0}
+html.ny.ui5 body.wall .sido-qi{align-items:center;margin-top:12px}
+html.ny.ui5 body.wall .sido-qi li{padding-left:0}html.ny.ui5 body.wall .sido-qi li::before{display:none}
+html.ny.ui5 body.wall .sido-qk{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:14px}
+html.ny.ui5 body.wall .sido-qk button{padding:0 10px}
 </style>
 </head>
 <body>

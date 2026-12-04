@@ -3777,9 +3777,10 @@ function sidoLivRita(nav,so){let c=nav.querySelector('.sido-liv');if(!(so&&SIDO_
  c.classList.toggle('tom',!h);if(c.__h!==h){c.innerHTML=h;c.__h=h}}
 let SIDOQF=null;
 function sidoQStang(direkt){if(SIDOQF){document.removeEventListener('click',SIDOQF,true);SIDOQF=null}document.querySelectorAll('.sido-q').forEach(e=>{if(direkt||!MOTION||matchMedia('(prefers-reduced-motion:reduce)').matches){e.remove();return}e.classList.add('stang');setTimeout(()=>e.remove(),200)});document.querySelectorAll('.sido-o.vald').forEach(e=>e.classList.remove('vald'))}
-// vad som är fel och vad man ska göra (röd): dockans uppgifter för dammsugaren, annars statusraden
+// vad som är fel (röd): dockans felkoder för dammsugaren, annars statusraden
 function sidoQInfo(x){const H=haOn(false)&&haData(),a=x.g==='app'&&H&&(H.apparater||[]).find(z=>z.id===x.id);let L=[];
- let K=[];if(a&&a.typ==='robot'){const d=haDockLage(a);L=d.gor.slice();if(d.sil)K.push(['Silen rengjord','haSilRen',a.id]);if(d.byt!==false&&d.t&&!d.tom)K.push(['Vattnet bytt','haTankFylld',a.id])}
+ const K=[];// skötsel (silen, vattnet) görs i dammsugarvyn, inte i ön (Henrik 4/12); röd visar bara felet
+ if(a&&a.typ==='robot'&&sidoTon(x)==='rod')L=haDockLage(a).fel.slice();
  if(!L.length&&x.s&&!/^Tryck/.test(x.s))L=[x.s];return{L,K}}
 function sidoQHtml(x){const t=sidoTon(x),{L:I2,K}=sidoQInfo(x),Q=(x.q||[]).filter(q=>q&&!(q[1]===x.act&&String(q[2])===String(x.id)&&q[0]==='Öppna')).concat(K),gaTill=x.act&&!Q.some(q=>q[1]===x.act)?'<button type="button" class="sido-qg" data-act="'+x.act+'" data-id="'+esc(x.id)+'">'+(t==='rod'?'Åtgärda':'Öppna')+I.chev+'</button>':'';
  return'<div class="sido-q'+(t?' '+t:'')+'" role="dialog" aria-label="'+esc(x.b)+'"><div class="sido-qh"><span class="sido-oi'+(x.p!=null?' ring':'')+'"'+(x.p!=null?' style="--p:'+x.p+'"':'')+'>'+x.ic+'</span><span><b>'+esc(x.b)+'</b>'+(x.num?'<small class="num">'+esc(x.num)+'</small>':'')+'</span><button type="button" class="sido-qx" data-act="sidoQx" aria-label="Stäng">✕</button></div>'+

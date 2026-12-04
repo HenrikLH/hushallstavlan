@@ -14,9 +14,9 @@ module.exports=async(pg,h)=>{const r=s=>pg.evaluate(s=>window.__d(s),s);
  await r(`(S.view='kalender',render(),1)`);await h.idle(800);await pg.locator('.sido-liv .sido-o').first().click();await h.idle(700);
  assert.equal(await r(`!!document.querySelector('.sido-q')`),true,'tryck fäller ut kapseln');await pg.locator('.sido-q .sido-qg').click();await h.idle(900);console.log('Öppna →',await r('S.view'));
  assert.notEqual(await r('S.view'),'kalender','Öppna går till saken');
- // tryck = kapseln fälls ut med information och knappar; silen går att kvittera (Henrik 4/12)
+ // tryck = kapseln fälls ut med information och knappar; skötsel som silen görs i dammsugarvyn, inte i ön (Henrik 4/12)
  await r(`(ACT.nav('oversikt'),1)`);await h.idle(800);const rob=pg.locator('.sido-liv .sido-o').first();await rob.click();await h.idle(700);
- const q=await r(`document.querySelector('.sido-q')?.innerText.replace(/\\s+/g,' ')||''`);console.log('panel',q);assert.match(q,/Silen rengjord/,'silen kan kvitteras i panelen');
- await pg.locator('.sido-q button',{hasText:'Silen rengjord'}).click();await h.idle(900);assert.equal(await r(`!!document.querySelector('.sido-q')`),false,'panelen stängs efter val');
- assert.equal(await r(`haDockLage(haData().apparater.find(a=>a.typ==='robot')).sil`),false,'silen kvitterad');
- await rob.click();await h.idle(600);await r(`(ACT.sidoQx(),1)`);await h.idle(500);assert.equal(await r(`!!document.querySelector('.sido-q')`),false,'✕ stänger')};
+ const q=await r(`document.querySelector('.sido-q')?.innerText.replace(/\\s+/g,' ')||''`);console.log('panel',q);assert.doesNotMatch(q,/silen/i,'silen hör inte hemma i ön');
+ await pg.locator('.sido-q .sido-qx').click();await h.idle(500);assert.equal(await r(`!!document.querySelector('.sido-q')`),false,'✕ stänger');
+ // silen kvitteras i dammsugarvyn (haSilRen), inte i ön
+ assert.equal(await r(`(ACT.haSilRen(haData().apparater.find(a=>a.typ==='robot').id),haDockLage(haData().apparater.find(a=>a.typ==='robot')).sil)`),false,'silen kvitterad i dammsugarvyn')};
