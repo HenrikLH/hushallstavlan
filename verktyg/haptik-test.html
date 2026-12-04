@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Haptiktest</title>
+<style>
+body{font:17px -apple-system,system-ui,sans-serif;margin:0;padding:20px 16px 60px;background:#f2f2f7;color:#111}
+h1{font-size:24px;margin:0 0 6px}p{color:#555;margin:0 0 18px;line-height:1.4}
+.k{background:#fff;border-radius:14px;padding:14px 16px;margin:0 0 12px;display:flex;align-items:center;gap:12px}
+.k b{display:block}.k small{color:#777}.k .g{flex:1}
+button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:12px 16px;background:#1f7a3a;color:#fff;min-width:96px}
+#ua{font-size:12px;color:#888;word-break:break-all}
+@media (prefers-color-scheme:dark){body{background:#000;color:#eee}.k{background:#1c1c1e}p{color:#aaa}}
+.sw7{appearance:none;-webkit-appearance:none;width:51px;height:31px;border-radius:16px;background:#ccc;position:relative;margin:0}
+.sw7:checked{background:#1f7a3a}.sw7::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;transition:transform .2s}.sw7:checked::after{transform:translateX(20px)}
+.hk{position:relative}.hap{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:.011;appearance:none;-webkit-appearance:none;border-radius:inherit}
+@media (prefers-color-scheme:dark){#l13,.lx{background:#1c1c1e!important}.r13{border-color:#333!important}}
+</style></head><body>
+<h1>Vibrationstest</h1>
+<p>Tryck på varje knapp och känn efter. Skriv sedan vilka nummer som vibrerade.</p>
+
+<div class="k"><div class="g"><b>1. Riktig brytare</b><small>Tryck själv på brytaren</small></div><input type="checkbox" switch></div>
+<div class="k"><div class="g"><b>2. Dold i head</b><small>Så som appen gör nu</small></div><button id="b2">Tryck</button></div>
+<div class="k"><div class="g"><b>3. Dold i sidan</b><small>Osynlig men på plats</small></div><button id="b3">Tryck</button></div>
+<div class="k"><div class="g"><b>4. Klick direkt på brytaren</b><small>input.click()</small></div><button id="b4">Tryck</button></div>
+<div class="k"><div class="g"><b>5. Vid släpp av fingret</b><small>touchend i stället för click</small></div><button id="b5">Tryck</button></div>
+<div class="k"><div class="g"><b>6. Brytaren under fingret</b><small>Osynlig brytare ovanpå knappen</small></div><label style="position:relative;display:inline-block"><button tabindex="-1" style="pointer-events:none">Tryck</button><input type="checkbox" switch style="position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:.011"></label></div>
+<h1 style="margin-top:24px">Nya prov</h1>
+<div class="k"><div class="g"><b>7. Appens brytare</b><small>Egen stil, tryck på brytaren</small></div><input type="checkbox" switch class="sw7"></div>
+<div class="k"><div class="g"><b>8. Appens brytare, låst</b><small>Som 7 men appen styr läget</small></div><input type="checkbox" switch class="sw7" id="s8"></div>
+<div class="k"><div class="g"><b>9. Vanlig knapp</b><small>Osynlig brytare hamnar under fingret</small></div><button id="b9" data-h9>Tryck</button></div>
+<div class="k"><div class="g"><b>10. Vanlig knapp, tidigt</b><small>Som 9 men flyttas redan vid pointerdown</small></div><button id="b10" data-h10>Tryck</button></div>
+<h1 style="margin-top:24px">Brytare inuti knappen</h1>
+<p>Tryck en gång (inte dubbelt). Säg om det vibrerar och om texten byts till "Tryckt ✓".</p>
+<div class="k"><div class="g"><b>11. Knapp med brytare inuti</b><small>button</small></div><button id="b11" class="hk">Tryck<input type="checkbox" switch class="hap"></button></div>
+<div class="k"><div class="g"><b>12. Ruta med brytare inuti</b><small>div i stället för button</small></div><div id="b12" class="hk" role="button" style="background:#1f7a3a;color:#fff;border-radius:12px;padding:12px 16px;font-weight:600;min-width:64px;text-align:center">Tryck<input type="checkbox" switch class="hap"></div></div>
+<p><b>13.</b> Lista: tryck på en rad (ska vibrera och få en bock), och prova att <b>börja scrolla</b> på raderna. Säg om sidan scrollar som vanligt.</p>
+<div id="l13" style="background:#fff;border-radius:14px;overflow:hidden"><div class="r13 hk" style="padding:14px 16px;border-bottom:1px solid #ddd">Rad 1<input type="checkbox" switch class="hap"></div><div class="r13 hk" style="padding:14px 16px;border-bottom:1px solid #ddd">Rad 2<input type="checkbox" switch class="hap"></div><div class="r13 hk" style="padding:14px 16px;border-bottom:1px solid #ddd">Rad 3<input type="checkbox" switch class="hap"></div><div class="r13 hk" style="padding:14px 16px;border-bottom:1px solid #ddd">Rad 4<input type="checkbox" switch class="hap"></div><div class="r13 hk" style="padding:14px 16px;border-bottom:1px solid #ddd">Rad 5<input type="checkbox" switch class="hap"></div><div class="r13 hk" style="padding:14px 16px;border-bottom:1px solid #ddd">Rad 6<input type="checkbox" switch class="hap"></div><div class="r13 hk" style="padding:14px 16px;border-bottom:1px solid #ddd">Rad 7<input type="checkbox" switch class="hap"></div><div class="r13 hk" style="padding:14px 16px;border-bottom:1px solid #ddd">Rad 8<input type="checkbox" switch class="hap"></div><div class="r13 hk" style="padding:14px 16px;border-bottom:1px solid #ddd">Rad 9<input type="checkbox" switch class="hap"></div><div class="r13 hk" style="padding:14px 16px;border-bottom:1px solid #ddd">Rad 10<input type="checkbox" switch class="hap"></div></div>
+<p><b>14.</b> Som 13, men brytaren säger åt telefonen att lodrät rörelse är scroll. Tryck på en rad och prova att börja scrolla på raderna.</p><div class="lx" style="background:#fff;border-radius:14px;overflow:hidden"><div class="r13 hk" style="padding:14px 16px;border-bottom:1px solid #ddd">Rad 1<input type="checkbox" switch class="hap" style="touch-action:pan-y"></div><div class="r13 hk" style="padding:14px 16px;border-bottom:1px solid #ddd">Rad 2<input type="checkbox" switch class="hap" style="touch-action:pan-y"></div><div class="r13 hk" style="padding:14px 16px;border-bottom:1px solid #ddd">Rad 3<input type="checkbox" switch class="hap" style="touch-action:pan-y"></div><div class="r13 hk" style="padding:14px 16px;border-bottom:1px solid #ddd">Rad 4<input type="checkbox" switch class="hap" style="touch-action:pan-y"></div><div class="r13 hk" style="padding:14px 16px;border-bottom:1px solid #ddd">Rad 5<input type="checkbox" switch class="hap" style="touch-action:pan-y"></div><div class="r13 hk" style="padding:14px 16px;border-bottom:1px solid #ddd">Rad 6<input type="checkbox" switch class="hap" style="touch-action:pan-y"></div><div class="r13 hk" style="padding:14px 16px;border-bottom:1px solid #ddd">Rad 7<input type="checkbox" switch class="hap" style="touch-action:pan-y"></div><div class="r13 hk" style="padding:14px 16px;border-bottom:1px solid #ddd">Rad 8<input type="checkbox" switch class="hap" style="touch-action:pan-y"></div></div><p><b>15.</b> Som 14, med fler scrollriktningar tillåtna. Tryck på en rad och prova att börja scrolla på raderna.</p><div class="lx" style="background:#fff;border-radius:14px;overflow:hidden"><div class="r13 hk" style="padding:14px 16px;border-bottom:1px solid #ddd">Rad 1<input type="checkbox" switch class="hap" style="touch-action:pan-x pan-y pinch-zoom;user-select:none;-webkit-user-select:none"></div><div class="r13 hk" style="padding:14px 16px;border-bottom:1px solid #ddd">Rad 2<input type="checkbox" switch class="hap" style="touch-action:pan-x pan-y pinch-zoom;user-select:none;-webkit-user-select:none"></div><div class="r13 hk" style="padding:14px 16px;border-bottom:1px solid #ddd">Rad 3<input type="checkbox" switch class="hap" style="touch-action:pan-x pan-y pinch-zoom;user-select:none;-webkit-user-select:none"></div><div class="r13 hk" style="padding:14px 16px;border-bottom:1px solid #ddd">Rad 4<input type="checkbox" switch class="hap" style="touch-action:pan-x pan-y pinch-zoom;user-select:none;-webkit-user-select:none"></div><div class="r13 hk" style="padding:14px 16px;border-bottom:1px solid #ddd">Rad 5<input type="checkbox" switch class="hap" style="touch-action:pan-x pan-y pinch-zoom;user-select:none;-webkit-user-select:none"></div><div class="r13 hk" style="padding:14px 16px;border-bottom:1px solid #ddd">Rad 6<input type="checkbox" switch class="hap" style="touch-action:pan-x pan-y pinch-zoom;user-select:none;-webkit-user-select:none"></div><div class="r13 hk" style="padding:14px 16px;border-bottom:1px solid #ddd">Rad 7<input type="checkbox" switch class="hap" style="touch-action:pan-x pan-y pinch-zoom;user-select:none;-webkit-user-select:none"></div><div class="r13 hk" style="padding:14px 16px;border-bottom:1px solid #ddd">Rad 8<input type="checkbox" switch class="hap" style="touch-action:pan-x pan-y pinch-zoom;user-select:none;-webkit-user-select:none"></div></div><h1 style="margin-top:24px">Som i appen</h1>
+<p>Här ritas knappen om när du trycker, som appen gör. Tryck en gång på varje.</p>
+<div class="k"><div class="g"><b>16. Ritas om direkt</b><small>Knapp med brytare inuti</small></div><span id="w16"></span></div>
+<div class="k"><div class="g"><b>17. Ritas om efter ett ögonblick</b><small>Samma knapp</small></div><span id="w17"></span></div>
+<div class="k"><div class="g"><b>18. Brytare, ritas om direkt</b><small>Tryck på brytaren</small></div><span id="w18"></span></div>
+<div class="k"><div class="g"><b>19. Brytare, ritas om efter ett ögonblick</b><small>Tryck på brytaren</small></div><span id="w19"></span></div>
+<h1 style="margin-top:24px">Etiketter</h1>
+<p>Tryck en gång på raderna och prova att börja scrolla på dem. Säg vilka som vibrerar och om scrollningen fungerar.</p>
+<p><b>20.</b> Raden är en etikett, brytaren är gömd inuti.</p>
+<div class="lx" style="background:#fff;border-radius:14px;overflow:hidden"><label class="r20" style="display:block;padding:14px 16px;border-bottom:1px solid #ddd">Rad 1<input type="checkbox" switch style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none"></label><label class="r20" style="display:block;padding:14px 16px;border-bottom:1px solid #ddd">Rad 2<input type="checkbox" switch style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none"></label><label class="r20" style="display:block;padding:14px 16px;border-bottom:1px solid #ddd">Rad 3<input type="checkbox" switch style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none"></label><label class="r20" style="display:block;padding:14px 16px;border-bottom:1px solid #ddd">Rad 4<input type="checkbox" switch style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none"></label><label class="r20" style="display:block;padding:14px 16px;border-bottom:1px solid #ddd">Rad 5<input type="checkbox" switch style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none"></label><label class="r20" style="display:block;padding:14px 16px;border-bottom:1px solid #ddd">Rad 6<input type="checkbox" switch style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none"></label></div>
+<p><b>21.</b> Raden är en etikett som pekar på en brytare någon annanstans.</p>
+<div class="lx" style="background:#fff;border-radius:14px;overflow:hidden"><label for="sw21" class="r20" style="display:block;padding:14px 16px;border-bottom:1px solid #ddd">Rad 1</label><label for="sw21" class="r20" style="display:block;padding:14px 16px;border-bottom:1px solid #ddd">Rad 2</label><label for="sw21" class="r20" style="display:block;padding:14px 16px;border-bottom:1px solid #ddd">Rad 3</label><label for="sw21" class="r20" style="display:block;padding:14px 16px;border-bottom:1px solid #ddd">Rad 4</label><label for="sw21" class="r20" style="display:block;padding:14px 16px;border-bottom:1px solid #ddd">Rad 5</label><label for="sw21" class="r20" style="display:block;padding:14px 16px;border-bottom:1px solid #ddd">Rad 6</label></div>
+<input type="checkbox" switch id="sw21" style="position:fixed;left:0;bottom:0;opacity:.011;width:20px;height:20px;pointer-events:none">
+<p><b>22.</b> Knapp som är en etikett: <label for="sw21" style="display:inline-block;background:#1f7a3a;color:#fff;border-radius:12px;padding:12px 16px;font-weight:600">Tryck</label></p>
+<p style="height:300px"></p><p id="ua"></p>
+<script>
+document.getElementById('ua').textContent=navigator.userAgent+(navigator.standalone?' · hemskärm':'')+(navigator.vibrate?' · vibrate finns':' · vibrate saknas');
+function mk(par,stil){const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');l.appendChild(i);l.setAttribute('aria-hidden','true');l.style.cssText=stil;par.appendChild(l);return l}
+const h2=mk(document.head,'display:none');
+const h3=mk(document.body,'position:fixed;left:0;bottom:0;width:40px;height:30px;opacity:.011;pointer-events:none;z-index:-1');
+const h4=mk(document.body,'position:fixed;left:0;bottom:0;width:40px;height:30px;opacity:.011;pointer-events:none;z-index:-1');
+document.getElementById('b2').addEventListener('click',()=>h2.click());
+document.getElementById('b3').addEventListener('click',()=>h3.click());
+document.getElementById('b4').addEventListener('click',()=>h4.querySelector('input').click());
+document.getElementById('b5').addEventListener('touchend',()=>h3.click());
+document.getElementById('s8').addEventListener('click',e=>{e.preventDefault();const x=e.target;setTimeout(()=>{x.checked=!x.checked},0)});
+const ok=id=>{const b=document.getElementById(id);b.textContent='Tryckt ✓';setTimeout(()=>b.textContent='Tryck',900)};
+document.getElementById('b9').addEventListener('click',()=>ok('b9'));document.getElementById('b10').addEventListener('click',()=>ok('b10'));
+// osynlig brytare som följer fingret och skickar klicket vidare till knappen under
+const fl=mk(document.body,'position:fixed;left:-200px;top:0;width:60px;height:60px;opacity:.011;z-index:99999;pointer-events:none');const fi=fl.querySelector('input');fi.style.cssText='width:100%;height:100%;margin:0';
+let pt=null;const put=(x,y)=>{pt={x,y};fl.style.left=(x-30)+'px';fl.style.top=(y-30)+'px';fl.style.pointerEvents='auto'};
+const bort=()=>{fl.style.pointerEvents='none';fl.style.left='-200px'};
+document.addEventListener('touchstart',e=>{const t=e.touches[0];if(e.target.closest('[data-h9]'))put(t.clientX,t.clientY)},{passive:true,capture:true});
+document.addEventListener('pointerdown',e=>{if(e.target.closest('[data-h10]'))put(e.clientX,e.clientY)},true);
+fl.addEventListener('click',e=>{e.stopPropagation();const p=pt;bort();if(!p)return;const el=document.elementFromPoint(p.x,p.y);if(el&&el!==fi&&el!==fl)el.click()});
+document.addEventListener('touchmove',bort,{passive:true});document.addEventListener('touchend',()=>setTimeout(bort,400),{passive:true});
+const ok2=b=>{const t=b.firstChild;const o=t.textContent;t.textContent=/✓/.test(o)?o.replace(' ✓',''):(o.startsWith('Rad')?o+' ✓':'Tryckt ✓');if(!o.startsWith('Rad'))setTimeout(()=>t.textContent='Tryck',900)};
+document.querySelectorAll('.hk').forEach(b=>b.addEventListener('click',e=>{if(e.target.classList.contains('hap'))ok2(b)}));
+// 16–19: omritning som i appen (innerHTML byts i klicket) eller efter setTimeout 0
+const st={};const rita=id=>{const w=document.getElementById(id),n=st[id]||0;
+ w.innerHTML=id==='w16'||id==='w17'?'<button class="hk">'+(n?'Tryckt '+n:'Tryck')+'<input type="checkbox" switch class="hap"></button>':'<input type="checkbox" switch class="sw7"'+(n%2?' checked':'')+'>'};
+['w16','w17','w18','w19'].forEach(id=>{rita(id);document.getElementById(id).addEventListener('click',e=>{if(e.target.tagName!=='INPUT')return;if(id==='w18'||id==='w19')e.preventDefault();
+ const g=()=>{st[id]=(st[id]||0)+1;rita(id)};if(id==='w16'||id==='w18')g();else setTimeout(g,0)})});
+document.querySelectorAll('.r20').forEach(r=>r.addEventListener('click',e=>{if(e.target.tagName==='INPUT')return;const t=r.firstChild;t.textContent=/✓/.test(t.textContent)?t.textContent.replace(' ✓',''):t.textContent+' ✓'}));
+</script>
+</body></html>

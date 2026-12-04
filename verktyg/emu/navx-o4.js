@@ -13,6 +13,9 @@ module.exports=async(pg,h)=>{const r=s=>pg.evaluate(s=>window.__d(s),s),vagg=awa
  await pg.locator('#navx .nx-bub').click();await h.idle(1200);assert.equal(await r('S.view'),'kalender');
  assert.equal(await bub(),'navxGa:oversikt','i Kalender pekar bubblan mot Översikt');await h.shot('navx4-1-kalender-bubbla');
  await pg.locator('#navx .nx-bub').click();await h.idle(1200);assert.equal(await r('S.view'),'oversikt','bubblan tar dig hem');
+ // Henrik 30/11: utanför Översikt leder bubblan alltid hem, även när något annat är igång
+ for(const v of ['mat','stad','ekonomi']){await r(`(ACT.nav('${v}'),1)`);await h.idle(900);assert.equal(await bub(),'navxGa:oversikt','i '+v+' pekar bubblan mot Översikt')}
+ await r(`(ACT.nav('oversikt'),1)`);await h.idle(900);assert.notEqual(await bub(),'navxGa:oversikt','på Översikt pekar bubblan på nästa sak');
  // öppna: Översikt sist, Mat och Lampor, inget klipps
  await r(`(window.scrollTo(0,200),1)`);await h.idle(300);const y0=await r('Math.round(scrollY)');
  await pg.locator('#navx .nx-otop').click();await h.idle(1400);
