@@ -3368,7 +3368,7 @@ form[data-form="haLampa"] .ha-ctl{flex:1;justify-content:center;padding-top:24px
 .ha-ap{grid-column:1/-1;position:relative;overflow:hidden}.ha-ap .ha-i{background:rgba(120,120,128,.16);color:var(--ink-2)}.ha-ap.on.ha-ap-robot .ha-i{background:#0A84FF;color:#fff}.ha-ap.on.ha-ap-disk .ha-i{background:#30B0C7;color:#fff}
 .ha-ap .ha-tx{flex:1}.ha-ap-p{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(120,120,128,.18)}.ha-ap-p::after{content:'';position:absolute;inset:0 auto 0 0;width:var(--p);background:#0A84FF;border-radius:0 2px 2px 0}.ha-ap-disk .ha-ap-p::after{background:#30B0C7}
 .ha-g .ha-t.ha-ap.on{background:var(--fill);box-shadow:none}.ha-g-v .ha-t.ha-ap.on{background:var(--surface)}
-/* Smart hem-rutan: fyra scener överst och favoriter under, blad för att anpassa (ht-v462) */
+/* Smart hem-rutan: fyra scener överst och favoriter under, blad för att anpassa (ht-v463) */
 .hab-h{display:flex;align-items:center;gap:8px}.hab-h .wh{flex:1;min-width:0}
 .hab-mer{flex:none;display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:var(--fill);color:var(--ink-2);cursor:pointer;-webkit-tap-highlight-color:transparent}.hab-mer svg{width:18px;height:18px}
 /* Designskillen (hushallstavlan-apple-design): rutan har hörn 26 och kant 16, därför hörn 16 innanför (inte kapslar), 8-avstånd, text 15/13 */
@@ -5382,6 +5382,11 @@ html.utk .me-av{position:relative}html.utk .me-av::after{content:'';position:abs
 .slut-g .slut-b svg{width:16px;height:16px;color:var(--accent)}.slut-g.vagg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.slut-g.vagg .slut-b{min-height:64px;font-size:17px;padding:0 8px;justify-content:center;border-radius:16px}
 /* I frysen (frysKort, M30) */
 .frys-r{gap:12px}.frys-plus{display:inline-flex;width:20px;height:20px;color:var(--accent)}.frys-plus svg{width:20px;height:20px}.frys-i{font-size:20px;color:#5AC8FA;width:24px;text-align:center}.slut-g .slut-b.vald{background:var(--accent);color:#fff}.slut-g .slut-b.vald svg{color:#fff}
+/* Söndagsplanering (sond, M31) */
+.sond-p{display:flex;justify-content:center;gap:8px;padding:6px 0 14px}.sond-p i{width:8px;height:8px;border-radius:50%;background:var(--sep,rgba(0,0,0,.15))}.sond-p i.klar{background:color-mix(in srgb,var(--accent) 45%,transparent)}.sond-p i.on{background:var(--accent);width:22px;border-radius:4px}
+.sond-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 16px 8px}.sond-nav .btn-fill{flex:1;max-width:320px;margin-left:auto}
+.sond-ic{display:inline-flex;width:30px;height:30px;border-radius:8px;align-items:center;justify-content:center;background:var(--accent);color:#fff;margin-right:12px}.sond-ic svg{width:18px;height:18px}
+body.wall form[data-form="sond"] .cell{min-height:56px;font-size:19px}
 </style>
 </head>
 <body>
@@ -5396,7 +5401,7 @@ html.utk .me-av{position:relative}html.utk .me-av::after{content:'';position:abs
 <script src="matpoang.js?v=1"></script>
 <script src="restpoang.js?v=1"></script>
 <script src="kottveg.js?v=2"></script>
-<script src="app.js?v=462"></script>
+<script src="app.js?v=463"></script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 </body>
 </html>

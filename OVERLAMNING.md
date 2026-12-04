@@ -10,7 +10,8 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 - Gjort: `fitHus` (Smart hem-rutan på väggen överlappar inte), `veckaMatKr` (budget = max(köps, används)), Notiser-ikon, grå prisrad på receptlistor, väggens Schema 3 rader + avstavning, `utkTick` (orange prick på profilknappen efter 10 s osänt + "Sparat"), Inköp hämtar var 8:e s, `prefSpara` (Inställningar sparar städtid/budget/HA-adress direkt, namn/färg vid Klar, Avbryt borttagen).
 - Rättade röda scenarier: stad-vyer (kör med NOW=dagens datum), matbudget, fod-familjer, installningar, installningar-delar, ui-versioner, robot-dockkort, robot-vatten, flytta-rutor. Nya: utkorg.js (SLOW=14000), installningar-direkt.js.
 - Kvar röda (gammal Smart hem-struktur, behöver skrivas om): smart-hem, smart-hem-rorelse, smart-hem-test, hemmet-scener.
-- Nästa: stänga A/B/C-val (beslutskort i tråden), sedan "Slut på…" på väggen, verklig matkostnad, frysen, söndagsplanering (förslag med bilder först).
+- Nya funktioner (samma PR): `slutPa` (Slut på… i Ny vara, väggen bara knappar, ht.slutHist), kvitto (`ekonomi.kvitto[vecka_start]`, Inköp visar Handlat för X), I frysen M30 (`frysL`/`frysSet`, onskelista {frys:1,l}), Söndagsplanering M31 (`sondHtml`, blad `sond`, fem steg, bara läsning + genvägar). Test: slut-pa.js, kvitto.js, frysen.js, sondag.js (telefon + vägg).
+- Nästa: stänga A/B/C-val (beslutskort i tråden: smarta B, behåll Menyrad + Levande knapp, Apple/Skog/Glas, ta bort väggens dolda topp a/b/c), skriva om de fyra Smart hem-scenarierna.
 - Test: alla-flikar telefon (Glas) + vägg (Glas, haDemo, T3DEMO) gröna på ht-v462.
 
 ## Sol upp/ner i timprognosen (publicerad ht-v457, ångra-gren `version-fore-sol-timprognos`, PR #135)
