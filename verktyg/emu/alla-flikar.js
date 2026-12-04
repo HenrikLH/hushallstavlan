@@ -22,9 +22,9 @@ module.exports=async(pg,h)=>{
  if(await pg.locator('#nav.sido .nav-x').count()){await klick('#nav [data-act="nav"][data-id="ekonomi"]','vy-ekonomi');await klick('#nav [data-act="nav"][data-id="fod"]','vy-fod');await klick('#nav [data-act="nav"][data-id="hemmet"]','tillbaka-hemmet')}else if(await pg.locator('#navx .nx-otop').count()){await klick('#navx .nx-otop','o-oppna');await klick('#navx .nx-og [data-id="ekonomi"]','vy-ekonomi');await klick('#navx .nx-otop','o-oppna2');await klick('#navx .nx-og [data-id="fod"]','vy-fod');await klick('#navx .nx-otop','o-oppna3');await klick('#navx .nx-og [data-id="hemmet"]','tillbaka-hemmet')}else{await klick('#main [data-act="nav"][data-id="ekonomi"]','vy-ekonomi');await klick('#main .back[data-id="hemmet"]','tillbaka-hemmet')}
  await klick('#nav [data-act="nav"][data-id="uppgifter"]','uppgifter');
  for(const t of ['stad','lista','stad'])await klick('[data-act="taskTab"][data-id="'+t+'"]','attgora-'+t);
- // Att göra i menyraden kommer ihåg att man senast var i Städ; ett tryck till går till Uppgifter
- await klick('#nav [data-act="nav"][data-id="oversikt"]','oversikt-igen');await klick('#nav [data-act="nav"][data-id="uppgifter"]','attgora-minns');
- if(!['kort','o'].includes(await nxL())&&await pg.evaluate(()=>document.body.dataset.view)!=='stad')fel('Att göra öppnade inte Städ igen');
+ // Att göra i menyraden turas om (Henrik 4/12): senast Städ ger Uppgifter, utom när Uppgifter är tomt idag och Städ inte (gsNasta)
+ await klick('#nav [data-act="nav"][data-id="oversikt"]','oversikt-igen');const vant=await pg.evaluate(()=>window.__d("gsNasta('gsSist')"))==='stad'?'stad':'uppgifter';await klick('#nav [data-act="nav"][data-id="uppgifter"]','attgora-turas');
+ if(!['kort','o'].includes(await nxL())&&await pg.evaluate(()=>document.body.dataset.view)!==vant)fel('Att göra öppnade inte '+vant);
  if(await nxOn())await klick('[data-act="taskTab"][data-id="lista"]','attgora-uppgifter');else await klick('#nav [data-act="nav"][data-id="uppgifter"]','attgora-uppgifter');
  if(await pg.evaluate(()=>document.body.dataset.view)!=='uppgifter')fel('Att göra gick inte till Uppgifter');
  await klick('[data-act="nav"][data-id="mat"]','mat');
