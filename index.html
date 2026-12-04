@@ -5095,7 +5095,7 @@ html.ny.ui5.skog.glas[data-theme="dark"]{--lg-bg:#121715;--lg-dis:#1C2622}
 html.ny.ui5.skog.glas body{background:var(--lg-bg)}
 html.ny.ui5.skog.glas body::before{inset:0;height:auto;background:linear-gradient(180deg,var(--lg-dis) 0,var(--lg-bg) 340px,var(--lg-bg))}
 /* Glaset: kort och listor */
-html.ny.ui5.skog.glas :is(.group,.add-row,.wcard,.ws-card,.widget,.wsum,.bcard,.wx2,.mswitch,.pin-k),html.ny.ui5.skog.glas body:not(.wall) .ov>.hero{background:var(--lg-glans),var(--lg-kort);border:0;box-shadow:var(--lg-kant),var(--lg-kontur),var(--lg-skugga);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur)}
+html.ny.ui5.skog.glas :is(.group,.add-row,.wcard,.ws-card,.widget,.wsum,.bcard,.wx2,.mswitch,.pin-k,.sx-hero,.sx-ringar,.sx-mer),html.ny.ui5.skog.glas body:not(.wall) .ov>.hero{background:var(--lg-glans),var(--lg-kort);border:0;box-shadow:var(--lg-kant),var(--lg-kontur),var(--lg-skugga);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur)}
 html.ny.ui5.skog.glas .ot{--ot-band:var(--sk-band);--ot-idag:var(--sk-idag);--ot-glas:var(--lg-kort);--ot-kb:transparent;--ot-ruta:var(--lg-ruta);--ot-skugga:var(--lg-kant),var(--lg-kontur),var(--lg-skugga);--ot-i2:var(--ink-2)}
 html.ny.ui5.skog.glas :is(.ot-c,.ot-t .ot-wxk,.nx-chips button){background:var(--lg-glans),var(--ot-glas);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur)}
 html.ny.ui5.skog.glas .pref-body .group{box-shadow:var(--lg-kant),var(--lg-kontur)}
@@ -5361,6 +5361,11 @@ body.wall .gs2 form.add-row{display:none!important}
 .gs-hi{display:inline-flex;width:30px;height:30px;border-radius:9px;align-items:center;justify-content:center;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
 .gs-hi svg{width:18px;height:18px}
 .gs-k>.g-one:first-of-type,.gs-k>.split:first-of-type{margin-top:0}
+/* Städ i Glas (Henrik 4/12: samma rutor som Uppgifter): passet, ringarna och Har ni mer tid är glas som listorna; listor inuti Har ni mer tid utan eget glas */
+html.ny.ui5.skog.glas .sx-mer .group{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+/* Väggen: Städs rubriker (Idag, Rummen) i samma stil som Uppgifters grupprubriker */
+html.ny body.wall .gs2 .sx-lab{text-transform:none;font-size:20px;font-weight:700;letter-spacing:-.01em;color:var(--ink);margin:18px 20px 8px}
+html.ny body.wall .gs2 .sx-lab:empty{margin:6px 0}
 </style>
 </head>
 <body>
