@@ -4,6 +4,15 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 
 
+
+## Förbättringar efter genomgången 4/12 (förslag, PR #138, ägare Claude, gren `claude/project-thread-b9exbv`)
+- Henrik 4/12: "påbörja implementering av samtliga förbättringar" (rapport https://claude.ai/artifact/RyYEaFZzqu63N7udRittr9). Väntar på "Pusha".
+- Gjort: `fitHus` (Smart hem-rutan på väggen överlappar inte), `veckaMatKr` (budget = max(köps, används)), Notiser-ikon, grå prisrad på receptlistor, väggens Schema 3 rader + avstavning, `utkTick` (orange prick på profilknappen efter 10 s osänt + "Sparat"), Inköp hämtar var 8:e s, `prefSpara` (Inställningar sparar städtid/budget/HA-adress direkt, namn/färg vid Klar, Avbryt borttagen).
+- Rättade röda scenarier: stad-vyer (kör med NOW=dagens datum), matbudget, fod-familjer, installningar, installningar-delar, ui-versioner, robot-dockkort, robot-vatten, flytta-rutor. Nya: utkorg.js (SLOW=14000), installningar-direkt.js.
+- Kvar röda (gammal Smart hem-struktur, behöver skrivas om): smart-hem, smart-hem-rorelse, smart-hem-test, hemmet-scener.
+- Nästa: stänga A/B/C-val (beslutskort i tråden), sedan "Slut på…" på väggen, verklig matkostnad, frysen, söndagsplanering (förslag med bilder först).
+- Test: alla-flikar telefon (Glas) + vägg (Glas, haDemo, T3DEMO) gröna på ht-v462.
+
 ## Sol upp/ner i timprognosen (publicerad ht-v457, ångra-gren `version-fore-sol-timprognos`, PR #135)
 - Henrik 4/12: som iPhones Väder. `wxSol` lägger in soluppgång/solnedgång som egen kolumn (`solCol`, `SOL_IC`) i otWx (T21), väggens topp c, Apples `wxStrip` och W3; antalet kolumner oförändrat. Kurvan (W2): samma kolumn inskjuten mellan stegen (`SE`/`CX`/`WXC_X` i wxHeroC; `ht.wxsolk=0` ger de gamla strecken).
 - Test: `sol-kolumn.js` (NOW=2026-10-18T15:30), alla-flikar telefon + vägg (Glas) gröna på 76d6a2c.
