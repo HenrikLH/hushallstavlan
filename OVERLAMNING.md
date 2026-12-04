@@ -4,6 +4,10 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 
 
+## Sol upp/ner i timprognosen (förslag, PR #135, gren `claude/project-thread-jj16m1`, ägare Claude)
+- Henrik 4/12: som iPhones Väder. `wxSol` lägger in soluppgång/solnedgång som egen kolumn (`solCol`, `SOL_IC`) i otWx (T21), väggens topp c, Apples `wxStrip` och W3; antalet kolumner oförändrat. Kurvan (W2) får solikon + klockslag vid strecken.
+- Test: `sol-kolumn.js` (NOW=2026-10-18T15:30), alla-flikar telefon + vägg (Glas) gröna på 570e7a9. Väntar på Henriks ok, sedan publicera.
+
 ## Klickljud och vibration vid knapptryck (publicerad ht-v448–v455, ångra-gren `version-fore-knapptryck-etiketter`)
 - Henrik 29/11. `fb(typ)` i app.js: en klicklyssnare ger kort klick + vibration (Android `navigator.vibrate`). Inställningar → Enheten → Knapptryck: Klickljud (`ht.klick=0`), Vibration (`ht.vib=0`, inte på väggen).
 - iPhone (Henrik testade 30/11 på iOS 27.3, `verktyg/haptik-test.html`): haptik bara vid ett riktigt fingertryck på `<input switch>` eller på en `<label for>` som pekar på en sådan. Programmerade klick ger inget; en switch över listrader stjäl scroll, en label gör det inte.
