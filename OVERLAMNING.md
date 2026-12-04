@@ -8,6 +8,10 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 - Henrik 4/12: som iPhones Väder. `wxSol` lägger in soluppgång/solnedgång som egen kolumn (`solCol`, `SOL_IC`) i otWx (T21), väggens topp c, Apples `wxStrip` och W3; antalet kolumner oförändrat. Kurvan (W2): samma kolumn inskjuten mellan stegen (`SE`/`CX`/`WXC_X` i wxHeroC; `ht.wxsolk=0` ger de gamla strecken).
 - Test: `sol-kolumn.js` (NOW=2026-10-18T15:30), alla-flikar telefon + vägg (Glas) gröna på 76d6a2c.
 
+## Väggen: Uppgifter och Städ sida vid sida (publicerad ht-v460, ångra-gren `version-fore-gora-stad-sida`, PR #137)
+- `gsSida()` = väggen; `gsSidaVy()` renderar Uppgifter | Städ lika breda (vyerna med `S.gsKropp` utan rubrik/växlare), egna + per kolumn, addContext tom där. CSS "Väggen: Uppgifter och Städ" sist i index.html.
+- Test: `gs-sida.js` vägg ljust/mörkt, alla-flikar vägg (Glas, Apple) + telefon (Glas, Apple) gröna; alla-flikar, plus-alternativ och stad-plus kollar sidan/kolumnernas plus på väggen; ci.sh vägg ljust grönt. Städs glasrutor (sx-hero/ringar/mer) gäller även telefonen i Glas.
+
 ## Att göra och Städ turas om (publicerad ht-v456, ångra-gren `version-fore-gora-stad-turas`, PR #136)
 - Henrik 4/12: visades Att göra senast ska Städ visas nästa gång, särskilt på väggen. `gsNasta(k)`/`gsVisad` i app.js: menyns Att göra (från annan vy) öppnar det man inte såg senast (`ht.gsSist`), utom när det är tomt idag och det andra inte. Skogs växlare på telefonens Översikt (T20) väljer likadant vid varje ny öppning (`ht.otSist`, ny efter >5 min i bakgrunden), byter aldrig under användning. Ön/rutnätets egna Att göra/Städ-knappar orörda.
 - Test: `vaxla-gora-stad.js` (NOW=2026-10-20T09:00, telefon Skog + vägg), alla-flikar telefon (Skog, Apple) + vägg gröna; alla-flikar rad 25 följer nya regeln. CI grönt på 242fa96.

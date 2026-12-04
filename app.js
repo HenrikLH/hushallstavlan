@@ -1156,7 +1156,7 @@ const dayHead=s=>{const d=parse(s);return DAYS[d.getDay()]+' '+d.getDate()+' '+M
 const V={};
 /* En gemensam skapa-knapp, med sidans egna åtgärder. Valet sparas bara på enheten. */
 function addPlace(){return ['flytande','rad'].includes(lsGet('addPlace'))?lsGet('addPlace'):'profil'}
-function addContext(){if(S.recipe||S.cook||S.view==='mat'&&(RC.screen||S.plan))return null;if(S.view==='mat'&&['recept','bank','efter'].includes(S.matTab))return{recipe:true,label:'Lägg till recept'};if(S.view==='mat'&&S.matTab==='inkop')return{act:'shopAdd',form:'shopQuick',label:'Ny vara'};if(S.view==='uppgifter')return{act:'taskAdd',form:'taskQuick',label:'Ny uppgift'};if(S.view==='kalender')return{act:'evNew',form:'',label:'Ny händelse'};if(S.view==='stad'&&addPlace()==='profil')return{act:'cleanAdd',form:'cleanQuick',label:'Ny syssla'};if(S.view==='fod')return{act:'fodAdd',form:'',label:'Ny födelsedag'};return null}
+function addContext(){if(gsSida()&&(S.view==='uppgifter'||S.view==='stad'))return null;if(S.recipe||S.cook||S.view==='mat'&&(RC.screen||S.plan))return null;if(S.view==='mat'&&['recept','bank','efter'].includes(S.matTab))return{recipe:true,label:'Lägg till recept'};if(S.view==='mat'&&S.matTab==='inkop')return{act:'shopAdd',form:'shopQuick',label:'Ny vara'};if(S.view==='uppgifter')return{act:'taskAdd',form:'taskQuick',label:'Ny uppgift'};if(S.view==='kalender')return{act:'evNew',form:'',label:'Ny händelse'};if(S.view==='stad'&&addPlace()==='profil')return{act:'cleanAdd',form:'cleanQuick',label:'Ny syssla'};if(S.view==='fod')return{act:'fodAdd',form:'',label:'Ny födelsedag'};return null}
 function addControl(c,mode){return '<div class="create-control create-'+mode+'">'+(c.recipe?'<details class="create-menu"><summary class="create-plus" aria-label="Lägg till recept"><span class="create-open">'+I.plus+'</span><span class="create-close">'+I.x+'</span></summary><div class="create-options" aria-label="Lägg till recept"><button type="button" data-rc="new"><span class="sh-ic">'+I.plus+'</span>Nytt recept</button><button type="button" data-rc="import"><span class="sh-ic">'+I.imp+'</span>Importera recept</button></div></details>':'<button type="button" class="create-plus" data-act="'+c.act+'" aria-label="'+c.label+'">'+I.plus+'</button>')+'</div>'}
 // Födelsedagar i UI 5.0: filtret som rund knapp med meny i rubriken (som ⋯ i Inköp), bock vid valt filter
 function u5Fod(m){const top=m.querySelector('.rcp-top'),t=m.querySelector('.head .tools');if(!top||!t||!bdays().length)return;
@@ -4275,11 +4275,11 @@ async function uploadPhoto(id,file){const r=recipeById(id);if(!r||!file)return;i
  catch(e){toast('Fotot sparades inte: '+e.message)}
  S.photoBusy=null;render()}
 
-V.uppgifter=function(){
+V.uppgifter=function(){if(gsSida()&&!S.gsKropp)return gsSidaVy();
  const t=today(),d=D(),open=d.tasks.filter(x=>!x.done),done=d.tasks.filter(x=>x.done);
  const g=[['Försenade',open.filter(x=>isDate(x.due)&&x.due<t)],['Idag',open.filter(x=>x.due===t)],['Kommande',open.filter(x=>isDate(x.due)&&x.due>t).sort((a,b)=>a.due.localeCompare(b.due))],['Utan datum',open.filter(x=>!isDate(x.due))]];
  const plus='<button class="ib plus" data-act="taskAdd" aria-label="Ny uppgift">'+I.plus+'</button>';
- let h=head('Att göra',{sub:open.length?open.length+' uppgifter kvar':'Inget kvar att göra',tools:plus})+attSeg('lista');
+ let h=S.gsKropp?'':head('Att göra',{sub:open.length?open.length+' uppgifter kvar':'Inget kvar att göra',tools:plus})+attSeg('lista');
  h+='<form class="add-row"'+RF('U1')+' data-form="taskQuick"><input class="field" name="title" placeholder="Ny uppgift" aria-label="Ny uppgift" autocomplete="off" enterkeyhint="done"><button type="button" class="add-go" data-act="quickGo" data-alt="taskAdd" aria-label="Lägg till">'+I.plus+'</button></form>';
  h+='<div class="split"><div class="col">';
  const PU=presUpg(),VB=robVatten(),td=(PU.length?gh('Presenter',PU.length)+PU.map(presUpgRow).join(''):'')+(VB.length?gh('Robotdammsugaren',VB.length)+VB.map(robVattenRow).join(''):'')+g.filter(([,xs])=>xs.length).map(([l,xs])=>gh(l,xs.length,l==='Försenade'?'red':'')+xs.map(taskRow).join('')).join('');if(td)h+='<div class="g-one">'+rgroup('U2',td)+'</div>';
@@ -4503,10 +4503,9 @@ function stadRob(){const a=haOn()&&haRobot();if(!a)return'';const st=haStadar(a)
  const mt=(ic,txt)=>'<span class="sr-m">'+ic+txt+'</span>';
  return'<div class="stad-rob-g" role="button" tabindex="0"'+RF('S12')+' data-act="stadRob" data-id="'+esc(a.id)+'"><span class="sr-hd">'+stadRobIll(a)+'<span class="sr-t"><b>'+esc(a.n)+'</b>'+(!st&&/^(charging|docked|charging_complete)$/.test(a.st||'')?'':'<span>'+esc(st?haAppStat(a):haRobSt(a))+'</span>')+'<span class="sr-ms">'+(b!=null?mt(haLaddar(a)?'<span class="sr-bz'+(MOTION?' an':'')+'" style="animation-delay:-'+(Date.now()%3600)+'ms"><svg viewBox="0 0 24 24"><path d="M13.5 2 5 13.5h6L9.5 22 19 10h-6z"/></svg></span>':'<i class="sr-lg b'+(b<20?' lag':'')+'"></i>','Batteri '+b+' %'):'')+(w!=null?((t.brist||w===0)||w<15?'<span class="sr-kap">'+((t.brist||w===0)?'Tanken tom':'Lite vatten')+'</span>':mt('<i class="sr-lg v"></i>','Vatten '+w+' %')):'')+'</span></span><span class="chev">'+I.chev+'</span></span>'
   +'<span class="sr-rd"><span class="sr-rh">'+(R.length?'Rum att städa':'Allt är städat i tid')+'</span>'+(R.length?'<span class="sr-rg">'+R.map(cell).join('')+'</span>':'')+'</span></div>'}
-V.stad=function(){
+V.stad=function(){if(gsSida()&&!S.gsKropp)return gsSidaVy();
  const cp=cleanPlan(),all=D().clean,vy=all.length?stadVy():'lista',nu=vy==='lista'?null:stadIdag(cp);
- let h=head('Att göra',{sub:vy==='ring'?cap(dateLong(today())):vy==='rutnat'?nu.minLeft+' min kvar idag':'Lite varje dag, så slipper ni storstäda'});
- h+=attSeg('stad');
+ let h=S.gsKropp?'':head('Att göra',{sub:vy==='ring'?cap(dateLong(today())):vy==='rutnat'?nu.minLeft+' min kvar idag':'Lite varje dag, så slipper ni storstäda'})+attSeg('stad');
  h+='<form class="add-row"'+RF('S1')+' data-form="cleanQuick" data-room=""><input class="field" name="title" placeholder="Ny syssla" aria-label="Ny syssla" autocomplete="off" enterkeyhint="done"><button type="button" class="add-go" data-act="quickGo" data-alt="cleanFocus" aria-label="Lägg till">'+I.plus+'</button></form>'+stadRob();
  if(!all.length)return h+'<div style="height:22px"></div>'+rgroup('S11',emptyCell('Städschemat är tomt. Lägg till sysslor under rummen nedan.'))+cleanAll(all,true);
  if(vy!=='lista')return h+(vy==='rutnat'?stadRutnat(cp,all,nu):stadRing(cp,all,nu));
@@ -4526,6 +4525,14 @@ V.stad=function(){
  h+=cleanAll(all);
  h+=sh('Så fungerar schemat')+'<div class="foot">Varje syssla har ett intervall. Appen väljer de mest försenade sysslorna och fyller dagens pass upp till den tid ni har. Hinner ni inte kommer de först i kön i morgon.</div>';
  return h+'</div></div>'};
+/* Väggen (Henrik 4/12 valde A): Uppgifter och Städ lika breda på samma sida i stället för växlaren */
+const gsSida=()=>S.wall&&wallBoardOn();
+function gsSidaVy(){let u='',st='';S.gsKropp=1;try{u=V.uppgifter();st=V.stad()}finally{S.gsKropp=0}
+ const cp=cleanPlan(),ST=[...cp.routines,...cp.doneRot,...cp.todo],dn=ST.filter(doneToday).length,o=D().tasks.filter(x=>!x.done).length;
+ const hd=(ic,t,n,knapp)=>'<div class="gs-h"><span class="gs-hi">'+ic+'</span><b>'+t+'</b><span class="num">'+n+'</span>'+(knapp||'')+'</div>';
+ const U='<section class="gs-k gs-u">'+hd(I.list,'Uppgifter',o?o+' kvar':'Allt klart','<button type="button" class="ib plus" data-act="taskAdd" aria-label="Ny uppgift">'+I.plus+'</button>')+u+'</section>',
+  Sd='<section class="gs-k gs-s">'+hd(I.sparkles,'Städ',ST.length?dn+' av '+ST.length+' klara':'Inget idag','<button type="button" class="ib plus" data-act="cleanAdd" aria-label="Ny syssla">'+I.plus+'</button>')+st+'</section>';
+ return head('Att göra',{sub:cap(dateLong(today()))})+'<div class="gs2">'+U+Sd+'</div>'}
 // Städvyn kan visas som Lista (standard), Rutnät eller Ring. Val per enhet (ht.stadVy)
 function stadVy(){const v=lsGet('stadVy');return v==='rutnat'||v==='lista'?v:'ring'}
 // Dagens sysslor i en lista: dagliga rutiner och dagens pass, klara sist
