@@ -3749,12 +3749,14 @@ applyRefs();
 let VMENY=['vanster','o'].includes(lsGet('vaggmeny'))?lsGet('vaggmeny'):'nere',VSIDOL=lsGet('vaggsidolage')==='skjut'?'skjut':'over',VSIDO=VSIDOL==='skjut'&&lsGet('vaggsido')==='ut';
 // Dynamic Island på väggen (Henrik 4/12 valde A): menyn till vänster sköter navigeringen, det som är igång ligger som ringar i en egen svart kapsel längst ner i spalten
 const SIDO_O=()=>sidoOn()&&VMENY==='o';
-function sidoLiv(){let L=[];try{L=navxLiv(navxStatus(),S.view).filter(x=>x.live).sort((a,b)=>b.pr-a.pr).slice(0,2)}catch(e){return''}
- return L.map(x=>'<button type="button" class="sido-o'+(x.larm?' larm':'')+'" data-act="'+x.act+'" data-id="'+esc(x.id)+'" aria-label="'+esc(x.b+(x.s?', '+x.s:''))+'"><span class="sido-oi'+(x.p!=null?' ring':'')+'"'+(x.p!=null?' style="--p:'+x.p+'"':'')+'>'+x.ic+'</span><span class="sido-ot"><b>'+esc(x.b)+'</b><small>'+esc(x.s||'')+'</small></span>'+(x.num?'<em class="num">'+esc(x.num)+'</em>':'')+'</button>').join('')}
-// ritas bara om när innehållet ändrats (inte vid varje omritning), så att knappen man trycker på står still
+function sidoLivL(){try{return navxLiv(navxStatus(),S.view).filter(x=>x.live).sort((a,b)=>b.pr-a.pr).slice(0,2)}catch(e){return[]}}
+// tryck = samma som öns punkt, håll in = snabbval bredvid spalten (sidoQ)
+function sidoLiv(L){return L.map(x=>'<button type="button" class="sido-o'+(x.larm||x.pr>=85?' larm':'')+'" data-act="'+x.act+'" data-id="'+esc(x.id)+'"'+(x.q&&x.q.length?' data-hold-lift="sidoQ"':'')+' aria-label="'+esc(x.b+(x.s?', '+x.s:''))+'"><span class="sido-oi'+(x.p!=null?' ring':'')+'"'+(x.p!=null?' style="--p:'+x.p+'"':'')+'>'+x.ic+'</span><span class="sido-ot"><b>'+esc(x.b)+'</b><small>'+esc(x.s||'')+'</small></span>'+(x.num?'<em class="num">'+esc(x.num)+'</em>':x.larm||x.pr>=85?'<em>'+(x.g==='app'&&x.larm?'Hjälp':'Klar')+'</em>':'')+'</button>').join('')}
+// ritas bara om när innehållet ändrats (inte vid varje omritning), så att knappen man trycker på står still. Kapseln pulserar rött när något behöver dig.
 function sidoLivRita(nav,so){let c=nav.querySelector('.sido-liv');if(!(so&&SIDO_O())){if(c)c.remove();return}
- const h=sidoLiv();if(!c){nav.insertAdjacentHTML('beforeend','<div class="sido-liv sido-a" aria-label="Igång nu"></div>');c=nav.querySelector('.sido-liv')}
- c.classList.toggle('tom',!h);if(c.__h!==h){c.innerHTML=h;c.__h=h}}
+ const L=sidoLivL(),h=sidoLiv(L);if(!c){nav.insertAdjacentHTML('beforeend','<div class="sido-liv sido-a" aria-label="Igång nu"></div>');c=nav.querySelector('.sido-liv')}
+ c.classList.toggle('tom',!h);c.classList.toggle('larm',L.some(x=>x.larm||x.pr>=85));if(c.__h!==h){c.innerHTML=h;c.__h=h}}
+function sidoQStang(){document.querySelectorAll('.sido-q').forEach(e=>e.remove())}
 function sidoOn(){return !!S.wall&&U5&&!U6&&(VMENY==='vanster'||VMENY==='o')}
 /* Väggens sidomeny (Henrik 17/11): Översikt först med hemikonen (hemskärmen), Kalender, Att göra, Mat, Lampor (Hemmet-vyn med
    lampikon), Ekonomi, Födelsedagar och Väder. Sidor som öppnas härifrån har ingen bakåtknapp. Telefonens flikrad är oförändrad. */
@@ -7352,6 +7354,9 @@ const ACT={
  rymlig(){rememberSettings();RYMLIG=!RYMLIG;lsSet('rymlig',RYMLIG?'1':null);applyStil();render()},
  segstil(id){SEGSTIL=['kapsel','klassisk'].includes(id)?id:'standard';lsSet('segstil',SEGSTIL==='standard'?null:SEGSTIL);applyStil();render()},
  vaggTill(id){lsSet('vaggTill',id==='2'?null:id);A.touch=Date.now();render()},
+ sidoQ(id){sidoQStang();const x=sidoLivL().find(z=>String(z.id)===String(id)),b=document.querySelector('.sido-liv .sido-o[data-id="'+CSS.escape(String(id))+'"]');if(!x||!x.q||!b)return;const r=b.getBoundingClientRect(),n=document.getElementById('nav').getBoundingClientRect();
+  document.body.insertAdjacentHTML('beforeend','<div class="sido-q" role="menu" style="left:'+Math.round(n.right+10)+'px;bottom:'+Math.round(innerHeight-r.bottom)+'px"><div class="sido-qh"><span class="sido-oi'+(x.p!=null?' ring':'')+'"'+(x.p!=null?' style="--p:'+x.p+'"':'')+'>'+x.ic+'</span><span><b>'+esc(x.b)+'</b><small>'+esc(x.s||'')+'</small></span></div><div class="sido-qk">'+x.q.filter(Boolean).map(([l,act,qid,a])=>'<button type="button" data-act="'+act+'" data-id="'+esc(qid)+'"'+(a?' data-a="'+a+'"':'')+'>'+esc(l)+'</button>').join('')+'</div></div>');
+  setTimeout(()=>document.addEventListener('click',sidoQStang,{once:true}),0)},
  vaggmeny(id){VMENY=['vanster','o'].includes(id)?id:'nere';NX.o=false;NX.q=null;lsSet('vaggmeny',VMENY==='nere'?null:VMENY);render()},
  vaggsidolage(id){VSIDOL=id==='skjut'?'skjut':'over';lsSet('vaggsidolage',VSIDOL==='skjut'?'skjut':null);VSIDO=VSIDOL==='skjut'&&lsGet('vaggsido')==='ut';render()},
  sidoFall(){VSIDO=!VSIDO;if(VSIDOL==='skjut')lsSet('vaggsido',VSIDO?'ut':null);render()},

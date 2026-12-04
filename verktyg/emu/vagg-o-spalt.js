@@ -12,4 +12,8 @@ module.exports=async(pg,h)=>{const r=s=>pg.evaluate(s=>window.__d(s),s);
  // ritas inte om när inget ändrats
  await r(`(window.__k=document.querySelector('.sido-liv .sido-o'),render(),1)`);await h.idle(400);assert.equal(await r(`window.__k===document.querySelector('.sido-liv .sido-o')`),true,'samma knapp efter omritning');
  await r(`(S.view='kalender',render(),1)`);await h.idle(800);await pg.locator('.sido-liv .sido-o').first().click();await h.idle(900);console.log('tryck →',await r('S.view'));
- assert.notEqual(await r('S.view'),'kalender','ringen öppnar sin sak')};
+ assert.notEqual(await r('S.view'),'kalender','ringen öppnar sin sak')
+ // håll in = snabbval bredvid spalten; ett val stänger det
+ await r(`(ACT.nav('oversikt'),1)`);await h.idle(800);const id=await r(`document.querySelector('.sido-liv .sido-o[data-hold-lift]').dataset.id`);
+ await r(`(ACT.sidoQ(${JSON.stringify(id)}),1)`);await h.idle(400);const q=await r(`document.querySelector('.sido-q')?.innerText.replace(/\\s+/g,' ')||''`);console.log('snabbval',q);assert.ok(q.length>0,'snabbvalet visas');
+ await pg.locator('.sido-q button').last().click();await h.idle(800);assert.equal(await r(`!!document.querySelector('.sido-q')`),false,'snabbvalet stängs efter val')};

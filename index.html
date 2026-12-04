@@ -5289,6 +5289,25 @@ html.ny.ui5 body.wall .nav.sido .sido-liv.sido-a::before{content:'';position:abs
 html.ny.ui5 body.wall .nav.sido .sido-liv.sido-a.tom{display:none}
 html.ny.ui5 body.wall .nav.sido .sido-a .sido-o{background:none;padding:2px 0}
 html.ny.ui5 body.wall .nav.sido:has(.sido-a) .nav-tog{margin-top:12px}
+html.ny.ui5 body.wall .nav.sido .sido-liv.sido-a::after{content:'';position:absolute;inset:-3px;border-radius:33px;box-shadow:0 0 0 3px #E5484D,0 0 18px rgba(229,72,77,.6);opacity:0;pointer-events:none}
+html.ny.ui5 body.wall .nav.sido .sido-liv.sido-a.larm::after{animation:sidoLarm 2.4s ease-in-out infinite}
+@keyframes sidoLarm{0%,100%{opacity:0}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){html.ny.ui5 body.wall .nav.sido .sido-liv.sido-a.larm::after{animation:none;opacity:.8}}
+html.ny.ui5 body.wall .nav.sido .sido-a .sido-o.larm em{color:#FF9C94}html.ny.ui5 body.wall .nav.sido .sido-a .sido-o.larm .sido-oi{background:rgba(229,72,77,.35);color:#FFD9D6}
+html.ny.ui5 body.wall .nav.sido.sido-ut .sido-a{border-radius:24px}
+html.ny.ui5 body.wall .nav.sido.sido-ut .sido-a .sido-o{display:grid;grid-template-columns:34px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;padding:4px 6px}
+html.ny.ui5 body.wall .nav.sido.sido-ut .sido-a .sido-oi{grid-row:1/3}
+html.ny.ui5 body.wall .nav.sido.sido-ut .sido-a .sido-ot small{display:none}
+html.ny.ui5 body.wall .nav.sido.sido-ut .sido-a .sido-o em{grid-column:2}
+/* håll in på en ring: snabbval bredvid spalten */
+html.ny.ui5 body.wall .sido-q{position:fixed;z-index:80;width:280px;padding:14px;border-radius:24px;background:#0A0E0D;color:#F1F5F0;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 18px 44px rgba(0,0,0,.4)}
+html.ny.ui5 body.wall .sido-qh{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+html.ny.ui5 body.wall .sido-qh .sido-oi{position:relative;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(220,232,210,.14);color:#DCE8D2;flex:none}
+html.ny.ui5 body.wall .sido-qh .sido-oi svg{width:22px;height:22px}
+html.ny.ui5 body.wall .sido-qh .sido-oi.ring::after{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(#9AD58F calc(var(--p)*1%),rgba(255,255,255,.16) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3.5px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 3.5px),#000 calc(100% - 3px))}
+html.ny.ui5 body.wall .sido-qh b{display:block;font-size:17px;line-height:22px;font-weight:600}html.ny.ui5 body.wall .sido-qh small{display:block;font-size:14px;line-height:18px;opacity:.7}
+html.ny.ui5 body.wall .sido-qk{display:flex;flex-wrap:wrap;gap:8px}
+html.ny.ui5 body.wall .sido-qk button{flex:1 1 auto;min-height:48px;padding:0 16px;border:0;border-radius:24px;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
 </style>
 </head>
 <body>
