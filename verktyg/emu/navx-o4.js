@@ -1,8 +1,8 @@
 // Ön runda 4 (Henrik 29/11): bubblan pekar aldrig dit du redan är (då Översikt), sidan scrollar inte bakom öppen ö,
-// Översikt sist i rutnätet, Mat och Lampor, ingen avklippt text. Väggen: LS='{"wall":"1","me":"","haDemo":"1","vaggmeny":"o"}' VP=1368x912
+// Översikt sist i rutnätet, Mat och Lampor, ingen avklippt text. Gäller telefonen; väggens Dynamic Island är ringar i menyspalten sedan 4/12 (vagg-o-spalt.js).
 // Kör: LS='{"haDemo":"1","ovny":"h","navx":"o"}' node verktyg/emu/run.js verktyg/emu/navx-o4.js
 const assert=require('node:assert/strict');
-module.exports=async(pg,h)=>{const r=s=>pg.evaluate(s=>window.__d(s),s),vagg=await r('!!S.wall');
+module.exports=async(pg,h)=>{const r=s=>pg.evaluate(s=>window.__d(s),s),vagg=await r('!!S.wall');if(vagg){console.log('väggen: se vagg-o-spalt.js');return}
  await r(`(S.view='oversikt',render(),1)`);await h.idle(1000);
  assert.equal(await r(`!!document.querySelector('#navx .nx-otop')`),true,'ön finns');
  if(vagg)assert.equal(await r(`getComputedStyle(document.getElementById('nav')).display`),'none','menyraden dold på väggen');
