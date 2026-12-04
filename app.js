@@ -1762,7 +1762,7 @@ function otSchema(tel){const t=today(),n=new Date(),nm=n.getHours()*60+n.getMinu
    if(A.length>max)h+='<button type="button" class="ov-mer" data-act="otDagVy" data-id="'+k+'">+'+(A.length-max)+' till</button>';
    return'<div class="ov-k" data-act="otDagVy" data-id="'+k+'">'+(h||'<span class="ov-tom">Ledigt</span>')+'</div>'}).join('');
  const h0='<div class="ot-h"><span class="ot-hi">'+I.cal+'</span><b>Schema</b><span class="ot-h2">'+(tel?'3 dagar':'kommande 7 dagar')+'</span><button type="button" class="ot-lnk" data-act="otVeckaVy" aria-label="Visa kalender">'+I.chev+'</button></div>';
- return'<section class="ot-c ot-sch ov-b"'+RF('T18')+'>'+h0+'<div class="ov-w">'+
+ return'<section class="ot-c ot-sch ov-b'+(/^[abc]$/.test(lsGet('nuStil')||'')?' nu-'+lsGet('nuStil'):'')+'"'+RF('T18')+'>'+h0+'<div class="ov-w">'+
   '<div class="ov-sc'+(hds.some(h=>h.length)?' hdx':'')+'"><div class="ov-rad ov-hr">'+hd+'</div><div class="ov-rad ov-kr">'+kol+'</div></div></div>'+'</section>'}
 /* Smart hem per rum: lampor efter rummet i Home Assistant, apparater och högtalare efter eget val (onskelista {hab:1,arum}) */
 const OT_ARUM0={disk:'Kök',tvatt:'Badrum',tork:'Badrum'};
