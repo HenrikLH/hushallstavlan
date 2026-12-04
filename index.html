@@ -5149,7 +5149,7 @@ html.ny.ui5.skog.glas .fchips button{background:var(--lg-glans),var(--lg-fyll);b
 html.ny.ui5.skog.glas .fchips button[aria-pressed="true"]{background:var(--lg-glans),rgba(141,187,119,.42)}
 @media (prefers-reduced-transparency: reduce){html.ny.ui5.skog.glas{--lg-kort:var(--sk-h2);--lg-fyll:var(--sk-h2);--bar:var(--sk-h2)}}
 /* Översikt: Schema som tre dagar vågrätt med pärlband (Henrik 29/11). Dagarna på en linje, varje dag med lodrät tidslinje */
-html.ny.ui5 .ot-sch.ov-b{--ov-hh:58px;--ov-rod:#E5484D}
+html.ny.ui5 .ot-sch.ov-b{--ov-hh:58px;}
 html.ny.ui5 .ov-w{display:flex;min-height:0;flex:1}
 html.ny.ui5 .ot-sch:has(.hdx){--ov-hh:82px}
 html.ny.ui5 .ov-sc{flex:1;min-width:0;overflow:hidden}
@@ -5196,21 +5196,10 @@ html.ny.ui5 .ov-b .ov-ev span{order:-1;display:flex;align-items:center;gap:4px;f
 html.ny.ui5 .ov-b .ov-ev b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:13px;line-height:16px;font-weight:600}
 html.ny.ui5 .ov-b .ov-ev b .ov-ic{display:inline;margin-right:3px}html.ny.ui5 .ov-b .ov-ev b .ov-ic svg{display:inline;vertical-align:-1px}
 html.ny.ui5 .ov-b .ov-nu{position:relative;display:block;height:16px;margin:0 0 0 -16px}
-html.ny.ui5 .ov-b .ov-nu:before{content:"";position:absolute;left:3px;right:0;top:7px;height:2px;background:var(--ov-rod)}
-html.ny.ui5 .ov-b .ov-nu:after{content:"";position:absolute;left:4px;top:4px;width:8px;height:8px;border-radius:50%;background:var(--ov-rod)}
-html.ny.ui5 .ov-b .ov-nu b{position:absolute;right:2px;top:0;padding:0 4px;border-radius:4px;background:var(--ov-rod);color:#fff;font-size:10px;line-height:16px;font-weight:700}
-/* FÖRSLAG 4/12 Nu-markören i temat (ls ht.nuStil a/b/c, saknas = dagens röda) */
-html.ny.ui5 :is(.nu-a,.nu-b,.nu-c) .ov-nu b{font-style:normal}
-html.ny.ui5 .ov-b.nu-a .ov-nu:before{display:none}html.ny.ui5 .ov-b.nu-a .ov-nu b:after{content:"";flex:1;height:1px;background:color-mix(in srgb,var(--ot-gron) 55%,transparent)}
-html.ny.ui5 .ov-b.nu-a .ov-nu:after{background:var(--ot-gron);box-shadow:0 0 0 2px var(--ot-glas)}
-html.ny.ui5 .ov-b.nu-a .ov-nu b{display:flex;align-items:center;gap:6px;left:16px;padding:0;border-radius:0;background:none;color:var(--ot-gron2);font-size:11px;font-weight:600}
-html.ny.ui5 .ov-b.nu-b .ov-nu:before{display:none}
-html.ny.ui5 .ov-b.nu-b .ov-nu:after{left:3px;top:3px;width:6px;height:6px;background:var(--ot-glas);border:2px solid var(--ot-gron);box-shadow:0 0 0 2px var(--ot-glas)}
-html.ny.ui5 .ov-b.nu-b .ov-nu b{right:auto;left:16px;padding:0;background:none;color:var(--ot-gron2);font-size:12px;font-weight:600}
-html.ny.ui5 .ov-b.nu-b .ov-nu b:before{content:"Nu · ";font-weight:500;color:var(--ot-i2)}
-html.ny.ui5 .ov-b.nu-c .ov-nu:before{left:12px;top:8px;height:0;border-top:1px dashed var(--ot-i2);background:none;opacity:.7}
-html.ny.ui5 .ov-b.nu-c .ov-nu:after{background:var(--ot-i2);box-shadow:0 0 0 2px var(--ot-glas)}
-html.ny.ui5 .ov-b.nu-c .ov-nu b{padding:0 7px;border-radius:999px;background:var(--ot-band);color:var(--ot-ink);font-size:11px;font-weight:600;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+/* Nu-markören som en pärla på tidslinjen: grön ring och "Nu · 12.05" (Henrik valde B 4/12, ersätter den röda) */
+html.ny.ui5 .ov-b .ov-nu:after{content:"";position:absolute;left:3px;top:3px;width:6px;height:6px;border-radius:50%;background:var(--ot-glas);border:2px solid var(--ot-gron);box-shadow:0 0 0 2px var(--ot-glas)}
+html.ny.ui5 .ov-b .ov-nu b{position:absolute;left:16px;top:0;color:var(--ot-gron2);font-size:12px;line-height:16px;font-weight:600;font-style:normal}
+html.ny.ui5 .ov-b .ov-nu b:before{content:"Nu · ";font-weight:500;color:var(--ot-i2)}
 html.ny.ui5 .ov-pb{display:flex;flex-direction:column;gap:3px;margin-top:4px;font-style:normal}
 html.ny.ui5 .ov-pb>i{display:block;height:5px;border-radius:999px;background:var(--ot-linje);overflow:hidden}html.ny.ui5 .ov-pb>i>u{display:block;height:100%;border-radius:inherit;background:var(--ot-gron)}
 html.ny.ui5 .ov-pb small{font-size:11px;line-height:14px;font-weight:600;color:var(--ot-gron2)}

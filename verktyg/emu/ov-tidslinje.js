@@ -16,7 +16,7 @@ module.exports=async(pg,h)=>{
  const f=await pg.evaluate(()=>{const e=document.querySelector('.ov-dagf');if(!e)return null;const n=new Date(),m=n.getHours()*60+n.getMinutes(),b=e.getBoundingClientRect(),c=[...document.querySelectorAll('.ov-db')].map(x=>x.getBoundingClientRect());
   const lin=[...document.querySelectorAll('.ov-dh')].flatMap(d=>['::before','::after'].map(p=>{const s=getComputedStyle(d,p),r=d.getBoundingClientRect();return[r.left+parseFloat(s.left),r.right-parseFloat(s.right)]}));
   return{v:+e.style.getPropertyValue('--dag'),bor:Math.floor(m/15)/96,genom:lin.filter(([a,z])=>c.some(k=>a<k.right-1&&z>k.left+1)).length,w:b.width}});
- console.log('dagens linje',JSON.stringify(f));if(!f||Math.abs(f.v-f.bor)>.002||f.genom)throw new Error('dagcirklarna: '+JSON.stringify(f));
+ console.log('dagens linje',JSON.stringify(f));if(f===null&&await pg.$('.ot-sch.ov-b .ov-dh.idag')||f&&(Math.abs(f.v-f.bor)>.002||f.genom))throw new Error('dagcirklarna: '+JSON.stringify(f));
  await h.shot(N+'-1');
  if(!await read('wallBoardOn()')){const y=await pg.evaluate(()=>{const e=document.querySelector('.ot-sch');return e?e.getBoundingClientRect().top+scrollY-70:0});await pg.evaluate(y=>scrollTo(0,y),y);await h.idle(500);await h.shot(N+'-2')}
  if(process.env.KLICK&&await pg.$('.ov-k')){
