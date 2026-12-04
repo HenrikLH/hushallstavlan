@@ -4,6 +4,14 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 
 
+## Sol upp/ner i timprognosen (publicerad ht-v457, ångra-gren `version-fore-sol-timprognos`, PR #135)
+- Henrik 4/12: som iPhones Väder. `wxSol` lägger in soluppgång/solnedgång som egen kolumn (`solCol`, `SOL_IC`) i otWx (T21), väggens topp c, Apples `wxStrip` och W3; antalet kolumner oförändrat. Kurvan (W2): samma kolumn inskjuten mellan stegen (`SE`/`CX`/`WXC_X` i wxHeroC; `ht.wxsolk=0` ger de gamla strecken).
+- Test: `sol-kolumn.js` (NOW=2026-10-18T15:30), alla-flikar telefon + vägg (Glas) gröna på 76d6a2c.
+
+## Att göra och Städ turas om (publicerad ht-v456, ångra-gren `version-fore-gora-stad-turas`, PR #136)
+- Henrik 4/12: visades Att göra senast ska Städ visas nästa gång, särskilt på väggen. `gsNasta(k)`/`gsVisad` i app.js: menyns Att göra (från annan vy) öppnar det man inte såg senast (`ht.gsSist`), utom när det är tomt idag och det andra inte. Skogs växlare på telefonens Översikt (T20) väljer likadant vid varje ny öppning (`ht.otSist`, ny efter >5 min i bakgrunden), byter aldrig under användning. Ön/rutnätets egna Att göra/Städ-knappar orörda.
+- Test: `vaxla-gora-stad.js` (NOW=2026-10-20T09:00, telefon Skog + vägg), alla-flikar telefon (Skog, Apple) + vägg gröna; alla-flikar rad 25 följer nya regeln. CI grönt på 242fa96.
+
 ## Klickljud och vibration vid knapptryck (publicerad ht-v448–v455, ångra-gren `version-fore-knapptryck-etiketter`)
 - Henrik 29/11. `fb(typ)` i app.js: en klicklyssnare ger kort klick + vibration (Android `navigator.vibrate`). Inställningar → Enheten → Knapptryck: Klickljud (`ht.klick=0`), Vibration (`ht.vib=0`, inte på väggen).
 - iPhone (Henrik testade 30/11 på iOS 27.3, `verktyg/haptik-test.html`): haptik bara vid ett riktigt fingertryck på `<input switch>` eller på en `<label for>` som pekar på en sådan. Programmerade klick ger inget; en switch över listrader stjäl scroll, en label gör det inte.
@@ -17,6 +25,7 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 - Henrik 29/11 valde pärlband + små versaler. `otSchema` (T18) visar 3 dagar på telefonen och 7 på väggen (Henrik 29/11 kväll; mer via › till Kalender › Vecka, inget svep) som brickor på en linje, varje dag med lodrät pärllinje och Nu-markör (passerade idag döljs). Telefon: svep i sidled, 3½ dag syns. Väggen: 7 kolumner, Schema-raden `auto` så den aldrig klipps. Rubrikerna `.ot-h` som små grå versaler på alla Översikt-kort (Skog/Glas).
 - Tryck: dagbricka/tom yta → `otDagVy` (Kalender › Dag), händelse → evEdit (håll evMenu), middag → recept, födelsedag → fod, › → `otVeckaVy`. Pågående händelse med sluttid: förloppsstapel + tid kvar (`.ov-pb`, ht-v452). `otDag` borttagen.
 - Test: `verktyg/emu/ov-tidslinje.js` (NOW=2026-10-19T15:30 KLICK=1) telefon/vägg ljust/mörkt, alla-flikar telefon + vägg (Glas) gröna efter merge med main.
+- ht-v458 (Henrik 4/12, ångra-gren `version-fore-dagcirklar`, PR #134): linjen ritas mellan dagcirklarna (`.ov-dh:before/:after`), Idags gröna linje `.ov-dagf` växer med dygnet (scaleX `--dag`, 15-min-steg, minutklocka sätter bara variabeln, inte inom 60 s efter tryck). Nu-markören är en grön pärla "Nu · hh.mm" (val B, ersätter röd). Testet kollar linjer och andel.
 
 ## Levande knappen som Dynamic Island (publicerad ht-v432, ångra-gren `version-fore-dynamic-island`, PR #128)
 - Henrik 29/11, navx=o. `navxLiv` samlar allt med prioritet (larm 100 … morgon 12), `navxO5` ritar ön (fjädrande storlek, bubbla för andra pågående sak), `navxGrid` alla delar i grupper (Ekonomi och Födelsedagar här, inte i Hemmet), `navxDra` tryck/håll/svep.
