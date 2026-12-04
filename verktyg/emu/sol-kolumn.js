@@ -9,6 +9,6 @@ module.exports=async(pg,h)=>{
   await pg.locator(sel).first().scrollIntoViewIfNeeded();}
  await h.shot('sol-oversikt');
  await pg.locator('[data-act="nav"][data-id="vader"]').first().click();await h.idle(1500);
- console.log('soltexter i kurvan:',await pg.locator('.wxC-st, .wxC-sol').count());
+ const k=await pg.locator('.wxC-svg text').allTextContents();console.log('solkolumner i kurvan:',k.filter(t=>/^Sol /.test(t)).length);
  await h.shot('sol-vader');
 };
