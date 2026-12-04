@@ -4523,14 +4523,14 @@ V.stad=function(){if(gsSida()&&!S.gsKropp)return gsSidaVy();
  h+=cleanAll(all);
  h+=sh('Så fungerar schemat')+'<div class="foot">Varje syssla har ett intervall. Appen väljer de mest försenade sysslorna och fyller dagens pass upp till den tid ni har. Hinner ni inte kommer de först i kön i morgon.</div>';
  return h+'</div></div>'};
-/* Väggen (Henrik 4/12, förslag): Uppgifter och Städ på samma sida i stället för växlaren. ht.gsSida a = lika breda, b = Städ bred + Uppgifter smal */
-const gsSida=()=>S.wall&&wallBoardOn()&&['a','b'].includes(lsGet('gsSida'))?lsGet('gsSida'):'';
-function gsSidaVy(){const v=gsSida();let u='',st='';S.gsKropp=1;try{u=V.uppgifter();st=V.stad()}finally{S.gsKropp=0}
+/* Väggen (Henrik 4/12 valde A): Uppgifter och Städ lika breda på samma sida i stället för växlaren */
+const gsSida=()=>S.wall&&wallBoardOn();
+function gsSidaVy(){let u='',st='';S.gsKropp=1;try{u=V.uppgifter();st=V.stad()}finally{S.gsKropp=0}
  const cp=cleanPlan(),ST=[...cp.routines,...cp.doneRot,...cp.todo],dn=ST.filter(doneToday).length,o=D().tasks.filter(x=>!x.done).length;
  const hd=(ic,t,n,knapp)=>'<div class="gs-h"><span class="gs-hi">'+ic+'</span><b>'+t+'</b><span class="num">'+n+'</span>'+(knapp||'')+'</div>';
  const U='<section class="gs-k gs-u">'+hd(I.list,'Uppgifter',o?o+' kvar':'Allt klart','<button type="button" class="ib plus" data-act="taskAdd" aria-label="Ny uppgift">'+I.plus+'</button>')+u+'</section>',
   Sd='<section class="gs-k gs-s">'+hd(I.sparkles,'Städ',ST.length?dn+' av '+ST.length+' klara':'Inget idag','<button type="button" class="ib plus" data-act="cleanAdd" aria-label="Ny syssla">'+I.plus+'</button>')+st+'</section>';
- return head('Att göra',{sub:cap(dateLong(today()))})+'<div class="gs2 gs-'+v+'">'+(v==='b'?Sd+U:U+Sd)+'</div>'}
+ return head('Att göra',{sub:cap(dateLong(today()))})+'<div class="gs2">'+U+Sd+'</div>'}
 // Städvyn kan visas som Lista (standard), Rutnät eller Ring. Val per enhet (ht.stadVy)
 function stadVy(){const v=lsGet('stadVy');return v==='rutnat'||v==='lista'?v:'ring'}
 // Dagens sysslor i en lista: dagliga rutiner och dagens pass, klara sist
