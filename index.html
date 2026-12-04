@@ -5348,6 +5348,20 @@ html.ny.ui5 body.wall .sido-qi{align-items:center;margin-top:12px}
 html.ny.ui5 body.wall .sido-qi li{padding-left:0}html.ny.ui5 body.wall .sido-qi li::before{display:none}
 html.ny.ui5 body.wall .sido-qk{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:14px}
 html.ny.ui5 body.wall .sido-qk button{padding:0 10px}
+/* Väggen: Uppgifter och Städ sida vid sida (förslag ht.gsSida a/b) */
+body.wall:has(.gs2) .wrap{max-width:1320px;padding-left:28px;padding-right:28px}
+.gs2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:6px}
+.gs2.gs-b{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+.gs2 .split{grid-template-columns:minmax(0,1fr)!important;gap:0}
+body.wall .gs2 form.add-row{display:none!important}
+.gs-k{min-width:0}
+.gs-h{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 6px 8px 14px}
+.gs-h b{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.gs-h .num{color:var(--sub,var(--muted));font-size:15px;margin-left:auto}
+.gs-h .ib{margin-left:4px}
+.gs-hi{display:inline-flex;width:30px;height:30px;border-radius:9px;align-items:center;justify-content:center;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.gs-hi svg{width:18px;height:18px}
+.gs-k>.g-one:first-of-type,.gs-k>.split:first-of-type{margin-top:0}
 </style>
 </head>
 <body>
