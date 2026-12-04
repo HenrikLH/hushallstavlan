@@ -1029,6 +1029,8 @@ function veckaKostnad(){const vs=settings().vecka_start,tag=isDate(vs)?'plan'+vs
 function veckaAnvant(){let s=0;VHEL=true;weekDishes().forEach(x=>{if(!x.m||!x.r||isDessert(x.r))return;const pa=protFromAddon(x.m.addon),rr=pa?protRecipe(x.r,{r:x.r.id,k:pa.k,v:pa.v}):x.r;s+=portKr(rr)*dishPort(x.m,x.r);if(!portHel(rr))VHEL=false});return s}
 var VHEL=true;
 // Veckans pris per portion; "minst" när någon rätt har varor utan pris
+// Veckans matkostnad mot budgeten: det som köps till veckan, men aldrig mindre än vad rätterna faktiskt använder (annars blev veckan nästan gratis när varorna fanns hemma eller listan tömts efter handling)
+function veckaMatKr(){return Math.max(veckaKostnad(),Math.round(veckaAnvant()))}
 function veckaPortTxt(total,port){const a=veckaAnvant();return(a&&!VHEL?'minst ':'')+kr((a||total)/port)}
 function veckaPortioner(){let n=0;weekDishes().forEach(x=>{if(!x.m||x.r&&x.r.course==='efterrätt')return;n+=dishPort(x.m,x.r)});return n||planPortions()}
 // Portioner för en rätt på veckosedeln: talet i noten ("Lagas 4 portioner", "(10 portioner)"), annars 5 för storkok och 2 för middag
@@ -3171,7 +3173,7 @@ function weekSummary(ds,total,port){const rk=raeckerKort(ds),bad=/class="rk bad"
  return'<div class="ws-pin" aria-hidden="true"><div class="wcard ws-mini'+op+'">'+top(0)+panel+'</div></div><div'+RF('M1')+' class="wcard ws-card'+op+'">'+top(1)+panel.replace('class="motion-panel"','class="motion-panel" id="week-budget-details"')+motionGrip('budget','week-budget-details',!!S.wsumOpen)+wkNewBtn()+'</div>'}
 function matWeek(){
  const d=D(),st=settings(),W=weekTarget(),ds=W.ny?[]:weekDishes();let h=ds.length?planBtnDev():planBtnNy();
- const total=veckaKostnad(),port=veckaPortioner();
+ const total=veckaMatKr(),port=veckaPortioner();
  if(ds.length)h+=weekSummary(ds,total,port);
  else h+='<div class="wk-tom"><b>'+(W.ny?'Vecka '+isoWeek(parse(W.vs))+' är inte planerad än':'Veckan är tom')+'</b><span>Fyll platserna själv eller tryck på Generera veckosedel.</span></div>';
  const order={Henrik:0,Vegetariskt:1,Gemensam:2},rows=weekRows(W);let vd='';
@@ -3991,7 +3993,7 @@ function prisVarning(){const st=settings();if(!st.priser||st.priser==='{}')retur
 function inkopParts(){
  const d=D(),all=d.shop,st=settings(),items=all,left=all.filter(i=>!i.done),bought=all.filter(i=>i.done);
  // Hela listan och Kvar att betala gäller allt på listan. Per portion och budget gäller veckans mat, samma siffror som på veckosedeln
- const total=shopCost(all),port=veckaPortioner(),mealCost=veckaKostnad(),B=Number(st.matbudget)||0;
+ const total=shopCost(all),port=veckaPortioner(),mealCost=veckaMatKr(),B=Number(st.matbudget)||0;
  let sub=left.length+' kvar · ca '+kr(shopCost(left)),tools='<button class="ib plus" data-act="shopAdd" aria-label="Ny vara">'+I.plus+'</button>',h='';
  const vs=st.vecka_start,wk=isDate(vs)?'Vecka '+isoWeek(parse(vs)):'veckan';
  sub='';
@@ -5797,7 +5799,18 @@ window.addEventListener('resize',placeSky);
 // väggtavlan: rader som inte får plats i sin ruta döljs hela i stället för att klippas mitt i
 // UI 5.0: rutorna i en spalt är så höga som innehållet kräver och sista rutan fyller till botten. Räcker inte spalten döljs hela rader (passerade händelser först,
 // sedan från slutet i den högsta rutan), med "+N till" i stället. Mäts om efter 0,7 s när nya rader har fällts ut.
-let FIT_T=0;function fitBoard(){if(U5){fitBoard5();clearTimeout(FIT_T);FIT_T=setTimeout(fitBoard5,700);return}document.querySelectorAll('.board .btasks .wl').forEach(l=>{const box=l.closest('.widget').getBoundingClientRect().bottom-12;
+// Smart hem-rutan på väggen (Skog) när spelaren och apparaterna tar plats: i stället för att rummen läggs ovanpå spelaren blir rummen
+// en kompakt rad, raden "Spelar på …" (står i spelaren) och de sista födelsedagarna (högst två) ger plats, och sist döljs rum bakom "+N rum"
+function fitHus(){const s=document.querySelector('body.wall .ot-v .ot-hus'),g=s&&s.querySelector('.ot-rums');if(!g)return;const v=s.closest('.ot-v');
+ v.querySelectorAll('.fit-dold').forEach(e=>e.classList.remove('fit-dold'));g.classList.remove('fit-kompakt');const f0=g.querySelector('.ot-fler');if(f0)f0.remove();
+ const over=()=>s.scrollHeight>s.clientHeight+1;if(!over())return;
+ // steg i ordning; när allt får plats prövas stegen baklänges igen (en födelsedag tillbaka kan ge plats åt spelarraden osv.)
+ const m=s.querySelector('.ot-mh'),K=[[g,'fit-kompakt']].concat(m?[[m,'fit-dold']]:[],[...v.querySelectorAll('.ot-fk .ot-fr')].slice(1).reverse().map(r=>[r,'fit-dold'])),gjort=[];
+ for(const k of K){if(!over())break;k[0].classList.add(k[1]);gjort.push(k)}
+ const T=[...g.querySelectorAll(':scope>.ot-ti3')],ord=T.filter(e=>!e.classList.contains('on')).reverse().concat(T.filter(e=>e.classList.contains('on')).reverse()),f=document.createElement('div');f.className='ot-ti3 ot-fler';let n=0;
+ while(over()&&n<T.length){ord[n++].classList.add('fit-dold');f.innerHTML='<button type="button" class="ot-tb" data-act="nav" data-id="hus" aria-label="Alla rum i Hemmet"><b>+'+n+'</b></button>';if(!f.parentNode)g.appendChild(f)}
+ if(!n)for(const k of gjort.reverse()){k[0].classList.remove(k[1]);if(over())k[0].classList.add(k[1])}}
+let FIT_T=0;function fitBoard(){if(U5){fitHus();fitBoard5();clearTimeout(FIT_T);FIT_T=setTimeout(fitBoard5,700);return}document.querySelectorAll('.board .btasks .wl').forEach(l=>{const box=l.closest('.widget').getBoundingClientRect().bottom-12;
  [...l.children].forEach(c=>c.hidden=false);[...l.children].forEach(c=>{if(c.getBoundingClientRect().bottom>box)c.hidden=true})})}
 // rutor som ritas om på egen hand (schemats minuttext, Smart hem) mäts om via en MutationObserver på spalterna
 let FIT_MO=null,FIT_R=0;
@@ -8028,7 +8041,8 @@ function recipePrice(r){const lines=(r.groups||[]).flatMap(g=>g.items||[]),price
  const partial=missing+unquantified,amount=known/(Number(r.portions)||1),label=partial?'Minst '+kr(amount)+'/portion':known?'Ca '+kr(amount)+'/portion':r.kr?'Ca '+kr(r.kr)+'/portion · äldre uppskattning':'Prisuppgift saknas';
  return{amount,known,label,missing,unquantified,estimated,partial,kort:'<div class="rc-price"><span>'+esc(label)+'</span>'+((missing||unquantified)?'<small>'+[missing?'Pris saknas för '+missing+' ingrediens'+(missing===1?'':'er'):'',unquantified?unquantified+' mängd'+(unquantified===1?'':'er')+' behöver granskas':''].filter(Boolean).join(' · ')+'</small>':'')+'</div>',html:'<div class="rc-price"><span>'+esc(label)+'</span>'+((missing||unquantified)?'<small>'+[missing?'Pris saknas för '+missing+' ingrediens'+(missing===1?'':'er'):'',unquantified?unquantified+' mängd'+(unquantified===1?'':'er')+' behöver granskas':''].filter(Boolean).join(' · ')+'</small>':'')+(missing?'<button type="button" class="rc-koppla" data-act="varor">Välj vara för det som saknar pris</button>':'')+'<small>'+esc(estimated?'Uppskattade baspriser ingår.':'Beräknat från tillgängliga priser; inte ett garanterat butikspris.')+'</small>'+recipePriceSource(prices)+'</div>'}}
 // UI 5.0: prisreservationen står en gång ovanför receptlistan, inte på varje kort
-function recipePriceNote(){const prices=parseJ(settings().priser,{}),log=parseJ(settings().prislogg,{}),a=prisAlder(),har=Object.keys(prices).length;return'<div class="rc-prisnot'+(har&&a.gammal?' bad':'')+'">'+esc(har?'Priserna är ungefärliga. Butikspriser'+(log.butik?' från '+log.butik:'')+': '+(a.datum||'datum saknas')+(a.gammal?', kan vara inaktuella.':'.'):'Priserna är uppskattade baspriser, inte butikspriser.')+'</div>'}
+function recipePriceNote(){const prices=parseJ(settings().priser,{}),log=parseJ(settings().prislogg,{}),a=prisAlder(),har=Object.keys(prices).length;// lugn grå rad på receptlistorna; varningen i orange visas bara i Inköp (prisVarning), där priserna används
+ return'<div class="rc-prisnot">'+esc(har?'Priserna är ungefärliga. Butikspriser'+(log.butik?' från '+log.butik:'')+': '+(a.datum||'datum saknas')+(a.gammal?', kan vara inaktuella.':'.'):'Priserna är uppskattade baspriser, inte butikspriser.')+'</div>'}
 function recipePriceSource(prices){if(!Object.keys(prices).length)return'';const log=parseJ(settings().prislogg,{}),a=prisAlder();return'<small'+(a.gammal?' class="bad"':'')+'>'+esc('Butikspriser: '+(a.datum||'datum saknas')+(log.butik?' · '+log.butik:'')+(a.gammal?' · kan vara inaktuella':''))+'</small>'}
 /* När priserna senast hämtades. Ny Kod.gs skriver senastOk (senaste körning där Willys svarade); äldre loggar har bara tid och medPris.
    En körning där inget hittades (Willys svarade med fel) räknas inte. gammal = äldre än 7 dagar */
