@@ -1,16 +1,16 @@
 // Personval, utfällning, formulärutkast och namnbyte med befintliga personkopplingar.
 const assert=require('node:assert/strict');
 module.exports=async(pg,h)=>{
- const read=s=>pg.evaluate(s=>window.__d(s),s),click=async s=>{const el=pg.locator(s).first();if(!await el.isVisible()){const d=pg.locator('.pref-section').filter({has:el});if(await d.count())await d.locator('summary').click()}await el.click();await h.idle(400)};
+ const read=s=>pg.evaluate(s=>window.__d(s),s),click=async s=>{const el=pg.locator(s).first();if(!await el.isVisible()){const d=pg.locator('.pref-section').filter({has:el});if(await d.count()){if(await pg.locator('.pref-section[open]').count()){await pg.evaluate(()=>window.__d('ACT.prefBack()'));await h.idle(400)}await d.locator('summary').click()}}await el.click();await h.idle(400)};
  const orig=await read('({people:personList(),me:S.me,accent:ACCENT,theme:S.theme})'),ids=orig.people.map(x=>x.n),label='Alex, Test: 🧪';
  if(!await pg.locator('form[data-form="settings"]').isVisible()){await pg.locator('[data-act="settings"]').first().click();await h.idle(500)}
- assert.deepEqual(await pg.locator('.pref-section>summary span').allTextContents(),['Personer','Mat','Hemmet','Översikt','Kalender','Att göra','Ekonomi','Födelsedagar','Utseende','Enheten','Utvecklarläge']);
+ assert.deepEqual(await pg.locator('.pref-section>summary span').allTextContents(),['Personer','Mat','Hemmet','Översikt','Kalender','Att göra','Ekonomi','Födelsedagar','Utseende','Enheten','Notiser','Utvecklarläge']);
  for(const [name,section] of [['budget','mat'],['wd','attgora'],['p1','personer']])assert.equal(await pg.locator('[name="'+name+'"]').evaluate(x=>x.closest('.pref-section').dataset.k),'pref-'+section);
  // Kategorier får inte dölja UI 2.0:s reglage eller hjälptexternas utfällning.
  const appearance=pg.locator('.pref-section[data-k="pref-utseende"]');
  await click('.pref-section[data-k="pref-utseende"]>summary');
- const help=appearance.locator('.sh-hj').filter({hasText:'Form på knappar och rutor'});
- if(!await read('U3')){
+ const help=appearance.locator('.sh-hj').first();
+ if(!await read('U3')&&!await read('U5')){ // Form på knappar finns bara i UI 2.0 (borttaget val)
   assert.equal(await help.getAttribute('aria-expanded'),'false');
   const hid=await help.getAttribute('data-id'),foot=pg.locator('[data-hj="'+hid+'"]');assert.equal(await foot.isVisible(),false);
   await help.click();await h.idle(250);assert.equal(await foot.isVisible(),true);assert.equal(await help.getAttribute('aria-expanded'),'true');
@@ -28,10 +28,10 @@ module.exports=async(pg,h)=>{
    if(shape==='kapsel')await h.shot('installningar-b-runda');
   }
   await click('[data-act="segstil"][data-id="'+original+'"]');await h.shot('installningar-utseende');
-  await appearance.locator('.sh-hj').filter({hasText:'Form på knappar och rutor'}).click();await h.idle(250);await h.shot('installningar-hjalp');
-  await click('[data-act="flikrad"][aria-pressed="true"]');assert.equal(await appearance.locator('.sh-hj').filter({hasText:'Form på knappar och rutor'}).getAttribute('aria-expanded'),'true');
+  await appearance.locator('.sh-hj').first().click();await h.idle(250);await h.shot('installningar-hjalp');
+  await click('[data-act="flikrad"][aria-pressed="true"]');assert.equal(await appearance.locator('.sh-hj').first().getAttribute('aria-expanded'),'true');
  }
- await appearance.locator('summary').click();
+ await pg.evaluate(()=>window.__d('ACT.prefBack()'));await h.idle(500);
  await click('.pref-section[data-k="pref-personer"]>summary');await h.shot('personer-lista');
  await click('[data-act="personFold"][data-id="0"]');assert.equal(await read('S.me'),orig.me);
  await pg.locator('[name="p1"]').fill('Utkast');
@@ -39,7 +39,7 @@ module.exports=async(pg,h)=>{
  assert.equal(await pg.locator('[name="p1"]').inputValue(),'Utkast');assert.equal(await pg.locator('[name="c1"]').inputValue(),'gron');assert.ok(await pg.locator('[data-strip="pc0"]').evaluate(x=>x.scrollLeft>0),'Färgraden ska behålla scrollpositionen');assert.equal(await read('personLabel(people()[0])'),orig.people[0].label);
  await click('.person-select[data-id="'+ids[0]+'"]');assert.equal(await read('S.me'),ids[0]);
  await click('[data-act="personFold"][data-id="0"]');await click('[data-act="personFold"][data-id="0"]');assert.equal(await pg.locator('[name="p1"]').inputValue(),'Utkast');
- await click('[data-act="sheetClose"]');await click('[data-act="settings"]');assert.equal(await pg.locator('[name="p1"]').inputValue(),orig.people[0].label);assert.equal(await read('personColor(0)'),orig.people[0].c||'indigo');
+ await pg.evaluate(()=>window.__d('closeSheets();render()'));await h.idle(500);await click('[data-act="settings"]');assert.equal(await pg.locator('[name="p1"]').inputValue(),orig.people[0].label);assert.equal(await read('personColor(0)'),orig.people[0].c||'indigo');
  // All fixtures live in the emulator. Existing records must never be renamed or reassigned.
  const st=h.sheet('Inställningar'),put=(k,v)=>{const r=st.find(r=>r[0]===k);if(r)r[1]=JSON.stringify(v);else st.push([k,JSON.stringify(v)])};
  put('ekonomi',{personal:{[ids[0]]:[{id:'person-cost',name:'Testkostnad',amount:100,period:'månad'}]}});put('ekonomi_inkomst',{'2026-10':{[ids[0]]:20000,[ids[1]]:10000}});put('betyg',{'person-recipe':{p:{[ids[0]]:{s:4,v:'igen'}}}});

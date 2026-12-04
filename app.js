@@ -7996,12 +7996,12 @@ document.addEventListener('submit',async e=>{const f=e.target.closest('[data-for
   closeSheets();ch.forEach(([k,v])=>{st[k]=v;apiPost({action:'setting',k,v})});render();toast(ch.length?'Preferenserna är sparade':'Inget ändrades');return}
  if(f.dataset.form==='settings'){prefSpara(d,true);return}
 });
-// Inställningarna sparas direkt (Henrik 4/12, genomgången): namn, färg, städtid, matbudget och Smart hem-adress när fältet ändras; Klar stänger
-function prefSpara(d,stang){if('haurl' in d){const u=String(d.haurl||'').trim().replace(/\/+$/,'');if(u!==(lsGet('haUrl')||'')){lsSet('haUrl',/^https:\/\//.test(u)?u:null);HA.d=null;HA.v=0;HA.retry=0;setTimeout(haLoop,100)}}const L=personList().slice(0,2),names=[d.p1,d.p2].map(x=>String(x||'').trim().replace(/\s+/g,' '));if(names.some(n=>!n)||names[0].toLocaleLowerCase('sv')===names[1].toLocaleLowerCase('sv')){toast('Skriv två olika namn');return false}
-  L.forEach((x,i)=>{x.label=names[i];x.c=d['c'+(i+1)]});const p=personSetting(L),st=settings();
-  const ch=[['personer',p],['stadtid_vardag',String(Number(d.wd)||20)],['stadtid_helg',String(Number(d.we)||40)],['matbudget',String(Number(d.budget)||0)]].filter(([k,v])=>String(st[k]||'')!==v);
+// Inställningarna sparas direkt (genomgången 4/12): städtid, matbudget och Smart hem-adress när fältet ändras. Namn och färg är ett utkast tills Klar (svep ned = ångra)
+function prefSpara(d,stang){if('haurl' in d){const u=String(d.haurl||'').trim().replace(/\/+$/,'');if(u!==(lsGet('haUrl')||'')){lsSet('haUrl',/^https:\/\//.test(u)?u:null);HA.d=null;HA.v=0;HA.retry=0;setTimeout(haLoop,100)}}let p=null;if(stang){const L=personList().slice(0,2),names=[d.p1,d.p2].map(x=>String(x||'').trim().replace(/\s+/g,' '));if(names.some(n=>!n)||names[0].toLocaleLowerCase('sv')===names[1].toLocaleLowerCase('sv')){toast('Skriv två olika namn');return false}
+  L.forEach((x,i)=>{x.label=names[i];x.c=d['c'+(i+1)]});p=personSetting(L)}const st=settings();
+  const ch=[...(p?[['personer',p]]:[]),['stadtid_vardag',String(Number(d.wd)||20)],['stadtid_helg',String(Number(d.we)||40)],['matbudget',String(Number(d.budget)||0)]].filter(([k,v])=>String(st[k]||'')!==v);
   ch.forEach(([k,v])=>{st[k]=v;apiPost({action:'setting',k,v})});if(stang){S.prefDraft=null;S.sheet=null;render();if(ch.length)toast('Sparat')}return true}
-document.addEventListener('change',e=>{const t=e.target,f=t&&t.closest&&t.closest('form[data-form="settings"]');if(!f||!/^(p1|p2|c1|c2|wd|we|budget|haurl)$/.test(t.name||''))return;prefSpara(Object.fromEntries(new FormData(f)),false)});
+document.addEventListener('change',e=>{const t=e.target,f=t&&t.closest&&t.closest('form[data-form="settings"]');if(!f||!/^(wd|we|budget|haurl)$/.test(t.name||''))return;prefSpara(Object.fromEntries(new FormData(f)),false)});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(!VIEW_IDS.includes(h)&&!OLD_VIEWS[h])return;const tab=S.matTab,v=normView(h);if(v!==S.view||tab!==S.matTab||S.recipe)ACT.nav(v)});
 document.addEventListener('keydown',e=>{if(S.cook){if(e.key==='ArrowRight')ACT.cookStep(null,{dataset:{d:1}});if(e.key==='ArrowLeft')ACT.cookStep(null,{dataset:{d:-1}});if(e.key==='Escape')ACT.cookClose()}else if((S.sheet||S.shopAdd||S.taskAdd)&&e.key==='Escape'){closeSheets();render()}});
 
