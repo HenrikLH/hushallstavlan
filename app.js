@@ -1744,12 +1744,15 @@ function otHead(tel){const n=new Date(),t=today(),d=parse(t),hh=n.getHours(),dy=
  return'<section class="ot-head"'+RF('T17')+'>'+brand+'<div class="ot-tid">'+kl+'<i class="ot-sep"></i><div><div class="ot-dat">'+esc(dat)+'</div><div class="ot-vk">Vecka '+isoWeek(d)+'</div></div></div></section>'}
 /* Schema (T18): pärlband, telefonen 3 dagar och väggen 7 (Henrik 29/11; mer i Kalender › Vecka via ›): dagarna som brickor på en linje, varje dag med egen lodrät tidslinje och Nu-markör.
    Tryck: dagbrickan och tom yta i dagen → Kalender › Dag, händelse → ändra (håll = bladet), middag → receptet, födelsedag → Födelsedagar, › → Kalender › Vecka */
+/* Andel av dygnet som gått (0–1), steg om 15 min. Den gröna linjen i Schema uppdateras här var 15:e min utan omritning, och bara när ingen rört skärmen på en minut */
+function otDagAndel(){const n=new Date();return(Math.floor((n.getHours()*60+n.getMinutes())/15)/96).toFixed(3)}
+setInterval(()=>{if(Date.now()-(A.touch||0)<60000||motionDrag||sheetDrag)return;const v=otDagAndel();document.querySelectorAll('.ov-dagf').forEach(e=>{if(e.style.getPropertyValue('--dag')!==v)e.style.setProperty('--dag',v)})},60000);
 function otSchema(tel){const t=today(),n=new Date(),nm=n.getHours()*60+n.getMinutes(),d=D(),dagar=[...Array(tel?3:7).keys()].map(i=>addDays(t,i));
  const all=dagar.map(k=>calItems(k).filter(x=>x.t!=='Laga').map(x=>(x.k=k,x))),hds=dagar.map(k=>d.events.filter(e=>e.date===k&&(isBdEv(e)||evMin(e.time)==null)));
  const knapp=(x,cls,st,inn)=>'<button type="button" class="ov-ev '+x.c+cls+'"'+(x.act?' data-act="'+x.act+'" data-id="'+esc(x.id)+'"'+(x.act==='evEdit'?holdAt('evMenu'):''):' data-act="otDagVy" data-id="'+esc(x.k)+'"')+(st?' style="'+st+'"':'')+'>'+inn+'</button>';
  const ikon=x=>/(^| )m( |$)/.test(x.c)?'<i class="ov-ic">'+I.fork+'</i>':'';
  const hd=dagar.map((k,i)=>{const dt=parse(k),H=hds[i];
-  return'<div class="ov-dh'+(k===t?' idag':'')+'"><button type="button" class="ov-db" data-act="otDagVy" data-id="'+k+'" aria-label="'+esc(cap(dayHead(k)))+'"><small>'+(k===t?'Idag':cap(DAYS3[dt.getDay()]))+'</small><b class="num">'+dt.getDate()+'</b></button>'+(!tel&&VTOPP()==='b'?otDagWx(k):'')+
+  return'<div class="ov-dh'+(k===t?' idag':'')+'">'+(k===t&&dagar.length>1?'<i class="ov-dagf" style="--dag:'+otDagAndel()+'"></i>':'')+'<button type="button" class="ov-db" data-act="otDagVy" data-id="'+k+'" aria-label="'+esc(cap(dayHead(k)))+'"><small>'+(k===t?'Idag':cap(DAYS3[dt.getDay()]))+'</small><b class="num">'+dt.getDate()+'</b></button>'+(!tel&&VTOPP()==='b'?otDagWx(k):'')+
    (H.length?'<div class="ov-hd">'+H.slice(0,1).map(e=>'<button type="button"'+(isBdEv(e)?' class="bd" data-act="nav" data-id="fod"':' data-act="evEdit" data-id="'+d.events.indexOf(e)+'"'+holdAt('evMenu'))+'>'+(isBdEv(e)?I.cake:'')+'<span>'+esc(e.title)+'</span></button>').join('')+(H.length>1?'<em>+'+(H.length-1)+'</em>':'')+'</div>':'')+'</div>'}).join('');
  // pärlband: dagens saker i ordning på en lodrät linje, passerade idag döljs
   const max=tel?5:VTOPP()?6:4,kol=dagar.map((k,i)=>{const A=all[i].filter(x=>!(k===t&&x.b<=nm));let h='',nu=k===t;A.slice(0,max).forEach(x=>{if(nu&&x.a>nm){h+='<i class="ov-nu"><b class="num">'+tpKl(nm)+'</b></i>';nu=false}

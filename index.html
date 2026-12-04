@@ -5157,9 +5157,12 @@ html.ny.ui5 .ov-rad{display:flex;width:100%}
 html.ny.ui5 .ov-rad>*{flex:1 1 0;min-width:0;box-sizing:border-box}
 /* dagarna på en linje */
 html.ny.ui5 .ov-hr{position:relative;height:var(--ov-hh)}
-html.ny.ui5 .ov-hr:before{content:"";position:absolute;left:0;right:0;top:21px;height:2px;border-radius:2px;background:var(--ot-linje)}
+/* linjen går mellan cirklarna, aldrig genom dem (Henrik 4/12): varje dag ritar en bit på var sida med 4 px luft */
 html.ny.ui5 .ov-dh{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
-html.ny.ui5 .ov-dh.idag:before{content:"";position:absolute;left:50%;right:0;top:21px;height:2px;background:var(--ot-gron)}
+html.ny.ui5 .ov-dh:before,html.ny.ui5 .ov-dh:after{content:"";position:absolute;top:21px;height:2px;background:var(--ot-linje)}
+html.ny.ui5 .ov-dh:before{left:0;right:calc(50% + 26px)}html.ny.ui5 .ov-dh:after{left:calc(50% + 26px);right:0}
+/* dagens förlopp: grön linje från Idag mot nästa dag som växer under dygnet (--dag 0–1, sätts sällan och aldrig under tryck) */
+html.ny.ui5 .ov-dagf{position:absolute;top:21px;left:calc(50% + 26px);width:calc(100% - 52px);height:2px;border-radius:2px;background:var(--ot-gron);transform:scaleX(var(--dag,0));transform-origin:left center;z-index:1}
 html.ny.ui5 .ov-db{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--ot-linje);background:var(--ot-glas);color:var(--ot-ink);font:inherit;cursor:pointer;padding:0;line-height:1}
 html.ny.ui5 .ov-db small{font-size:10px;font-weight:600;color:var(--ot-i2);text-transform:none}
 html.ny.ui5 .ov-db b{font-size:17px;font-weight:700;margin-top:2px}
