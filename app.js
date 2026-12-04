@@ -3747,13 +3747,15 @@ applyRefs();
 // Väggskärmen (UI 5.0): menyn som sidofält till vänster (standard) eller längst ner; sidofältet ihopfällt eller utfällt. Per enhet.
 // Utfällt sidofält: 'over' (standard) lägger sig över innehållet och fälls ihop när man väljer en flik eller trycker utanför; 'skjut' flyttar innehållet och stannar utfällt.
 let VMENY=['vanster','o'].includes(lsGet('vaggmeny'))?lsGet('vaggmeny'):'nere',VSIDOL=lsGet('vaggsidolage')==='skjut'?'skjut':'over',VSIDO=VSIDOL==='skjut'&&lsGet('vaggsido')==='ut';
-const SIDO_O=()=>sidoOn()&&lsGet('sidoO')==='1';
-function sidoLiv(){let L=[];try{L=navxLiv(navxStatus(),S.view).filter(x=>x.live).sort((a,b)=>b.pr-a.pr).slice(0,2)}catch(e){return''}
+const SIDO_O=()=>{const v=sidoOn()&&lsGet('sidoO')||'';return /^[1ab]$/.test(v)?v:''};
+function sidoLiv(v){let L=[];try{L=navxLiv(navxStatus(),S.view).filter(x=>x.live).sort((a,b)=>b.pr-a.pr).slice(0,2)}catch(e){return''}
  return L.map(x=>'<button type="button" class="sido-o'+(x.larm?' larm':'')+'" data-act="'+x.act+'" data-id="'+esc(x.id)+'" aria-label="'+esc(x.b+(x.s?', '+x.s:''))+'"><span class="sido-oi'+(x.p!=null?' ring':'')+'"'+(x.p!=null?' style="--p:'+x.p+'"':'')+'>'+x.ic+'</span><span class="sido-ot"><b>'+esc(x.b)+'</b><small>'+esc(x.s||'')+'</small></span>'+(x.num?'<em class="num">'+esc(x.num)+'</em>':'')+'</button>').join('')}
-// ritas bara om när innehållet ändrats (inte vid varje omritning), så att knappen man trycker på står still
-function sidoLivRita(nav,so){let c=nav.querySelector('.sido-liv');const on=so&&SIDO_O();if(!on){if(c)c.remove();return}
- const h=sidoLiv();if(!c){nav.insertAdjacentHTML('beforeend','<div class="sido-liv" aria-label="Igång nu"></div>');c=nav.querySelector('.sido-liv')}
- if(c.__h!==h){c.innerHTML=h;c.__h=h}}
+// ritas bara om när innehållet ändrats (inte vid varje omritning), så att knappen man trycker på står still.
+// 1 = mjuka rutor i spalten, a = svart ö-kapsel längst ner i spalten, b = svart ö överst i mitten av skärmen (som på iPhone)
+function sidoLivRita(nav,so){const v=so?SIDO_O():'',fr=v==='b'?document.body:nav;
+ document.querySelectorAll('.sido-liv').forEach(e=>{if(!v||e.parentNode!==fr||e.dataset.v!==v)e.remove()});if(!v)return;
+ let c=fr.querySelector(':scope>.sido-liv');const h=sidoLiv(v);if(!c){fr.insertAdjacentHTML('beforeend','<div class="sido-liv sido-'+v+'" data-v="'+v+'" aria-label="Igång nu"></div>');c=fr.querySelector(':scope>.sido-liv')}
+ c.classList.toggle('tom',!h);if(c.__h!==h){c.innerHTML=h;c.__h=h}}
 function sidoOn(){return !!S.wall&&U5&&!U6&&VMENY==='vanster'}
 /* Väggens sidomeny (Henrik 17/11): Översikt först med hemikonen (hemskärmen), Kalender, Att göra, Mat, Lampor (Hemmet-vyn med
    lampikon), Ekonomi, Födelsedagar och Väder. Sidor som öppnas härifrån har ingen bakåtknapp. Telefonens flikrad är oförändrad. */
