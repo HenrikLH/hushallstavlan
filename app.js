@@ -4801,7 +4801,7 @@ function renderOverlay(){
    (DEV?sh('Rutnummer')+group(fieldCell('Visa rutnummer','<input type="checkbox" '+SWA()+'role="switch" class="switch" data-act="refs" aria-label="Visa rutnummer"'+(refsOn()?' checked':'')+'>'))+'<div class="foot">Varje ruta får sitt fasta nummer i hörnet, till exempel M2. Tryck på numret för att kopiera det. Gäller bara den här enheten.</div>':'')]])+'<div class="foot ver">Hushållstavlan · '+(U6?'Aura':/^[gh]$/.test(ovNy())?(ovNy()==='g'?'Tavla 2':lsGet('glas')==='1'?'Glas':'Skog'):'UI '+(U5?'5.0':U4?'4.0':U3?'3.0':UI_VER))+' · version '+esc(APP_VER)+'</div>';
   // Synk var 30:e sekund, Smart hem, väder och sparstatus ritar om appen. Samma blad byggs inte om (då gled den öppna delen in igen, flera gånger i rad);
   // har något ändrats byts innehållet, men en del som redan var öppen glider inte in på nytt
-  const sH=sheetHtml('settings','Inställningar','<button class="tb strong">Klar</button>',body,enter,'<div class="pref-l"><button type="button" class="tb pref-bk" data-act="prefBack" aria-label="Tillbaka till Inställningar">'+I.back+'<span>Inställningar</span></button></div>');
+  const sH=sheetHtml('settings','Inställningar','<button type="button" class="tb strong" data-act="sheetClose">Klar</button>',body,enter,'<div class="pref-l"><button type="button" class="tb pref-bk" data-act="prefBack" aria-label="Tillbaka till Inställningar">'+I.back+'<span>Inställningar</span></button></div>');
   const sK=enter?sH.replace('<div class="sheet'+enter+'"','<div class="sheet"'):sH;
   if(!enter&&o.__sH===sK&&o.querySelector('form[data-form="settings"]')){prefHead(o);return}
   o.innerHTML=sH;o.__sH=sK;if(!enter)o.querySelectorAll('.pref-section[open]>.pref-body').forEach(b=>b.getAnimations().forEach(a=>a.finish()));prefHead(o);if(S.prefDraft){Object.entries(S.prefDraft).forEach(([k,v])=>{const f=o.querySelector('[name="'+k+'"]');if(f&&!/radio|checkbox/.test(f.type))f.value=v})}segSlide(o);restoreColorStrips(o);return}
@@ -7498,7 +7498,7 @@ const ACT={
  boxShow(id){boxEdit(L=>{L.hidden=L.hidden.filter(x=>x!==id);L.cols[L.cols.length-1].push(id)})},
  boxReset(){saveLayout(wallBoardOn(),null);render();toast('Rutorna ligger som från början. Tryck Klar för att spara.')},
  prefs(){S.sheet='prefs';render()},
- sheetClose(){if(S.sheet==='haLampa'&&haZoom(false,()=>{closeSheets();render()}))return;if(S.sheet==='otRum'&&otRumEl()&&haZoom(false,()=>{closeSheets();render()},otRumEl()))return;closeSheets();render()},
+ sheetClose(){const pf=S.sheet==='settings'&&document.querySelector('form[data-form="settings"]');if(pf){prefSpara(Object.fromEntries(new FormData(pf)),true);return}if(S.sheet==='haLampa'&&haZoom(false,()=>{closeSheets();render()}))return;if(S.sheet==='otRum'&&otRumEl()&&haZoom(false,()=>{closeSheets();render()},otRumEl()))return;closeSheets();render()},
  varor(){closeSheets();ACT.nav('varor')},
  varaOpen(id,el){S.varaK=id;S.varaTyp=el&&el.dataset&&el.dataset.typ||'bas';S.sheet='vara';render()},
  varaAlla(){const P=parseJ(settings().priser,{}),R=regGet(),ej=varorBas().filter(k=>!(R.v||{})[k]&&P[k]&&P[k].vara&&MV.rimligFor(k,P[k]));if(!ej.length){toast('Inga förval att godkänna');return}regSet(r=>ej.forEach(k=>{r.v[k]={c:P[k].c||'',n:P[k].vara}}));toast(ej.length+' varor godkända')},
@@ -8288,7 +8288,10 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 // Hämta nytt var 30:e sekund när appen syns (var 60:e i väggläge räcker också), och rita om vid ny dag
 setInterval(()=>{if(document.visibilityState==='visible')refresh(true)},30000);
 // Inköp öppet (ni handlar med varsin telefon): hämta var 8:e sekund i stället för var 30:e, så att den andras bockar syns direkt
-setInterval(()=>{if(document.visibilityState==='visible'&&S.view==='mat'&&S.matTab==='inkop'&&!wallBoardOn())refresh(true)},8000);
+async function inkopPoll(){if(document.visibilityState!=='visible'||S.view!=='mat'||S.matTab!=='inkop'||wallBoardOn()||!S.key||!CFG.api)return;if(S.pending||UPD.n||RC.busy||OUTBOX.length||Date.now()-(A.touch||0)<2000)return;
+ // ritar bara om när listan faktiskt ändrats på den andra telefonen (en omritning mitt i en animation avbryter den)
+ try{const d=await apiGet(),nyc=x=>JSON.stringify((x||[]).filter(i=>i.name!==PLATS).map(i=>[i.id,i.name,i.qty,!!i.done]));if(S.pending||UPD.n||OUTBOX.length)return;if(nyc(d.shop)!==nyc(D().shop)){setData(d);render()}}catch(e){}}
+setInterval(inkopPoll,8000);
 let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}},30000);
 
 /* Ny version: en skärm som alltid står på (gemensam skärm, väggtavlan) laddar aldrig om sig själv och kan därför
