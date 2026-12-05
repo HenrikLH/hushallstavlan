@@ -5,7 +5,7 @@ module.exports=async(pg,h)=>{const click=async s=>{await pg.locator(s).first().c
  assert.equal(await pg.locator('[data-act="uiVersion"][data-id="5"], [data-act="uiVersion"][data-id="g"]').count(),0,'Apple och Tavla 2 är borttagna');assert.equal(await pg.locator('[data-act="navx"][data-id="hem"], [data-act="navx"][data-id="kort"]').count(),0,'Rutor och Kort är borttagna');
  await click('[data-act="uiVersion"][data-id="lg"]');
  assert.equal(await pg.evaluate(()=>[...document.querySelectorAll('.pref-section')].filter(x=>x.offsetHeight).length),1,'en öppen del visas som egen sida');
- await click('.pref-bk');assert.equal(await pg.evaluate(()=>[...document.querySelectorAll('.pref-section')].filter(x=>x.offsetHeight).length),await pg.locator('.pref-section').count(),'tillbaka visar hela listan');
+ await h.idle(800);await click('.pref-bk');/* designbytet ritar om bladet: vänta tills listan syns (långsam CI) */await pg.waitForFunction(()=>{const L=[...document.querySelectorAll('.pref-section')];return L.length&&L.filter(x=>x.offsetHeight).length===L.length},null,{timeout:5000}).catch(()=>{});assert.equal(await pg.evaluate(()=>[...document.querySelectorAll('.pref-section')].filter(x=>x.offsetHeight).length),await pg.locator('.pref-section').count(),'tillbaka visar hela listan');
  await click('[data-k="pref-personer"]>summary');assert(!await pg.locator('[data-k="pref-utseende"]').evaluate(x=>x.open),'bara en del öppen åt gången');
  assert(await pg.evaluate(()=>document.documentElement.classList.contains('ui5')));
  assert(await pg.evaluate(()=>document.documentElement.classList.contains('nav-glas')));
