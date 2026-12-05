@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Röktestet som GitHub kör (.github/workflows/emu.yml). Kör lokalt likadant:
 #   SCREEN=telefon THEME=light bash verktyg/emu/ci.sh      (SCREEN=vagg för väggskärmen, THEME=dark för mörkt)
-# Stannar vid första fel. Testar designerna som går att välja: Apple (standard) och Skog.
+# Stannar vid första fel. Testar designerna som går att välja: Skog (standard) och Glas.
+# Apple och Tavla 2 togs bort som val 5/12; deras tester (oversikt-manad, vader-bildstilar m.fl.) körs inte längre här.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 export SCREEN="${SCREEN:-telefon}" THEME="${THEME:-light}" REDUCED="${REDUCED:-1}"
@@ -10,14 +11,12 @@ BAS='{}'; if [[ "$SCREEN" == "vagg" ]]; then BAS='{"wall":"1","me":""}'; export 
 k(){ echo "▶ $*"; "$@"; }
 export LS="$BAS"
 k node verktyg/emu/run.js verktyg/emu/alla-flikar.js
-LS="$(j "$BAS" '{"ovny":"h"}')" k node verktyg/emu/run.js verktyg/emu/alla-flikar.js
-k node verktyg/emu/run.js verktyg/emu/oversikt-manad.js
+LS="$(j "$BAS" '{"glas":"1"}')" k node verktyg/emu/run.js verktyg/emu/alla-flikar.js
 WXYR=1 WXMIX=1 NOW=2026-10-18T09:20:00+02:00 k node verktyg/emu/run.js verktyg/emu/vader-dag.js
 k node verktyg/emu/run.js verktyg/emu/inkop-kollaps.js
 k node verktyg/emu/run.js verktyg/emu/priser-tillit.js
 k node verktyg/emu/run.js verktyg/emu/varuregister.js
 k node verktyg/emu/run.js verktyg/emu/animationer.js
-LS="$(j "$BAS" '{"wxvy":"bild","wxart":"geo"}')" k node verktyg/emu/run.js verktyg/emu/vader-bildstilar.js
 LS='{}' k node verktyg/emu/run.js verktyg/emu/ui5.js
 if [[ "$SCREEN" == "telefon" ]]; then k node verktyg/emu/run.js verktyg/emu/ui5-navigering.js; fi
 k node verktyg/emu/run.js verktyg/emu/anvandarfarger.js

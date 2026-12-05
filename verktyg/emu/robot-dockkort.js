@@ -7,11 +7,11 @@ module.exports=async(pg,h)=>{
  await pg.evaluate(()=>window.__d('(()=>{const a=haAppX();a.st="charging";a.plan={steg:[{typ:"damm",rum:[a.rum[0].id]},{typ:"damm",rum:[a.rum[1].id]},{typ:"mopp",rum:[a.rum[0].id]}],i:3,klara:[[a.rum[0].id],[a.rum[1].id],[a.rum[0].id]],nu:null,klar:Date.now()/1e3-420};render()})()'));await h.idle(600);
  assert.equal(await pg.locator('main .ha-kortk').count(),2,'Två svepbara kort');
  assert.equal(await pg.locator('main .ha-dock').count(),0,'Gamla dockkortet borta');
- assert.equal(await pg.locator('main .ha-kortd i.on').count(),1,'En sidprick markerad');
+ assert.equal(await pg.locator('main .ha-kseg button[aria-selected="true"]').count(),1,'Ett val i segmentraden markerat');
  await h.shot('robot-kort-karta');
  // svep till dockan
  await pg.locator('main .ha-kortr').evaluate(e=>e.scrollTo({left:e.clientWidth+12}));await h.idle(800);
- assert.equal(await pg.locator('main .ha-kortd i').nth(1).getAttribute('class'),'on','Andra pricken markerad efter svep');
+ assert.equal(await pg.locator('main .ha-kseg button').nth(1).getAttribute('aria-selected'),'true','Andra valet markerat efter svep');
  assert.match(await pg.locator('main .ha-dkk').innerText(),/42\s*%[\s\S]*58\s*%/,'Uppskattade vattennivåer');
  assert.equal(await pg.locator('main .ha-dkk [data-act="haDock"]').count(),3,'Töm, Tvätta, Torka');
  await pg.evaluate(()=>window.__d('render()'));await h.idle(400);

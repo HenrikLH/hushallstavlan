@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 module.exports=async(pg,h)=>{
  const open=async()=>{if(!await pg.locator('form[data-form="settings"]').isVisible()){await pg.locator('[data-act="settings"]').first().click();await h.idle(600)}};
  await open();
- assert.deepEqual(await pg.locator('.pref-section>summary span').allTextContents(),['Personer','Mat','Hemmet','Översikt','Kalender','Att göra','Ekonomi','Födelsedagar','Utseende','Enheten','Utvecklarläge']);
+ assert.deepEqual(await pg.locator('.pref-section>summary span').allTextContents(),['Personer','Mat','Hemmet','Översikt','Kalender','Att göra','Ekonomi','Födelsedagar','Utseende','Enheten','Notiser','Utvecklarläge']);
  assert.equal(await pg.locator('form[data-form="settings"] .pref-gap').count(),2);
  const where=async n=>pg.locator(n).first().evaluate(x=>x.closest('.pref-section').dataset.k.slice(5));
  for(const [s,k] of [['[name="budget"]','mat'],['[data-act="varor"]','mat'],['[data-act="lasstil"]','mat'],['[data-act="ekoMat"]','ekonomi'],['[data-act="presBud"]','fodelsedagar'],['[data-act="calVy"]','kalender'],['[data-act="fodMode"]','fodelsedagar'],['[name="haurl"]','hemmet'],['[data-act="arrange"]','oversikt'],['[data-act="wxvy"]','oversikt'],['[name="wd"]','attgora'],['[data-act="stadVy"]','attgora'],['[data-act="motion"]','utseende'],['[data-act="addPlace"]','utseende'],['[data-act="wall"]','enhet'],['[data-act="dev"]','avancerat']])assert.equal(await where(s),k,s);

@@ -84,12 +84,12 @@ module.exports=async(pg,h)=>{
  await pg.locator('input[name="slParent"][value="Ella|08-29"]').check();
  await click('form[data-form="slaktRel"] .tb.strong');
  assert.equal(await pg.locator('form[data-form="slaktRel"]').count(),1,'Cirkulär relation avvisas');
- await click('[data-act="sheetClose"]',await pg.evaluate(()=>window.__d('ACT.prefBack()')));
+ await click((await pg.evaluate(()=>window.__d('ACT.prefBack()')),(await pg.locator('form[data-form="settings"]').count())?'form[data-form="settings"] .sheet-head .strong':'[data-act="sheetClose"]'));
  const unchanged=JSON.stringify(birthdays);
  assert.equal(row('fodelsedagar')[1],unchanged,'Födelsedagar är helt oförändrade');
  await pg.reload();await h.idle(1200);
  await click('#nav [data-act="nav"][data-id="oversikt"]');
- await click('[data-act="nav"][data-id="fod"]');
+ if(await pg.locator('[data-act="nav"][data-id="fod"]').first().isVisible())await click('[data-act="nav"][data-id="fod"]');else{await click('[data-act="nav"][data-id="hemmet"]');await click('.hem-kort button[data-id="fod"]')}
  assert.equal(await pg.locator('[data-act="fodMode"]').count(),3,'Födelsedagarnas tre visningar finns kvar');
  await click('#nav [data-act="nav"][data-id="oversikt"]');
  await click('[data-act="settings"]');

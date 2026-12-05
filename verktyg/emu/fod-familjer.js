@@ -97,7 +97,7 @@ module.exports=async(pg,h)=>{
  await click('[data-act="presSatt"][data-id="jamn"]');await h.waitFlush();
  await click('form[data-form="presBud"] [data-act="sheetClose"]');
  // Ekonomi: presenter som gemensam fast kostnad
- await click('#nav [data-act="nav"][data-id="ekonomi"]');await h.idle(800);
+ await click('#nav [data-act="nav"][data-id="hemmet"]');await h.idle(600);await click('.hem-kort button[data-id="ekonomi"]');await h.idle(800);
  const eko=await main();
  if(!eko.includes('Kodlås')&&!(await pg.locator('.eko-lock,[data-act="pin"]').count())){assert.ok(eko.includes('Presenter'),'Presenter i Ekonomi');
   await pg.locator('.pb-row').first().evaluate(e=>e.scrollIntoView({block:'center'}));await h.idle(400);await h.shot('famF-1-ekonomi')}
