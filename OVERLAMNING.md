@@ -5,14 +5,14 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 
 
-## Förbättringar efter genomgången 4/12 (förslag, PR #138, ägare Claude, gren `claude/project-thread-b9exbv`)
-- Henrik 4/12: "påbörja implementering av samtliga förbättringar" (rapport https://claude.ai/artifact/RyYEaFZzqu63N7udRittr9). Väntar på "Pusha".
+## Förbättringar efter genomgången 4/12 (publicerad ht-v466 5/12, ångra-gren `version-fore-forbattringar`, PR #138)
+- Henrik 4/12: "påbörja implementering av samtliga förbättringar" (rapport https://claude.ai/artifact/RyYEaFZzqu63N7udRittr9). Publicerad efter "Pusha" 5/12.
 - Gjort: `fitHus` (Smart hem-rutan på väggen överlappar inte), `veckaMatKr` (budget = max(köps, används)), Notiser-ikon, grå prisrad på receptlistor, väggens Schema 3 rader + avstavning, `utkTick` (orange prick på profilknappen efter 10 s osänt + "Sparat"), Inköp hämtar var 8:e s, `prefSpara` (Inställningar sparar städtid/budget/HA-adress direkt, namn/färg vid Klar, Avbryt borttagen).
 - Rättade röda scenarier: stad-vyer (kör med NOW=dagens datum), matbudget, fod-familjer, installningar, installningar-delar, ui-versioner, robot-dockkort, robot-vatten, flytta-rutor. Nya: utkorg.js (SLOW=14000), installningar-direkt.js.
 - Kvar röda (gammal Smart hem-struktur, behöver skrivas om): smart-hem, smart-hem-rorelse, smart-hem-test, hemmet-scener.
 - Nya funktioner (samma PR): `slutPa` (Slut på… i Ny vara, väggen bara knappar, ht.slutHist), kvitto (`ekonomi.kvitto[vecka_start]`, Inköp visar Handlat för X), I frysen M30 (`frysL`/`frysSet`, onskelista {frys:1,l}), Söndagsplanering M31 (`sondHtml`, blad `sond`, fem steg, bara läsning + genvägar). Test: slut-pa.js, kvitto.js, frysen.js, sondag.js (telefon + vägg).
 - 5/12 Henrik: Design bara Skog+Glas (Apple, Tavla 2 bort), Form på knappar bort (Mjuk), navigering Menyrad+Knapp (Rutor, Kort bort). ci.sh testar Skog+Glas. Väntar: smarta uppmaningar B (ej besvarat), väggens topp a/b/c (Henrik: vänta). Kvar: skriva om fyra Smart hem-scenarier.
-- Test: alla-flikar telefon (Glas) + vägg (Glas, haDemo, T3DEMO) gröna på ht-v462.
+- Test: ci.sh telefon/vägg × ljust/mörkt gröna i PR #138 på 9827b25.
 
 ## Sol upp/ner i timprognosen (publicerad ht-v457, ångra-gren `version-fore-sol-timprognos`, PR #135)
 - Henrik 4/12: som iPhones Väder. `wxSol` lägger in soluppgång/solnedgång som egen kolumn (`solCol`, `SOL_IC`) i otWx (T21), väggens topp c, Apples `wxStrip` och W3; antalet kolumner oförändrat. Kurvan (W2): samma kolumn inskjuten mellan stegen (`SE`/`CX`/`WXC_X` i wxHeroC; `ht.wxsolk=0` ger de gamla strecken).
