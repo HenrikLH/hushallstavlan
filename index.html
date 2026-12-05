@@ -2525,6 +2525,7 @@ html.ny .cv-tr:before{content:'';position:absolute;left:35px;top:0;bottom:0;widt
 html.ny .cv-tr:before{top:48px}html.ny .cv-tr.last:before{display:none}/* linjen går mellan cirklarna, aldrig bakom dem (glas är genomskinligt) */
 html.ny .cv-tr.past:before{background:color-mix(in srgb,var(--accent) 40%,transparent)}
 html.ny .cv-tn{position:relative;z-index:1;flex:none;width:44px;height:44px;margin-top:2px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:2px solid var(--line);color:var(--ink);line-height:1}
+html.ny .cv-tn>span{display:flex;flex-direction:column;align-items:center}/* veckodag och datum mitt i cirkeln */
 html.ny .cv-tn small{display:block;font-size:10px;font-weight:600;text-transform:uppercase;color:var(--ink-2);margin-bottom:1px}
 html.ny .cv-tn b{font-size:16px;font-weight:600}
 html.ny .cv-tn svg{width:18px;height:18px}
@@ -3368,7 +3369,7 @@ form[data-form="haLampa"] .ha-ctl{flex:1;justify-content:center;padding-top:24px
 .ha-ap{grid-column:1/-1;position:relative;overflow:hidden}.ha-ap .ha-i{background:rgba(120,120,128,.16);color:var(--ink-2)}.ha-ap.on.ha-ap-robot .ha-i{background:#0A84FF;color:#fff}.ha-ap.on.ha-ap-disk .ha-i{background:#30B0C7;color:#fff}
 .ha-ap .ha-tx{flex:1}.ha-ap-p{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(120,120,128,.18)}.ha-ap-p::after{content:'';position:absolute;inset:0 auto 0 0;width:var(--p);background:#0A84FF;border-radius:0 2px 2px 0}.ha-ap-disk .ha-ap-p::after{background:#30B0C7}
 .ha-g .ha-t.ha-ap.on{background:var(--fill);box-shadow:none}.ha-g-v .ha-t.ha-ap.on{background:var(--surface)}
-/* Smart hem-rutan: fyra scener överst och favoriter under, blad för att anpassa (ht-v466) */
+/* Smart hem-rutan: fyra scener överst och favoriter under, blad för att anpassa (ht-v468) */
 .hab-h{display:flex;align-items:center;gap:8px}.hab-h .wh{flex:1;min-width:0}
 .hab-mer{flex:none;display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:var(--fill);color:var(--ink-2);cursor:pointer;-webkit-tap-highlight-color:transparent}.hab-mer svg{width:18px;height:18px}
 /* Designskillen (hushallstavlan-apple-design): rutan har hörn 26 och kant 16, därför hörn 16 innanför (inte kapslar), 8-avstånd, text 15/13 */
@@ -5404,6 +5405,23 @@ html.utk .me-av{position:relative}html.utk .me-av::after{content:'';position:abs
 .sond-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 16px 8px}.sond-nav .btn-fill{flex:1;max-width:320px;margin-left:auto}
 .sond-ic{display:inline-flex;width:30px;height:30px;border-radius:8px;align-items:center;justify-content:center;background:var(--accent);color:#fff;margin-right:12px}.sond-ic svg{width:18px;height:18px}
 body.wall form[data-form="sond"] .cell{min-height:56px;font-size:19px}
+/* Notisraden på telefonen (ht.notis=a i Utvecklarläge, T25): brickor bara för det som behöver dig, tryck fäller ut under raden */
+html.ny.ui5 .ot-t>.nt{margin:0 -16px}
+html.ny.ui5 .nt-r{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 16px 4px;-webkit-overflow-scrolling:touch}html.ny.ui5 .nt-r::-webkit-scrollbar{display:none}
+html.ny.ui5 .nt-r button{flex:none;position:relative;display:flex;align-items:center;gap:8px;height:44px;padding:0 16px 0 12px;border:1px solid var(--ot-kb);border-radius:999px;background:var(--ot-glas);box-shadow:var(--ot-skugga);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);color:var(--ot-ink);font:inherit;font-size:15px;line-height:20px;cursor:pointer;transition:background .25s,color .25s}
+html.ny.ui5 .nt-r button svg{width:20px;height:20px;flex:none;color:var(--ot-gron2)}html.ny.ui5[data-theme="dark"] .nt-r button svg{color:var(--ot-gron)}
+html.ny.ui5 .nt-r button b{font-weight:600;white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis}
+html.ny.ui5 .nt-r button.sen:after,html.ny.ui5 .nt-r button.klar:after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--ot-ora)}html.ny.ui5 .nt-r button.klar:after{background:var(--ot-gron)}
+html.ny.ui5 .nt-r button.val{background:var(--ot-gron2);border-color:transparent;color:#fff}html.ny.ui5 .nt-r button.val svg{color:#fff}html.ny.ui5[data-theme="dark"] .nt-r button.val,html.ny.ui5[data-theme="dark"] .nt-r button.val svg{color:#14201A}@media (prefers-color-scheme:dark){html.ny.ui5:not([data-theme="light"]) .nt-r button.val,html.ny.ui5:not([data-theme="light"]) .nt-r button.val svg{color:#14201A}}
+html.ny.ui5 .nt-p{margin:4px 16px 0;padding:4px 14px;border-radius:var(--r5,26px);background:var(--ot-glas);border:1px solid var(--ot-kb);box-shadow:var(--ot-skugga);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);color:var(--ot-ink)}
+html.ny.ui5 .nt-p .ot-nts{display:flex;flex-direction:column;gap:0;margin:0}html.ny.ui5 .nt-p .nt-mer{margin-bottom:4px}
+html.ny.ui5 .nt-p .ot-nt{min-height:52px;padding:0;background:none;border:0;border-radius:0;border-bottom:1px solid var(--ot-linje)}html.ny.ui5 .nt-p .ot-nt:last-child{border-bottom:0}
+html.ny.ui5 .nt-p .ot-nt.sen small{color:var(--ot-ora)}
+html.ny.ui5 .nt-p .ot-mer{font-size:13px;line-height:18px;color:var(--ot-i2);padding:8px 0}
+html.ny.ui5 .nt-mer{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0;border:0;background:none;color:var(--ot-gron2);font:inherit;font-size:15px;font-weight:600;cursor:pointer}html.ny.ui5[data-theme="dark"] .nt-mer{color:var(--ot-gron)}
+html.ny.ui5 .nt-mer small{font-weight:400;color:var(--ot-i2);margin-left:auto}html.ny.ui5 .nt-mer svg{width:16px;height:16px}
+@media (prefers-reduced-motion:no-preference){html.ny.ui5 .nt.o .nt-p{animation:ntIn .28s var(--ha-fj,ease-out) both}}
+@keyframes ntIn{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -5418,7 +5436,7 @@ body.wall form[data-form="sond"] .cell{min-height:56px;font-size:19px}
 <script src="matpoang.js?v=1"></script>
 <script src="restpoang.js?v=1"></script>
 <script src="kottveg.js?v=2"></script>
-<script src="app.js?v=466"></script>
+<script src="app.js?v=468"></script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 </body>
 </html>

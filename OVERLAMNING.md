@@ -12,6 +12,11 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 
 
+## Notisraden under klockan (publicerad ht-v468 i Utvecklarläge, ångra-gren `version-fore-notisrad`, PR #139)
+- Henrik 5/12: knappraden under klockan (gamla navigeringen Kort) var bra som notiser, inte som navigering. Valde A att prova: Inställningar → Utvecklarläge → Notisrad (ls `ht.notis=a`, kräver DEV, Skog-telefonen). Brickor bara för det som behöver er; tryck fäller ut sakerna med Klar under raden, ersätter Just nu (T23). `ntLista`/`otNtRad` (T25), ACT `notis`/`ntOpp`, CSS "Notisraden" sist i index.html. B borttagen.
+- Nästa: Henriks omdöme. Blir den standard: ta bort DEV-kravet och fundera på om Att göra/Städ-kortet (T20) ska ligga kvar. Väggen orörd.
+- Test: `verktyg/emu/notisrad.js` (NOW=2026-12-05T13:28, LS notis=a dev=1, ljust+mörkt), alla-flikar telefon (notis på) + vägg gröna efter merge med ht-v467.
+
 ## Förbättringar efter genomgången 4/12 (publicerad ht-v466 5/12, ångra-gren `version-fore-forbattringar`, PR #138)
 - Henrik 4/12: "påbörja implementering av samtliga förbättringar" (rapport https://claude.ai/artifact/RyYEaFZzqu63N7udRittr9). Publicerad efter "Pusha" 5/12.
 - Gjort: `fitHus` (Smart hem-rutan på väggen överlappar inte), `veckaMatKr` (budget = max(köps, används)), Notiser-ikon, grå prisrad på receptlistor, väggens Schema 3 rader + avstavning, `utkTick` (orange prick på profilknappen efter 10 s osänt + "Sparat"), Inköp hämtar var 8:e s, `prefSpara` (Inställningar sparar städtid/budget/HA-adress direkt, namn/färg vid Klar, Avbryt borttagen).
@@ -47,6 +52,7 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 - Tryck: dagbricka/tom yta → `otDagVy` (Kalender › Dag), händelse → evEdit (håll evMenu), middag → recept, födelsedag → fod, › → `otVeckaVy`. Pågående händelse med sluttid: förloppsstapel + tid kvar (`.ov-pb`, ht-v452). `otDag` borttagen.
 - Test: `verktyg/emu/ov-tidslinje.js` (NOW=2026-10-19T15:30 KLICK=1) telefon/vägg ljust/mörkt, alla-flikar telefon + vägg (Glas) gröna efter merge med main.
 - ht-v458 (Henrik 4/12, ångra-gren `version-fore-dagcirklar`, PR #134): linjen ritas mellan dagcirklarna (`.ov-dh:before/:after`), Idags gröna linje `.ov-dagf` växer med dygnet (scaleX `--dag`, 15-min-steg, minutklocka sätter bara variabeln, inte inom 60 s efter tryck). Nu-markören är en grön pärla "Nu · hh.mm" (val B, ersätter röd). Testet kollar linjer och andel.
+- Kalender › Vecka (telefon), ht-v467 (Henrik 5/12, ångra-gren `version-fore-cirkeltext`): veckodag och datum centrerade i dagcirklarna (`.cv-tn>span` flex-kolumn). `kal-vecka-cirkel.js` kollar nu även textens mitt.
 
 ## Levande knappen som Dynamic Island (publicerad ht-v432, ångra-gren `version-fore-dynamic-island`, PR #128)
 - Henrik 29/11, navx=o. `navxLiv` samlar allt med prioritet (larm 100 … morgon 12), `navxO5` ritar ön (fjädrande storlek, bubbla för andra pågående sak), `navxGrid` alla delar i grupper (Ekonomi och Födelsedagar här, inte i Hemmet), `navxDra` tryck/håll/svep.
