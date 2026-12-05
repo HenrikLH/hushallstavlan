@@ -1,4 +1,4 @@
-// Notisraden under klockan på telefonen (förslag 5/12, ls ht.notis a/b): bara det som behöver dig, tryck fäller ut sakerna med Klar.
+// Notisraden under klockan på telefonen (Henrik 5/12 valde A, ls ht.notis=a + ht.dev=1): bara det som behöver dig, tryck fäller ut sakerna med Klar.
 const assert=require('node:assert/strict');
 module.exports=async(pg,h)=>{
  const read=s=>pg.evaluate(s=>window.__d(s),s);
