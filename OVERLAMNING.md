@@ -5,10 +5,10 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 
 
-## Notisraden under klockan (förslag 5/12, Claude, gren `claude/project-thread-1imq78`, ej publicerad)
-- Henrik 5/12: knappraden under klockan (gamla navigeringen Kort, borta sedan ht-v465) var bra som notiser men inte som navigering. Förslag bakom ls `ht.notis`: a = brickor bara för det som behöver dig, tryck fäller ut sakerna med Klar under raden; b = en samlad rad som fäller ut allt. Ersätter Just nu (T23) på Skog-telefonen. `ntLista`/`otNtRad` (T25), ACT `ntOpp`, CSS "Notisraden" sist i index.html.
-- Nästa: Henrik väljer A/B, sedan göra valet till standard, ta bort det andra och fundera på om Att göra/Städ-kortet (T20) ska ligga kvar. Väggen orörd.
-- Test: `verktyg/emu/notisrad.js` (NOW=2026-12-05T13:28, LS notis a/b, ljust+mörkt), alla-flikar telefon med notis=a grönt.
+## Notisraden under klockan (publicerad ht-v468 i Utvecklarläge, ångra-gren `version-fore-notisrad`, PR #139)
+- Henrik 5/12: knappraden under klockan (gamla navigeringen Kort) var bra som notiser, inte som navigering. Valde A att prova: Inställningar → Utvecklarläge → Notisrad (ls `ht.notis=a`, kräver DEV, Skog-telefonen). Brickor bara för det som behöver er; tryck fäller ut sakerna med Klar under raden, ersätter Just nu (T23). `ntLista`/`otNtRad` (T25), ACT `notis`/`ntOpp`, CSS "Notisraden" sist i index.html. B borttagen.
+- Nästa: Henriks omdöme. Blir den standard: ta bort DEV-kravet och fundera på om Att göra/Städ-kortet (T20) ska ligga kvar. Väggen orörd.
+- Test: `verktyg/emu/notisrad.js` (NOW=2026-12-05T13:28, LS notis=a dev=1, ljust+mörkt), alla-flikar telefon (notis på) + vägg gröna efter merge med ht-v467.
 
 ## Förbättringar efter genomgången 4/12 (publicerad ht-v466 5/12, ångra-gren `version-fore-forbattringar`, PR #138)
 - Henrik 4/12: "påbörja implementering av samtliga förbättringar" (rapport https://claude.ai/artifact/RyYEaFZzqu63N7udRittr9). Publicerad efter "Pusha" 5/12.
