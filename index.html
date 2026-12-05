@@ -2525,6 +2525,7 @@ html.ny .cv-tr:before{content:'';position:absolute;left:35px;top:0;bottom:0;widt
 html.ny .cv-tr:before{top:48px}html.ny .cv-tr.last:before{display:none}/* linjen går mellan cirklarna, aldrig bakom dem (glas är genomskinligt) */
 html.ny .cv-tr.past:before{background:color-mix(in srgb,var(--accent) 40%,transparent)}
 html.ny .cv-tn{position:relative;z-index:1;flex:none;width:44px;height:44px;margin-top:2px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:2px solid var(--line);color:var(--ink);line-height:1}
+html.ny .cv-tn>span{display:flex;flex-direction:column;align-items:center}/* veckodag och datum mitt i cirkeln */
 html.ny .cv-tn small{display:block;font-size:10px;font-weight:600;text-transform:uppercase;color:var(--ink-2);margin-bottom:1px}
 html.ny .cv-tn b{font-size:16px;font-weight:600}
 html.ny .cv-tn svg{width:18px;height:18px}
@@ -3368,7 +3369,7 @@ form[data-form="haLampa"] .ha-ctl{flex:1;justify-content:center;padding-top:24px
 .ha-ap{grid-column:1/-1;position:relative;overflow:hidden}.ha-ap .ha-i{background:rgba(120,120,128,.16);color:var(--ink-2)}.ha-ap.on.ha-ap-robot .ha-i{background:#0A84FF;color:#fff}.ha-ap.on.ha-ap-disk .ha-i{background:#30B0C7;color:#fff}
 .ha-ap .ha-tx{flex:1}.ha-ap-p{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(120,120,128,.18)}.ha-ap-p::after{content:'';position:absolute;inset:0 auto 0 0;width:var(--p);background:#0A84FF;border-radius:0 2px 2px 0}.ha-ap-disk .ha-ap-p::after{background:#30B0C7}
 .ha-g .ha-t.ha-ap.on{background:var(--fill);box-shadow:none}.ha-g-v .ha-t.ha-ap.on{background:var(--surface)}
-/* Smart hem-rutan: fyra scener överst och favoriter under, blad för att anpassa (ht-v466) */
+/* Smart hem-rutan: fyra scener överst och favoriter under, blad för att anpassa (ht-v467) */
 .hab-h{display:flex;align-items:center;gap:8px}.hab-h .wh{flex:1;min-width:0}
 .hab-mer{flex:none;display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:var(--fill);color:var(--ink-2);cursor:pointer;-webkit-tap-highlight-color:transparent}.hab-mer svg{width:18px;height:18px}
 /* Designskillen (hushallstavlan-apple-design): rutan har hörn 26 och kant 16, därför hörn 16 innanför (inte kapslar), 8-avstånd, text 15/13 */
@@ -5401,7 +5402,7 @@ body.wall form[data-form="sond"] .cell{min-height:56px;font-size:19px}
 <script src="matpoang.js?v=1"></script>
 <script src="restpoang.js?v=1"></script>
 <script src="kottveg.js?v=2"></script>
-<script src="app.js?v=466"></script>
+<script src="app.js?v=467"></script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 </body>
 </html>
