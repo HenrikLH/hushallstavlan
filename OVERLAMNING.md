@@ -45,6 +45,7 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 - Tryck: dagbricka/tom yta → `otDagVy` (Kalender › Dag), händelse → evEdit (håll evMenu), middag → recept, födelsedag → fod, › → `otVeckaVy`. Pågående händelse med sluttid: förloppsstapel + tid kvar (`.ov-pb`, ht-v452). `otDag` borttagen.
 - Test: `verktyg/emu/ov-tidslinje.js` (NOW=2026-10-19T15:30 KLICK=1) telefon/vägg ljust/mörkt, alla-flikar telefon + vägg (Glas) gröna efter merge med main.
 - ht-v458 (Henrik 4/12, ångra-gren `version-fore-dagcirklar`, PR #134): linjen ritas mellan dagcirklarna (`.ov-dh:before/:after`), Idags gröna linje `.ov-dagf` växer med dygnet (scaleX `--dag`, 15-min-steg, minutklocka sätter bara variabeln, inte inom 60 s efter tryck). Nu-markören är en grön pärla "Nu · hh.mm" (val B, ersätter röd). Testet kollar linjer och andel.
+- Kalender › Vecka (telefon), ht-v467 (Henrik 5/12, ångra-gren `version-fore-cirkeltext`): veckodag och datum centrerade i dagcirklarna (`.cv-tn>span` flex-kolumn). `kal-vecka-cirkel.js` kollar nu även textens mitt.
 
 ## Levande knappen som Dynamic Island (publicerad ht-v432, ångra-gren `version-fore-dynamic-island`, PR #128)
 - Henrik 29/11, navx=o. `navxLiv` samlar allt med prioritet (larm 100 … morgon 12), `navxO5` ritar ön (fjädrande storlek, bubbla för andra pågående sak), `navxGrid` alla delar i grupper (Ekonomi och Födelsedagar här, inte i Hemmet), `navxDra` tryck/håll/svep.
