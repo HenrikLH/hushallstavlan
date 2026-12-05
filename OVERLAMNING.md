@@ -5,6 +5,11 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 
 
+## Notisraden under klockan (förslag 5/12, Claude, gren `claude/project-thread-1imq78`, ej publicerad)
+- Henrik 5/12: knappraden under klockan (gamla navigeringen Kort, borta sedan ht-v465) var bra som notiser men inte som navigering. Förslag bakom ls `ht.notis`: a = brickor bara för det som behöver dig, tryck fäller ut sakerna med Klar under raden; b = en samlad rad som fäller ut allt. Ersätter Just nu (T23) på Skog-telefonen. `ntLista`/`otNtRad` (T25), ACT `ntOpp`, CSS "Notisraden" sist i index.html.
+- Nästa: Henrik väljer A/B, sedan göra valet till standard, ta bort det andra och fundera på om Att göra/Städ-kortet (T20) ska ligga kvar. Väggen orörd.
+- Test: `verktyg/emu/notisrad.js` (NOW=2026-12-05T13:28, LS notis a/b, ljust+mörkt), alla-flikar telefon med notis=a grönt.
+
 ## Förbättringar efter genomgången 4/12 (publicerad ht-v466 5/12, ångra-gren `version-fore-forbattringar`, PR #138)
 - Henrik 4/12: "påbörja implementering av samtliga förbättringar" (rapport https://claude.ai/artifact/RyYEaFZzqu63N7udRittr9). Publicerad efter "Pusha" 5/12.
 - Gjort: `fitHus` (Smart hem-rutan på väggen överlappar inte), `veckaMatKr` (budget = max(köps, används)), Notiser-ikon, grå prisrad på receptlistor, väggens Schema 3 rader + avstavning, `utkTick` (orange prick på profilknappen efter 10 s osänt + "Sparat"), Inköp hämtar var 8:e s, `prefSpara` (Inställningar sparar städtid/budget/HA-adress direkt, namn/färg vid Klar, Avbryt borttagen).
