@@ -11,7 +11,7 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 - Rättade röda scenarier: stad-vyer (kör med NOW=dagens datum), matbudget, fod-familjer, installningar, installningar-delar, ui-versioner, robot-dockkort, robot-vatten, flytta-rutor. Nya: utkorg.js (SLOW=14000), installningar-direkt.js.
 - Kvar röda (gammal Smart hem-struktur, behöver skrivas om): smart-hem, smart-hem-rorelse, smart-hem-test, hemmet-scener.
 - Nya funktioner (samma PR): `slutPa` (Slut på… i Ny vara, väggen bara knappar, ht.slutHist), kvitto (`ekonomi.kvitto[vecka_start]`, Inköp visar Handlat för X), I frysen M30 (`frysL`/`frysSet`, onskelista {frys:1,l}), Söndagsplanering M31 (`sondHtml`, blad `sond`, fem steg, bara läsning + genvägar). Test: slut-pa.js, kvitto.js, frysen.js, sondag.js (telefon + vägg).
-- Nästa: stänga A/B/C-val (beslutskort i tråden: smarta B, behåll Menyrad + Levande knapp, Apple/Skog/Glas, ta bort väggens dolda topp a/b/c), skriva om de fyra Smart hem-scenarierna.
+- 5/12 Henrik: Design bara Skog+Glas (Apple, Tavla 2 bort), Form på knappar bort (Mjuk), navigering Menyrad+Knapp (Rutor, Kort bort). ci.sh testar Skog+Glas. Väntar: smarta uppmaningar B (ej besvarat), väggens topp a/b/c (Henrik: vänta). Kvar: skriva om fyra Smart hem-scenarier.
 - Test: alla-flikar telefon (Glas) + vägg (Glas, haDemo, T3DEMO) gröna på ht-v462.
 
 ## Sol upp/ner i timprognosen (publicerad ht-v457, ångra-gren `version-fore-sol-timprognos`, PR #135)

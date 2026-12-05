@@ -89,7 +89,7 @@ module.exports=async(pg,h)=>{
  assert.equal(row('fodelsedagar')[1],unchanged,'Födelsedagar är helt oförändrade');
  await pg.reload();await h.idle(1200);
  await click('#nav [data-act="nav"][data-id="oversikt"]');
- await click('[data-act="nav"][data-id="fod"]');
+ if(await pg.locator('[data-act="nav"][data-id="fod"]').first().isVisible())await click('[data-act="nav"][data-id="fod"]');else{await click('[data-act="nav"][data-id="hemmet"]');await click('.hem-kort button[data-id="fod"]')}
  assert.equal(await pg.locator('[data-act="fodMode"]').count(),3,'Födelsedagarnas tre visningar finns kvar');
  await click('#nav [data-act="nav"][data-id="oversikt"]');
  await click('[data-act="settings"]');
