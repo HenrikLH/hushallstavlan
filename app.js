@@ -317,7 +317,7 @@ const nxRad=(c,cls,act)=>'<button type="button" class="'+cls+'" data-act="'+(act
 function navxGrid(ST,del){const g=id=>ST.find(s=>s.id===id),b=(bdNext(bdays())[0])||null,w=!!S.wall;
  const fod={id:'fod',l:'Födelsedagar',ic:I.cake,txt:b?b.name+(b.days===0?' idag':b.days===1?' imorgon':' om '+b.days+' dagar'):'Inga inlagda',hot:!!b&&b.days===0},
   eko={id:'ekonomi',l:'Ekonomi',ic:I_EKO,txt:'Budget och överföringar'},ov={id:'oversikt',l:'Översikt',ic:I_OV,txt:'Hemskärmen'},
-  mat={...g('mat'),l:'Mat'},hem={...g('hemmet'),l:'Lampor'};
+  mat={...g('mat'),l:'Mat'},hem={...g('hemmet'),l:'Enheter'};
  const knapp=(s,cls,act)=>{const har=s.id===del;return'<button type="button" data-act="'+(act||'navxGa')+'" data-id="'+s.id+'" class="'+(cls||'')+(s.hot?' hot':'')+'"'+(har?' aria-current="page"':'')+'>'+s.ic+'<span><b>'+esc(s.l)+'</b><small>'+esc(har?'Du är här':s.txt)+'</small></span>'+(s.hot?(s.n?'<em class="num">'+s.n+'</em>':'<em class="nx-pr" aria-label="Väntar"></em>'):'')+'</button>'};
  const grupp=(t,L)=>'<div class="nx-gh">'+t+'</div>'+L.filter(Boolean).map(s=>knapp(s)).join('');
  // Översikt är hemmet: alltid sist, stor och ljus, där tummen når (Henrik 29/11)
@@ -2278,7 +2278,7 @@ function pushPlan(){const P=[],n=Date.now(),kl=(d,h,m)=>{const x=parse(d);x.setH
 let pushPlanS='',pushPlanT=0;
 function pushPlanTick(){const n=Date.now();if(n-pushPlanT<6e4||!D()||!D().events)return;pushPlanT=n;let P;try{P=pushPlan()}catch(e){return}const s=JSON.stringify(P);
  if(s===pushPlanS&&n-(pushPlanTick.ok||0)<18e5)return;fetch(HA_LOKAL+'/push',{method:'POST',body:JSON.stringify({plan:P})}).then(r=>{if(r.ok){pushPlanS=s;pushPlanTick.ok=n}}).catch(()=>{})}
-function pushDel(){if(wallBoardOn()||!lsGet('haUrl'))return S.wall?'':'<div class="foot">Notiser skickas från väggdatorn. Lägg först in väggdatorns adress under Lampor → Smart hem.</div>';const v=pushVal();
+function pushDel(){if(wallBoardOn()||!lsGet('haUrl'))return S.wall?'':'<div class="foot">Notiser skickas från väggdatorn. Lägg först in väggdatorns adress under Enheter → Smart hem.</div>';const v=pushVal();
  if(!v.on)return group('<button type="button" class="cell link" data-act="pushPa"><span class="grow">Slå på notiser</span><span class="chev">'+I.chev+'</span></button>')+'<div class="foot">Få en notis om dagen och veckan, kalendern, födelsedagar, disken, dammsugaren och timrar, även när appen är stängd. På iPhone måste appen vara tillagd på hemskärmen.</div>';
  const tid=k=>'<select class="field r" data-push-tid="'+k+'" aria-label="Klockslag" style="max-width:96px">'+PUSH_TIDV[k].map(t=>'<option'+(t===pushTid(k)?' selected':'')+'>'+t+'</option>').join('')+'</select>';
  const sw=(k,l)=>fieldCell(l,'<input type="checkbox" '+SWA()+'role="switch" class="switch" data-act="pushVill" data-id="'+k+'" aria-label="'+l+'"'+(v.vill.includes(k)?' checked':'')+'>'),har=k=>v.vill.includes(k);
@@ -3846,7 +3846,7 @@ function sidoQHtml(x){const t=sidoTon(x),{L:I2,K}=sidoQInfo(x),Q=(x.q||[]).filte
 function sidoOn(){return !!S.wall&&U5&&!U6&&(VMENY==='vanster'||VMENY==='o')}
 /* Väggens sidomeny (Henrik 17/11): Översikt först med hemikonen (hemskärmen), Kalender, Att göra, Mat, Lampor (Hemmet-vyn med
    lampikon), Ekonomi, Födelsedagar och Väder. Sidor som öppnas härifrån har ingen bakåtknapp. Telefonens flikrad är oförändrad. */
-const sidoNy=()=>sidoOn(),SIDO_NAMN={oversikt:()=>['oversikt','Översikt',I.home],hemmet:()=>['hemmet','Lampor',HAI.bulb]},I_VADER='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 18.5h9.5a3.5 3.5 0 0 0 .4-7 5 5 0 0 0-9.7-.9A3.9 3.9 0 0 0 7.5 18.5z"/></svg>';
+const sidoNy=()=>sidoOn(),SIDO_NAMN={oversikt:()=>['oversikt','Översikt',I.home],hemmet:()=>['hemmet','Enheter',HAI.bulb]/* Henrik 6/12 valde D: lampor och apparater, glödlampa som ikon */},I_VADER='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 18.5h9.5a3.5 3.5 0 0 0 .4-7 5 5 0 0 0-9.7-.9A3.9 3.9 0 0 0 7.5 18.5z"/></svg>';
 const SIDO_X=[['ekonomi','Ekonomi',I_EKO],['fod','Födelse\u00addagar',I.cake],['vader','Väder',I_VADER]];
 const I_SIDO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3.5"/><path d="M9.5 4.5v15"/><path d="M5.6 8.5h1.6M5.6 11h1.6"/></svg>';
 let VKNAPP=['knapp','rubrik'].includes(lsGet('vaggknapp'))?lsGet('vaggknapp'):'meny';
@@ -6603,7 +6603,7 @@ function hemFod(){const L=bdNext(bdays());if(!L.length)return widget('fod','hem-
  return widget('fod','hem-k',I.cake,'Födelsedagar','','<div class="wl hem-fl">'+(K.length?K:[L[0]]).slice(0,M).map(rad).join('')+'</div>')}
 V.hemmet=function(){if(S.haRum!=null)return V.hus();
  const D=(haUrl()||haDemo())?haData():null;
- let h=head(sidoOn()||navxOn()==='o'?'Lampor':'Hemmet',{sub:S.haTest?'Testläge · inget skickas till Home Assistant':D&&HA.fel&&!haDemo()?esc(HA.fel):'',tools:D?husPlus():''});
+ let h=head(sidoOn()||navxOn()==='o'?'Enheter':'Hemmet',{sub:S.haTest?'Testläge · inget skickas till Home Assistant':D&&HA.fel&&!haDemo()?esc(HA.fel):'',tools:D?husPlus():''});
  {const n=D&&Date.now()-SLACKF<6e5?(D.lampor||[]).filter(x=>x.on).length:0;if(n)h+='<div class="group nx-slackf"><button type="button" class="cell link center" data-act="haScen" data-id="av"><b>Släck alla '+n+(n>1?' lampor':' lampan')+'</b></button></div>'}
  const kort=()=>'<div class="widgets hem-kort"'+RF('H1')+'>'+hemFod()+hemEko()+'</div>';
  h+='<div'+RF('H3')+'>'+(D?husAlla(D):'<div class="group"><div class="cell"><span class="grow">'+(haUrl()?'Får ingen kontakt med väggdatorn. Är Tailscale på i telefonen?':'Lägg in väggdatorns adress under Inställningar → Enheten för att styra hemmet från telefonen.')+'</span></div></div>')+'</div>';
