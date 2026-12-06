@@ -2559,7 +2559,7 @@ const silKvittad=a=>{const k=Math.max(+(a.silKvitt||0),+(lsGet('silKvitt_'+a.id)
 // dockans kort (Henrik valde A: stor genomskuren docka; läget syns i bilden, text bara när något ska göras)
 function haDockLage(a){const dv=a.dockVarn||[],t=a.tank,st=a.st||'';
  const smuts=dv.some(v=>/dirty/i.test(v)),tom=t&&t.brist!=null?!!t.brist:dv.some(v=>/clean water/i.test(v)),fel=dv.filter(v=>!/dirty|clean water/i.test(v)).map(x=>x.replace(/^Dock error: /,''));
- const q=t?(tom?0:Math.max(0,Math.min(100,Math.round(t.pct||0)))):tom?0:null,d=smuts?100:q==null?null:Math.max(5,Math.min(95,100-q));
+ const q=t?(tom?0:Math.max(0,Math.min(100,Math.round(t.pct||0)))):tom?0:null,d=smuts?100:t&&t.spct!=null?Math.max(5,Math.min(95,t.spct)):q==null?null:Math.max(5,Math.min(95,100-q));
  const hemma=/charging|docked|emptying|washing|drying|idle|paused/.test(st)&&!haStadar(a)&&!/returning|docking/.test(st),tork=!!(a.dockTork||/drying/.test(st)&&!/stopping/.test(st)),tv=/wash/.test(st),tm=/emptying/.test(st),sil=a.dockSil!=null&&a.dockSil<=0&&!silKvittad(a);
  const byt=robVattenD(a),gor=[tom&&'Fyll på rent vatten',smuts&&'Töm smutsvattnet',sil&&'Rengör silen',!tom&&byt!==false&&'Byt vattnet'+(byt!=null?', '+byt+' dagar gammalt':''),...fel].filter(Boolean);
  return{t,q,d,tom,smuts,sil,fel,hemma,tork,tv,tm,gor,byt,lagQ:tom||q!=null&&q<15,bat:a.bat,ladd:/charging/.test(st)&&st!=='charging_complete'}}
@@ -2586,7 +2586,7 @@ function haDockSvg(L,stor){const rv=L.lagQ?'dk-rv lag':'dk-rv',sv=L.smuts?'dk-sv
   '</svg>'}
 function haDockKnapp(L,id,ikon,n,on,stop,rund){return'<button type="button" class="'+(rund?'dkx-rb':'dkk-b')+(on?' on':'')+'" data-act="haDock" data-id="'+(on&&stop?stop:id)+'" aria-label="'+(on&&stop?'Stoppa':n)+'">'+(rund?'<i>'+ikon+'</i>':ikon)+'<span>'+(on&&stop?'Stoppa':n)+'</span></button>'}
 function haDockKort(a){const L=haDockLage(a),K=haDockKnapp(L,'tom',HAI_DK.tom,'Töm',L.tm,null,1)+haDockKnapp(L,'tvatt',HAI_DK.tvatt,'Tvätta',L.tv,'tvattstopp',1)+haDockKnapp(L,'tork',HAI_DK.tork,'Torka',L.tork,'torkstopp',1);
- const gor=L.gor.length?'<div class="dkx-gor">'+L.gor.map(g=>'<span>'+esc(g)+'</span>').join('')+'</div>':'',fyll=L.byt!==false&&L.t?'<button type="button" class="ha-pill" data-act="haTankFylld" data-id="'+esc(a.id)+'">Vattnet bytt</button>':L.t&&L.t.brist==null?'<button type="button" class="ha-pill" data-act="haTankFylld">Påfylld</button>':'';
+ const gor=L.gor.length?'<div class="dkx-gor">'+L.gor.map(g=>'<span>'+esc(g)+'</span>').join('')+'</div>':'',fyll=L.t?'<div class="dkx-pl"><button type="button" class="ha-pill" data-act="haTankFylld" data-id="'+esc(a.id)+'">Fyllt på rent vatten</button><button type="button" class="ha-pill" data-act="haTankTomd" data-id="'+esc(a.id)+'">Tömt smutsvattnet</button></div>':'';
  return'<div class="ha-dkk dka">'+haDockSvg(L,true)+gor+fyll+(L.sil?'<button type="button" class="ha-pill" data-act="haSilRen" data-id="'+esc(a.id)+'">Silen rengjord</button>':'')+'<div class="dkx-k">'+K+'</div></div>'}
 const HAI_DK={tom:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.3 11.2a2 2 0 0 1-2 1.8H8.3a2 2 0 0 1-2-1.8z"/><path d="M4 8h16M9 5h6"/><path d="M12 11v6M9.5 14.5 12 17l2.5-2.5"/></svg>',
  tvatt:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c3 3.6 5.5 6.6 5.5 9.8a5.5 5.5 0 0 1-11 0c0-3.2 2.5-6.2 5.5-9.8z"/><path d="M9.5 14a2.6 2.6 0 0 0 2.5 2.5"/></svg>',
@@ -7331,6 +7331,7 @@ const ACT={
  haRobDags(){const a=haAppX();if(!a||haStadar(a))return;const D=haDags(a),W=S.haRobV={},V=[];haRumRutt(a).forEach(r=>{const v=D.v.includes(r),m=D.m.includes(r);if(v||m){V.push(r.id);W[r.id]=(v?'v':'')+(m?'m':'')}});S.haRobRum=V;S.haLager=D.v.length?'v':'m';render()},
  haSilRen(id){const a=(haData()&&haData().apparater||[]).find(x=>x.id===id);if(!a)return;const nu=Math.round(Date.now()/1e3);lsSet('silKvitt_'+id,String(nu));a.silKvitt=nu;A.user=Date.now();render();toast('Bra, silen är rengjord');
   if(!haDemo())fetch(haUrl()+'/val',{method:'POST',body:JSON.stringify({app:id,sil:'rensad'})}).catch(()=>{})},
+ haTankTomd(id){const a=id?(haData()&&haData().apparater||[]).find(x=>x.id===id):haAppX();if(!a||!a.tank)return;A.user=Date.now();haValj({app:a.id,tank:'tomd'},()=>{Object.assign(a.tank,{spct:0,tomd:Date.now()/1e3});a.dockVarn=(a.dockVarn||[]).filter(v=>!/dirty|waste/i.test(v))});toast('Bra, smutsvattnet är tömt')},
  haTankFylld(id){const a=id?(haData()&&haData().apparater||[]).find(x=>x.id===id):haAppX();if(!a||!a.tank)return;A.user=Date.now();const byt=robVattenD(a)!==false;haValj({app:a.id,tank:'fylld'},()=>{Object.assign(a.tank,{m2:0,pct:100,brist:false,fylld:Date.now()/1e3})});if(byt)toast('Bra, vattnet är bytt. Nästa gång om '+ROB_VATTEN+' dagar')},
  haRumStor(id){const a=haAppX();if(!a)return;const r=(a.rum||[]).find(x=>x.id===+id);if(!r)return;const was=r.stor;haValj({rumnr:r.id,rumnamn:r.n||'',stor:!was},()=>{r.stor=!was})},
  haRumNamnV(v){const a=haAppX();if(!a)return;const i=v.indexOf(':'),nr=+v.slice(0,i),n=v.slice(i+1),r=(a.rum||[]).find(x=>x.id===nr);if(!r)return;S.haRumNamn=null;haValj({rumnr:nr,rumnamn:n},()=>{r.n=n})},
