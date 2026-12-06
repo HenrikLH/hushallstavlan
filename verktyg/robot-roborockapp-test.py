@@ -39,4 +39,6 @@ koll('tanken: bara de nya 3 m² läggs till', (cfg().get('tank') or {}).get('m2'
 steg(1, vst='cleaning', lage='vacuum', yta=1, pos=(50, 50)); steg(1, vst='docked')
 koll('ny körning med mindre yta: dammsugning räknar inte tanken', (cfg().get('tank') or {}).get('m2') == 9, cfg().get('tank'))
 koll('ett enda positionsprov räcker inte för städat rum', not (cfg().get('stadat') or {}).get('16', {}).get('v'), cfg().get('stadat'))
+steg(1, vst='cleaning', lage='mop', yta=0.5, pos=(50, 50)); steg(1, yta=20); steg(1, vst='docked')
+koll('ny moppning större än förra: hela ytan räknas', (cfg().get('tank') or {}).get('m2') == 29, cfg().get('tank'))
 print('ALLT OK' if not fel else 'FEL: ' + ', '.join(fel)); sys.exit(1 if fel else 0)

@@ -935,6 +935,7 @@ def ha_folj():
         if vst == 'cleaning':
             if not f['kor']:
                 f.update(kor=True, nu=None, paus=False, lage=a.get('lage'), vatten=a.get('vatten'))
+            if a.get('yta') is not None and a['yta'] < (f.get('ytaLagd') or 0): f['ytaLagd'] = 0   # HA:s yta nollställs när en ny körning startar
             if a.get('lage') in ('vacuum', 'mop', 'vac_and_mop'): f['lage'] = a['lage']   # Roborock-appens standardläge (custom) byts till det som körs
             if not planen: ha_folj_pos(c, e, f)
             rid = ha_plan_rum(a, a.get('rumNr'))
@@ -973,7 +974,7 @@ def ha_folj_pos(c, e, f):
     if nu_t() - (f.get('posT') or 0) < POS_S: return
     f['posT'] = nu_t()
     try:
-        svar = ha_anrop(c, '/api/services/roborock/get_vacuum_current_position?return_response', {'entity_id': e}, 8) or {}
+        svar = ha_anrop(c, '/api/services/roborock/get_vacuum_current_position?return_response', {'entity_id': e}, 15) or {}   # HA väntar själv upp till 10 s på roboten
         pos = (svar.get('service_response') or {}).get(e) or {}
         x, y = pos.get('x'), pos.get('y')
         if not isinstance(x, (int, float)) or not isinstance(y, (int, float)): return
