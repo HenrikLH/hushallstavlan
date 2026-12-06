@@ -5,6 +5,11 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 
 
+## Väggens sidomeny: knapparna längst ner + nytt namn på Lampor (förslag, gren `claude/project-thread-iivo40`)
+- Henrik 6/12: panelknappen och profilknappen ska alltid ligga längst ner. Orsak: med tom ö (`.sido-a.tom`, display:none) tog `:has(.sido-a) .nav-tog{margin-top:12px}` bort `margin:auto`. Rättat i CSS; flikarna krymper (min 60 px) när ön har två saker så profilknappen inte hamnar utanför.
+- Lampor-fliken innehåller även dammsugare/disk: förslag A Smart hem / B Lampor + Apparater / C "Lampor & apparater", bilder /mnt/project-files/sidomeny/. Väntar på val.
+- Test: `verktyg/emu/sido-botten.js` (vägg, vaggmeny o/vanster, ö tom och full), alla-flikar telefon + vägg (vaggmeny=o) gröna.
+
 ## Dammsugaren: rumsordning, moppnummer, pling, vattenknappar, Roborock-appens körningar (publicerad ht-v470, ångra-gren `version-fore-rumsordning`, PR #140)
 - Rumsordning: Roborock ordnar om själv; `ha_plan_kor` skickar `set_clean_sequence` (valda först) före `app_segment_clean` när ordningen ändrats (`SEKV`). Skriver över Roborock-appens ordning. Ej bekräftat i riktig körning: be Henrik om utfall Entré→Hall.
 - Pling: roboten återgår till Roborock-appens standard efter varje jobb (HA-loggbok 6/12), så moppsteg = läge+vatten+rutt+start = 4 pling; dubbletter borttagna (appen skickar inte `fore`). Test `robot-pling-test.py`.

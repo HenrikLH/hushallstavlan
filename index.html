@@ -5296,6 +5296,8 @@ html.ny.ui5 body.wall .nav.sido .sido-liv.sido-a::before{content:'';position:abs
 html.ny.ui5 body.wall .nav.sido .sido-liv.sido-a.tom{display:none}
 html.ny.ui5 body.wall .nav.sido .sido-a .sido-o{background:none;padding:2px 0}
 html.ny.ui5 body.wall .nav.sido:has(.sido-a) .nav-tog{margin-top:12px}
+/* Tom ö: panelknappen och profilknappen ska ändå ligga längst ner i spalten (Henrik 6/12) */html.ny.ui5 body.wall .nav.sido:has(.sido-a.tom) .nav-tog{margin-top:auto}
+/* Trångt (ön med två saker): flikarna krymper lite i stället för att profilknappen hamnar utanför skärmen */html.ny.ui5 body.wall .nav.sido button[data-act="nav"]{flex-shrink:1;min-height:60px}
 html.ny.ui5 body.wall .nav.sido.sido-ut .sido-a{border-radius:24px}
 html.ny.ui5 body.wall .nav.sido.sido-ut .sido-a .sido-o{display:grid;grid-template-columns:34px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;padding:4px 6px}
 html.ny.ui5 body.wall .nav.sido.sido-ut .sido-a .sido-oi{grid-row:1/3}
