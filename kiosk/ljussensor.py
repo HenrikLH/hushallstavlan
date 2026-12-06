@@ -896,7 +896,7 @@ def ha_tank_info(c, brist):
     kap = sum(hist) / len(hist) if hist else TANK_STD
     m2 = t.get('m2') or 0
     return {'m2': round(m2), 'kap': round(kap), 'lart': len(hist), 'fylld': t.get('fylld'), 'brist': brist, 'senast': t.get('senast'),
-            'tomd': t.get('tomd'), 'spct': max(0, min(100, round(100 * (t.get('sm2') or 0) / kap))) if t.get('tomd') else None,
+            'tomd': t.get('tomd'), 'spct': max(0, min(100, round(100 * (t.get('sm2') or 0) / kap))) if t.get('tomd') or 'sm2' in t else None,
             'pct': 0 if brist else max(0, min(100, round(100 * (1 - m2 / kap))))}
 
 def ha_tank(c, h, m2=0, vatten=None):
@@ -906,8 +906,16 @@ def ha_tank(c, h, m2=0, vatten=None):
         t.update(m2=0, fylld=nu)
     elif h == 'tom':   # dockan säger att tanken är tom: så långt räckte en tank (lärs in, de fem senaste)
         if t['m2'] > 20 and t.get('fylld'): t['hist'] = (t['hist'] + [round(t['m2'])])[-5:]
-    elif h == 'tomd':   # smutsvattnet tömt (knappen eller dockans givare full → inte full)
+    elif h == 'tomd':   # smutsvattnet tömt (dockans givare full → inte full)
         t.update(sm2=0, tomd=nu)
+    elif h == 'niva':   # Henrik drar nivån i dockans bild (6/12): m2 = andel som rent vatten använts / smutsvatten fyllts
+        hist = t.get('hist') or []; kap = sum(hist) / len(hist) if hist else TANK_STD
+        if vatten and vatten.get('ren') is not None:
+            p = max(0, min(100, int(vatten['ren']))); t['m2'] = round(kap * (1 - p / 100), 1)
+            if p >= 95: t['fylld'] = nu
+        if vatten and vatten.get('smuts') is not None:
+            p = max(0, min(100, int(vatten['smuts']))); t['sm2'] = round(kap * p / 100, 1)
+            if p <= 5: t['tomd'] = nu
     elif h == 'mopp' and m2:
         k = {'low': .7, 'high': 1.3}.get(vatten, 1)
         t['m2'] = round(t['m2'] + m2 * k, 1); t['senast'] = round(m2, 1); t['sm2'] = round((t.get('sm2') or 0) + m2 * k, 1)
@@ -934,10 +942,13 @@ def ha_folj():
         planen = e in PLAN and not PLAN[e]['klar']
         if vst == 'cleaning':
             if not f['kor']:
-                f.update(kor=True, nu=None, paus=False, lage=a.get('lage'), vatten=a.get('vatten'))
+                f.update(kor=True, nu=None, paus=False, lage=a.get('lage'), vatten=a.get('vatten'), pos={})
+            f.update(ute=True, senKor=nu_t(), paus=False)
             if a.get('yta') is not None and a['yta'] < (f.get('ytaLagd') or 0): f['ytaLagd'] = 0   # HA:s yta nollställs när en ny körning startar
             if a.get('lage') in ('vacuum', 'mop', 'vac_and_mop'): f['lage'] = a['lage']   # Roborock-appens standardläge (custom) byts till det som körs
-            if not planen: ha_folj_pos(c, e, f)
+            # bara när den faktiskt städar: inte på väg till dockan för tömning eller tvätt av moppen (Henrik 6/12)
+            st = a.get('st') or ''
+            if not planen and re.search('clean', st) and not re.search('wash|return|empty|dock|back|go_?to', st): ha_folj_pos(c, e, f)
             rid = ha_plan_rum(a, a.get('rumNr'))
             if rid is not None and rid != f['nu']:
                 if f['nu'] is not None and not planen: ha_stadat(c, [f['nu']], f['lage']); c = ha_cfg()
@@ -953,14 +964,19 @@ def ha_folj():
             except Exception as ex:
                 # roboten svarar långsamt när den sover: försök igen om tio minuter
                 logg('ha dockans plats: ' + repr(ex)[:150]); c = json.loads(json.dumps(c)); c['dockpos_t'] = int(nu_t()) - 86400 + 600; ha_spara(c); c = ha_cfg()
-        if vst == 'docked' and f['kor']:
+        # roboten åker hem mitt i (tömning, tvätt av moppen): körningen räknas som klar först när den stått i dockan SLUT_S
+        if vst == 'docked' and f['kor'] and nu_t() - (f.get('senKor') or 0) > SLUT_S:
             f['kor'] = False
             if not planen and not f['paus'] and not (e in PLAN and PLAN[e].get('avbr')):
-                # körning från Roborock-appen: rummen där roboten setts minst två gånger räknas som städade (Henrik 6/12)
-                sedda = [int(r) for r, n in (f.get('pos') or {}).items() if n >= 2]
-                ha_stadat(c, sedda if f.get('pos') else [f['nu']], f['lage']); c = ha_cfg()
-                if sedda: logg('ha: körning utanför tavlan klar, %s %s' % (f['lage'], sedda))
-            if not planen: f['pos'] = {}
+                # körning från Roborock-appen: rummen där roboten setts städa minst två gånger, per läge (Henrik 6/12)
+                P = f.get('pos') or {}
+                for lg, R in P.items():
+                    sedda = [int(r) for r, n in R.items() if n >= 2]
+                    if sedda: ha_stadat(c, sedda, lg); c = ha_cfg(); logg('ha: körning utanför tavlan klar, %s %s' % (lg, sedda))
+                if not P and f['nu'] is not None: ha_stadat(c, [f['nu']], f['lage']); c = ha_cfg()
+            f['pos'] = {}
+        if vst == 'docked' and f.get('ute'):
+            f['ute'] = False
             if f['lage'] in ('mop', 'vac_and_mop'):
                 # ytan räknas från körningens start, och roboten åker hem och tvättar moppen flera gånger: lägg bara till det nya
                 yta = a.get('yta')
@@ -968,6 +984,7 @@ def ha_folj():
                 else: yta = sum(r.get('m2') or 0 for r in a['rum'] if r['id'] == f['nu'])
                 ha_tank(c, 'mopp', yta or 0, f.get('vatten'))
 
+SLUT_S = 600   # så länge roboten ska stå i dockan innan en körning utanför tavlan räknas som klar
 POS_S = 30   # sekunder mellan positionsfrågor när roboten kör utan tavlans plan
 def ha_folj_pos(c, e, f):
     # HA visar inte vilket rum roboten är i (nuvarande rum är alltid unknown): fråga efter positionen och slå upp rummet på kartan
@@ -984,7 +1001,7 @@ def ha_folj_pos(c, e, f):
         inne = [(abs(q['x1'] - q['x0']) * abs(q['y1'] - q['y0']), nr) for nr, q in R.items()
                 if min(q['x0'], q['x1']) <= x <= max(q['x0'], q['x1']) and min(q['y0'], q['y1']) <= y <= max(q['y0'], q['y1'])]
         if inne:
-            nr = min(inne)[1]; P = f.setdefault('pos', {}); P[str(nr)] = P.get(str(nr), 0) + 1; f['nu'] = int(nr)
+            nr = min(inne)[1]; P = f.setdefault('pos', {}).setdefault(f.get('lage') or 'vacuum', {}); P[str(nr)] = P.get(str(nr), 0) + 1; f['nu'] = int(nr)
     except Exception as ex: logg('ha position: ' + repr(ex)[:120])
 
 KARTA = {'v': None, 'png': None, 'tid': 0}
@@ -1073,6 +1090,8 @@ def ha_val(d):
         c['silKvitt'] = int(time.time()); ha_spara(c); ha_uppdatera(); return 200, {'ok': True, 'v': HA['v']}
     if d.get('tank') in ('fylld', 'tomd'):
         ha_tank(c, d['tank']); ha_uppdatera(); return 200, {'ok': True, 'v': HA['v']}
+    if d.get('tank') == 'niva' and any(str(d.get(k, '')).isdigit() for k in ('ren', 'smuts')):
+        ha_tank(c, 'niva', vatten={k: d[k] for k in ('ren', 'smuts') if str(d.get(k, '')).isdigit()}); ha_uppdatera(); return 200, {'ok': True, 'v': HA['v']}
     if 'rumnr' in d and 'stor' in d:   # stort rum: dammsugs ensamt med tömning efteråt
         c.setdefault('stora', {})[str(int(d['rumnr']))] = bool(d['stor'])
         ha_spara(c); ha_uppdatera(); return 200, {'ok': True, 'v': HA['v']}

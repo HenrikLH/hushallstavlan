@@ -5,12 +5,12 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 
 
-## Dammsugaren: rumsordning, moppnummer, pling, vattenknappar, Roborock-appens körningar (publicerad ht-v470, ångra-gren `version-fore-rumsordning`, PR #140)
-- Rumsordning: Roborock ordnar om själv; `ha_plan_kor` skickar `set_clean_sequence` (valda först) före `app_segment_clean` när ordningen ändrats (`SEKV`). Skriver över Roborock-appens ordning. Ej bekräftat i riktig körning: be Henrik om utfall Entré→Hall.
-- Pling: roboten återgår till Roborock-appens standard efter varje jobb (HA-loggbok 6/12), så moppsteg = läge+vatten+rutt+start = 4 pling; dubbletter borttagna (appen skickar inte `fore`). Test `robot-pling-test.py`.
-- Mopplagret numrerar kartan i moppordning (`haKartaNr`). Dockkortet: Fyllt på rent vatten / Tömt smutsvattnet (`haTankTomd`, `{tank:'tomd'}`); tjänsten ser smutsvatten full→ok (`sfull`) och nollställer `sm2`; ingen givare för lyft tank.
-- Roborock-appens körningar: HA:s nuvarande rum är alltid unknown, så `ha_folj_pos` frågar `roborock.get_vacuum_current_position` var 30:e s och slår upp kartans rum; ≥2 prov = städat. Moppyta läggs till tanken bara en gång per körning (`ytaLagd`). Test `robot-roborockapp-test.py`. Tavlans egna planer använder fortfarande rumNr (unknown) för rum-för-rum.
-- Test: alla-flikar telefon+vägg, robot-vatten/-moppordning/-dockval/-mopp/-hall-mopp (telefon+vägg), python-testerna gröna.
+## Dammsugaren: tanknivå med håll-in och dra, körningsslut (förslag, gren `claude/project-thread-nvqbsw`, ej på main)
+- Publicerat tidigare ht-v470 (ångra `version-fore-rumsordning`): rumsordning via `set_clean_sequence`, moppnummer, pling-dubbletter, Roborock-appens körningar via `ha_folj_pos`. Rumsordningen ej bekräftad i riktig körning.
+- Henrik 6/12 kväll: Fyllt på räknades som tömt (smutsnivån speglade rent vatten). Nu: håll in en tank i dockbilden (450 ms, växer + `u5Tick`) och dra = nivå i 5 %-steg, `{tank:'niva', ren|smuts}`; tjänsten har `spct` från `sm2` separat. Knapparna borta, Vattnet bytt kvar när 14 dagar gått. Lyssnarna fångas (capture) så väggens draghandtag inte flyttar kortet; `haDragT` stoppar omritning under dragningen.
+- Körning utanför tavlan räknas som slut först efter 10 min i dockan (`SLUT_S`), positioner bara när status innehåller städning (inte tvätt/tömning/hemfärd), per läge (`f.pos[lage]`). Test `robot-roborockapp-test.py`.
+- Roborock-historik: HA har bara start/slut/yta per körning, inga rum. Vardagsrum (segment 18) satt för hand till städat 6/12 på Surfacen (backup hushallstavlan-ha.json.fore-vardagsrum).
+- Nästa: Henriks ok på bilden → Pusha + installera tjänsten (RC). Test: alla-flikar telefon+vägg, robot-vatten telefon/vägg/mörkt, robot-dockval/-vagg3/-moppordning vägg, python-testerna gröna.
 
 ## Notisraden under klockan (publicerad ht-v468 i Utvecklarläge, ångra-gren `version-fore-notisrad`, PR #139)
 - Henrik 5/12: knappraden under klockan (gamla navigeringen Kort) var bra som notiser, inte som navigering. Valde A att prova: Inställningar → Utvecklarläge → Notisrad (ls `ht.notis=a`, kräver DEV, Skog-telefonen). Brickor bara för det som behöver er; tryck fäller ut sakerna med Klar under raden, ersätter Just nu (T23). `ntLista`/`otNtRad` (T25), ACT `notis`/`ntOpp`, CSS "Notisraden" sist i index.html. B borttagen.

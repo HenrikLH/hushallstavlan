@@ -16,17 +16,22 @@ module.exports=async(pg,h)=>{
  await pg.locator('main .ha-ap[data-id="vacuum.dammsugare"]').click();await h.idle(1500);
  const seg=pg.locator('main .ha-kseg button');if(await seg.count())await seg.nth(1).click(),await h.idle(1200);
  assert.match(await pg.locator('main .dkx-gor').innerText(),/Byt vattnet, 16 dagar/);
- const k=pg.locator('main .ha-pill',{hasText:'Fyllt på rent vatten'});assert.equal(await k.count(),1,'Knappen Fyllt på rent vatten');
- assert.equal(await pg.locator('main .ha-pill',{hasText:'Tömt smutsvattnet'}).count(),1,'Knappen Tömt smutsvattnet');
+ const k=pg.locator('main .ha-pill',{hasText:'Vattnet bytt'});assert.equal(await k.count(),1,'Knappen Vattnet bytt');
+
  await h.shot('dockan');
  await k.click();await h.idle(1000);
  assert.equal(await pg.locator('main .dkx-gor',{hasText:'Byt vattnet'}).count(),0,'Raden borta');
- // smutsvattnet fullt → Tömt smutsvattnet tar bort varningen och tanken visas tom
- await pg.evaluate(()=>window.__d("(()=>{const a=haData().apparater.find(a=>a.typ==='robot');a.dockVarn=['Dirty water tank full'];render()})()"));await h.idle(600);
- assert.match(await pg.locator('main .dkx-gor').innerText(),/Töm smutsvattnet/);
- await pg.locator('main .ha-pill',{hasText:'Tömt smutsvattnet'}).click();await h.idle(900);
- assert.equal(await pg.locator('main .dkx-gor',{hasText:'Töm smutsvattnet'}).count(),0,'Smutsvattnet tömt');
- await h.shot('dockan-tomd');
+ // håll in en tank och dra: smutsvattnet till 10 %, rent vatten till 80 % (Henrik 6/12)
+ const dra=async(tank,andel,bild)=>{const b=await pg.locator('main .dkx-tg[data-tank="'+tank+'"] .dk-t').boundingBox();const x=b.x+b.width/2;
+  await pg.mouse.move(x,b.y+b.height/2);await pg.mouse.down();await h.idle(650);
+  assert.equal(await pg.locator('main .dkx-tg.just').count(),1,'Tanken växer när man håller in');
+  await pg.mouse.move(x,b.y+b.height*(1-andel/100),{steps:8});await h.idle(200);if(bild)await h.shot(bild);await pg.mouse.up();await h.idle(900)};
+ await dra('smuts',10,'dockan-dra');
+ assert.match(await pg.locator('main .dkx-tg[data-tank="smuts"] .dkx-p').innerHTML(),/^(5|10|15)\D/,'Smutsvattnet runt 10 %');
+ await dra('ren',80);
+ assert.match(await pg.locator('main .dkx-tg[data-tank="ren"] .dkx-p').innerHTML(),/^(7[05]|8[05])/,'Rent vatten runt 80 %');
+ assert.match(await pg.locator('main .dkx-tg[data-tank="smuts"] .dkx-p').innerHTML(),/^(5|10|15)\D/,'Smutsvattnet oförändrat när rent vatten ändras');
+ await h.shot('dockan-efter');
  // bocka från översikten nollställer också
  await gammal();await pg.locator('#nav [data-act="nav"][data-id="oversikt"]').click();await h.idle(1200);
  if(!process.env.LS.includes('"wall"')){await pg.locator('main .ot-flik [data-id="gora"]').click().catch(()=>{});await h.idle(600)}
