@@ -1798,7 +1798,7 @@ function otHus(tel){const hd=x=>'<div class="ot-h"><span class="ot-hi">'+I.home+
  const ruta=x=>{const s=st(x),p=s.on||s.ak.length||s.sp.length;
   return'<div class="ot-ti3'+(p?' on':'')+'" data-rum="'+esc(x.r)+'"><button type="button" class="ot-tb" data-act="otRum" data-id="'+esc(x.r)+'"><span class="ot-si">'+s.ic+'</span><b>'+esc(x.n||x.r)+'</b><span>'+esc(s.txt)+'</span></button></div>'};
 
- const med=otMed(),nt=otNotis(H,3,0,1);
+ const med=otMed(),nt=otNotis(H,3,0,1,(()=>{try{return SIDO_O()}catch(e){return false}})()/* väggens ö visar redan maskinerna (Henrik 6/12) */);
  return'<section class="ot-c ot-hus'+(med||nt?' spelar':'')+'"'+RF('T19')+'>'+hd('<span class="ot-h2">'+esc(ak)+'</span>')+nt+'<div class="ot-rums">'+R.map(ruta).join('')+hog+'</div>'+med+(med&&nt?'':'<div class="ot-scl">Scener</div><div class="ot-sc">'+sc+'</div>')+'</section>'}
 /* Just nu i Smart hem (väggen, Skog): diskmaskin/tvätt klar tills någon trycker Klar eller den startas igen, robotdammsugaren när den
    städar eller behöver hjälp, och efter kl. 22 Släck allt om lampor är tända. Högst två rader; kvitteringen sparas per enhet (ht.otKvitt). */
@@ -1823,9 +1823,9 @@ function haRobEst(a,pl){const T=a.tider||{},Sn=pl.steg||[],sist=Sn.length-1,nu=D
 const haMin=s=>{const m=Math.max(1,Math.round(s/60));return m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'')};
 // "12 min kvar · klar 19:48" medan roboten städar efter en plan
 function haRobKvar(a){const pl=a.plan;if(!pl||pl.klar||!(pl.steg||[]).length||!haStadar(a))return'';const E=haRobEst(a,pl);return haMin(E.kvar)+' kvar · klar '+haKl(Date.now()+E.kvar*1e3)}
-function otNotis(H,max,lista,gar){const hh=new Date().getHours(),kv=lsGet('otKvitt')||'',L=[];if(gar){const v=habVantarRad();if(v)L.push(v)}
+function otNotis(H,max,lista,gar,utanApp){const hh=new Date().getHours(),kv=lsGet('otKvitt')||'',L=[];if(gar){const v=habVantarRad();if(v)L.push(v)}
  const rad=(ic,cls,t,sub,act,id,knapp,kact,kid,p)=>'<div class="ot-nt'+cls+'"><button type="button" class="ot-ntb" data-act="'+act+'" data-id="'+esc(id)+'"><span class="ot-nti">'+ic+'</span><span class="ot-ntt"><b>'+esc(t)+'</b>'+(p!=null?'<span class="ot-ntr">'+(sub?'<small>'+esc(sub)+'</small>':'')+'<i class="ot-ntp" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+p+'"><b style="width:'+p+'%"></b></i></span>':sub?'<small>'+esc(sub)+'</small>':'')+'</span></button>'+(knapp?'<button type="button" class="ot-ntk" data-act="'+kact+'" data-id="'+esc(kid)+'">'+esc(knapp)+'</button>':'')+'</div>';
- (H.apparater||[]).forEach(a=>{
+ (utanApp?[]:H.apparater||[]).forEach(a=>{
   // gar: bara det som kör (med förlopp), visas i Smart hem-rutan (Henrik 15/11); annars det som är klart eller fel, för Just nu
   const omv=a.typ==='robot'&&a.vantar&&a.vantar.t&&!haAppAktiv(a);
   if(omv){if(gar){const n=cap(a.n||'Robotdammsugaren'),rn=(a.vantar.rum||[]).map(id=>((a.rum||[]).find(r=>r.id===id)||{}).n).filter(Boolean);
@@ -7493,6 +7493,7 @@ const ACT={
  segstil(id){SEGSTIL='standard';lsSet('segstil',SEGSTIL==='standard'?null:SEGSTIL);applyStil();render()},
  vaggTill(id){lsSet('vaggTill',id==='2'?null:id);A.touch=Date.now();render()},
  sidoQ(k){const ny=!document.querySelector('.sido-q[data-k="'+CSS.escape(String(k))+'"]');sidoQStang(1);if(!ny)return;const x=sidoLivL().find(z=>String(z.k)===String(k)),b=document.querySelector('.sido-liv .sido-o[data-id="'+CSS.escape(String(k))+'"]');if(!x||!b)return;
+  /* bara Öppna att välja (t.ex. diskmaskinen som diskar): öppna direkt utan kapseln (Henrik 6/12) */if(x.act&&ACT[x.act]&&sidoTon(x)!=='rod'&&!(x.q||[]).some(q=>q&&q[0]!=='Öppna')){ACT[x.act](x.id);return}
   const r=b.getBoundingClientRect(),n=document.getElementById('nav').getBoundingClientRect();b.classList.add('vald');document.body.insertAdjacentHTML('beforeend',sidoQHtml(x));const q=document.body.lastElementChild;q.dataset.k=k;
   q.style.left=Math.round(n.right+10)+'px';q.style.bottom=Math.max(12,Math.round(innerHeight-r.bottom-8))+'px';q.style.setProperty('--oy',Math.round(r.top+r.height/2)+'px');
   setTimeout(()=>{SIDOQF=e=>{if(e.target.closest('.sido-q .sido-qk,.sido-q .sido-qg'))setTimeout(()=>sidoQStang(),60);else if(!e.target.closest('.sido-q'))sidoQStang()};document.addEventListener('click',SIDOQF,true)},0)},
