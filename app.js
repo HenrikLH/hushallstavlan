@@ -3822,7 +3822,7 @@ applyRefs();
 let VMENY=['vanster','o'].includes(lsGet('vaggmeny'))?lsGet('vaggmeny'):'nere',VSIDOL=lsGet('vaggsidolage')==='skjut'?'skjut':'over',VSIDO=VSIDOL==='skjut'&&lsGet('vaggsido')==='ut';
 // Dynamic Island på väggen (Henrik 4/12 valde A): menyn till vänster sköter navigeringen, det som är igång ligger som ringar i en egen svart kapsel längst ner i spalten
 const SIDO_O=()=>sidoOn()&&VMENY==='o';
-function sidoLivL(){try{return navxLiv(navxStatus(),S.view).filter(x=>x.live).sort((a,b)=>b.pr-a.pr).slice(0,2)}catch(e){return[]}}
+function sidoLivL(){try{return navxLiv(navxStatus(),S.view).filter(x=>x.live&&x.g!=='kal')/* kalendern syns redan i Schema; väggens ö visar bara förlopp och sådant man gör direkt (Henrik 6/12) */.sort((a,b)=>b.pr-a.pr).slice(0,2)}catch(e){return[]}}
 // läget: röd = behöver åtgärd, grön = klart (Henrik 4/12: ikonen blinkar i rätt färg)
 const sidoTon=x=>x.larm&&!(x.g==='tm')?'rod':x.larm||x.pr>=85?'gron':'';
 // tryck eller håll = kapseln fälls ut med information och knappar (sidoQ)
