@@ -2519,8 +2519,9 @@ function haFlode(a,pl,fh){const R=a.rum||[],nm=id=>esc(haRumN(a,R.find(r=>r.id==
  return h+'</div>'+stopp}
 // kartans ordningsnummer: rummen i steget som pågår (eller det första i förhandsvisningen)
 function haKartaNr(a,k){const P=haRobPlan(a),pl=a.plan&&!a.plan.klar&&(a.plan.steg||[]).length&&!(S.haRobRum||[]).length?a.plan:null,Sn=pl?pl.steg:P.steg;if(!Sn.length)return'';
- if(!pl){const[x0,y0,cw,ch]=k.crop;return(S.haRobRum||[]).map(id=>{const r=k.rum.find(q=>q.id===id);if(!r)return'';const R0=(a.rum||[]).find(q=>q.id===id),hb=haRumN(a,R0||{}).length*Math.max(cw,ch)/26*.29,pos='left:'+((r.cx-x0-hb)/cw*100).toFixed(2)+'%;top:'+((r.cy-y0)/ch*100).toFixed(2)+'%',d=P.damm.indexOf(id),m=P.mopp.includes(id);
-  return'<b class="ha-kn '+(d>=0?'damm':'mopp')+'" style="'+pos+'">'+(d>=0?d+1:HAI_K.mopp)+(d>=0&&m?'<i>'+HAI_K.mopp+'</i>':'')+'</b>'}).join('')}
+ if(!pl){const[x0,y0,cw,ch]=k.crop,mo=[].concat(...P.steg.filter(st=>st.typ==='mopp').map(st=>st.rum));return(S.haRobRum||[]).map(id=>{const r=k.rum.find(q=>q.id===id);if(!r)return'';const R0=(a.rum||[]).find(q=>q.id===id),hb=haRumN(a,R0||{}).length*Math.max(cw,ch)/26*.29,pos='left:'+((r.cx-x0-hb)/cw*100).toFixed(2)+'%;top:'+((r.cy-y0)/ch*100).toFixed(2)+'%',d=P.damm.indexOf(id),m=mo.indexOf(id),ml=S.haLager==='m';
+  // valt lager visar sin ordning: Mop numrerar moppningen i den ordning den körs (Henrik 6/12), den andra delen som liten ikon
+  return ml?'<b class="ha-kn '+(m>=0?'mopp':'damm')+'" style="'+pos+'">'+(m>=0?m+1:HAI_K.damm)+(m>=0&&d>=0?'<i>'+HAI_K.damm+'</i>':'')+'</b>':'<b class="ha-kn '+(d>=0?'damm':'mopp')+'" style="'+pos+'">'+(d>=0?d+1:HAI_K.mopp)+(d>=0&&m>=0?'<i>'+HAI_K.mopp+'</i>':'')+'</b>'}).join('')}
  const typ=Sn[pl?Math.min(pl.i,Sn.length-1):0].typ,[x0,y0,cw,ch]=k.crop;let n=0,h='';
  Sn.forEach((st,j)=>{if(st.typ!==typ)return;st.rum.forEach(id=>{n++;const r=k.rum.find(q=>q.id===id);if(!r)return;const c=pl?haRumLage(pl,j,id,false):'',R0=(a.rum||[]).find(q=>q.id===id),hb=haRumN(a,R0||{}).length*Math.max(cw,ch)/26*.29;
   h+='<b class="ha-kn '+typ+' '+c+'" style="left:'+((r.cx-x0-hb)/cw*100).toFixed(2)+'%;top:'+((r.cy-y0)/ch*100).toFixed(2)+'%">'+(c==='klar'?I.tick:n)+'</b>'})});return h}
@@ -7334,10 +7335,10 @@ const ACT={
  haRumStor(id){const a=haAppX();if(!a)return;const r=(a.rum||[]).find(x=>x.id===+id);if(!r)return;const was=r.stor;haValj({rumnr:r.id,rumnamn:r.n||'',stor:!was},()=>{r.stor=!was})},
  haRumNamnV(v){const a=haAppX();if(!a)return;const i=v.indexOf(':'),nr=+v.slice(0,i),n=v.slice(i+1),r=(a.rum||[]).find(x=>x.id===nr);if(!r)return;S.haRumNamn=null;haValj({rumnr:nr,rumnamn:n},()=>{r.n=n})},
  haRob(g){const a=haAppX();if(!a)return;const om=g==='start'&&S.haOmSek||0;S.haOmSek=0;const P=haRobPlan(a),rum=P.steg.length?P.steg[0].rum:[],was=[a.st,a.plan];a.st=g==='start'?(rum.length?'segment_cleaning':'cleaning'):g==='paus'?'paused':'returning_home';if(g==='start'&&a.pct==null)a.pct=0;
-  if(g==='start'&&rum.length){const st=P.steg;a.plan={steg:st,i:0,klara:st.map(()=>[]),nu:null,x:P.x};a.lage=P.damm.length?'vacuum':'mop';S.haRobRum=[];S.haRobV={};S.haRobX={};S.haRobXm={}}if(g==='hem'&&a.plan&&!a.plan.klar){a.plan.steg=a.plan.steg.slice(0,a.plan.i);a.plan.klar=true}const B=g==='start'&&rum.length?{app:a.id,gor:g,rum,damm:P.damm,mopp:P.mopp,x:P.x,xm:P.xm,rm:P.rm}:{app:a.id,gor:g,rum},fore=[];
-  if(g==='start'){['sug','rutt','vatten'].forEach(k=>{const v=haStd(a,k);if(!v||!((k==='sug'?a.sugAlt:k==='vatten'?a.vattenAlt:a.ruttAlt)||[]).includes(v))return;B[k]=v;if(v!==a[k])fore.push({app:a.id,[k]:v});a[k]=v});S.haRobVal={}}
+  if(g==='start'&&rum.length){const st=P.steg;a.plan={steg:st,i:0,klara:st.map(()=>[]),nu:null,x:P.x};a.lage=P.damm.length?'vacuum':'mop';S.haRobRum=[];S.haRobV={};S.haRobX={};S.haRobXm={}}if(g==='hem'&&a.plan&&!a.plan.klar){a.plan.steg=a.plan.steg.slice(0,a.plan.i);a.plan.klar=true}const B=g==='start'&&rum.length?{app:a.id,gor:g,rum,damm:P.damm,mopp:P.mopp,x:P.x,xm:P.xm,rm:P.rm}:{app:a.id,gor:g,rum};
+  if(g==='start'){['sug','rutt','vatten'].forEach(k=>{const v=haStd(a,k);if(!v||!((k==='sug'?a.sugAlt:k==='vatten'?a.vattenAlt:a.ruttAlt)||[]).includes(v))return;B[k]=v;a[k]=v});S.haRobVal={}}
   if(om){[a.st,a.plan]=was;B.om=om;a.vantar={t:Date.now()/1e3+om,n:om,rum:[...new Set([].concat(P.damm||[],P.mopp||[],rum))]}}
-  render();(async()=>{for(const f of fore)await haSend(f,()=>{});haSend(B,()=>{[a.st,a.plan]=was;if(om)a.vantar=0})})()},
+  render();haSend(B,()=>{[a.st,a.plan]=was;if(om)a.vantar=0})},
  haRobMopp(){ACT.haRob('start')},
  haSvepTill(id,el){const w=el&&el.closest('.ha-kort'),r=w&&w.querySelector('.ha-kortr');if(!r)return;r.scrollTo({left:(+id||0)*(r.clientWidth+12),behavior:MOTION?'smooth':'auto'})},
  haRobOm(){S.tmr={rob:1,min:Number(lsGet('robOm'))||5};S.sheet='tmr';render()},

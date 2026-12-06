@@ -727,25 +727,33 @@ TOM_M2 = 20   # m² dammsugna rum innan behållaren töms (stora rum töms allti
 # Dammsug följt av mopp (inte båda samtidigt: fukten fastnar annars i dammbehållaren). Läget sätts före varje körning
 # och återställs till dammsugning efteråt, så att vanlig städning alltid är dammsugning.
 PLAN = {}
+SEKV = {}    # senast sparade rumsordning per robot (set_clean_sequence)
 VANTA = {}   # fördröjda starter per robot: {'t': när, 'tm': Timer, 'rum': [...]}
 def ha_plan_kor(c, a, lage, rum, val=None, ggr=1, rutt=None):
     tj = lambda dom, s, data: ha_anrop(c, '/api/services/%s/%s' % (dom, s), data)
     if lage and a.get('lage') != lage:
         tj('select', 'select_option', {'entity_id': a['lageId'], 'option': lage}); time.sleep(2)
-        # lägesbytet kan ändra sug, vatten och rutt: sätt tillbaka det som gällde när planen startades
-        v = val or {}
-        if lage == 'vacuum' and v.get('sug') in a['sugAlt'] and v['sug'] != 'off': tj('vacuum', 'set_fan_speed', {'entity_id': a['id'], 'fan_speed': v['sug']})
+        # lägesbytet kan ändra sug, vatten och rutt: sätt tillbaka det som gällde när planen startades,
+        # men bara det som faktiskt ändrades (varje inställning ger ett pling i roboten, Henrik 6/12)
+        v = val or {}; nu = a
+        try: nu = ha_robot(c, {x['entity_id']: x for x in ha_anrop(c, '/api/states')}, a['id'])
+        except Exception: pass
+        skickat = False
+        if lage == 'vacuum' and v.get('sug') in a['sugAlt'] and v['sug'] != 'off' and nu.get('sug') != v['sug']: tj('vacuum', 'set_fan_speed', {'entity_id': a['id'], 'fan_speed': v['sug']}); skickat = True
         if lage == 'mop':
-            if v.get('vatten') in a['vattenAlt'] and v['vatten'] != 'off': tj('select', 'select_option', {'entity_id': a['vattenId'], 'option': v['vatten']})
-            if v.get('rutt') in a['ruttAlt']: tj('select', 'select_option', {'entity_id': a['ruttId'], 'option': v['rutt']})
-        if v: time.sleep(1)
+            if v.get('vatten') in a['vattenAlt'] and v['vatten'] != 'off' and nu.get('vatten') != v['vatten']: tj('select', 'select_option', {'entity_id': a['vattenId'], 'option': v['vatten']}); skickat = True
+            if v.get('rutt') in a['ruttAlt'] and v['rutt'] != rutt and nu.get('rutt') != v['rutt']: tj('select', 'select_option', {'entity_id': a['ruttId'], 'option': v['rutt']}); skickat = True
+        a = nu
+        if skickat: time.sleep(1)
     # moppläge per omgång (rum med eget läge); återställs när planen är klar
-    if lage == 'mop' and rutt and rutt in (a.get('ruttAlt') or []):
+    if lage == 'mop' and rutt and rutt in (a.get('ruttAlt') or []) and a.get('rutt') != rutt:
         tj('select', 'select_option', {'entity_id': a['ruttId'], 'option': rutt}); time.sleep(1)
     # Roborock städar valda rum i sin sparade rumsordning (Roborock-appen), inte i listans ordning: spara valordningen
     # först, övriga rum efter (Henrik 6/12, Entré valdes före Hall men Hall städades först). Modeller utan stöd hoppar över.
-    if len(rum) > 1:
-        try: tj('vacuum', 'send_command', {'entity_id': a['id'], 'command': 'set_clean_sequence', 'params': list(rum) + [r['id'] for r in a['rum'] if r['id'] not in rum]}); time.sleep(1)
+    # Skickas bara när ordningen ändrats sedan förra gången (också ett pling).
+    sekv = list(rum) + [r['id'] for r in a['rum'] if r['id'] not in rum]
+    if len(rum) > 1 and SEKV.get(a['id']) != sekv:
+        try: tj('vacuum', 'send_command', {'entity_id': a['id'], 'command': 'set_clean_sequence', 'params': sekv}); SEKV[a['id']] = sekv; time.sleep(1)
         except Exception as x: logg('ha: set_clean_sequence: ' + repr(x)[:120])
     tj('vacuum', 'send_command', {'entity_id': a['id'], 'command': 'app_segment_clean', 'params': [{'segments': rum, 'repeat': ggr}]})
 

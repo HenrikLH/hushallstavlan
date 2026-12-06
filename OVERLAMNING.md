@@ -5,11 +5,11 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 
 
-## Dammsugarens rumsordning (förslag, gren `claude/project-thread-nvqbsw`, ej publicerad)
-- Henrik 6/12: valde Entré före Hall, roboten tog Hall först. Appen och tjänsten skickar rummen i valordning (`haRobRum` concat → `damm` → `app_segment_clean`), så omkastningen sker i roboten: Roborock har en sparad rumsordning (Roborock-appen) eller egen optimal ordning. Exakt vilken är inte bekräftat (inga loggar).
-- Ändring: `ha_plan_kor` skickar `set_clean_sequence` (valda rum först, övriga efter) före `app_segment_clean` när fler än ett rum. Skriver över ordningen i Roborock-appen. Ej verifierat att firmware följer den (python-roborock PR #1062 har inte provat en körning).
-- Nästa: Henriks val, sedan "Kör" på Surfacen + provkörning Entré→Hall. Ingen appversionshöjning (bara kiosk/).
-- Test: enhetsanrop med låtsas-ha_anrop, `robot-tid-test.py` grönt.
+## Dammsugarens rumsordning, moppnummer och pling (gren `claude/project-thread-nvqbsw`, PR #140, ej på main)
+- Henrik 6/12: Entré valdes före Hall men Hall städades först. Appen/tjänsten skickar valordningen; Roborock ordnar om själv (sparad rumsordning eller egen, ej bekräftat vilket). `ha_plan_kor` skickar `set_clean_sequence` (valda först) före `app_segment_clean`, bara när ordningen ändrats (`SEKV`). Skriver över ordningen i Roborock-appen. Henrik sa "Kör på det" 6/12.
+- Pling (4 i rad vid start): varje inställningskommando plingar. Förut: appen skickade sug/rutt/vatten separat (`fore`) och tjänsten igen vid start; vid moppning läge + vatten + rutt + rummets rutt. Nu: appen skickar bara starten, tjänsten läser om roboten efter lägesbytet och skickar bara det som skiljer. Test `verktyg/robot-pling-test.py`.
+- Mopplagret numrerar kartan i moppordning (`haKartaNr`, `S.haLager==='m'`). Test `robot-moppordning.js` (haDemo). Bild /mnt/project-files/apparater/rumsordning/.
+- Nästa: installera tjänsten på Surfacen (RC), Henrik provkör Entré→Hall; app-delen väntar på "Pusha".
 
 ## Notisraden under klockan (publicerad ht-v468 i Utvecklarläge, ångra-gren `version-fore-notisrad`, PR #139)
 - Henrik 5/12: knappraden under klockan (gamla navigeringen Kort) var bra som notiser, inte som navigering. Valde A att prova: Inställningar → Utvecklarläge → Notisrad (ls `ht.notis=a`, kräver DEV, Skog-telefonen). Brickor bara för det som behöver er; tryck fäller ut sakerna med Klar under raden, ersätter Just nu (T23). `ntLista`/`otNtRad` (T25), ACT `notis`/`ntOpp`, CSS "Notisraden" sist i index.html. B borttagen.
