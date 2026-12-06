@@ -5,11 +5,12 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 
 
-## Dammsugarens rumsordning, moppnummer och pling (gren `claude/project-thread-nvqbsw`, PR #140, ej på main)
-- Henrik 6/12: Entré valdes före Hall men Hall städades först. Appen/tjänsten skickar valordningen; Roborock ordnar om själv (sparad rumsordning eller egen, ej bekräftat vilket). `ha_plan_kor` skickar `set_clean_sequence` (valda först) före `app_segment_clean`, bara när ordningen ändrats (`SEKV`). Skriver över ordningen i Roborock-appen. Henrik sa "Kör på det" 6/12.
-- Pling (4 i rad vid start): varje inställningskommando plingar. Förut: appen skickade sug/rutt/vatten separat (`fore`) och tjänsten igen vid start; vid moppning läge + vatten + rutt + rummets rutt. Nu: appen skickar bara starten, tjänsten läser om roboten efter lägesbytet och skickar bara det som skiljer. Test `verktyg/robot-pling-test.py`.
-- Mopplagret numrerar kartan i moppordning (`haKartaNr`, `S.haLager==='m'`). Test `robot-moppordning.js` (haDemo). Bild /mnt/project-files/apparater/rumsordning/.
-- Nästa: installera tjänsten på Surfacen (RC), Henrik provkör Entré→Hall; app-delen väntar på "Pusha".
+## Dammsugaren: rumsordning, moppnummer, pling, vattenknappar, Roborock-appens körningar (publicerad ht-v470, ångra-gren `version-fore-rumsordning`, PR #140)
+- Rumsordning: Roborock ordnar om själv; `ha_plan_kor` skickar `set_clean_sequence` (valda först) före `app_segment_clean` när ordningen ändrats (`SEKV`). Skriver över Roborock-appens ordning. Ej bekräftat i riktig körning: be Henrik om utfall Entré→Hall.
+- Pling: roboten återgår till Roborock-appens standard efter varje jobb (HA-loggbok 6/12), så moppsteg = läge+vatten+rutt+start = 4 pling; dubbletter borttagna (appen skickar inte `fore`). Test `robot-pling-test.py`.
+- Mopplagret numrerar kartan i moppordning (`haKartaNr`). Dockkortet: Fyllt på rent vatten / Tömt smutsvattnet (`haTankTomd`, `{tank:'tomd'}`); tjänsten ser smutsvatten full→ok (`sfull`) och nollställer `sm2`; ingen givare för lyft tank.
+- Roborock-appens körningar: HA:s nuvarande rum är alltid unknown, så `ha_folj_pos` frågar `roborock.get_vacuum_current_position` var 30:e s och slår upp kartans rum; ≥2 prov = städat. Moppyta läggs till tanken bara en gång per körning (`ytaLagd`). Test `robot-roborockapp-test.py`. Tavlans egna planer använder fortfarande rumNr (unknown) för rum-för-rum.
+- Test: alla-flikar telefon+vägg, robot-vatten/-moppordning/-dockval/-mopp/-hall-mopp (telefon+vägg), python-testerna gröna.
 
 ## Notisraden under klockan (publicerad ht-v468 i Utvecklarläge, ångra-gren `version-fore-notisrad`, PR #139)
 - Henrik 5/12: knappraden under klockan (gamla navigeringen Kort) var bra som notiser, inte som navigering. Valde A att prova: Inställningar → Utvecklarläge → Notisrad (ls `ht.notis=a`, kräver DEV, Skog-telefonen). Brickor bara för det som behöver er; tryck fäller ut sakerna med Klar under raden, ersätter Just nu (T23). `ntLista`/`otNtRad` (T25), ACT `notis`/`ntOpp`, CSS "Notisraden" sist i index.html. B borttagen.
