@@ -5,11 +5,11 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 
 
-## Väggens sidomeny och ön (förslag, gren `claude/project-thread-iivo40`, PR #141)
+## Väggens sidomeny och ön (publicerad ht-v471, ångra-gren `version-fore-sidomeny-botten`, PR #141)
 - Henrik 6/12: panelknappen och profilknappen alltid längst ner. Orsak: med tom ö (`.sido-a.tom`) tog `:has(.sido-a) .nav-tog{margin-top:12px}` bort `margin:auto`. Flikarna krymper (min 60 px) när ön har två saker.
 - Ön: en sak med bara Öppna (diskmaskinen som diskar) öppnar kortet direkt i `sidoQ`, ingen kapsel. Smart hem-rutan (T19, vägg) visar inte maskinerna när ön är på (`otNotis(...,utanApp)` med `SIDO_O()`); scenväntan visas kvar.
 - Namn på Lampor: A Smart hem avböjt (för likt Översikt). Nytt förslag D "Enheter" med glödlampa, B Lampor + Apparater, C "Lampor & apparater". Bilder /mnt/project-files/sidomeny/. Väntar på val.
-- Test: `sido-botten.js`, `vagg-o-spalt.js` (utökad), navx-o, sidomeny, alla-flikar telefon + vägg (vaggmeny=o) gröna.
+- Test: `sido-botten.js`, `vagg-o-spalt.js` (utökad), navx-o, sidomeny, alla-flikar telefon + vägg (vaggmeny=o) gröna; CI grönt på 3ac931a.
 
 ## Dammsugaren: rumsordning, moppnummer, pling, vattenknappar, Roborock-appens körningar (publicerad ht-v470, ångra-gren `version-fore-rumsordning`, PR #140)
 - Rumsordning: Roborock ordnar om själv; `ha_plan_kor` skickar `set_clean_sequence` (valda först) före `app_segment_clean` när ordningen ändrats (`SEKV`). Skriver över Roborock-appens ordning. Ej bekräftat i riktig körning: be Henrik om utfall Entré→Hall.
