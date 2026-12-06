@@ -5,6 +5,12 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 
 
+## Dammsugarens rumsordning (förslag, gren `claude/project-thread-nvqbsw`, ej publicerad)
+- Henrik 6/12: valde Entré före Hall, roboten tog Hall först. Appen och tjänsten skickar rummen i valordning (`haRobRum` concat → `damm` → `app_segment_clean`), så omkastningen sker i roboten: Roborock har en sparad rumsordning (Roborock-appen) eller egen optimal ordning. Exakt vilken är inte bekräftat (inga loggar).
+- Ändring: `ha_plan_kor` skickar `set_clean_sequence` (valda rum först, övriga efter) före `app_segment_clean` när fler än ett rum. Skriver över ordningen i Roborock-appen. Ej verifierat att firmware följer den (python-roborock PR #1062 har inte provat en körning).
+- Nästa: Henriks val, sedan "Kör" på Surfacen + provkörning Entré→Hall. Ingen appversionshöjning (bara kiosk/).
+- Test: enhetsanrop med låtsas-ha_anrop, `robot-tid-test.py` grönt.
+
 ## Notisraden under klockan (publicerad ht-v468 i Utvecklarläge, ångra-gren `version-fore-notisrad`, PR #139)
 - Henrik 5/12: knappraden under klockan (gamla navigeringen Kort) var bra som notiser, inte som navigering. Valde A att prova: Inställningar → Utvecklarläge → Notisrad (ls `ht.notis=a`, kräver DEV, Skog-telefonen). Brickor bara för det som behöver er; tryck fäller ut sakerna med Klar under raden, ersätter Just nu (T23). `ntLista`/`otNtRad` (T25), ACT `notis`/`ntOpp`, CSS "Notisraden" sist i index.html. B borttagen.
 - Nästa: Henriks omdöme. Blir den standard: ta bort DEV-kravet och fundera på om Att göra/Städ-kortet (T20) ska ligga kvar. Väggen orörd.

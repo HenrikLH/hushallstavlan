@@ -742,6 +742,11 @@ def ha_plan_kor(c, a, lage, rum, val=None, ggr=1, rutt=None):
     # moppläge per omgång (rum med eget läge); återställs när planen är klar
     if lage == 'mop' and rutt and rutt in (a.get('ruttAlt') or []):
         tj('select', 'select_option', {'entity_id': a['ruttId'], 'option': rutt}); time.sleep(1)
+    # Roborock städar valda rum i sin sparade rumsordning (Roborock-appen), inte i listans ordning: spara valordningen
+    # först, övriga rum efter (Henrik 6/12, Entré valdes före Hall men Hall städades först). Modeller utan stöd hoppar över.
+    if len(rum) > 1:
+        try: tj('vacuum', 'send_command', {'entity_id': a['id'], 'command': 'set_clean_sequence', 'params': list(rum) + [r['id'] for r in a['rum'] if r['id'] not in rum]}); time.sleep(1)
+        except Exception as x: logg('ha: set_clean_sequence: ' + repr(x)[:120])
     tj('vacuum', 'send_command', {'entity_id': a['id'], 'command': 'app_segment_clean', 'params': [{'segments': rum, 'repeat': ggr}]})
 
 def ha_plan_stopp(e):
