@@ -317,7 +317,7 @@ const nxRad=(c,cls,act)=>'<button type="button" class="'+cls+'" data-act="'+(act
 function navxGrid(ST,del){const g=id=>ST.find(s=>s.id===id),b=(bdNext(bdays())[0])||null,w=!!S.wall;
  const fod={id:'fod',l:'Födelsedagar',ic:I.cake,txt:b?b.name+(b.days===0?' idag':b.days===1?' imorgon':' om '+b.days+' dagar'):'Inga inlagda',hot:!!b&&b.days===0},
   eko={id:'ekonomi',l:'Ekonomi',ic:I_EKO,txt:'Budget och överföringar'},ov={id:'oversikt',l:'Översikt',ic:I_OV,txt:'Hemskärmen'},
-  mat={...g('mat'),l:'Mat'},hem={...g('hemmet'),l:'Lampor'};
+  mat={...g('mat'),l:'Mat'},hem={...g('hemmet'),l:'Enheter'};
  const knapp=(s,cls,act)=>{const har=s.id===del;return'<button type="button" data-act="'+(act||'navxGa')+'" data-id="'+s.id+'" class="'+(cls||'')+(s.hot?' hot':'')+'"'+(har?' aria-current="page"':'')+'>'+s.ic+'<span><b>'+esc(s.l)+'</b><small>'+esc(har?'Du är här':s.txt)+'</small></span>'+(s.hot?(s.n?'<em class="num">'+s.n+'</em>':'<em class="nx-pr" aria-label="Väntar"></em>'):'')+'</button>'};
  const grupp=(t,L)=>'<div class="nx-gh">'+t+'</div>'+L.filter(Boolean).map(s=>knapp(s)).join('');
  // Översikt är hemmet: alltid sist, stor och ljus, där tummen når (Henrik 29/11)
@@ -1798,7 +1798,7 @@ function otHus(tel){const hd=x=>'<div class="ot-h"><span class="ot-hi">'+I.home+
  const ruta=x=>{const s=st(x),p=s.on||s.ak.length||s.sp.length;
   return'<div class="ot-ti3'+(p?' on':'')+'" data-rum="'+esc(x.r)+'"><button type="button" class="ot-tb" data-act="otRum" data-id="'+esc(x.r)+'"><span class="ot-si">'+s.ic+'</span><b>'+esc(x.n||x.r)+'</b><span>'+esc(s.txt)+'</span></button></div>'};
 
- const med=otMed(),nt=otNotis(H,3,0,1);
+ const med=otMed(),nt=otNotis(H,3,0,1,(()=>{try{return SIDO_O()}catch(e){return false}})()/* väggens ö visar redan maskinerna (Henrik 6/12) */);
  return'<section class="ot-c ot-hus'+(med||nt?' spelar':'')+'"'+RF('T19')+'>'+hd('<span class="ot-h2">'+esc(ak)+'</span>')+nt+'<div class="ot-rums">'+R.map(ruta).join('')+hog+'</div>'+med+(med&&nt?'':'<div class="ot-scl">Scener</div><div class="ot-sc">'+sc+'</div>')+'</section>'}
 /* Just nu i Smart hem (väggen, Skog): diskmaskin/tvätt klar tills någon trycker Klar eller den startas igen, robotdammsugaren när den
    städar eller behöver hjälp, och efter kl. 22 Släck allt om lampor är tända. Högst två rader; kvitteringen sparas per enhet (ht.otKvitt). */
@@ -1823,9 +1823,9 @@ function haRobEst(a,pl){const T=a.tider||{},Sn=pl.steg||[],sist=Sn.length-1,nu=D
 const haMin=s=>{const m=Math.max(1,Math.round(s/60));return m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'')};
 // "12 min kvar · klar 19:48" medan roboten städar efter en plan
 function haRobKvar(a){const pl=a.plan;if(!pl||pl.klar||!(pl.steg||[]).length||!haStadar(a))return'';const E=haRobEst(a,pl);return haMin(E.kvar)+' kvar · klar '+haKl(Date.now()+E.kvar*1e3)}
-function otNotis(H,max,lista,gar){const hh=new Date().getHours(),kv=lsGet('otKvitt')||'',L=[];if(gar){const v=habVantarRad();if(v)L.push(v)}
+function otNotis(H,max,lista,gar,utanApp){const hh=new Date().getHours(),kv=lsGet('otKvitt')||'',L=[];if(gar){const v=habVantarRad();if(v)L.push(v)}
  const rad=(ic,cls,t,sub,act,id,knapp,kact,kid,p)=>'<div class="ot-nt'+cls+'"><button type="button" class="ot-ntb" data-act="'+act+'" data-id="'+esc(id)+'"><span class="ot-nti">'+ic+'</span><span class="ot-ntt"><b>'+esc(t)+'</b>'+(p!=null?'<span class="ot-ntr">'+(sub?'<small>'+esc(sub)+'</small>':'')+'<i class="ot-ntp" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+p+'"><b style="width:'+p+'%"></b></i></span>':sub?'<small>'+esc(sub)+'</small>':'')+'</span></button>'+(knapp?'<button type="button" class="ot-ntk" data-act="'+kact+'" data-id="'+esc(kid)+'">'+esc(knapp)+'</button>':'')+'</div>';
- (H.apparater||[]).forEach(a=>{
+ (utanApp?[]:H.apparater||[]).forEach(a=>{
   // gar: bara det som kör (med förlopp), visas i Smart hem-rutan (Henrik 15/11); annars det som är klart eller fel, för Just nu
   const omv=a.typ==='robot'&&a.vantar&&a.vantar.t&&!haAppAktiv(a);
   if(omv){if(gar){const n=cap(a.n||'Robotdammsugaren'),rn=(a.vantar.rum||[]).map(id=>((a.rum||[]).find(r=>r.id===id)||{}).n).filter(Boolean);
@@ -2278,7 +2278,7 @@ function pushPlan(){const P=[],n=Date.now(),kl=(d,h,m)=>{const x=parse(d);x.setH
 let pushPlanS='',pushPlanT=0;
 function pushPlanTick(){const n=Date.now();if(n-pushPlanT<6e4||!D()||!D().events)return;pushPlanT=n;let P;try{P=pushPlan()}catch(e){return}const s=JSON.stringify(P);
  if(s===pushPlanS&&n-(pushPlanTick.ok||0)<18e5)return;fetch(HA_LOKAL+'/push',{method:'POST',body:JSON.stringify({plan:P})}).then(r=>{if(r.ok){pushPlanS=s;pushPlanTick.ok=n}}).catch(()=>{})}
-function pushDel(){if(wallBoardOn()||!lsGet('haUrl'))return S.wall?'':'<div class="foot">Notiser skickas från väggdatorn. Lägg först in väggdatorns adress under Lampor → Smart hem.</div>';const v=pushVal();
+function pushDel(){if(wallBoardOn()||!lsGet('haUrl'))return S.wall?'':'<div class="foot">Notiser skickas från väggdatorn. Lägg först in väggdatorns adress under Enheter → Smart hem.</div>';const v=pushVal();
  if(!v.on)return group('<button type="button" class="cell link" data-act="pushPa"><span class="grow">Slå på notiser</span><span class="chev">'+I.chev+'</span></button>')+'<div class="foot">Få en notis om dagen och veckan, kalendern, födelsedagar, disken, dammsugaren och timrar, även när appen är stängd. På iPhone måste appen vara tillagd på hemskärmen.</div>';
  const tid=k=>'<select class="field r" data-push-tid="'+k+'" aria-label="Klockslag" style="max-width:96px">'+PUSH_TIDV[k].map(t=>'<option'+(t===pushTid(k)?' selected':'')+'>'+t+'</option>').join('')+'</select>';
  const sw=(k,l)=>fieldCell(l,'<input type="checkbox" '+SWA()+'role="switch" class="switch" data-act="pushVill" data-id="'+k+'" aria-label="'+l+'"'+(v.vill.includes(k)?' checked':'')+'>'),har=k=>v.vill.includes(k);
@@ -3861,7 +3861,7 @@ function sidoQHtml(x){const t=sidoTon(x),{L:I2,K}=sidoQInfo(x),Q=(x.q||[]).filte
 function sidoOn(){return !!S.wall&&U5&&!U6&&(VMENY==='vanster'||VMENY==='o')}
 /* Väggens sidomeny (Henrik 17/11): Översikt först med hemikonen (hemskärmen), Kalender, Att göra, Mat, Lampor (Hemmet-vyn med
    lampikon), Ekonomi, Födelsedagar och Väder. Sidor som öppnas härifrån har ingen bakåtknapp. Telefonens flikrad är oförändrad. */
-const sidoNy=()=>sidoOn(),SIDO_NAMN={oversikt:()=>['oversikt','Översikt',I.home],hemmet:()=>['hemmet','Lampor',HAI.bulb]},I_VADER='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 18.5h9.5a3.5 3.5 0 0 0 .4-7 5 5 0 0 0-9.7-.9A3.9 3.9 0 0 0 7.5 18.5z"/></svg>';
+const sidoNy=()=>sidoOn(),SIDO_NAMN={oversikt:()=>['oversikt','Översikt',I.home],hemmet:()=>['hemmet','Enheter',HAI.bulb]/* Henrik 6/12 valde D: lampor och apparater, glödlampa som ikon */},I_VADER='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 18.5h9.5a3.5 3.5 0 0 0 .4-7 5 5 0 0 0-9.7-.9A3.9 3.9 0 0 0 7.5 18.5z"/></svg>';
 const SIDO_X=[['ekonomi','Ekonomi',I_EKO],['fod','Födelse\u00addagar',I.cake],['vader','Väder',I_VADER]];
 const I_SIDO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3.5"/><path d="M9.5 4.5v15"/><path d="M5.6 8.5h1.6M5.6 11h1.6"/></svg>';
 let VKNAPP=['knapp','rubrik'].includes(lsGet('vaggknapp'))?lsGet('vaggknapp'):'meny';
@@ -6618,7 +6618,7 @@ function hemFod(){const L=bdNext(bdays());if(!L.length)return widget('fod','hem-
  return widget('fod','hem-k',I.cake,'Födelsedagar','','<div class="wl hem-fl">'+(K.length?K:[L[0]]).slice(0,M).map(rad).join('')+'</div>')}
 V.hemmet=function(){if(S.haRum!=null)return V.hus();
  const D=(haUrl()||haDemo())?haData():null;
- let h=head(sidoOn()||navxOn()==='o'?'Lampor':'Hemmet',{sub:S.haTest?'Testläge · inget skickas till Home Assistant':D&&HA.fel&&!haDemo()?esc(HA.fel):'',tools:D?husPlus():''});
+ let h=head(sidoOn()||navxOn()==='o'?'Enheter':'Hemmet',{sub:S.haTest?'Testläge · inget skickas till Home Assistant':D&&HA.fel&&!haDemo()?esc(HA.fel):'',tools:D?husPlus():''});
  {const n=D&&Date.now()-SLACKF<6e5?(D.lampor||[]).filter(x=>x.on).length:0;if(n)h+='<div class="group nx-slackf"><button type="button" class="cell link center" data-act="haScen" data-id="av"><b>Släck alla '+n+(n>1?' lampor':' lampan')+'</b></button></div>'}
  const kort=()=>'<div class="widgets hem-kort"'+RF('H1')+'>'+hemFod()+hemEko()+'</div>';
  h+='<div'+RF('H3')+'>'+(D?husAlla(D):'<div class="group"><div class="cell"><span class="grow">'+(haUrl()?'Får ingen kontakt med väggdatorn. Är Tailscale på i telefonen?':'Lägg in väggdatorns adress under Inställningar → Enheten för att styra hemmet från telefonen.')+'</span></div></div>')+'</div>';
@@ -7508,6 +7508,7 @@ const ACT={
  segstil(id){SEGSTIL='standard';lsSet('segstil',SEGSTIL==='standard'?null:SEGSTIL);applyStil();render()},
  vaggTill(id){lsSet('vaggTill',id==='2'?null:id);A.touch=Date.now();render()},
  sidoQ(k){const ny=!document.querySelector('.sido-q[data-k="'+CSS.escape(String(k))+'"]');sidoQStang(1);if(!ny)return;const x=sidoLivL().find(z=>String(z.k)===String(k)),b=document.querySelector('.sido-liv .sido-o[data-id="'+CSS.escape(String(k))+'"]');if(!x||!b)return;
+  /* bara Öppna att välja (t.ex. diskmaskinen som diskar): öppna direkt utan kapseln (Henrik 6/12) */if(x.act&&ACT[x.act]&&sidoTon(x)!=='rod'&&!(x.q||[]).some(q=>q&&q[0]!=='Öppna')){ACT[x.act](x.id);return}
   const r=b.getBoundingClientRect(),n=document.getElementById('nav').getBoundingClientRect();b.classList.add('vald');document.body.insertAdjacentHTML('beforeend',sidoQHtml(x));const q=document.body.lastElementChild;q.dataset.k=k;
   q.style.left=Math.round(n.right+10)+'px';q.style.bottom=Math.max(12,Math.round(innerHeight-r.bottom-8))+'px';q.style.setProperty('--oy',Math.round(r.top+r.height/2)+'px');
   setTimeout(()=>{SIDOQF=e=>{if(e.target.closest('.sido-q .sido-qk,.sido-q .sido-qg'))setTimeout(()=>sidoQStang(),60);else if(!e.target.closest('.sido-q'))sidoQStang()};document.addEventListener('click',SIDOQF,true)},0)},

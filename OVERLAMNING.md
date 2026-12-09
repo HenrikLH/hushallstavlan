@@ -5,13 +5,17 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 
 
-## Dammsugaren: tanknivå med håll-in och dra, körningsslut (förslag, gren `claude/project-thread-nvqbsw`, ej på main)
-- Publicerat tidigare ht-v470 (ångra `version-fore-rumsordning`): rumsordning via `set_clean_sequence`, moppnummer, pling-dubbletter, Roborock-appens körningar via `ha_folj_pos`. Rumsordningen ej bekräftad i riktig körning.
-- Henrik 6/12 kväll: Fyllt på räknades som tömt (smutsnivån speglade rent vatten). Nu: håll in en tank i dockbilden (450 ms, växer + `u5Tick`) och dra = nivå i 5 %-steg, `{tank:'niva', ren|smuts}`; tjänsten har `spct` från `sm2` separat. Knapparna borta, Vattnet bytt kvar när 14 dagar gått. Lyssnarna fångas (capture) så väggens draghandtag inte flyttar kortet; `haDragT` stoppar omritning under dragningen.
-- Körning utanför tavlan räknas som slut först efter 10 min i dockan (`SLUT_S`), positioner bara när status innehåller städning (inte tvätt/tömning/hemfärd), per läge (`f.pos[lage]`). Test `robot-roborockapp-test.py`.
-- Roborock-historik: HA har bara start/slut/yta per körning, inga rum. Vardagsrum (segment 18) satt för hand till städat 6/12 på Surfacen (backup hushallstavlan-ha.json.fore-vardagsrum).
-- Henrik 9/12: valde bara dammsugning men roboten tvättade moppen. Orsak (HA-loggbok): tjänsten satte vattenflödet Custom vid start, roboten bytte då själv till dammsug+mopp. Nu sätter starten inget för en plan; `ha_plan_kor` läser om läget och sätter bara det som hör till steget (vatten/rutt bara vid mopp), `val` sparar önskat vatten.
-- Nästa: Henriks ok på bilden → Pusha + installera tjänsten (RC). Test: alla-flikar telefon+vägg, robot-vatten telefon/vägg/mörkt, robot-dockval/-vagg3/-moppordning vägg, python-testerna gröna.
+## Väggens sidomeny och ön (publicerad ht-v471, ångra-gren `version-fore-sidomeny-botten`, PR #141)
+- Henrik 6/12: panelknappen och profilknappen alltid längst ner. Orsak: med tom ö (`.sido-a.tom`) tog `:has(.sido-a) .nav-tog{margin-top:12px}` bort `margin:auto`. Flikarna krymper (min 60 px) när ön har två saker.
+- Ön: en sak med bara Öppna (diskmaskinen som diskar) öppnar kortet direkt i `sidoQ`, ingen kapsel. Smart hem-rutan (T19, vägg) visar inte maskinerna när ön är på (`otNotis(...,utanApp)` med `SIDO_O()`); scenväntan visas kvar.
+- Lampor heter nu **Enheter** (Henrik valde D 6/12, ht-v472, ångra-gren `version-fore-enheter`): väggens sidomeny, rubriken, öns rutnät på telefonen. Glödlampan kvar som ikon. Smart hem avböjt (för likt Översikt).
+- Test: `sido-botten.js`, `vagg-o-spalt.js` (utökad), navx-o, sidomeny, alla-flikar telefon + vägg (vaggmeny=o) gröna; CI grönt på 3ac931a.
+
+## Dammsugaren (publicerad ht-v473 9/12, ångra-grenar `version-fore-tank-dra` och `version-fore-rumsordning` (ht-v470))
+- Rumsordning via `set_clean_sequence` före `app_segment_clean` (bara när ordningen ändrats, `SEKV`); ej bekräftad i riktig körning. Mopplagret numrerar kartan i moppordning (`haKartaNr`).
+- Pling: roboten återgår till Roborock-appens standard efter varje jobb, så moppsteg = läge+vatten+rutt+start. 9/12: vattenflöde vid ren dammsugning fick roboten att byta till dammsug+mopp och tvätta moppen; nu sätter starten inget för en plan, `ha_plan_kor` läser om läget och sätter bara stegets inställningar. Test `robot-pling-test.py`.
+- Tankar: håll in en tank i dockbilden och dra (5 %-steg), `{tank:'niva', ren|smuts}`, `spct` från `sm2` separat från rent vatten; smutsvatten full→ok = tömt. Ingen givare för lyft tank. Test `robot-vatten.js`.
+- Roborock-appens körningar: HA:s nuvarande rum är alltid unknown → `ha_folj_pos` (position var 30:e s, bara när status är städning) mot kartans rum, ≥2 prov per läge; klar först efter 10 min i dockan (`SLUT_S`); moppyta en gång (`ytaLagd`). Ej provat mot riktig körning. HA har ingen rumshistorik. Test `robot-roborockapp-test.py`.
 
 ## Notisraden under klockan (publicerad ht-v468 i Utvecklarläge, ångra-gren `version-fore-notisrad`, PR #139)
 - Henrik 5/12: knappraden under klockan (gamla navigeringen Kort) var bra som notiser, inte som navigering. Valde A att prova: Inställningar → Utvecklarläge → Notisrad (ls `ht.notis=a`, kräver DEV, Skog-telefonen). Brickor bara för det som behöver er; tryck fäller ut sakerna med Klar under raden, ersätter Just nu (T23). `ntLista`/`otNtRad` (T25), ACT `notis`/`ntOpp`, CSS "Notisraden" sist i index.html. B borttagen.

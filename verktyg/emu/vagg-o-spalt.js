@@ -19,4 +19,11 @@ module.exports=async(pg,h)=>{const r=s=>pg.evaluate(s=>window.__d(s),s);
  const q=await r(`document.querySelector('.sido-q')?.innerText.replace(/\\s+/g,' ')||''`);console.log('panel',q);assert.doesNotMatch(q,/silen/i,'silen hör inte hemma i ön');
  await pg.locator('.sido-q .sido-qx').click();await h.idle(500);assert.equal(await r(`!!document.querySelector('.sido-q')`),false,'✕ stänger');
  // silen kvitteras i dammsugarvyn (haSilRen), inte i ön
- assert.equal(await r(`(ACT.haSilRen(haData().apparater.find(a=>a.typ==='robot').id),haDockLage(haData().apparater.find(a=>a.typ==='robot')).sil)`),false,'silen kvitterad i dammsugarvyn')};
+ assert.equal(await r(`(ACT.haSilRen(haData().apparater.find(a=>a.typ==='robot').id),haDockLage(haData().apparater.find(a=>a.typ==='robot')).sil)`),false,'silen kvitterad i dammsugarvyn')
+ // Henrik 6/12: maskin med bara Öppna (diskmaskinen diskar) öppnas direkt, och Smart hem-rutan visar inte maskinerna en gång till
+ await r(`(ACT.nav('oversikt'),closeSheets&&closeSheets(),render(),1)`);await h.idle(800);
+ assert.equal(await r(`document.querySelectorAll('.ot-hus .ot-nt [data-act="haApp"]').length`),0,'maskinerna bara i ön, inte i Smart hem-rutan');
+ const di=await r(`(()=>{const x=sidoLivL().find(x=>x.g==='app'&&!(x.q||[]).some(q=>q&&q[0]!=='Öppna'));return x?x.k:''})()`);console.log('bara Öppna:',di);
+ if(di){await pg.locator('.sido-liv .sido-o[data-id="'+di+'"]').click();await h.idle(800);assert.equal(await r(`!!document.querySelector('.sido-q')`),false,'ingen meny med bara Öppna');
+  assert.equal(await r('S.sheet'),'haApp','maskinens kort öppnas direkt');await h.shot('vagg-o-disk')}
+};
