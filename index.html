@@ -5144,6 +5144,8 @@ html.ny.ui5.skog.glas .sheet-panel :is(.group,.add-row,.widget,.wcard,.bcard){-w
 html.ny.ui5.skog.glas .sheet-panel{--surface:rgba(255,255,255,.62)}
 html.ny.ui5.skog.glas[data-theme="dark"] .sheet-panel{--surface:rgba(255,255,255,.065)}
 @media (prefers-color-scheme: dark){html.ny.ui5.skog.glas:not([data-theme="light"]) .sheet-panel{--surface:rgba(255,255,255,.065)}}
+/* Lamp- och apparatkorten (diskmaskin, dammsugare) har vit text: mörkt glas även i ljust läge, annars syns texten knappt (Henrik 9/12) */
+html.ny.ui5.skog.glas :is(form[data-form="haApp"],form[data-form="haLampa"]).sheet-panel{background:linear-gradient(155deg,rgba(255,255,255,.1),rgba(255,255,255,0) 40%),rgba(22,30,26,.86);box-shadow:inset 1px 1px 0 -.5px rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,255,255,.06),0 20px 60px rgba(0,0,0,.35);--surface:rgba(255,255,255,.08)}
 html.ny.ui5.skog.glas .dm-t{box-shadow:var(--lg-kant),var(--lg-kontur)}
 html.ny.ui5.skog.glas :is(.create-options,.menu-pop,.dlg){background:var(--lg-glans),var(--lg-blad);border:0;box-shadow:var(--lg-kant),var(--lg-kontur),0 14px 40px rgba(20,40,30,.22);-webkit-backdrop-filter:blur(30px) saturate(185%);backdrop-filter:blur(30px) saturate(185%)}
 html.ny.ui5.skog.glas .sheet-head .tb.strong{background:var(--lg-glans),var(--accent);box-shadow:var(--lg-kant),0 4px 12px rgba(20,40,30,.18)}
