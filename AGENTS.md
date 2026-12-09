@@ -6,6 +6,8 @@ Gemensam grund för Codex och Claude Code (via `CLAUDE.md`). Läs hela filen och
 
 **Googles modern-web-guidance** (plugin, påslaget i `.claude/settings.json`; Codex kan installera samma från GoogleChrome/modern-web-guidance): använd den bara när en ny webbfunktion, prestanda eller tillgänglighet berörs, inte vid varje ändring (den säger själv "alltid först", men det kostar tokens). Webbläsare som ska stödjas: Safari på iPhone och Chromium på väggskärmen. Funktioner som inte är Baseline i båda kräver reserv eller får tyst utebli.
 
+**Anthropics frontend-design** (plugin, påslaget i `.claude/settings.json`): används bara för provdesignen Emalj (Utvecklarläge, `design/emalj.md`). Den vill ge varje sida en ny, djärv stil; för Skog, Glas och allt annat gäller `hushallstavlan-apple-design` och `design/tavla3.md`, inte den.
+
 Om något här säger emot det Henrik skriver till dig gäller Henriks ord. Uppdatera då filen i samma ändring så att nästa agent vet.
 
 ---

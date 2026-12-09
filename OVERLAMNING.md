@@ -5,6 +5,12 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 
 
+## Emalj: design gjord av skillen frontend-design (förslag, Claude, gren `claude/project-thread-bvccvo`, PR #142)
+- Henrik 9/12: installera Anthropics frontend-design, låt den göra en redesign och lägg den i Utvecklarläge. Plugin påslaget i `.claude/settings.json`; plan i `design/emalj.md`.
+- Inställningar → Utseende → Design → Emalj (bara med Utvecklarläge, `ht.emalj=1` ovanpå Skog, klass `html.emalj`). CSS-blocket "Emalj" sist i index.html, typsnitt `fonts/archivo.woff2` (OFL). Samma layout som Skog.
+- Samma PR: apple-design-skillen fick text- och rörelseregler ur skillen (avsnitt 5, punkt 11–12).
+- Nästa: Henriks omdöme på bilderna, sedan "Pusha" (versionshöjning behövs). Test: `emalj.js` telefon ljust/mörkt + vägg, alla-flikar telefon (Emalj och standard) + vägg (Emalj) gröna lokalt.
+
 ## Väggens sidomeny och ön (publicerad ht-v471, ångra-gren `version-fore-sidomeny-botten`, PR #141)
 - Henrik 6/12: panelknappen och profilknappen alltid längst ner. Orsak: med tom ö (`.sido-a.tom`) tog `:has(.sido-a) .nav-tog{margin-top:12px}` bort `margin:auto`. Flikarna krymper (min 60 px) när ön har två saker.
 - Ön: en sak med bara Öppna (diskmaskinen som diskar) öppnar kortet direkt i `sidoQ`, ingen kapsel. Smart hem-rutan (T19, vägg) visar inte maskinerna när ön är på (`otNotis(...,utanApp)` med `SIDO_O()`); scenväntan visas kvar.

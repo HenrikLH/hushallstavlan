@@ -5407,6 +5407,76 @@ html.ny.ui5 .nt-mer{display:flex;align-items:center;gap:8px;width:100%;min-heigh
 html.ny.ui5 .nt-mer small{font-weight:400;color:var(--ot-i2);margin-left:auto}html.ny.ui5 .nt-mer svg{width:16px;height:16px}
 @media (prefers-reduced-motion:no-preference){html.ny.ui5 .nt.o .nt-p{animation:ntIn .28s var(--ha-fj,ease-out) both}}
 @keyframes ntIn{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+/* ===== Emalj (designval i Utvecklarläge, ht.ovny=h + ht.emalj=1). Gjord med Anthropics skill frontend-design, plan i design/emalj.md.
+   Svensk köksemalj och emaljskyltar: vit emalj med koboltblå kant, kakelgrå vägg, signalgult bara för "nu/idag". Typsnitt Archivo (fonts/, OFL)
+   där bredden används aktivt: brett för klocka och siffror, normalt för text. Samma layout och funktioner som Skog. Bara under html.ny.ui5.skog.emalj. */
+@font-face{font-family:'Archivo';src:url(fonts/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+html.ny.ui5.skog.emalj{
+ --em-kobolt:#1F3E94;--em-kant:#1F3E94;--em-plat:#1F3E94;--em-platk:#FBFCFE;--em-gul:#F3C12E;--em-gulink:#1A1A12;--em-fals:0 3px 0 rgba(22,33,59,.13);
+ --font:'Archivo',-apple-system,system-ui,sans-serif;
+ --bg:#E4E9EF;--surface:#FBFCFE;--surface-raised:#FFFFFF;--fill:rgba(31,62,148,.07);--track:#D6DDE8;--pill:#EDF1F6;--seg-on:#DCE4F4;
+ --ink:#16213B;--ink-2:#56627A;--ink-3:rgba(22,33,59,.34);--line:rgba(22,33,59,.13);
+ --accent:#1F3E94;--accent-soft:rgba(31,62,148,.1);--on-accent:#FFFFFF;--green:#2E7D4F;
+ --bar:rgba(228,233,239,.9);--glass:rgba(251,252,254,.94);
+ --sk-gron:#1F3E94;--sk-gron2:#1F3E94;--sk-gronl:#DCE4F4;--sk-band:#EDF1F6;--sk-idag:#FBEBB5;--sk-kb:var(--em-kant);--sk-skugga:var(--em-fals);--sk-meny:#FBFCFE;--sk-h1:#E4E9EF;--sk-h2:#E4E9EF;--r5:14px}
+html.ny.ui5.skog.emalj[data-theme="dark"]{
+ --em-kant:#4F72CF;--em-plat:#1F3E94;--em-platk:#E9EEF8;--em-fals:0 3px 0 rgba(0,0,0,.4);
+ --bg:#0C1428;--surface:#15213F;--surface-raised:#1B2950;--fill:rgba(143,169,240,.1);--track:#24335A;--pill:rgba(143,169,240,.09);--seg-on:rgba(143,169,240,.2);
+ --ink:#EEF2FA;--ink-2:#A8B3CC;--ink-3:rgba(238,242,250,.34);--line:rgba(238,242,250,.13);
+ --accent:#9DB4F2;--accent-soft:rgba(157,180,242,.16);--on-accent:#0C1428;--green:#7CC79A;
+ --bar:rgba(12,20,40,.9);--glass:rgba(21,33,63,.94);
+ --sk-gron:#9DB4F2;--sk-gron2:#C9D6FA;--sk-gronl:rgba(143,169,240,.2);--sk-band:rgba(143,169,240,.08);--sk-idag:rgba(243,193,46,.2);--sk-meny:#15213F;--sk-h1:#0C1428;--sk-h2:#0C1428}
+@media (prefers-color-scheme: dark){html.ny.ui5.skog.emalj:not([data-theme="light"]){
+ --em-kant:#4F72CF;--em-plat:#1F3E94;--em-platk:#E9EEF8;--em-fals:0 3px 0 rgba(0,0,0,.4);
+ --bg:#0C1428;--surface:#15213F;--surface-raised:#1B2950;--fill:rgba(143,169,240,.1);--track:#24335A;--pill:rgba(143,169,240,.09);--seg-on:rgba(143,169,240,.2);
+ --ink:#EEF2FA;--ink-2:#A8B3CC;--ink-3:rgba(238,242,250,.34);--line:rgba(238,242,250,.13);
+ --accent:#9DB4F2;--accent-soft:rgba(157,180,242,.16);--on-accent:#0C1428;--green:#7CC79A;
+ --bar:rgba(12,20,40,.9);--glass:rgba(21,33,63,.94);
+ --sk-gron:#9DB4F2;--sk-gron2:#C9D6FA;--sk-gronl:rgba(143,169,240,.2);--sk-band:rgba(143,169,240,.08);--sk-idag:rgba(243,193,46,.2);--sk-meny:#15213F;--sk-h1:#0C1428;--sk-h2:#0C1428}}
+html.ny.ui5.skog.emalj body{letter-spacing:0;font-stretch:95%;background:var(--bg)}
+html.ny.ui5.skog.emalj body::before{display:none}
+/* Siffror och rubriker i bred Archivo: klockan, datum, tider, belopp */
+html.ny.ui5.skog.emalj :is(.num,.lt,.ot-kl,.wh,.ot-h>b,.ot-ht>b,.ov-db b){font-stretch:116%}
+/* Plåtar: vit emalj, hel koboltkant, rak fals i stället för suddig skugga. Inre brickor har ingen kant, bara fyllnad. */
+html.ny.ui5.skog.emalj :is(.group,.add-row,.wcard,.ws-card,.widget,.bcard),html.ny.ui5.skog.emalj body:not(.wall) .ov>.hero{background:var(--surface);border:1.5px solid var(--em-kant);box-shadow:var(--em-fals)}
+html.ny.ui5.skog.emalj .ot{--ot-ink:var(--ink);--ot-i2:var(--ink-2);--ot-glas:var(--surface);--ot-kb:var(--em-kant);--ot-ruta:var(--fill);--ot-band:var(--sk-band);--ot-idag:var(--sk-idag);--ot-linje:var(--line);--ot-skugga:var(--em-fals);--ot-amb:#D99A0B;--ot-gron:var(--accent);--ot-gron2:var(--accent);--ot-gronl:var(--seg-on)}
+html.ny.ui5.skog.emalj .ot-c{border-width:1.5px;border-radius:14px;-webkit-backdrop-filter:none;backdrop-filter:none}
+html.ny.ui5.skog.emalj .ot-c :is(.ot-nt,.ot-ik>span,.ha-st){border-radius:8px;border:0;box-shadow:none}
+/* Kortrubriker: vanlig skrift i kobolt, inga versaler (skillen: versaletiketter är mallens kännetecken) */
+html.ny.ui5.skog.emalj .ot .ot-c .ot-h>b,html.ny.ui5.skog.emalj .ot .ot-c .ot-ht>b{text-transform:none;letter-spacing:0;font-size:15px;font-weight:700;color:var(--accent)}
+html.ny.ui5.skog.emalj .ot .ot-hi{color:var(--accent)}
+html.ny.ui5.skog.emalj .sh{color:var(--accent);font-stretch:112%}
+/* Det enda djärva: klockan som en emaljskylt. Koboltplåt med vit inre linje, bred vit klocka. Landskapet ritas inte. */
+html.ny.ui5.skog.emalj .ot-land,html.ny.ui5.skog.emalj .ot-frost{display:none!important}
+html.ny.ui5.skog.emalj body:not(.wall) .ot-t .ot-head{margin:8px 0 4px;padding:18px 22px 20px;min-height:0;border-radius:18px;background:var(--em-plat);color:#fff;text-shadow:none;box-shadow:inset 0 0 0 5px var(--em-plat),inset 0 0 0 7px var(--em-platk),var(--em-fals)}
+html.ny.ui5.skog.emalj .ot-v .ot-head{padding:12px 28px 14px;border-radius:18px;background:var(--em-plat);color:#fff;text-shadow:none;box-shadow:inset 0 0 0 5px var(--em-plat),inset 0 0 0 7px var(--em-platk),var(--em-fals)}
+html.ny.ui5.skog.emalj .ot-v .ot-head *{text-shadow:none}
+html.ny.ui5.skog.emalj .ot-v>.ot-wxk{margin-left:0}
+html.ny.ui5.skog.emalj .ot-wxk{background:var(--surface);border:1.5px solid var(--em-kant);box-shadow:var(--em-fals);color:var(--ink);text-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html.ny.ui5.skog.emalj .ot-wxk *{text-shadow:none}html.ny.ui5.skog.emalj .ot-wxk :is(small,em){color:var(--ink-2)}
+html.ny.ui5.skog.emalj .ot-kl{font-stretch:125%;font-weight:800;letter-spacing:-1px}
+html.ny.ui5.skog.emalj body:not(.wall) .ot-t .ot-head>.ot-kl{margin-top:6px}
+html.ny.ui5.skog.emalj .ot-dat{font-weight:600;font-stretch:112%;opacity:.86}
+html.ny.ui5.skog.emalj .ot-brand b{font-stretch:112%}
+/* Signalgult bara för det som gäller nu: dagens datum i Schema och Nu-markören */
+html.ny.ui5.skog.emalj .ov-dh.idag .ov-db{background:var(--em-gul);color:var(--em-gulink);box-shadow:none}
+html.ny.ui5.skog.emalj .ov-dh.idag .ov-db small{color:var(--em-gulink)}
+html.ny.ui5.skog.emalj :is(.ov-dagf,.ot-ntp b,.ot-pr i b,.ov-pb u){background:var(--accent)}
+html.ny.ui5.skog.emalj .ov-nu b{color:var(--accent)}
+html.ny.ui5.skog.emalj .ot-nuh{text-transform:none;letter-spacing:0;font-size:15px;font-weight:700;color:var(--accent)}
+html.ny.ui5.skog.emalj .ov-b .ov-nu:after{border-color:#D99A0B;background:var(--em-gul)}
+html.ny.ui5.skog.emalj .ov-b .ov-ev.nu:before{background:#D99A0B;box-shadow:0 0 0 2px var(--ot-glas),0 0 0 4px rgba(243,193,46,.55)}
+/* Fristående plåtar utanför korten (Mat-knapparna, Hemmets brickor) får samma kant */
+html.ny.ui5.skog.emalj .pl-open,html.ny.ui5.skog.emalj :is(.ha-t,.ha-st,.ha-chip):not(.ot-c *,.group *){border:1.5px solid var(--em-kant);box-shadow:var(--em-fals)}
+/* Menyraden: vit emaljlist med koboltkant, vald flik som koboltplåt */
+html.ny.ui5.skog.emalj .nav:not(.sido){background:var(--surface);border:1.5px solid var(--em-kant);box-shadow:var(--em-fals)}
+html.ny.ui5.skog.emalj .nav:not(.sido) .nav-pill,html.ny.ui5.skog.emalj .nav.fj.lyft .nav-pill{background:var(--em-plat)}
+html.ny.ui5.skog.emalj .nav:not(.sido) button{color:var(--ink-2)}
+html.ny.ui5.skog.emalj .nav:not(.sido) button[aria-current="page"],html.ny.ui5.skog.emalj .nav.fj.drag button.over{color:#fff}
+html.ny.ui5.skog.emalj .nav-mini{background:var(--em-plat)}
+html.ny.ui5.skog.emalj body.wall.t3 .nav.sido button[aria-current="page"]{background:var(--em-plat);color:#fff}
+/* Väljare: spår i fyllnad, vald del vit med koboltkant */
+html.ny.ui5.skog.emalj .segc:not(.subseg .segc) .seg-thumb,html.ny.ui5.skog.emalj .ot-flik>i,html.ny.ui5.skog.emalj :is(.ot-dseg,.wxC-k) button[aria-pressed="true"]{background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--em-kant)}
 </style>
 </head>
 <body>
