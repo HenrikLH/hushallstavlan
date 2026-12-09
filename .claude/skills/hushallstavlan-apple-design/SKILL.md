@@ -9,7 +9,7 @@ Målet är att appen ska se ut som om Apple gjort den. Det som gör att något s
 
 Reglerna bygger på Apples Human Interface Guidelines i sammanfattningen från [ehmo/platform-design-skills](https://github.com/ehmo/platform-design-skills) (MIT-licens, `skills/ios/SKILL.md`), översatta från SwiftUI till vår CSS. Läs originalet bara om en fråga inte besvaras här.
 
-Avsnitt 5 och punkt 11–12 i granskningslistan är hämtade ur Anthropics skill [frontend-design](https://github.com/anthropics/skills/tree/main/skills/frontend-design) (prövad 2026-12-09). Skillen är installerad (`.claude/settings.json`) men gäller bara provdesignen Emalj (`design/emalj.md`); den är gjord för nya sidor med en egen, djärv stil ("ta estetisk risk") och skulle annars dra mot omgjord design. Här gäller de fasta valen: Skog/Glas, `design/tavla3.md` och måtten nedan. Små grå versaler i `.sh`/`.ot-h` och "Nu · 14.30" är medvetna val, inte fel.
+Avsnitt 5 och punkt 11–12 i granskningslistan är hämtade ur Anthropics skill [frontend-design](https://github.com/anthropics/skills/tree/main/skills/frontend-design) (prövad 2026-12-09). Själva skillen är **inte installerad**: den är gjord för nya sidor med en egen, djärv stil ("ta estetisk risk") och skulle dra mot omgjord design. Här gäller de fasta valen: Skog/Glas, `design/tavla3.md` och måtten nedan. Små grå versaler i `.sh`/`.ot-h` och "Nu · 14.30" är medvetna val, inte fel.
 
 ## 1. Fasta mått
 
