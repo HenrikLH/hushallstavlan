@@ -35,6 +35,15 @@ try:
     L.ha_app_styr(c, dict(app=a['id'], gor='start', rum=[r1], damm=[], mopp=[r1], **val))
     i = installn(ha('/logg')[n0:])
     koll('moppning: bara lägesbytet (inte vatten och rutt igen när de redan stämmer)', [x[2]['option'] for x in i] == ['mop'], i)
+    # bara dammsugning när roboten står i läge vacuum med vattnet av: inget vattenflöde skickas (då byter roboten till
+    # dammsug + mopp och tvättar moppen, Henrik 9/12)
+    ha('/api/services/select/select_option', {'entity_id': a['lageId'], 'option': 'vacuum'})
+    if a.get('vattenId'): ha('/api/services/select/select_option', {'entity_id': a['vattenId'], 'option': 'off'})
+    n0 = len(ha('/logg')); L.PLAN.clear(); a = rob()
+    L.ha_app_styr(c, dict(app=a['id'], gor='start', rum=[r1, r2], damm=[r1, r2], mopp=[], sug=val['sug'], rutt=val['rutt'], vatten='custom_water_flow'))
+    i = installn(ha('/logg')[n0:])
+    koll('dammsugning: inget vattenflöde eller moppläge skickas', not any(x[2].get('entity_id') in (a.get('vattenId'), a.get('ruttId')) for x in i), i)
+    koll('planen minns vattnet Custom till moppningen', L.PLAN[a['id']]['val']['vatten'] == 'custom_water_flow' or 'custom_water_flow' not in (a.get('vattenAlt') or []), L.PLAN[a['id']]['val'])
 finally:
     fha.terminate()
 print('ALLT OK' if not fel else 'FEL: ' + ', '.join(fel)); sys.exit(1 if fel else 0)

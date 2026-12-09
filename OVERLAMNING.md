@@ -10,6 +10,7 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 - Henrik 6/12 kväll: Fyllt på räknades som tömt (smutsnivån speglade rent vatten). Nu: håll in en tank i dockbilden (450 ms, växer + `u5Tick`) och dra = nivå i 5 %-steg, `{tank:'niva', ren|smuts}`; tjänsten har `spct` från `sm2` separat. Knapparna borta, Vattnet bytt kvar när 14 dagar gått. Lyssnarna fångas (capture) så väggens draghandtag inte flyttar kortet; `haDragT` stoppar omritning under dragningen.
 - Körning utanför tavlan räknas som slut först efter 10 min i dockan (`SLUT_S`), positioner bara när status innehåller städning (inte tvätt/tömning/hemfärd), per läge (`f.pos[lage]`). Test `robot-roborockapp-test.py`.
 - Roborock-historik: HA har bara start/slut/yta per körning, inga rum. Vardagsrum (segment 18) satt för hand till städat 6/12 på Surfacen (backup hushallstavlan-ha.json.fore-vardagsrum).
+- Henrik 9/12: valde bara dammsugning men roboten tvättade moppen. Orsak (HA-loggbok): tjänsten satte vattenflödet Custom vid start, roboten bytte då själv till dammsug+mopp. Nu sätter starten inget för en plan; `ha_plan_kor` läser om läget och sätter bara det som hör till steget (vatten/rutt bara vid mopp), `val` sparar önskat vatten.
 - Nästa: Henriks ok på bilden → Pusha + installera tjänsten (RC). Test: alla-flikar telefon+vägg, robot-vatten telefon/vägg/mörkt, robot-dockval/-vagg3/-moppordning vägg, python-testerna gröna.
 
 ## Notisraden under klockan (publicerad ht-v468 i Utvecklarläge, ångra-gren `version-fore-notisrad`, PR #139)

@@ -459,15 +459,18 @@ def ha_app_styr(c, d):
             VANTA[e] = {'t': time.time() + om, 'tm': t, 'd': d2, 'n': om, 'rum': list(dict.fromkeys(int(x) for x in (d.get('rum') or []) + (d.get('damm') or []) + (d.get('mopp') or []) if str(x).isdigit()))}; t.start()
             return 200, {'ok': True, 'v': HA['v']}
         if g == 'start':
-            # appens förval (Max sugkraft, vald rutt) sätts före starten och blir det planen återställer till
-            if d.get('sug') in a['sugAlt'] and d['sug'] not in ('off', a.get('sug')):
+            ok = lambda L: [int(x) for x in L or [] if any(r['id'] == int(x) for r in a['rum'])]
+            plan = (ok(d.get('damm')) or ok(d.get('mopp'))) and a.get('lageId') and {'vacuum', 'mop'} <= set(a.get('lageAlt') or [])
+            # appens förval (Max sugkraft, vald rutt, vatten Custom) sätts före starten, men inte för en plan: där sätter ha_plan_kor
+            # bara det som hör till läget. Ett vattenflöde under dammsugning får roboten att byta till dammsug + mopp och
+            # tvätta moppen (Henrik 9/12).
+            if not plan and d.get('sug') in a['sugAlt'] and d['sug'] not in ('off', a.get('sug')):
                 tj('vacuum', 'set_fan_speed', {'entity_id': e, 'fan_speed': d['sug']}); a['sug'] = d['sug']
-            if a.get('ruttId') and d.get('rutt') in (a.get('ruttAlt') or []) and d['rutt'] != a.get('rutt'):
+            if not plan and a.get('ruttId') and d.get('rutt') in (a.get('ruttAlt') or []) and d['rutt'] != a.get('rutt'):
                 tj('select', 'select_option', {'entity_id': a['ruttId'], 'option': d['rutt']}); a['rutt'] = d['rutt']
             # vattenflödet Custom (Roborocks eget reglage under Low) gäller alltid
-            if a.get('vattenId') and d.get('vatten') in (a.get('vattenAlt') or []) and d['vatten'] not in ('off', a.get('vatten')):
+            if not plan and a.get('vattenId') and d.get('vatten') in (a.get('vattenAlt') or []) and d['vatten'] not in ('off', a.get('vatten')):
                 tj('select', 'select_option', {'entity_id': a['vattenId'], 'option': d['vatten']}); a['vatten'] = d['vatten']
-            ok = lambda L: [int(x) for x in L or [] if any(r['id'] == int(x) for r in a['rum'])]
             rum, damm, mopp = ok(d.get('rum')), ok(d.get('damm')), ok(d.get('mopp'))
             if rum or damm or mopp: PLAN.pop(e, None)
             if (damm or mopp) and a.get('lageId') and {'vacuum', 'mop'} <= set(a['lageAlt']):
@@ -497,7 +500,8 @@ def ha_app_styr(c, d):
                     if s0: s0['rum'].append(x)
                     else: steg.append(dict({'typ': 'mopp', 'rum': [x]}, **({'x': k[0]} if k[0] > 1 else {}), **({'rutt': k[1]} if k[1] else {})))
                 PLAN[e] = {'steg': steg, 'i': 0, 'klara': [[] for _ in steg], 'nu': None, 'sett': False, 'tid': time.time(), 'start': time.time(), 'hemma': None, 'klar': None}
-                PLAN[e]['val'] = {'sug': a.get('sug'), 'vatten': a.get('vatten'), 'rutt': a.get('rutt')}
+                vv = lambda k, L: d[k] if d.get(k) in (a.get(L) or []) and d[k] != 'off' else a.get(k)
+                PLAN[e]['val'] = {'sug': vv('sug', 'sugAlt'), 'vatten': vv('vatten', 'vattenAlt'), 'rutt': vv('rutt', 'ruttAlt')}
                 ha_plan_kor(c, a, 'vacuum' if damm else 'mop', steg[0]['rum'], PLAN[e]['val'], steg[0].get('x', 1), steg[0].get('rutt'))
             elif rum or damm or mopp: ha_plan_kor(c, a, None, rum or damm or mopp)
             else: tj('vacuum', 'start', {'entity_id': e})
@@ -735,13 +739,15 @@ SEKV = {}    # senast sparade rumsordning per robot (set_clean_sequence)
 VANTA = {}   # fördröjda starter per robot: {'t': när, 'tm': Timer, 'rum': [...]}
 def ha_plan_kor(c, a, lage, rum, val=None, ggr=1, rutt=None):
     tj = lambda dom, s, data: ha_anrop(c, '/api/services/%s/%s' % (dom, s), data)
-    if lage and a.get('lage') != lage:
-        tj('select', 'select_option', {'entity_id': a['lageId'], 'option': lage}); time.sleep(2)
-        # lägesbytet kan ändra sug, vatten och rutt: sätt tillbaka det som gällde när planen startades,
-        # men bara det som faktiskt ändrades (varje inställning ger ett pling i roboten, Henrik 6/12)
+    if lage:
+        bytt = a.get('lage') != lage
+        if bytt: tj('select', 'select_option', {'entity_id': a['lageId'], 'option': lage}); time.sleep(2)
+        # lägesbytet kan ändra sug, vatten och rutt: sätt det som gäller för planen, men bara det som skiljer
+        # (varje inställning ger ett pling i roboten, Henrik 6/12). Läs om läget: roboten kan ha bytt själv.
         v = val or {}; nu = a
         try: nu = ha_robot(c, {x['entity_id']: x for x in ha_anrop(c, '/api/states')}, a['id'])
         except Exception: pass
+        if not bytt and nu.get('lage') != lage: tj('select', 'select_option', {'entity_id': a['lageId'], 'option': lage}); time.sleep(2)
         skickat = False
         if lage == 'vacuum' and v.get('sug') in a['sugAlt'] and v['sug'] != 'off' and nu.get('sug') != v['sug']: tj('vacuum', 'set_fan_speed', {'entity_id': a['id'], 'fan_speed': v['sug']}); skickat = True
         if lage == 'mop':
