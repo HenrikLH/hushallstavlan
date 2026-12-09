@@ -5,6 +5,10 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 
 
+## Diskmaskin- och lampkortet i Glas (publicerad ht-v473 9/12, ångra-gren `version-fore-disk-kontrast`)
+- Henrik 9/12: texten syntes knappt i ljust läge. Orsak: Glas-regeln `.sheet-panel` (ljust glas) slog över korten `haApp`/`haLampa` som har vit text. Nu mörkt glas för dem i Glas (CSS sist i Glas-blocket). Skog oförändrad.
+- Test: disk-vario.js Glas telefon ljust/mörkt + vägg, lampkortet i Glas, Skog telefon/vägg.
+
 ## Väggens sidomeny och ön (publicerad ht-v471, ångra-gren `version-fore-sidomeny-botten`, PR #141)
 - Henrik 6/12: panelknappen och profilknappen alltid längst ner. Orsak: med tom ö (`.sido-a.tom`) tog `:has(.sido-a) .nav-tog{margin-top:12px}` bort `margin:auto`. Flikarna krymper (min 60 px) när ön har två saker.
 - Ön: en sak med bara Öppna (diskmaskinen som diskar) öppnar kortet direkt i `sidoQ`, ingen kapsel. Smart hem-rutan (T19, vägg) visar inte maskinerna när ön är på (`otNotis(...,utanApp)` med `SIDO_O()`); scenväntan visas kvar.
