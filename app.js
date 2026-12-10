@@ -162,7 +162,7 @@ const isFav=id=>bankRaw().some(x=>recipeRoot(x.id)===recipeRoot(id)&&x.fav);
 function kcalOf(id){const v=parseJ(settings().kcal,{})[recipeRoot(id)];if(v==null||v==='')return null;const n=Number(Array.isArray(v)?v[0]:v);return n>0?{n:Math.round(n)}:null}
 const ratings=()=>recipeAliases(parseJ(settings().betyg,{}));
 // Veckans efterrätt och låsta rätter ligger också i önskelistan (som {efter:1,...} och {las:1,...}) men är inga önskemål
-const wishes=()=>recipeWishes(parseJ(settings().onskelista,[])).filter(x=>x&&!x.efter&&!x.las&&!x.fod&&!x.bort&&!x.vreg&&!x.haf&&!x.hab&&!x.frys);
+const wishes=()=>recipeWishes(parseJ(settings().onskelista,[])).filter(x=>x&&!x.efter&&!x.las&&!x.fod&&!x.bort&&!x.vreg&&!x.haf&&!x.hab&&!x.frys&&!x.bock);
 function ratingOf(id){const x=ratings()[id];if(!x||!x.p)return null;const ps=Object.entries(x.p).filter(([,e])=>e&&e.s);if(!ps.length)return null;
  return{avg:ps.reduce((a,[,e])=>a+Number(e.s),0)/ps.length,people:ps,never:ps.some(([,e])=>e.v==='aldrig')}}
 const VERD={igen:'Laga igen',okej:'Okej',aldrig:'Aldrig mer'};
@@ -832,6 +832,20 @@ function undoHide(){const u=document.getElementById('undo');if(u)u.hidden=true}
 // Borttagna uppgifter sparas för hela hushållet i 30 dagar i onskelista som {bort:1,l:[{k,title,due,who,repeat,at,by}]} (ingen ny Kod.gs) och kan återställas under Klara, eller direkt med Ångra
 function tBort(){const o=parseJ(settings().onskelista,[]).find(x=>x&&x.bort),gr=addDays(today(),-30);return o&&Array.isArray(o.l)?o.l.filter(x=>x&&x.k&&x.title&&x.at>=gr):[]}
 function tBortSet(fn){A.user=Date.now();updJSON('onskelista',[],a=>{const gr=addDays(today(),-30),o=a.find(x=>x&&x.bort),l=fn((o&&Array.isArray(o.l)?o.l:[]).filter(x=>x&&x.k&&x.at>=gr)).slice(0,30);return a.filter(x=>!(x&&x.bort)).concat(l.length?[{bort:1,l}]:[])})}
+/* Bockbara händelser (Henrik 10/12, Spruta var 4:e vecka): en händelse i kalendern kan märkas "Ska bockas av" i Ändra händelse. Märket gäller titeln
+   och sparas för hela hushållet i onskelista som {bock:1,l:[{t:titel,p:datum}]} (ingen ny Kod.gs). p = tillfället som väntar på bock. Kalendern ger bara
+   kommande händelser, så p sätts till nästa datum medan det är framtid och står kvar när dagen gått tills någon bockar: då är det en sen uppgift
+   (pseudouppgift med id "ev:titel" i upgDag). Bockas det flyttas p till nästa tillfälle i kalendern. */
+const BOCK={t:0};
+const bockL=()=>{const o=parseJ(settings().onskelista,[]).find(x=>x&&x.bock);return o&&Array.isArray(o.l)?o.l.filter(x=>x&&x.t):[]};
+function bockSet(fn){A.user=Date.now();updJSON('onskelista',[],a=>{a=Array.isArray(a)?a:[];const o=a.find(x=>x&&x.bock),l=fn((o&&Array.isArray(o.l)?o.l:[]).map(x=>Object.assign({},x))).filter(x=>x&&x.t).slice(0,20);return a.filter(x=>!(x&&x.bock)).concat(l.length?[{bock:1,l}]:[])})}
+const bockNext=(t,min)=>((S.data&&S.data.events)||[]).filter(e=>e.title===t&&isDate(e.date)&&e.date>=min).map(e=>e.date).sort()[0]||'';
+function bockUpg(){const t=today();return bockL().filter(x=>x.p&&x.p<=t).map(x=>({id:'ev:'+x.t,title:x.t,due:x.p,who:'',note:'',repeat:'',source:'kalender',done:false,ev:1}))}
+function bockSync(){const L=bockL();if(!L.length||Date.now()-BOCK.t<20000||!S.data||!Array.isArray(S.data.events)||!S.data.events.length)return;BOCK.t=Date.now();
+ const t=today(),ny={};L.forEach(x=>{if(x.p&&x.p<t)return;const n=bockNext(x.t,t);if(n&&n!==x.p)ny[x.t]=n});
+ if(Object.keys(ny).length)bockSet(l=>l.map(x=>ny[x.t]?Object.assign(x,{p:ny[x.t]}):x))}
+function bockKlar(id){const T=String(id).slice(3),x=bockL().find(y=>y.t===T);if(!x)return;const t=today(),nd=((S.data&&S.data.events)||[]).filter(e=>e.title===T&&isDate(e.date)&&e.date>=t&&e.date>(x.p||'')).map(e=>e.date).sort()[0]||'';
+ bockSet(l=>l.map(y=>y.t===T?Object.assign(y,{p:nd}):y));toast(nd?'Klart. Nästa gång '+(nd===addDays(t,1)?'i morgon':dateShort(nd)):'Klart')}
 function tBortSpara(x){const k='b'+Date.now().toString(36);tBortSet(l=>[{k,title:String(x.title).slice(0,200),due:x.due||'',who:x.who||'',repeat:x.repeat||'',at:today(),by:S.me||''}].concat(l));return k}
 function tBortVisa(x,k){delCommit();cdelCommit();fdelCommit();const u=document.getElementById('undo'),b=u.querySelector('.ud-b');u.querySelector('.ud-t').textContent=x.title+' togs bort';b.dataset.act='taskBortUndo';b.dataset.id=k;u.hidden=false;
  clearTimeout(tBortVisa.t);tBortVisa.t=setTimeout(()=>{if(b.dataset.act==='taskBortUndo')undoHide()},5000)}
@@ -842,7 +856,7 @@ function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t
 // Kalkylarket vägrar ta bort sista raden under rubriken. En dold egen rad i Inköp gör att fliken aldrig töms helt.
 const PLATS='(rad för appen, ta inte bort)';let platsFinns=false;
 function platsVakt(a){if(platsFinns||!/^(planSend|shopDelete)$/.test(a))return;platsFinns=true;const it={action:'shopAdd',name:PLATS,qty:'',cat:'Övrigt',price:'',by:S.me};OUTBOX.push(it)}
-function setData(d){if(d&&S.data&&d.serverTime&&S.data.serverTime&&d.serverTime<S.data.serverTime)return;if(d&&Array.isArray(d.shop)){if(d.shop.some(x=>x.name===PLATS))platsFinns=true;d.shop=d.shop.filter(x=>x.name!==PLATS)}if(d&&Array.isArray(d.menu))d.menu=d.menu.filter(m=>!(m&&!m.recipe&&/^ledig$/i.test(m.title||'')));if(d&&DEL.items&&Array.isArray(d.shop)){const ids=new Set(DEL.items.map(x=>x.id));d.shop=d.shop.filter(x=>!ids.has(x.id))}if(d&&CDEL.item&&Array.isArray(d.clean))d.clean=d.clean.filter(x=>x.id!==CDEL.item.id);S.data=d;if(window.MatVaror&&d&&d.settings)prisLadda(d.settings);SKR=new Map();PKR=new WeakMap();S.lastSync=new Date();S.error='';try{lsSet('cache',JSON.stringify(d))}catch(e){}}
+function setData(d){if(d&&S.data&&d.serverTime&&S.data.serverTime&&d.serverTime<S.data.serverTime)return;if(d&&Array.isArray(d.shop)){if(d.shop.some(x=>x.name===PLATS))platsFinns=true;d.shop=d.shop.filter(x=>x.name!==PLATS)}if(d&&Array.isArray(d.menu))d.menu=d.menu.filter(m=>!(m&&!m.recipe&&/^ledig$/i.test(m.title||'')));if(d&&DEL.items&&Array.isArray(d.shop)){const ids=new Set(DEL.items.map(x=>x.id));d.shop=d.shop.filter(x=>!ids.has(x.id))}if(d&&CDEL.item&&Array.isArray(d.clean))d.clean=d.clean.filter(x=>x.id!==CDEL.item.id);S.data=d;if(window.MatVaror&&d&&d.settings)prisLadda(d.settings);SKR=new Map();PKR=new WeakMap();S.lastSync=new Date();S.error='';try{lsSet('cache',JSON.stringify(d))}catch(e){}setTimeout(bockSync,0)}
 async function apiGet(){
  const r=await fetch(CFG.api+'?key='+encodeURIComponent(S.key)+'&t='+Date.now(),{cache:'no-store'});
  const j=await r.json();if(!j.ok)throw new Error(j.error||'Okänt fel');lastServer=j.data;lastServerT=Date.now();return j.data}
@@ -4589,7 +4603,7 @@ const evDelQ=e=>{const rec=String(e.flags||'').includes('r'),cal=e.source==='kal
 const presNyck=b=>b.key+'|'+b.next.slice(0,4);
 function presUpg(){const K=fodEgna().kp,P=presBud();return bdNext(bdays()).filter(b=>b.gift&&b.days<=14&&!K[presNyck(b)]).map(b=>({id:presNyck(b),title:'Köp present – '+b.name,kr:presKr(b.age,P),nar:b.days===0?'Fyller år idag':cap(bdTurns(b))+' '+(b.days===1?'imorgon':b.days<7?'på '+DAYS[parse(b.next).getDay()]:'om '+b.days+' dagar'),b}))}
 function presUpgRow(x){return'<div class="cell ck pres"><input type="checkbox" class="check" data-act="presKopt" data-id="'+esc(x.id)+'" aria-label="'+esc(x.title)+'"><div class="grow"><div class="title">'+esc(x.title)+'</div><div class="meta"><span class="num">'+kr(x.kr)+'</span><span>'+esc(x.nar)+'</span></div></div></div>'}
-function upgDag(){const t=today(),tm=addDays(t,1),o=D().tasks.filter(x=>!x.done);return{idag:o.filter(x=>isDate(x.due)&&x.due<=t).sort((a,b)=>a.due.localeCompare(b.due)),imorgon:o.filter(x=>x.due===tm)}}
+function upgDag(){const t=today(),tm=addDays(t,1),o=D().tasks.filter(x=>!x.done);return{idag:o.concat(bockUpg()).filter(x=>isDate(x.due)&&x.due<=t).sort((a,b)=>a.due.localeCompare(b.due)),imorgon:o.filter(x=>x.due===tm)}}
 function upgDagHtml(U,pre,iRuta){const t=today(),tm=U.imorgon.length,ID=U.idag.slice(0,8),M=U.imorgon.slice(0,3),fler=tm-M.length;
  const r=x=>'<div class="ur"><input type="checkbox" class="check" data-act="taskToggle" data-id="'+esc(x.id)+'" aria-label="'+esc(x.title)+'"><span class="t">'+esc(x.title)+'</span>'+(x.due<t?'<span class="d red">'+esc(dateShort(x.due))+'</span>':x.who?'<span class="d">'+esc(personLabel(x.who))+'</span>':'')+'</div>';
  return'<div class="upg-c">'+(pre?'<div class="wl">'+pre+'</div>':'')+(ID.length?ID.map(r).join(''):pre||iRuta?'':'<div class="upg-tom">'+I.tick+'Inget kvar idag</div>')+
@@ -5238,7 +5252,9 @@ if(k==='vara'){const n=S.varaK||'',ing=S.varaTyp==='ing',R=regGet(),F=parseJ(set
   const body='<div style="height:16px"></div>'+group('<div class="cell"><input class="field" id="ee-title" name="title" value="'+esc(e.title||'')+'" required autocomplete="off" aria-label="Titel"></div>'+
    fieldCell('Datum','<input class="field r" id="ee-date" name="date" type="date" value="'+esc(e.date||'')+'" required style="max-width:170px">')+
    fieldCell('Heldag','<input type="checkbox" '+SWA()+'class="switch" id="ee-allday" name="allDay"'+(allDay?' checked':'')+'>')+
-   '<div id="ee-times"'+(allDay?' hidden':'')+'>'+fieldCell('Börjar','<input class="field r" name="start" type="time" value="'+st+'" style="max-width:130px">')+fieldCell('Slutar','<input class="field r" name="end" type="time" value="'+en+'" style="max-width:130px">')+'</div>')+
+   '<div id="ee-times"'+(allDay?' hidden':'')+'>'+fieldCell('Börjar','<input class="field r" name="start" type="time" value="'+st+'" style="max-width:130px">')+fieldCell('Slutar','<input class="field r" name="end" type="time" value="'+en+'" style="max-width:130px">')+'</div>'+
+   fieldCell('Ska bockas av','<input type="checkbox" '+SWA()+'class="switch" name="bock"'+(bockL().some(x=>x.t===e.title)?' checked':'')+'>'))+
+   '<div class="foot">Märkt händelse visas som sen under Att göra tills någon bockar den. Då väntar nästa gång.</div>'+
    '<div class="foot">'+(cal?'Ändras i Google Kalender'+(rec?', bara den här gången. Hela serien ändrar du i kalendern.':'.'):'Finns bara i hushållstavlan.')+'</div>'+
    '<div style="height:22px"></div>'+group(del);
   o.innerHTML=sheetHtml('evEdit','Ändra händelse','<button class="tb strong">Spara</button>',body,enter);return}
@@ -7857,7 +7873,7 @@ const ACT={
   apiPost({action:'eventDelete',id:e.id||'',date:e.date,time:e.time||'',title:e.title,all});
   S.data.events=D().events.filter(x=>!(x.date===e.date&&x.time===e.time&&x.title===e.title)&&!(all&&e.id&&x.id===e.id));render();toast(all&&String(e.flags||'').includes('r')?'Alla gånger är borttagna':'Händelsen är borttagen')},
  taskAdd(){S.taskDue='';S.taskAdd=!S.taskAdd;render();if(S.taskAdd)setTimeout(()=>document.getElementById('task-title')?.focus(),30)},
- taskToggle(id){const x=D().tasks.find(t=>t.id===id);if(!x)return;const done=!x.done;
+ taskToggle(id){if(/^ev:/.test(id))return bockKlar(id);const x=D().tasks.find(t=>t.id===id);if(!x)return;const done=!x.done;
   if(done&&repName(x.repeat)){const nd=nextDue(x.due,x.repeat,today());A.user=Date.now();mutate('tasks',id,{due:nd});apiPost({action:'taskToggle',id,done:true});toast('Klart. Nästa gång '+(nd===addDays(today(),1)?'i morgon':dateShort(nd)));return}
  checkAnim(id,done,()=>{mutate('tasks',id,{done});apiPost({action:'taskToggle',id,done})})},
  clearTasks(){S.confirm='clearTasks';render()},
@@ -8109,6 +8125,7 @@ document.addEventListener('submit',async e=>{const f=e.target.closest('[data-for
   if(!allDay&&!start){toast('Fyll i när händelsen börjar, eller välj Heldag');return}
   const time=allDay?'':start.replace(':','.')+(end?'–'+end.replace(':','.'):'');
   closeSheets();A.user=Date.now();
+  {const had=bockL().some(x=>x.t===e.title),want=!!d.bock;if(had!==want||(had&&t!==e.title))bockSet(l=>{l=l.filter(x=>x.t!==e.title);return want?l.concat([{t,p:bockNext(e.title,today())||bockNext(t,today())}]):l})}
   if(t!==e.title||d.date!==e.date||time!==String(e.time||'')){
    const it=D().events.find(x=>x.date===e.date&&x.time===e.time&&x.title===e.title);if(it)Object.assign(it,{title:t,date:d.date,time});
    apiPost({action:'eventEdit',id:e.id||'',date:e.date,time:e.time||'',title:e.title,fields:{title:t,date:d.date,allDay,start,end}});S.calDay=d.date;S.calMonth=ymKey(d.date);toast('Sparat')}

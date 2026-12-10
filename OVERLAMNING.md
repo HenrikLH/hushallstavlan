@@ -5,6 +5,10 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 
 
+## Bockbara händelser (förslag, ej publicerad, gren claude/project-thread-p00z20)
+- Henrik 10/12: Spruta (hundens vaccin, kalenderhändelse var 4:e vecka) blev aldrig sen: bara uppgifter kan bli sena. Ändra händelse har nu "Ska bockas av" (märket gäller titeln, sparas i onskelista `{bock:1,l:[{t,p}]}`, ingen Kod.gs). `bockSync` sätter p = nästa datum medan det är framtid; när dagen gått utan bock visas en pseudouppgift `ev:titel` i `upgDag` (Att göra, Sent-bladet); bockas den flyttas p till nästa tillfälle.
+- Test `verktyg/emu/bock-handelse.js` grönt, alla-flikar telefon + vägg utan fel. Bilder /mnt/project-files/bock-handelse/. Nästa: Henriks ok ("Pusha"), sedan versionshöjning. Märk Spruta efter publicering; missade 9/12 syns inte (kalendern ger bara kommande händelser).
+
 ## Smart hem: sex rutor (publicerad ht-v476, kvadrater + högtalarikon ht-v477–478 10/12, ångra-grenar `version-fore-smart-hem-sex-rutor`, `version-fore-hogtalarikon`)
 - Henrik 10/12: Kök, Vardagsrum, Sovrum överst; Dammsugare, Diskmaskin, Högtalare under, lika stora. Henrik valde A (centrerat, tunn förloppslinje). `otRuta6`/`otAppTxt`/`HUS6()` (T19), standard nu, `ht.hus6=0` = gamla rutan. CSS "Smart hem på telefonen, sex lika stora rutor" + "Väggen: samma sex rutor" sist i index.html.
 - Maskinrutorna: status + förlopp, tryck öppnar kortet; maskinraderna ovanför tas bort. Maskinerna visar "46 % – 20 min": roboten planens estimat (`haRobKvar`), annars "ca" ur städtid (`a.min`) och procent.
