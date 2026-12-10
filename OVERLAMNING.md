@@ -5,10 +5,11 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 
 
-## Smart hem på telefonen: sex rutor (förslag 10/12, Claude, gren `claude/project-thread-f4y4z6`)
-- Henrik 10/12: Kök, Vardagsrum, Sovrum överst; Dammsugare, Diskmaskin, Högtalare under, sex lika stora rutor. `otRuta6`/`otAppTxt`/`HUS6()` i app.js (T19, bara telefonen), CSS "Smart hem på telefonen, sex lika stora rutor" sist i index.html. Förslag A (centrerat, tunn förloppslinje) / B (Apple Home-likt, rutan fylls) via ls `ht.hus6=a|b`.
-- Maskinrutorna visar status (46 %, 42 min kvar, Klar, Startar 14:30) och öppnar sina kort; maskinraderna ovanför rutorna tas bort i det läget. Väggen (wallT3) orörd.
-- Nästa: Henriks val. Gör valet till standard (ta bort `ht.hus6`), ta bort den andra varianten. Test `verktyg/emu/hus6.js`, alla-flikar telefon + vägg gröna.
+## Smart hem: sex rutor (förslag 10/12, Claude, gren `claude/project-thread-f4y4z6`, PR #144)
+- Henrik 10/12: Kök, Vardagsrum, Sovrum överst; Dammsugare, Diskmaskin, Högtalare under, lika stora. Henrik valde A (centrerat, tunn förloppslinje). `otRuta6`/`otAppTxt`/`HUS6()` (T19), standard nu, `ht.hus6=0` = gamla rutan. CSS "Smart hem på telefonen, sex lika stora rutor" + "Väggen: samma sex rutor" sist i index.html.
+- Maskinrutorna: status + förlopp, tryck öppnar kortet; maskinraderna ovanför tas bort. Roboten: planens estimat (`haRobKvar`), annars "ca X min kvar" ur städtid (`a.min`) och procent.
+- Väggen: samma rutnät, höga rutor (148 px); `fitHus6` byter till mellan (76 px) och sist låga rader när något spelar/födelsedag inte får plats.
+- Nästa: Henriks ok → Pusha. Test `verktyg/emu/hus6.js` telefon + vägg, alla-flikar telefon + vägg gröna.
 
 ## Att titta på: vad prickarna gäller (publicerad ht-v475 10/12, ångra-gren `version-fore-att-titta-pa`, PR #145)
 - Henrik 10/12: valde B med C:s blad. Orsak: orange prick på H = utkorgen osänd >10 s (`utkTick`), på notisbrickorna = sent; samma prick, två betydelser.

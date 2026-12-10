@@ -1801,6 +1801,7 @@ function otHus(tel){const hd=x=>'<div class="ot-h"><span class="ot-hi">'+I.home+
   return'<div class="ot-ti3'+(p?' on':'')+'" data-rum="'+esc(x.r)+'"><button type="button" class="ot-tb" data-act="otRum" data-id="'+esc(x.r)+'"><span class="ot-si">'+s.ic+'</span><b>'+esc(x.n||x.r)+'</b><span>'+esc(s.txt)+'</span></button></div>'};
 
  const med=otMed(),nt=otNotis(H,3,0,1,(()=>{try{return SIDO_O()}catch(e){return false}})()/* väggens ö visar redan maskinerna (Henrik 6/12) */);
+ if(HUS6()){const nt6=otNotis(H,3,0,1,1);return'<section class="ot-c ot-hus hus6 hus6-a'+(med||nt6?' spelar':'')+'"'+RF('T19')+'>'+hd('<span class="ot-h2">'+esc(ak)+'</span>')+nt6+'<div class="ot-r6">'+otRuta6(H)+'</div>'+med+(med&&nt6?'':'<div class="ot-scl">Scener</div><div class="ot-sc">'+sc+'</div>')+'</section>'}
  return'<section class="ot-c ot-hus'+(med||nt?' spelar':'')+'"'+RF('T19')+'>'+hd('<span class="ot-h2">'+esc(ak)+'</span>')+nt+'<div class="ot-rums">'+R.map(ruta).join('')+hog+'</div>'+med+(med&&nt?'':'<div class="ot-scl">Scener</div><div class="ot-sc">'+sc+'</div>')+'</section>'}
 /* Just nu i Smart hem (väggen, Skog): diskmaskin/tvätt klar tills någon trycker Klar eller den startas igen, robotdammsugaren när den
    städar eller behöver hjälp, och efter kl. 22 Släck allt om lampor är tända. Högst två rader; kvitteringen sparas per enhet (ht.otKvitt). */
@@ -2819,10 +2820,12 @@ function husScener(D,utanHog){
 // scenen som styr högtalarna (Home Assistant-skript med fält, t.ex. Ensam hemma); i Skogs översikt är den en ruta bland rummen
 const husHogSc=(D,e)=>{const x=e.s&&e.s.ha&&(D.scener||[]).find(z=>z.id===e.s.ha);return!!(x&&(x.falt||[]).length)};
 /* Telefonens Smart hem (Henrik 10/12, förslag): sex lika stora rutor, rummen överst (bara lampor) och maskinerna + högtalaren under.
-   Maskinens ruta visar status och förlopp (städar 46 %, 42 min kvar, klar) och öppnar maskinens kort. ht.hus6=a|b väljer förslag. */
-const HUS6=()=>{const v=lsGet('hus6');return v==='a'||v==='b'?v:''};
+   Maskinens ruta visar status och förlopp (städar 46 %, 42 min kvar, klar) och öppnar maskinens kort. Henrik valde A 10/12. Väggen: stora rutor, små när det inte får plats (fitHus). */
+const HUS6=()=>lsGet('hus6')==='0'?'':'a';
 function otAppTxt(a){const ak=haAppAktiv(a);
- if(a.typ==='robot'){if(a.vantar&&a.vantar.t&&!ak)return{t:'Startar '+omKl(a.vantar.t),p:null,on:1};const p=haStadar(a)?haRobPct(a):null,k=haRobKvar(a);return{t:/error/.test(a.st||'')?'Behöver hjälp':p!=null?(k?k.split(' ·')[0]:p+' %'):haRobSt(a),p,on:ak,fel:/error/.test(a.st||'')}}
+ if(a.typ==='robot'){if(a.vantar&&a.vantar.t&&!ak)return{t:'Startar '+omKl(a.vantar.t),p:null,on:1};const p=haStadar(a)?haRobPct(a):null,k=haRobKvar(a),
+  // utan plan (startad i Roborock-appen): räkna fram resten ur städtiden hittills och förloppet
+  g=!k&&p!=null&&p>=5&&p<100&&a.min>0?'ca '+haMin(a.min*60*(100-p)/p)+' kvar':'';return{t:/error/.test(a.st||'')?'Behöver hjälp':p!=null?(k?k.split(' ·')[0]:g||p+' %'):haRobSt(a),p,on:ak,fel:/error/.test(a.st||'')}}
  const k=haKvar(a);if(a.st==='finished')return{t:'Klar',p:null,on:1,klar:1};if(a.st==='pause')return{t:'Pausad',p:a.pct,on:1};
  if(a.st==='delayedstart')return{t:a.slut?'Klar '+haKl(a.slut):'Väntar',p:null,on:1};
  if(/run/.test(a.st||''))return{t:k!=null?minTxt(k)+' kvar':'Igång',p:a.pct!=null?Math.round(a.pct):null,on:1};return{t:'Av',p:null,on:0}}
@@ -5945,7 +5948,11 @@ window.addEventListener('resize',placeSky);
 // sedan från slutet i den högsta rutan), med "+N till" i stället. Mäts om efter 0,7 s när nya rader har fällts ut.
 // Smart hem-rutan på väggen (Skog) när spelaren och apparaterna tar plats: i stället för att rummen läggs ovanpå spelaren blir rummen
 // en kompakt rad, raden "Spelar på …" (står i spelaren) och de sista födelsedagarna (högst två) ger plats, och sist döljs rum bakom "+N rum"
-function fitHus(){const s=document.querySelector('body.wall .ot-v .ot-hus'),g=s&&s.querySelector('.ot-rums');if(!g)return;const v=s.closest('.ot-v');
+// sex-rutnätet på väggen (Henrik 10/12): stora rutor när det får plats, annars mellan, sist låga (spelar, födelsedag, väntande scen); sist döljs spelarrubriken och födelsedagsrader
+function fitHus6(s){const v=s.closest('.ot-v'),g=s.querySelector('.ot-r6');v.querySelectorAll('.fit-dold').forEach(e=>e.classList.remove('fit-dold'));g.classList.remove('fit-kompakt','fit-mellan');
+ const over=()=>s.scrollHeight>s.clientHeight+1;if(!over())return;const m=s.querySelector('.ot-mh'),K=[[g,'fit-mellan'],[g,'fit-kompakt']].concat(m?[[m,'fit-dold']]:[],[...v.querySelectorAll('.ot-fk .ot-fr')].slice(1).reverse().map(r=>[r,'fit-dold']));
+ for(const k of K){if(!over())break;k[0].classList.add(k[1])}}
+function fitHus(){const s=document.querySelector('body.wall .ot-v .ot-hus');if(s&&s.querySelector('.ot-r6'))return fitHus6(s);const g=s&&s.querySelector('.ot-rums');if(!g)return;const v=s.closest('.ot-v');
  v.querySelectorAll('.fit-dold').forEach(e=>e.classList.remove('fit-dold'));g.classList.remove('fit-kompakt');const f0=g.querySelector('.ot-fler');if(f0)f0.remove();
  const over=()=>s.scrollHeight>s.clientHeight+1;if(!over())return;
  // steg i ordning; när allt får plats prövas stegen baklänges igen (en födelsedag tillbaka kan ge plats åt spelarraden osv.)
