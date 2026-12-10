@@ -10,7 +10,7 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 - Maskinrutorna: status + förlopp, tryck öppnar kortet; maskinraderna ovanför tas bort. Maskinerna visar "46 % – 20 min": roboten planens estimat (`haRobKvar`), annars "ca" ur städtid (`a.min`) och procent.
 - Väggen: samma rutnät, kvadratiska rutor (Henrik 10/12, `aspect-ratio:1`); `fitHus6` byter till mellan (76 px) och sist låga rader när något spelar/födelsedag inte får plats.
 - Ön/sidomenyn: spelande högtalare = `NX_SPK` (högtalare + två koncentriska bågar runt konen, var och en i ett HTML-element som pulserar, CSS "Högtalaren som spelar"); förut `nx-eq` som saknade stil utanför #navx (tom cirkel). Knappen Lampor → Enheter. Test `hogtalare-o.js`.
-- Namn som inte fick plats (väggen, 10/12 kväll): `fitHus6Text` krymper text ner till 10 px tills den ryms, rutan förblir kvadratisk (förslag, väntar på Pusha, PR #146). Test `hus6.js` kräver inga avkortade namn.
+- Namn som inte fick plats (väggen, 10/12 kväll): `fitHus6Text` krymper text ner till 10 px tills den ryms, rutan förblir kvadratisk (publicerad ht-v479, ångra-gren `version-fore-hela-namn`, PR #146). Test `hus6.js` kräver inga avkortade namn.
 - Nästa: Henriks intryck på väggen. Test `verktyg/emu/hus6.js` telefon + vägg, alla-flikar telefon + vägg gröna.
 
 ## Att titta på: vad prickarna gäller (publicerad ht-v475 10/12, ångra-gren `version-fore-att-titta-pa`, PR #145)
