@@ -1137,7 +1137,8 @@ function setupHtml(){return'<form class="setup" data-form="setup"><h1 class="lt"
 /* Byggstenar */
 // Ny design: initialen i personens färg öppnar Inställningar, så att man ser vem enheten är inställd på
 // Gemensam skärm visar ett G i stället för kugghjulet
-const meBtn=()=>people().includes(S.me)?'<button class="ib me-av '+pcls(S.me)+'" data-act="settings" aria-label="Inställningar, '+esc(personLabel(S.me))+'"><span>'+esc(personLabel(S.me).slice(0,1).toUpperCase())+'</span></button>':'<button class="ib me-av pg" data-act="settings" aria-label="Inställningar, gemensam skärm"><span>G</span></button>';
+// Molnet på profilknappen (utkorgen osänd >10 s, utkTick): trycket öppnar Att titta på i stället för Inställningar (Henrik 10/12)
+const meBtn=()=>people().includes(S.me)?'<button class="ib me-av '+pcls(S.me)+'" data-act="'+(UTKV?'titta':'settings')+'" aria-label="Inställningar, '+esc(personLabel(S.me))+'"><span>'+esc(personLabel(S.me).slice(0,1).toUpperCase())+'</span></button>':'<button class="ib me-av pg" data-act="'+(UTKV?'titta':'settings')+'" aria-label="Inställningar, gemensam skärm"><span>G</span></button>';
 function head(title,o){o=o||{};NB.title=title;
  return'<header class="head">'+(o.eyebrow?'<div class="eyebrow">'+o.eyebrow+'</div>':'')+'<div class="head-row"><h1 class="lt" id="lt">'+esc(title)+'</h1><div class="tools">'+(o.tools||'')+(wallBoardOn()?'':meBtn())+'</div></div>'+(o.sub?'<div class="sub">'+o.sub+'</div>':'')+'</header>'}
 const sh=(l,r,cls)=>'<div class="sh'+(cls?' '+cls:'')+'"><span>'+l+'</span>'+(r!=null&&r!==''?'<span class="r">'+r+'</span>':'')+'</div>';
@@ -1929,10 +1930,29 @@ function ntLista(){const t=today(),hh=new Date().getHours(),U=upgDag(),cp=cleanP
  if(hh>=12&&hh<20&&!M.some(m=>m.date===t))B.push({k:'mat',pr:2,ic:I.fork,l:'Ingen middag',rows:[rad(I.fork,'','Ingen middag planerad ikväll','Välj något ur receptbanken','nav','mat','Välj','nav','mat')]});
  if(isDate(st.vecka_slut)&&st.vecka_slut<=addDays(t,1)&&!M.some(m=>m.date>st.vecka_slut))B.push({k:'vecka',pr:2,ic:I.fork,l:'Planera veckan',rows:[rad(I.fork,'','Planera nästa vecka','Veckosedeln tar slut '+(st.vecka_slut<=t?'idag':'imorgon'),'nav','mat','Föreslå','nav','mat')]});
  return B.sort((a,b)=>b.pr-a.pr)}
+/* Att titta på (Henrik 10/12, B med C): klockan på en notisbricka och molnet på profilknappen öppnar samma blad.
+   Sent = uppgifter efter förfallodagen och städ som gått 1,5 gånger sitt intervall (samma regel som klockan). Inte sparat = utkorgen. */
+function tittaSena(){const t=today(),cp=cleanPlan();
+ return{U:upgDag().idag.filter(x=>x.due<t),C:[...cp.todo,...cp.routines].filter((x,i,a)=>a.indexOf(x)===i&&!doneToday(x)&&x.freq>1&&ratio(x)>=1.5)}}
+function utkTxt(b){const a=b.action||'',x=(/^task/.test(a)?D().tasks:/^shop/.test(a)?D().shop:/^clean/.test(a)?D().clean:/^event/.test(a)?D().events:[]).find(y=>y.id===b.id)||{},
+  n=b.title||b.name||b.tmpName||x.title||x.name||String(b.nm||'').split('|')[0]||'';
+ const T={taskToggle:[b.done===false?'Ångrade':'Bockade av','Att göra'],taskAdd:['Ny uppgift:','Att göra'],taskEdit:['Ändrade','Att göra'],taskDelete:['Tog bort','Att göra'],taskClearDone:['Rensade klara uppgifter','Att göra'],
+  cleanDone:['Bockade av','Städ'],cleanUndo:['Ångrade','Städ'],cleanSet:['Ändrade','Städ'],cleanAdd:['Ny syssla:','Städ'],cleanDelete:['Tog bort','Städ'],
+  shopAdd:['Ny vara:','Inköp'],shopToggle:[b.done===false?'Ångrade':'Bockade av','Inköp'],shopDelete:['Tog bort','Inköp'],shopClearDone:['Rensade handlade varor','Inköp'],planSend:['Veckans varor till inköpslistan','Mat'],
+  eventAdd:['Ny händelse:','Kalender'],eventEdit:['Ändrade','Kalender'],eventDelete:['Tog bort','Kalender'],setting:['Ändrade en inställning','Inställningar']}[a]||['Ändring','Appen'];
+ return{t:T[0]+(n&&/[:a-zå]$/i.test(T[0])&&!/^(Rensade|Veckans|Ändrade en)/.test(T[0])?' '+n:''),d:T[1]}}
+function tittaHtml(){const{U,C}=tittaSena(),L=OUTBOX.slice(0,8);
+ const rad=(ic,ti,sub,cls,id,act,kid)=>'<div class="cell tt-r"><button type="button" class="tt-g" data-act="tittaGa" data-id="'+id+'"><span class="tt-i">'+ic+'</span><span class="grow"><span class="title">'+esc(ti)+'</span><span class="meta'+cls+'">'+esc(sub)+'</span></span></button>'+(act?'<button type="button" class="tt-k" data-act="'+act+'" data-id="'+esc(kid)+'">Klar</button>':'')+'</div>';
+ let h='';
+ if(U.length||C.length)h+=sh('Sent')+group(U.map(x=>rad(I.list,x.title,'Skulle gjorts '+dateShort(x.due),' sen','uppgifter','taskToggle',x.id)).concat(C.map(x=>rad(I.sparkles,x.title,otSen(x),' sen','stad','cleanToggle',x.id))).join(''));
+ if(OUTBOX.length)h+=sh('Inte sparat än')+group(L.map(b=>{const z=utkTxt(b);return'<div class="cell tt-r"><span class="tt-i">'+I.tick+'</span><span class="grow"><span class="title">'+esc(z.t)+'</span><span class="meta">'+esc(z.d)+'</span></span></div>'}).join('')+(OUTBOX.length>L.length?'<div class="cell"><span class="meta">+'+(OUTBOX.length-L.length)+' till</span></div>':''))+
+  '<div class="foot">Ändringarna ligger kvar i telefonen och skickas av sig själv när kalkylarket svarar. Inget försvinner.</div><button type="button" class="btn-fill tt-s" data-act="tittaSkicka">Försök skicka nu</button>';
+ return h||'<div class="foot tt-tom">Inget är sent och allt är sparat.</div>'}
+const NT_KL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
 function otNtRad(){const B=ntLista();if(!B.length)return'';
  const panel=L=>'<div class="nt-p"><div class="ot-nts">'+L.join('')+'</div></div>';
  const oK=B.find(x=>x.k===S.ntOpp);
- return'<section class="nt nt-a'+(oK?' o':'')+'"'+RF('T25')+'><div class="nt-r" role="list">'+B.map(x=>'<button type="button" role="listitem" class="'+[x.ton,oK===x?'val':''].filter(Boolean).join(' ')+'" data-act="ntOpp" data-id="'+x.k+'" aria-expanded="'+(oK===x)+'">'+x.ic+'<b>'+esc(x.l)+'</b></button>').join('')+'</div>'+
+ return'<section class="nt nt-a'+(oK?' o':'')+'"'+RF('T25')+'><div class="nt-r" role="list">'+B.map(x=>x.ton==='sen'?'<button type="button" role="listitem" class="sen" data-act="titta" data-id="'+x.k+'" aria-label="'+esc(x.l)+', något är sent">'+x.ic+'<b>'+esc(x.l)+'</b><i class="nt-kl" aria-hidden="true">'+NT_KL+'</i></button>':'<button type="button" role="listitem" class="'+[x.ton,oK===x?'val':''].filter(Boolean).join(' ')+'" data-act="ntOpp" data-id="'+x.k+'" aria-expanded="'+(oK===x)+'">'+x.ic+'<b>'+esc(x.l)+'</b></button>').join('')+'</div>'+
   (oK?panel(oK.rows.slice(0,5).concat(oK.rows.length>5?['<div class="ot-mer">+'+(oK.rows.length-5)+' till</div>']:[]).concat(oK.mer?['<button type="button" class="nt-mer" data-act="nav" data-id="'+oK.mer[0]+'">'+esc(oK.mer[1])+(oK.sub?'<small>'+esc(oK.sub)+' kvar</small>':'')+I.chev+'</button>']:[])):'')+'</section>'}
 /* Väggens topp, förslag 29/11 (Henrik: klocka och datum uppe till vänster, mindre väder, platsen till annat bra). Prov: ls ht.vTopp
    a = topprad (klocka, ön, väderpiller), b = vädret i Schemas dagar, c = smal spalt till vänster. Alla får rutan Middag (T24). Tomt = som förut. */
@@ -4811,7 +4831,7 @@ function overlayKeepScroll(){const o=document.getElementById('overlay'),k=o.data
  const nb=o.querySelector('.sheet-body');if(y&&k&&o.dataset.k===k&&nb&&nb!==b)nb.scrollTop=y}
 function renderOverlay(){
  const o=document.getElementById('overlay');
- const k=S.cook?'cook':S.sheet==='settings'?'settings':S.sheet==='farg'?'farg':S.sheet==='vagg'?'vagg':S.sheet==='ljuskal'?'ljuskal':S.sheet==='rate'?'rate':S.sheet==='income'?'income':S.sheet==='matb'?'matb':S.sheet==='kvitto'?'kvitto':S.sheet==='frys'?'frys':S.sheet==='sond'?'sond':S.sheet==='mpeng'?'mpeng':S.sheet==='spar'?'spar':S.sheet==='vara'?'vara':S.sheet==='cost'?'cost':S.sheet==='ov'?'ov':S.sheet==='prefs'?'prefs':S.sheet==='swap'?'swap':S.sheet==='prot'?'prot':S.sheet==='wish'?'wish':S.sheet==='shopMore'?'shopMore':S.sheet==='dess'?'dess':S.sheet==='slot'?'slot':S.sheet==='delLas'?'delLas':S.sheet==='dish'?'dish':S.sheet==='tmr'?'tmr':S.sheet==='tmrMenu'?'tmrMenu':S.rcpSheet?'rcpSheet':S.sheet==='cleanAdd'?'cleanAdd':S.sheet==='fodAdd'?'fodAdd':S.sheet==='slaktRel'?'slaktRel':S.sheet==='fodFam'?'fodFam':S.sheet==='presBud'?'presBud':S.sheet==='haLampa'?'haLampa':S.sheet==='haApp'?'haApp':S.sheet==='haEdit'?'haEdit':S.sheet==='haSol'?'haSol':S.sheet==='haFav'?'haFav':S.sheet==='haAdd'?'haAdd':S.sheet==='habRuta'?'habRuta':S.sheet==='habSc'?'habSc':S.sheet==='habOrd'?'habOrd':S.sheet==='otRum'?'otRum':S.sheet==='stadRum'?'stadRum':S.sheet==='haMedia'?'haMedia':S.sheet==='taskMenu'?'taskMenu':S.sheet==='ekoMenu'?'ekoMenu':S.sheet==='evMenu'?'evMenu':S.sheet==='cleanMenu'?'cleanMenu':S.sheet==='robRum'?'robRum':S.sheet==='taskEdit'?'taskEdit':S.sheet==='evEdit'?'evEdit':S.sheet==='evNew'?'evNew':S.sheet==='wxDay'?'wxDay':S.shopAdd?'shop':S.taskAdd?'task':'';
+ const k=S.cook?'cook':S.sheet==='settings'?'settings':S.sheet==='farg'?'farg':S.sheet==='vagg'?'vagg':S.sheet==='ljuskal'?'ljuskal':S.sheet==='rate'?'rate':S.sheet==='income'?'income':S.sheet==='matb'?'matb':S.sheet==='kvitto'?'kvitto':S.sheet==='frys'?'frys':S.sheet==='sond'?'sond':S.sheet==='titta'?'titta':S.sheet==='mpeng'?'mpeng':S.sheet==='spar'?'spar':S.sheet==='vara'?'vara':S.sheet==='cost'?'cost':S.sheet==='ov'?'ov':S.sheet==='prefs'?'prefs':S.sheet==='swap'?'swap':S.sheet==='prot'?'prot':S.sheet==='wish'?'wish':S.sheet==='shopMore'?'shopMore':S.sheet==='dess'?'dess':S.sheet==='slot'?'slot':S.sheet==='delLas'?'delLas':S.sheet==='dish'?'dish':S.sheet==='tmr'?'tmr':S.sheet==='tmrMenu'?'tmrMenu':S.rcpSheet?'rcpSheet':S.sheet==='cleanAdd'?'cleanAdd':S.sheet==='fodAdd'?'fodAdd':S.sheet==='slaktRel'?'slaktRel':S.sheet==='fodFam'?'fodFam':S.sheet==='presBud'?'presBud':S.sheet==='haLampa'?'haLampa':S.sheet==='haApp'?'haApp':S.sheet==='haEdit'?'haEdit':S.sheet==='haSol'?'haSol':S.sheet==='haFav'?'haFav':S.sheet==='haAdd'?'haAdd':S.sheet==='habRuta'?'habRuta':S.sheet==='habSc'?'habSc':S.sheet==='habOrd'?'habOrd':S.sheet==='otRum'?'otRum':S.sheet==='stadRum'?'stadRum':S.sheet==='haMedia'?'haMedia':S.sheet==='taskMenu'?'taskMenu':S.sheet==='ekoMenu'?'ekoMenu':S.sheet==='evMenu'?'evMenu':S.sheet==='cleanMenu'?'cleanMenu':S.sheet==='robRum'?'robRum':S.sheet==='taskEdit'?'taskEdit':S.sheet==='evEdit'?'evEdit':S.sheet==='evNew'?'evNew':S.sheet==='wxDay'?'wxDay':S.shopAdd?'shop':S.taskAdd?'task':'';
  const prev=o.dataset.k||'';
  // Behåll markerade barn/föräldrar medan relationsbladet är öppet.
  if(k==='slaktRel'&&prev===k)return;
@@ -4955,6 +4975,7 @@ if(k==='vara'){const n=S.varaK||'',ing=S.varaTyp==='ing',R=regGet(),F=parseJ(set
   body+=fs.length?sh('Produkt hos Willys')+group(fs.map(opt).join('')+(ing?'':'<label class="cell vval"><input type="radio" name="val" value="auto"'+(sel?'':'')+'><div class="grow"><div class="title">Automatiskt</div><div class="meta">Billigaste som passar, kan bli en annan vara</div></div></label>'))+'<div class="foot">Den valda produkten hämtas med sitt varunummer varje morgon.</div>':
    '<div class="foot">'+(ing?'Willys söker på namnet vid nästa hämtning, och då kommer förslag här.':'Inga förslag ännu. De kommer efter nästa hämtning från Willys (varje morgon kl. 05).')+'</div>';
   o.innerHTML=sheetHtml('vara',ing?'Vilken vara är det här?':cap(n),'<button class="tb strong">Spara</button>',(ing?'<div class="sh"><span>'+esc(cap(n))+'</span></div>':'')+body,enter);S.varaFs=fs;return}
+ if(k==='titta'){o.innerHTML=sheetHtml('titta','Att titta på','<span></span>',tittaHtml(),enter,'<button type="button" class="tb" data-act="sondKlar">Stäng</button>');return}
  if(k==='sond'){const i=Math.max(0,Math.min(4,S.sond|0));
   const prick='<div class="sond-p" aria-hidden="true">'+SOND.map((x,j)=>'<i class="'+(j===i?'on':j<i?'klar':'')+'"></i>').join('')+'</div>';
   const nav='<div class="sond-nav">'+(i?'<button type="button" class="tb" data-act="sondSteg" data-d="-1">Tillbaka</button>':'<span></span>')+(i<4?'<button type="button" class="btn-fill" data-act="sondSteg" data-d="1">Nästa: '+esc(SOND[i+1])+'</button>':'<button type="button" class="btn-fill" data-act="sondKlar">Klart</button>')+'</div>';
@@ -7738,6 +7759,7 @@ const ACT={
  sond(){S.sond=0;S.sheet='sond';render()},
  sondSteg(id,el){S.sond=Math.max(0,Math.min(4,(S.sond|0)+Number(el.dataset.d||0)));render();const b=document.querySelector('form[data-form="sond"] .sheet-body,form[data-form="sond"]');if(b)b.scrollTop=0},
  sondKlar(){closeSheets();render()},
+ titta(){S.ntOpp=null;S.sheet='titta';render()},tittaGa(id){closeSheets();ACT.nav(id)},tittaSkicka(){if(!navigator.onLine){toast('Ingen täckning just nu. Det skickas när nätet är tillbaka.');return}toast('Skickar…');flush()},
  sondGo(id){const steg=S.sond|0;closeSheets();if(id==='genVecka'){ACT.nav('mat');S.matTab='vecka';ACT.genVecka();toast('Veckosedeln är föreslagen. Söndagsplaneringen finns under Mat → Vecka.')}else if(id==='inkop'){ACT.nav('mat');S.matTab='inkop';render()}},
  frysNy(){S.frysNy={t:'',n:2};S.sheet='frys';render()},
  frysVal(id){const F=S.frysNy||(S.frysNy={t:'',n:2});F.t=F.t===id?'':id;const i=document.querySelector('form[data-form="frys"] [name="ft"]');if(i)i.value=F.t;render()},
@@ -8331,7 +8353,7 @@ let actx=null;function unlockAudio(){try{actx=actx||new(window.AudioContext||win
 function beep(){if(!actx)return;try{for(let i=0;i<3;i++){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);const t=actx.currentTime+i*.35;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.25);o.start(t);o.stop(t+.3)}}catch(e){}}
 // Utkorgen syns: ligger en ändring kvar osänd i över 10 s får profilknappen en orange prick; när allt skickats visas "Sparat" en kort stund
 let UTK0=0,UTKV=false;function utkTick(){if(OUTBOX.length){if(!UTK0)UTK0=Date.now()}else UTK0=0;const on=!!UTK0&&Date.now()-UTK0>1e4;
- if(on!==UTKV){if(UTKV&&!on&&!OUTBOX.length)toast('Sparat');UTKV=on;document.documentElement.classList.toggle('utk',on);document.querySelectorAll('.me-av').forEach(e=>e.setAttribute('aria-description',on?'Ändringar väntar på att skickas':''))}}
+ if(on!==UTKV){if(UTKV&&!on&&!OUTBOX.length)toast('Sparat');UTKV=on;document.documentElement.classList.toggle('utk',on);document.querySelectorAll('.me-av').forEach(e=>{e.setAttribute('aria-description',on?'Ändringar väntar på att skickas':'');e.dataset.act=on?'titta':'settings'});if(S.sheet==='titta')renderOverlay()}}
 function tick(){utkTick();
  if(NAVX==='o')navxTid();pushTick();
  const c=document.getElementById('clock');if(c){const n=new Date(),txt=pad(n.getHours())+':'+pad(n.getMinutes());
