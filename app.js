@@ -1793,6 +1793,7 @@ function otHus(tel){const hd=x=>'<div class="ot-h"><span class="ot-hi">'+I.home+
  const R=otRum(H);
  const akt=(H.lampor||[]).filter(x=>x.on).length+(H.apparater||[]).filter(haAppAktiv).length+(H.media||[]).filter(m=>!m.grupp&&haMedSpelar(m)).length;
  const ak=akt?akt+(akt>1?' enheter aktiva':' enhet aktiv'):'Allt avstängt',sc=husScener(H,1),hog=otHogRuta(H,tel);
+ if(tel&&HUS6())return'<section class="ot-c ot-hus hus6 hus6-'+HUS6()+'"'+RF('T19')+'>'+hd('<span class="ot-h2">'+esc(ak)+'</span>')+otNotis(H,3,0,1,1)+'<div class="ot-r6">'+otRuta6(H)+'</div>'+(sc?'<div class="ot-sc">'+sc+'</div>':'')+'</section>';
  if(tel)return'<section class="ot-c ot-hus"'+RF('T19')+'>'+hd('<span class="ot-h2">'+esc(ak)+'</span>')+otNotis(H,3,0,1)+'<div class="ot-ikr">'+R.map(x=>{const s=st(x),p=s.on||s.ak.length||s.sp.length;
   return'<button type="button" class="ot-ik'+(p?' on':'')+'" data-act="otRum" data-id="'+esc(x.r)+'" aria-label="'+esc((x.n||x.r)+', '+s.txt)+'"><span>'+s.ic+'</span><em>'+esc(x.n||x.r)+'</em></button>'}).join('')+hog+'</div>'+(sc?'<div class="ot-sc">'+sc+'</div>':'')+'</section>';
  const ruta=x=>{const s=st(x),p=s.on||s.ak.length||s.sp.length;
@@ -2797,8 +2798,24 @@ function husScener(D,utanHog){
  return habScLista(D).filter(e=>!utanHog||!husHogSc(D,e)).map(e=>e.i!=null?habScT(e.s,e.i,D):haT(e.s.av?{id:'av',n:'Släck allt'}:Object.assign({},(D.scener||[]).find(x=>x.id===e.s.ha)))).join('')}
 // scenen som styr högtalarna (Home Assistant-skript med fält, t.ex. Ensam hemma); i Skogs översikt är den en ruta bland rummen
 const husHogSc=(D,e)=>{const x=e.s&&e.s.ha&&(D.scener||[]).find(z=>z.id===e.s.ha);return!!(x&&(x.falt||[]).length)};
+/* Telefonens Smart hem (Henrik 10/12, förslag): sex lika stora rutor, rummen överst (bara lampor) och maskinerna + högtalaren under.
+   Maskinens ruta visar status och förlopp (städar 46 %, 42 min kvar, klar) och öppnar maskinens kort. ht.hus6=a|b väljer förslag. */
+const HUS6=()=>{const v=lsGet('hus6');return v==='a'||v==='b'?v:''};
+function otAppTxt(a){const ak=haAppAktiv(a);
+ if(a.typ==='robot'){if(a.vantar&&a.vantar.t&&!ak)return{t:'Startar '+omKl(a.vantar.t),p:null,on:1};const p=haStadar(a)?haRobPct(a):null,k=haRobKvar(a);return{t:/error/.test(a.st||'')?'Behöver hjälp':p!=null?(k?k.split(' ·')[0]:p+' %'):haRobSt(a),p,on:ak,fel:/error/.test(a.st||'')}}
+ const k=haKvar(a);if(a.st==='finished')return{t:'Klar',p:null,on:1,klar:1};if(a.st==='pause')return{t:'Pausad',p:a.pct,on:1};
+ if(a.st==='delayedstart')return{t:a.slut?'Klar '+haKl(a.slut):'Väntar',p:null,on:1};
+ if(/run/.test(a.st||''))return{t:k!=null?minTxt(k)+' kvar':'Igång',p:a.pct!=null?Math.round(a.pct):null,on:1};return{t:'Av',p:null,on:0}}
+function otRuta6(H){const E=H.lampor||[],v=HUS6(),R=[];
+ HA_RUM.concat([...new Set(E.map(x=>x.rum).filter(r=>r&&!HA_RUM.includes(r)))]).forEach(r=>{const L=E.filter(x=>x.rum===r);if(L.length)R.push({r,L})});
+ const ruta=(cls,act,id,ic,n,t,p,extra)=>'<button type="button" class="ot-r6b'+cls+'" data-act="'+act+'" data-id="'+esc(id)+'"'+(extra||'')+' aria-label="'+esc(n+', '+t)+'">'+(p!=null?'<i class="ot-r6p" style="--p:'+p+'%"></i>':'')+'<span class="ot-r6i">'+ic+'</span><b>'+esc(n)+'</b><small>'+esc(t)+'</small></button>';
+ const rum=R.map(x=>{const on=x.L.filter(l=>l.on).length;return ruta(on?' on':'','otRum',x.r,HAI.bulb,x.r,on?(x.L.length>1?on+' av '+x.L.length+' på':'På'):'Släckt',null)});
+ const AP=(H.apparater||[]).slice().sort((a,b)=>(a.typ==='robot'?0:1)-(b.typ==='robot'?0:1)),NM={robot:'Dammsugare',disk:'Diskmaskin',tvatt:'Tvätt',tork:'Torktumlare'};
+ const app=AP.map(a=>{const s=otAppTxt(a);return ruta((s.on?' on':'')+(s.klar?' klar':'')+(s.fel?' fel':'')+' app','haApp',a.id,HAI_APP[a.typ]||HAI.plug,NM[a.typ]||a.n,s.t,s.p)});
+ const hog=otHogRuta(H,'6');return rum.concat(app).join('')+hog}
 function otHogRuta(H,tel){const e=habScLista(H).find(e=>husHogSc(H,e));if(!e)return'';const ig=haMedIgang(),P=habSpelar(),n=ig&&P.length?P.map(m=>m.n).join(' och '):'',id=e.i!=null?'':e.s.ha;
  const act=e.i!=null?'data-act="habScen" data-id="'+e.i+'"':'data-act="husScen" data-id="'+esc(id)+'" data-hold-lift="husScRed"',txt=ig?(P.some(haMedSpelar)?'Spelar':'Pausad')+(n?' på '+n:''):'Av';
+ if(tel==='6')return'<button type="button" class="ot-r6b'+(ig?' on':'')+'" '+act+' aria-label="Högtalare, '+esc(txt)+'"><span class="ot-r6i">'+HAI_SPK+'</span><b>Högtalare</b><small>'+esc(ig?P.some(haMedSpelar)?'Spelar':'Pausad':'Av')+'</small></button>';
  if(tel)return'<button type="button" class="ot-ik'+(ig?' on':'')+'" '+act+' aria-label="Högtalare, '+esc(txt)+'"><span>'+HAI_SPK+'</span><em>Högtalare</em></button>';
  return'<div class="ot-ti3'+(ig?' on':'')+'"><button type="button" class="ot-tb" '+act+' aria-label="Högtalare, '+esc(txt)+'"><span class="ot-si">'+HAI_SPK+'</span><b>Högtalare</b><span>'+esc(txt)+'</span></button></div>'}
 // Scenens senare steg: väggdatorns tjänst kör dem (fungerar även om telefonen låses). En äldre tjänst känner inte till dem,
