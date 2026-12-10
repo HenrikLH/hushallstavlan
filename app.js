@@ -5952,9 +5952,11 @@ window.addEventListener('resize',placeSky);
 // Smart hem-rutan på väggen (Skog) när spelaren och apparaterna tar plats: i stället för att rummen läggs ovanpå spelaren blir rummen
 // en kompakt rad, raden "Spelar på …" (står i spelaren) och de sista födelsedagarna (högst två) ger plats, och sist döljs rum bakom "+N rum"
 // sex-rutnätet på väggen (Henrik 10/12): stora rutor när det får plats, annars mellan, sist låga (spelar, födelsedag, väntande scen); sist döljs spelarrubriken och födelsedagsrader
+// texten i rutorna krymper (ner till 10 px) tills hela namnet och statusen får plats; rutan behåller sin form
+function fitHus6Text(g){g.querySelectorAll('.ot-r6b>b,.ot-r6b>small').forEach(e=>{e.style.fontSize='';let f=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>e.clientWidth+.5&&f>10){f-=.5;e.style.fontSize=f+'px'}})}
 function fitHus6(s){const v=s.closest('.ot-v'),g=s.querySelector('.ot-r6');v.querySelectorAll('.fit-dold').forEach(e=>e.classList.remove('fit-dold'));g.classList.remove('fit-kompakt','fit-mellan');
- const over=()=>s.scrollHeight>s.clientHeight+1;if(!over())return;const m=s.querySelector('.ot-mh'),K=[[g,'fit-mellan'],[g,'fit-kompakt']].concat(m?[[m,'fit-dold']]:[],[...v.querySelectorAll('.ot-fk .ot-fr')].slice(1).reverse().map(r=>[r,'fit-dold']));
- for(const k of K){if(!over())break;k[0].classList.add(k[1])}}
+ const over=()=>s.scrollHeight>s.clientHeight+1;if(!over())return fitHus6Text(g);const m=s.querySelector('.ot-mh'),K=[[g,'fit-mellan'],[g,'fit-kompakt']].concat(m?[[m,'fit-dold']]:[],[...v.querySelectorAll('.ot-fk .ot-fr')].slice(1).reverse().map(r=>[r,'fit-dold']));
+ for(const k of K){if(!over())break;k[0].classList.add(k[1])}fitHus6Text(g)}
 function fitHus(){const s=document.querySelector('body.wall .ot-v .ot-hus');if(s&&s.querySelector('.ot-r6'))return fitHus6(s);const g=s&&s.querySelector('.ot-rums');if(!g)return;const v=s.closest('.ot-v');
  v.querySelectorAll('.fit-dold').forEach(e=>e.classList.remove('fit-dold'));g.classList.remove('fit-kompakt');const f0=g.querySelector('.ot-fler');if(f0)f0.remove();
  const over=()=>s.scrollHeight>s.clientHeight+1;if(!over())return;
