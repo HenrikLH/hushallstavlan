@@ -2825,10 +2825,10 @@ const HUS6=()=>lsGet('hus6')==='0'?'':'a';
 function otAppTxt(a){const ak=haAppAktiv(a);
  if(a.typ==='robot'){if(a.vantar&&a.vantar.t&&!ak)return{t:'Startar '+omKl(a.vantar.t),p:null,on:1};const p=haStadar(a)?haRobPct(a):null,k=haRobKvar(a),
   // utan plan (startad i Roborock-appen): räkna fram resten ur städtiden hittills och förloppet
-  g=!k&&p!=null&&p>=5&&p<100&&a.min>0?'ca '+haMin(a.min*60*(100-p)/p):'';return{t:/error/.test(a.st||'')?'Behöver hjälp':p!=null?p+' %'+(k?' · '+k.split(' kvar')[0]:g?' · '+g:''):haRobSt(a),p,on:ak,fel:/error/.test(a.st||'')}}
+  g=!k&&p!=null&&p>=5&&p<100&&a.min>0?'ca '+haMin(a.min*60*(100-p)/p):'';return{t:/error/.test(a.st||'')?'Behöver hjälp':p!=null?p+' %'+(k?' – '+k.split(' kvar')[0]:g?' – '+g:''):haRobSt(a),p,on:ak,fel:/error/.test(a.st||'')}}
  const k=haKvar(a);if(a.st==='finished')return{t:'Klar',p:null,on:1,klar:1};if(a.st==='pause')return{t:'Pausad',p:a.pct,on:1};
  if(a.st==='delayedstart')return{t:a.slut?'Klar '+haKl(a.slut):'Väntar',p:null,on:1};
- if(/run/.test(a.st||'')){const p=a.pct!=null?Math.round(a.pct):null;return{t:p!=null&&k!=null?p+' % · '+minTxt(k):k!=null?minTxt(k)+' kvar':p!=null?p+' %':'Igång',p,on:1}};return{t:'Av',p:null,on:0}}
+ if(/run/.test(a.st||'')){const p=a.pct!=null?Math.round(a.pct):null;return{t:p!=null&&k!=null?p+' % – '+minTxt(k):k!=null?minTxt(k)+' kvar':p!=null?p+' %':'Igång',p,on:1}};return{t:'Av',p:null,on:0}}
 function otRuta6(H){const E=H.lampor||[],v=HUS6(),R=[];
  HA_RUM.concat([...new Set(E.map(x=>x.rum).filter(r=>r&&!HA_RUM.includes(r)))]).forEach(r=>{const L=E.filter(x=>x.rum===r);if(L.length)R.push({r,L})});
  const ruta=(cls,act,id,ic,n,t,p,extra)=>'<button type="button" class="ot-r6b'+cls+'" data-act="'+act+'" data-id="'+esc(id)+'"'+(extra||'')+' aria-label="'+esc(n+', '+t)+'">'+(p!=null?'<i class="ot-r6p" style="--p:'+p+'%"></i>':'')+'<span class="ot-r6i">'+ic+'</span><b>'+esc(n)+'</b><small>'+esc(t)+'</small></button>';
