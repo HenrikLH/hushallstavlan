@@ -12,10 +12,10 @@ module.exports=async(pg,h)=>{
  const mat=async()=>box.locator('.ot-r6b').evaluateAll(L=>L.map(e=>Math.round(e.getBoundingClientRect().width)+'x'+Math.round(e.getBoundingClientRect().height)));
  let w=await mat();console.log('STORLEK',w.join(' '));assert.equal(new Set(w).size,1,'Jämnstora');
  const rob=()=>box.locator('.ot-r6b[data-id="vacuum.dammsugare"] small').innerText();
- assert.match(await rob(),/^ca \d+ min kvar$/,'Utan plan: ca-estimat ur städtid och procent ('+await rob()+')');
+ assert.match(await rob(),/^\d+ % · ca \d+ min$/,'Utan plan: ca-estimat ur städtid och procent ('+await rob()+')');
  // med plan från appen: lärt estimat
  await pg.evaluate(()=>window.__d(`(()=>{const a=haData().apparater.find(x=>x.typ==='robot'),R=a.rum.slice(0,3).map(r=>r.id);a.plan={steg:[{typ:'damm',rum:R,x:1}],i:0,klara:[[R[0]]],nu:R[1],nuT:Date.now()/1e3-120};render()})()`));await h.idle(500);
- console.log('ROBOT',await rob());assert.match(await rob(),/^\d+ min kvar$|^\d+ h/,'Plan: estimat');
+ console.log('ROBOT',await rob());assert.match(await rob(),/^\d+ % · \d+ (min|h)/,'Plan: procent och estimat');assert.match(await box.locator('.ot-r6b[data-id="diskmaskin"] small').innerText(),/^\d+ % · \d+ min$/,'Disk: procent och tid');
  if(vagg){const k=await box.locator('.ot-r6.fit-kompakt,.ot-r6.fit-mellan').count();console.log('KOMPAKT utan spelare',k);assert.equal(k,0,'Stora rutor när inget spelar');
   assert.ok(+((await mat())[0].split('x')[1])>=130,'Höga rutor');assert.equal(await box.locator('.ot-r6b b').evaluateAll(L=>L.filter(e=>e.scrollWidth>e.clientWidth).length),0,'Inga avkortade namn');await h.shot('hus6-vagg-stora');
   await pg.evaluate(()=>window.__d(`haData().media.find(m=>m.id==='media_player.stor').st='playing';render()`));await h.idle(900);
