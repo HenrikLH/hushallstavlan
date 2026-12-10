@@ -12,6 +12,26 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 
 
+## Glasets styrka, reglage (publicerad ht-v474 10/12, ångra-gren `version-fore-glas-reglage`, PR #143)
+- Henrik 10/12: reglage för hur mycket Liquid Glass. Inställningar → Utseende → Glasets styrka (bara när Glas är valt), ls `ht.glasS` 0–100, 60 = standard (dagens utseende, sparas inte). `glasStyrka()` i app.js sätter `--lga` (under 60: mot Skogs fasta kort, ingen oskärpa/glans vid 0) och `--lgx` (över 60: klarare fyllning, mer glans/kant/oskärpa). CSS "Glasets styrka" sist i Glas-blocket. Blad, menyer och korten med vit text orörda.
+- Test: `verktyg/emu/glas-styrka.js` (drar reglaget 0/30/60/80/100, kontrast text ≥7, grå ≥4,5; uppstart med sparat värde) ljust/mörkt + vägg; alla-flikar telefon (100) + vägg (0) gröna. Bilder /mnt/project-files/liquid-glass/styrka/. Nästa: Henriks intryck; justera ändpunkterna i CSS-blocket vid behov.
+
+## Diskmaskin- och lampkortet i Glas (publicerad ht-v473 9/12, ångra-gren `version-fore-disk-kontrast`)
+- Henrik 9/12: texten syntes knappt i ljust läge. Orsak: Glas-regeln `.sheet-panel` (ljust glas) slog över korten `haApp`/`haLampa` som har vit text. Nu mörkt glas för dem i Glas (CSS sist i Glas-blocket). Skog oförändrad.
+- Test: disk-vario.js Glas telefon ljust/mörkt + vägg, lampkortet i Glas, Skog telefon/vägg.
+
+## Väggens sidomeny och ön (publicerad ht-v471, ångra-gren `version-fore-sidomeny-botten`, PR #141)
+- Henrik 6/12: panelknappen och profilknappen alltid längst ner. Orsak: med tom ö (`.sido-a.tom`) tog `:has(.sido-a) .nav-tog{margin-top:12px}` bort `margin:auto`. Flikarna krymper (min 60 px) när ön har två saker.
+- Ön: en sak med bara Öppna (diskmaskinen som diskar) öppnar kortet direkt i `sidoQ`, ingen kapsel. Smart hem-rutan (T19, vägg) visar inte maskinerna när ön är på (`otNotis(...,utanApp)` med `SIDO_O()`); scenväntan visas kvar.
+- Lampor heter nu **Enheter** (Henrik valde D 6/12, ht-v472, ångra-gren `version-fore-enheter`): väggens sidomeny, rubriken, öns rutnät på telefonen. Glödlampan kvar som ikon. Smart hem avböjt (för likt Översikt).
+- Test: `sido-botten.js`, `vagg-o-spalt.js` (utökad), navx-o, sidomeny, alla-flikar telefon + vägg (vaggmeny=o) gröna; CI grönt på 3ac931a.
+
+## Dammsugaren (publicerad ht-v473 9/12, ångra-grenar `version-fore-tank-dra` och `version-fore-rumsordning` (ht-v470))
+- Rumsordning via `set_clean_sequence` före `app_segment_clean` (bara när ordningen ändrats, `SEKV`); ej bekräftad i riktig körning. Mopplagret numrerar kartan i moppordning (`haKartaNr`).
+- Pling: roboten återgår till Roborock-appens standard efter varje jobb, så moppsteg = läge+vatten+rutt+start. 9/12: vattenflöde vid ren dammsugning fick roboten att byta till dammsug+mopp och tvätta moppen; nu sätter starten inget för en plan, `ha_plan_kor` läser om läget och sätter bara stegets inställningar. Test `robot-pling-test.py`.
+- Tankar: håll in en tank i dockbilden och dra (5 %-steg), `{tank:'niva', ren|smuts}`, `spct` från `sm2` separat från rent vatten; smutsvatten full→ok = tömt. Ingen givare för lyft tank. Test `robot-vatten.js`.
+- Roborock-appens körningar: HA:s nuvarande rum är alltid unknown → `ha_folj_pos` (position var 30:e s, bara när status är städning) mot kartans rum, ≥2 prov per läge; klar först efter 10 min i dockan (`SLUT_S`); moppyta en gång (`ytaLagd`). Ej provat mot riktig körning. HA har ingen rumshistorik. Test `robot-roborockapp-test.py`.
+
 ## Notisraden under klockan (publicerad ht-v468 i Utvecklarläge, ångra-gren `version-fore-notisrad`, PR #139)
 - Henrik 5/12: knappraden under klockan (gamla navigeringen Kort) var bra som notiser, inte som navigering. Valde A att prova: Inställningar → Utvecklarläge → Notisrad (ls `ht.notis=a`, kräver DEV, Skog-telefonen). Brickor bara för det som behöver er; tryck fäller ut sakerna med Klar under raden, ersätter Just nu (T23). `ntLista`/`otNtRad` (T25), ACT `notis`/`ntOpp`, CSS "Notisraden" sist i index.html. B borttagen.
 - Nästa: Henriks omdöme. Blir den standard: ta bort DEV-kravet och fundera på om Att göra/Städ-kortet (T20) ska ligga kvar. Väggen orörd.

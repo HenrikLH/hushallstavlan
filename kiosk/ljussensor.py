@@ -336,6 +336,10 @@ def ha_robot(c, alla, e):
     rv = [x for e2, x in sorted(D.items()) if e2.startswith('binary_sensor.') and re.search(r'rent|clean_water|water_shortage|vattenbrist', e2) and x.get('state') in ('on', 'off')]
     if rv: r['vbrist'] = any(x['state'] == 'on' for x in rv)
     if any(e2.startswith('sensor.') and x.get('state') in ('water_empty', 'clean_water_tank_empty') for e2, x in D.items()): r['vbrist'] = True
+    # smutsvattnet: dockans givare (full = på) eller dockningsfelet waste_water_tank_full; full → inte full = tömd (Henrik 6/12)
+    sv = [x for e2, x in sorted(D.items()) if e2.startswith('binary_sensor.') and re.search(r'smuts|dirty|waste', e2) and x.get('state') in ('on', 'off')]
+    if sv or any(e2.startswith('sensor.') and x.get('state') not in (None, 'unknown', 'unavailable') and A(x).get('device_class') == 'enum' for e2, x in D.items()):
+        r['sfull'] = any(x['state'] == 'on' for x in sv) or any(e2.startswith('sensor.') and x.get('state') == 'waste_water_tank_full' for e2, x in D.items())
     if 'mop' in r['lageAlt']: r['tank'] = ha_tank_info(c, r['vbrist'])
     if c.get('silKvitt'): r['silKvitt'] = c['silKvitt']
     v0 = VANTA.get(e); r['vantar'] = {'t': v0['t'], 'n': v0['n'], 'rum': v0['rum']} if v0 else 0   # 0 = tjänsten kan fördröja start
@@ -455,15 +459,18 @@ def ha_app_styr(c, d):
             VANTA[e] = {'t': time.time() + om, 'tm': t, 'd': d2, 'n': om, 'rum': list(dict.fromkeys(int(x) for x in (d.get('rum') or []) + (d.get('damm') or []) + (d.get('mopp') or []) if str(x).isdigit()))}; t.start()
             return 200, {'ok': True, 'v': HA['v']}
         if g == 'start':
-            # appens förval (Max sugkraft, vald rutt) sätts före starten och blir det planen återställer till
-            if d.get('sug') in a['sugAlt'] and d['sug'] not in ('off', a.get('sug')):
+            ok = lambda L: [int(x) for x in L or [] if any(r['id'] == int(x) for r in a['rum'])]
+            plan = (ok(d.get('damm')) or ok(d.get('mopp'))) and a.get('lageId') and {'vacuum', 'mop'} <= set(a.get('lageAlt') or [])
+            # appens förval (Max sugkraft, vald rutt, vatten Custom) sätts före starten, men inte för en plan: där sätter ha_plan_kor
+            # bara det som hör till läget. Ett vattenflöde under dammsugning får roboten att byta till dammsug + mopp och
+            # tvätta moppen (Henrik 9/12).
+            if not plan and d.get('sug') in a['sugAlt'] and d['sug'] not in ('off', a.get('sug')):
                 tj('vacuum', 'set_fan_speed', {'entity_id': e, 'fan_speed': d['sug']}); a['sug'] = d['sug']
-            if a.get('ruttId') and d.get('rutt') in (a.get('ruttAlt') or []) and d['rutt'] != a.get('rutt'):
+            if not plan and a.get('ruttId') and d.get('rutt') in (a.get('ruttAlt') or []) and d['rutt'] != a.get('rutt'):
                 tj('select', 'select_option', {'entity_id': a['ruttId'], 'option': d['rutt']}); a['rutt'] = d['rutt']
             # vattenflödet Custom (Roborocks eget reglage under Low) gäller alltid
-            if a.get('vattenId') and d.get('vatten') in (a.get('vattenAlt') or []) and d['vatten'] not in ('off', a.get('vatten')):
+            if not plan and a.get('vattenId') and d.get('vatten') in (a.get('vattenAlt') or []) and d['vatten'] not in ('off', a.get('vatten')):
                 tj('select', 'select_option', {'entity_id': a['vattenId'], 'option': d['vatten']}); a['vatten'] = d['vatten']
-            ok = lambda L: [int(x) for x in L or [] if any(r['id'] == int(x) for r in a['rum'])]
             rum, damm, mopp = ok(d.get('rum')), ok(d.get('damm')), ok(d.get('mopp'))
             if rum or damm or mopp: PLAN.pop(e, None)
             if (damm or mopp) and a.get('lageId') and {'vacuum', 'mop'} <= set(a['lageAlt']):
@@ -493,7 +500,8 @@ def ha_app_styr(c, d):
                     if s0: s0['rum'].append(x)
                     else: steg.append(dict({'typ': 'mopp', 'rum': [x]}, **({'x': k[0]} if k[0] > 1 else {}), **({'rutt': k[1]} if k[1] else {})))
                 PLAN[e] = {'steg': steg, 'i': 0, 'klara': [[] for _ in steg], 'nu': None, 'sett': False, 'tid': time.time(), 'start': time.time(), 'hemma': None, 'klar': None}
-                PLAN[e]['val'] = {'sug': a.get('sug'), 'vatten': a.get('vatten'), 'rutt': a.get('rutt')}
+                vv = lambda k, L: d[k] if d.get(k) in (a.get(L) or []) and d[k] != 'off' else a.get(k)
+                PLAN[e]['val'] = {'sug': vv('sug', 'sugAlt'), 'vatten': vv('vatten', 'vattenAlt'), 'rutt': vv('rutt', 'ruttAlt')}
                 ha_plan_kor(c, a, 'vacuum' if damm else 'mop', steg[0]['rum'], PLAN[e]['val'], steg[0].get('x', 1), steg[0].get('rutt'))
             elif rum or damm or mopp: ha_plan_kor(c, a, None, rum or damm or mopp)
             else: tj('vacuum', 'start', {'entity_id': e})
@@ -727,21 +735,36 @@ TOM_M2 = 20   # m² dammsugna rum innan behållaren töms (stora rum töms allti
 # Dammsug följt av mopp (inte båda samtidigt: fukten fastnar annars i dammbehållaren). Läget sätts före varje körning
 # och återställs till dammsugning efteråt, så att vanlig städning alltid är dammsugning.
 PLAN = {}
+SEKV = {}    # senast sparade rumsordning per robot (set_clean_sequence)
 VANTA = {}   # fördröjda starter per robot: {'t': när, 'tm': Timer, 'rum': [...]}
 def ha_plan_kor(c, a, lage, rum, val=None, ggr=1, rutt=None):
     tj = lambda dom, s, data: ha_anrop(c, '/api/services/%s/%s' % (dom, s), data)
-    if lage and a.get('lage') != lage:
-        tj('select', 'select_option', {'entity_id': a['lageId'], 'option': lage}); time.sleep(2)
-        # lägesbytet kan ändra sug, vatten och rutt: sätt tillbaka det som gällde när planen startades
-        v = val or {}
-        if lage == 'vacuum' and v.get('sug') in a['sugAlt'] and v['sug'] != 'off': tj('vacuum', 'set_fan_speed', {'entity_id': a['id'], 'fan_speed': v['sug']})
+    if lage:
+        bytt = a.get('lage') != lage
+        if bytt: tj('select', 'select_option', {'entity_id': a['lageId'], 'option': lage}); time.sleep(2)
+        # lägesbytet kan ändra sug, vatten och rutt: sätt det som gäller för planen, men bara det som skiljer
+        # (varje inställning ger ett pling i roboten, Henrik 6/12). Läs om läget: roboten kan ha bytt själv.
+        v = val or {}; nu = a
+        try: nu = ha_robot(c, {x['entity_id']: x for x in ha_anrop(c, '/api/states')}, a['id'])
+        except Exception: pass
+        if not bytt and nu.get('lage') != lage: tj('select', 'select_option', {'entity_id': a['lageId'], 'option': lage}); time.sleep(2)
+        skickat = False
+        if lage == 'vacuum' and v.get('sug') in a['sugAlt'] and v['sug'] != 'off' and nu.get('sug') != v['sug']: tj('vacuum', 'set_fan_speed', {'entity_id': a['id'], 'fan_speed': v['sug']}); skickat = True
         if lage == 'mop':
-            if v.get('vatten') in a['vattenAlt'] and v['vatten'] != 'off': tj('select', 'select_option', {'entity_id': a['vattenId'], 'option': v['vatten']})
-            if v.get('rutt') in a['ruttAlt']: tj('select', 'select_option', {'entity_id': a['ruttId'], 'option': v['rutt']})
-        if v: time.sleep(1)
+            if v.get('vatten') in a['vattenAlt'] and v['vatten'] != 'off' and nu.get('vatten') != v['vatten']: tj('select', 'select_option', {'entity_id': a['vattenId'], 'option': v['vatten']}); skickat = True
+            if v.get('rutt') in a['ruttAlt'] and v['rutt'] != rutt and nu.get('rutt') != v['rutt']: tj('select', 'select_option', {'entity_id': a['ruttId'], 'option': v['rutt']}); skickat = True
+        a = nu
+        if skickat: time.sleep(1)
     # moppläge per omgång (rum med eget läge); återställs när planen är klar
-    if lage == 'mop' and rutt and rutt in (a.get('ruttAlt') or []):
+    if lage == 'mop' and rutt and rutt in (a.get('ruttAlt') or []) and a.get('rutt') != rutt:
         tj('select', 'select_option', {'entity_id': a['ruttId'], 'option': rutt}); time.sleep(1)
+    # Roborock städar valda rum i sin sparade rumsordning (Roborock-appen), inte i listans ordning: spara valordningen
+    # först, övriga rum efter (Henrik 6/12, Entré valdes före Hall men Hall städades först). Modeller utan stöd hoppar över.
+    # Skickas bara när ordningen ändrats sedan förra gången (också ett pling).
+    sekv = list(rum) + [r['id'] for r in a['rum'] if r['id'] not in rum]
+    if len(rum) > 1 and SEKV.get(a['id']) != sekv:
+        try: tj('vacuum', 'send_command', {'entity_id': a['id'], 'command': 'set_clean_sequence', 'params': sekv}); SEKV[a['id']] = sekv; time.sleep(1)
+        except Exception as x: logg('ha: set_clean_sequence: ' + repr(x)[:120])
     tj('vacuum', 'send_command', {'entity_id': a['id'], 'command': 'app_segment_clean', 'params': [{'segments': rum, 'repeat': ggr}]})
 
 def ha_plan_stopp(e):
@@ -879,6 +902,7 @@ def ha_tank_info(c, brist):
     kap = sum(hist) / len(hist) if hist else TANK_STD
     m2 = t.get('m2') or 0
     return {'m2': round(m2), 'kap': round(kap), 'lart': len(hist), 'fylld': t.get('fylld'), 'brist': brist, 'senast': t.get('senast'),
+            'tomd': t.get('tomd'), 'spct': max(0, min(100, round(100 * (t.get('sm2') or 0) / kap))) if t.get('tomd') or 'sm2' in t else None,
             'pct': 0 if brist else max(0, min(100, round(100 * (1 - m2 / kap))))}
 
 def ha_tank(c, h, m2=0, vatten=None):
@@ -888,8 +912,19 @@ def ha_tank(c, h, m2=0, vatten=None):
         t.update(m2=0, fylld=nu)
     elif h == 'tom':   # dockan säger att tanken är tom: så långt räckte en tank (lärs in, de fem senaste)
         if t['m2'] > 20 and t.get('fylld'): t['hist'] = (t['hist'] + [round(t['m2'])])[-5:]
+    elif h == 'tomd':   # smutsvattnet tömt (dockans givare full → inte full)
+        t.update(sm2=0, tomd=nu)
+    elif h == 'niva':   # Henrik drar nivån i dockans bild (6/12): m2 = andel som rent vatten använts / smutsvatten fyllts
+        hist = t.get('hist') or []; kap = sum(hist) / len(hist) if hist else TANK_STD
+        if vatten and vatten.get('ren') is not None:
+            p = max(0, min(100, int(vatten['ren']))); t['m2'] = round(kap * (1 - p / 100), 1)
+            if p >= 95: t['fylld'] = nu
+        if vatten and vatten.get('smuts') is not None:
+            p = max(0, min(100, int(vatten['smuts']))); t['sm2'] = round(kap * p / 100, 1)
+            if p <= 5: t['tomd'] = nu
     elif h == 'mopp' and m2:
-        t['m2'] = round(t['m2'] + m2 * {'low': .7, 'high': 1.3}.get(vatten, 1), 1); t['senast'] = round(m2, 1)
+        k = {'low': .7, 'high': 1.3}.get(vatten, 1)
+        t['m2'] = round(t['m2'] + m2 * k, 1); t['senast'] = round(m2, 1); t['sm2'] = round((t.get('sm2') or 0) + m2 * k, 1)
     ha_spara(c)
 
 # alla körningar (även från Roborock-appen): rummen roboten lämnar räknas som städade, moppad yta dras från tanken
@@ -907,9 +942,19 @@ def ha_folj():
         b = a.get('vbrist')
         if b is not None and f['brist'] is not None and b != f['brist']: ha_tank(c, 'tom' if b else 'fylld'); c = ha_cfg()
         f['brist'] = b
+        sf = a.get('sfull')
+        if sf is False and f.get('sfull'): ha_tank(c, 'tomd'); c = ha_cfg()
+        f['sfull'] = sf
         planen = e in PLAN and not PLAN[e]['klar']
         if vst == 'cleaning':
-            if not f['kor']: f.update(kor=True, nu=None, paus=False, lage=a.get('lage'), vatten=a.get('vatten'))
+            if not f['kor']:
+                f.update(kor=True, nu=None, paus=False, lage=a.get('lage'), vatten=a.get('vatten'), pos={})
+            f.update(ute=True, senKor=nu_t(), paus=False)
+            if a.get('yta') is not None and a['yta'] < (f.get('ytaLagd') or 0): f['ytaLagd'] = 0   # HA:s yta nollställs när en ny körning startar
+            if a.get('lage') in ('vacuum', 'mop', 'vac_and_mop'): f['lage'] = a['lage']   # Roborock-appens standardläge (custom) byts till det som körs
+            # bara när den faktiskt städar: inte på väg till dockan för tömning eller tvätt av moppen (Henrik 6/12)
+            st = a.get('st') or ''
+            if not planen and re.search('clean', st) and not re.search('wash|return|empty|dock|back|go_?to', st): ha_folj_pos(c, e, f)
             rid = ha_plan_rum(a, a.get('rumNr'))
             if rid is not None and rid != f['nu']:
                 if f['nu'] is not None and not planen: ha_stadat(c, [f['nu']], f['lage']); c = ha_cfg()
@@ -925,13 +970,45 @@ def ha_folj():
             except Exception as ex:
                 # roboten svarar långsamt när den sover: försök igen om tio minuter
                 logg('ha dockans plats: ' + repr(ex)[:150]); c = json.loads(json.dumps(c)); c['dockpos_t'] = int(nu_t()) - 86400 + 600; ha_spara(c); c = ha_cfg()
-        if vst == 'docked' and f['kor']:
+        # roboten åker hem mitt i (tömning, tvätt av moppen): körningen räknas som klar först när den stått i dockan SLUT_S
+        if vst == 'docked' and f['kor'] and nu_t() - (f.get('senKor') or 0) > SLUT_S:
             f['kor'] = False
-            if not planen and not f['paus'] and not (e in PLAN and PLAN[e].get('avbr')): ha_stadat(c, [f['nu']], f['lage']); c = ha_cfg()
+            if not planen and not f['paus'] and not (e in PLAN and PLAN[e].get('avbr')):
+                # körning från Roborock-appen: rummen där roboten setts städa minst två gånger, per läge (Henrik 6/12)
+                P = f.get('pos') or {}
+                for lg, R in P.items():
+                    sedda = [int(r) for r, n in R.items() if n >= 2]
+                    if sedda: ha_stadat(c, sedda, lg); c = ha_cfg(); logg('ha: körning utanför tavlan klar, %s %s' % (lg, sedda))
+                if not P and f['nu'] is not None: ha_stadat(c, [f['nu']], f['lage']); c = ha_cfg()
+            f['pos'] = {}
+        if vst == 'docked' and f.get('ute'):
+            f['ute'] = False
             if f['lage'] in ('mop', 'vac_and_mop'):
+                # ytan räknas från körningens start, och roboten åker hem och tvättar moppen flera gånger: lägg bara till det nya
                 yta = a.get('yta')
-                if not yta: yta = sum(r.get('m2') or 0 for r in a['rum'] if r['id'] == f['nu'])
+                if yta: lagd = f.get('ytaLagd') or 0; yta, f['ytaLagd'] = (yta - lagd if yta >= lagd else yta), yta
+                else: yta = sum(r.get('m2') or 0 for r in a['rum'] if r['id'] == f['nu'])
                 ha_tank(c, 'mopp', yta or 0, f.get('vatten'))
+
+SLUT_S = 600   # så länge roboten ska stå i dockan innan en körning utanför tavlan räknas som klar
+POS_S = 30   # sekunder mellan positionsfrågor när roboten kör utan tavlans plan
+def ha_folj_pos(c, e, f):
+    # HA visar inte vilket rum roboten är i (nuvarande rum är alltid unknown): fråga efter positionen och slå upp rummet på kartan
+    if nu_t() - (f.get('posT') or 0) < POS_S: return
+    f['posT'] = nu_t()
+    try:
+        svar = ha_anrop(c, '/api/services/roborock/get_vacuum_current_position?return_response', {'entity_id': e}, 15) or {}   # HA väntar själv upp till 10 s på roboten
+        pos = (svar.get('service_response') or {}).get(e) or {}
+        x, y = pos.get('x'), pos.get('y')
+        if not isinstance(x, (int, float)) or not isinstance(y, (int, float)): return
+        alla = {q['entity_id']: q for q in ha_anrop(c, '/api/states')}
+        k = ha_karta_info(alla, e.split('.', 1)[1])
+        R = ((k or {}).get('attributes') or {}).get('rooms') or {}
+        inne = [(abs(q['x1'] - q['x0']) * abs(q['y1'] - q['y0']), nr) for nr, q in R.items()
+                if min(q['x0'], q['x1']) <= x <= max(q['x0'], q['x1']) and min(q['y0'], q['y1']) <= y <= max(q['y0'], q['y1'])]
+        if inne:
+            nr = min(inne)[1]; P = f.setdefault('pos', {}).setdefault(f.get('lage') or 'vacuum', {}); P[str(nr)] = P.get(str(nr), 0) + 1; f['nu'] = int(nr)
+    except Exception as ex: logg('ha position: ' + repr(ex)[:120])
 
 KARTA = {'v': None, 'png': None, 'tid': 0}
 def ha_karta(eid):
@@ -1017,8 +1094,10 @@ def ha_val(d):
             if b: ha_anrop(c, '/api/services/button/press', {'entity_id': b})
         except Exception: pass
         c['silKvitt'] = int(time.time()); ha_spara(c); ha_uppdatera(); return 200, {'ok': True, 'v': HA['v']}
-    if d.get('tank') == 'fylld':
-        ha_tank(c, 'fylld'); ha_uppdatera(); return 200, {'ok': True, 'v': HA['v']}
+    if d.get('tank') in ('fylld', 'tomd'):
+        ha_tank(c, d['tank']); ha_uppdatera(); return 200, {'ok': True, 'v': HA['v']}
+    if d.get('tank') == 'niva' and any(str(d.get(k, '')).isdigit() for k in ('ren', 'smuts')):
+        ha_tank(c, 'niva', vatten={k: d[k] for k in ('ren', 'smuts') if str(d.get(k, '')).isdigit()}); ha_uppdatera(); return 200, {'ok': True, 'v': HA['v']}
     if 'rumnr' in d and 'stor' in d:   # stort rum: dammsugs ensamt med tömning efteråt
         c.setdefault('stora', {})[str(int(d['rumnr']))] = bool(d['stor'])
         ha_spara(c); ha_uppdatera(); return 200, {'ok': True, 'v': HA['v']}
