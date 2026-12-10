@@ -3885,8 +3885,9 @@ function sidoLivL(){try{return navxLiv(navxStatus(),S.view).filter(x=>x.live&&x.
 // läget: röd = behöver åtgärd, grön = klart (Henrik 4/12: ikonen blinkar i rätt färg)
 const sidoTon=x=>x.larm&&!(x.g==='tm')?'rod':x.larm||x.pr>=85?'gron':'';
 // tryck eller håll = kapseln fälls ut med information och knappar (sidoQ)
-// högtalare med ljudvågor som pulserar medan något spelar (Henrik 10/12); vågorna är HTML (bara opacity/transform), inte SVG-animation
-const NX_SPK='<i class="nx-spk"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.5 9.2h3.6L12 5.1v13.8l-4.9-4.1H3.5z"/></svg><b></b><b></b></i>';
+// högtalare med ljudvågor som pulserar medan något spelar (Henrik 10/12); vågorna är bågar runt konens mitt (11,12) i samma 24-ruta,
+// var och en i ett eget HTML-element som tonas (bara opacity/transform, ingen SVG-animation)
+const NX_SPK='<i class="nx-spk"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9.5h3.5L11 5.6v12.8l-4.5-3.9H3z"/></svg><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M13.9 8.6A4.5 4.5 0 0 1 13.9 15.4"/></svg></b><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M16.1 5.9A8 8 0 0 1 16.1 18.1"/></svg></b></i>';
 function sidoLiv(L){return L.map(x=>{const t=sidoTon(x);return'<button type="button" class="sido-o'+(t?' '+t:'')+'" data-act="sidoQ" data-id="'+esc(x.k)+'" data-hold-lift="sidoQ" aria-haspopup="dialog" aria-label="'+esc(x.b+(x.s?', '+x.s:''))+'"><span class="sido-oi'+(x.p!=null?' ring':'')+'"'+(x.p!=null?' style="--p:'+x.p+'"':'')+'>'+x.ic+'</span><span class="sido-ot"><b>'+esc(x.b)+'</b><small>'+esc(x.s||'')+'</small></span>'+(x.num?'<em class="num">'+esc(x.num)+'</em>':t?'<em>'+(t==='rod'?'Åtgärda':'Klar')+'</em>':'')+'</button>'}).join('')}
 // ritas bara om när innehållet ändrats (inte vid varje omritning), så att knappen man trycker på står still
 function sidoLivRita(nav,so){let c=nav.querySelector('.sido-liv');if(!(so&&SIDO_O())){if(c)c.remove();sidoQStang(1);return}
