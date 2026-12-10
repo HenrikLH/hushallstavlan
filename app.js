@@ -248,7 +248,7 @@ function navxLiv(ST,del){const L=[],nu=Date.now(),hh=new Date().getHours(),av=nx
     else if(a.vantar&&a.vantar.t)L.push({...o,pr:35,b:n+' startar '+omKl(a.vantar.t),s:'Fördröjd start',at:a.vantar.t*1e3,q:[['Starta nu','haRobOmNu',a.id],['Avbryt','haRobOmStopp',a.id]]})}
    else if(a.st==='finished'&&!kv.includes(otKvitt(a)))L.push({...o,pr:85,b:n+' är klar',s:{disk:'Dags att plocka ur',tvatt:'Häng tvätten',tork:'Ta ur tvätten'}[a.typ]||'Dags att tömma',q:[['Klar','otKvitt',otKvitt(a)],opp]});
    else if(/run|pause/.test(a.st||'')){const q=haKvar(a);L.push({...o,pr:55,b:n,s:a.st==='pause'?'Pausad':({disk:'Diskar',tvatt:'Tvättar',tork:'Torkar'}[a.typ]||'Igång')+(a.slut?' · klar '+haKl(a.slut):''),p:a.pct!=null?Math.round(a.pct):null,num:q!=null?minTxt(q):'',q:[opp]})}});
-  const m=(H.media||[]).find(x=>!x.grupp&&haMedSpelar(x));if(m)L.push({g:'mus',live:1,k:'me'+m.id,pr:20,ic:'<i class="nx-eq"><i></i><i></i><i></i></i>',b:m.titel||'Spelar',s:[m.artist,m.n].filter(Boolean).join(' · '),act:'nav',id:'hemmet',q:[['Pausa','haMedTog',m.id],['Lampor','nav','hemmet']]})}}catch(e){}
+  const m=(H.media||[]).find(x=>!x.grupp&&haMedSpelar(x));if(m)L.push({g:'mus',live:1,k:'me'+m.id,pr:20,ic:NX_SPK,b:m.titel||'Spelar',s:[m.artist,m.n].filter(Boolean).join(' · '),act:'nav',id:'hemmet',q:[['Pausa','haMedTog',m.id],['Enheter','nav','hemmet']]})}}catch(e){}
  const t=today(),EV=D().events.filter(e=>e.date===t&&!isBdEv(e));let forstEv=null;
  EV.forEach(e=>{const tm=String(e.time||''),a=tm.match(/(\d\d?)[:.](\d\d)/),b=tm.match(/[–-]\s*(\d\d?)[:.](\d\d)/);if(!a)return;
   const ts=new Date();ts.setHours(+a[1],+a[2],0,0);const te=b?new Date(ts).setHours(+b[1],+b[2],0,0):+ts,d=(ts-nu)/6e4,kl=pad(+a[1])+':'+a[2],o={g:'kal',live:1,k:'ev'+e.title+kl,ic:I.cal,b:e.title,act:'nav',id:'kalender',q:[['Kalender','nav','kalender']]};
@@ -3885,6 +3885,8 @@ function sidoLivL(){try{return navxLiv(navxStatus(),S.view).filter(x=>x.live&&x.
 // läget: röd = behöver åtgärd, grön = klart (Henrik 4/12: ikonen blinkar i rätt färg)
 const sidoTon=x=>x.larm&&!(x.g==='tm')?'rod':x.larm||x.pr>=85?'gron':'';
 // tryck eller håll = kapseln fälls ut med information och knappar (sidoQ)
+// högtalare med ljudvågor som pulserar medan något spelar (Henrik 10/12); vågorna är HTML (bara opacity/transform), inte SVG-animation
+const NX_SPK='<i class="nx-spk"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.5 9.2h3.6L12 5.1v13.8l-4.9-4.1H3.5z"/></svg><b></b><b></b></i>';
 function sidoLiv(L){return L.map(x=>{const t=sidoTon(x);return'<button type="button" class="sido-o'+(t?' '+t:'')+'" data-act="sidoQ" data-id="'+esc(x.k)+'" data-hold-lift="sidoQ" aria-haspopup="dialog" aria-label="'+esc(x.b+(x.s?', '+x.s:''))+'"><span class="sido-oi'+(x.p!=null?' ring':'')+'"'+(x.p!=null?' style="--p:'+x.p+'"':'')+'>'+x.ic+'</span><span class="sido-ot"><b>'+esc(x.b)+'</b><small>'+esc(x.s||'')+'</small></span>'+(x.num?'<em class="num">'+esc(x.num)+'</em>':t?'<em>'+(t==='rod'?'Åtgärda':'Klar')+'</em>':'')+'</button>'}).join('')}
 // ritas bara om när innehållet ändrats (inte vid varje omritning), så att knappen man trycker på står still
 function sidoLivRita(nav,so){let c=nav.querySelector('.sido-liv');if(!(so&&SIDO_O())){if(c)c.remove();sidoQStang(1);return}
