@@ -5,10 +5,11 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 
 
-## Smart hem: sex rutor (publicerad ht-v476 10/12, ångra-gren `version-fore-smart-hem-sex-rutor`, PR #144)
+## Smart hem: sex rutor (publicerad ht-v476, kvadrater + högtalarikon ht-v477 10/12, ångra-grenar `version-fore-smart-hem-sex-rutor`, `version-fore-hogtalarikon`)
 - Henrik 10/12: Kök, Vardagsrum, Sovrum överst; Dammsugare, Diskmaskin, Högtalare under, lika stora. Henrik valde A (centrerat, tunn förloppslinje). `otRuta6`/`otAppTxt`/`HUS6()` (T19), standard nu, `ht.hus6=0` = gamla rutan. CSS "Smart hem på telefonen, sex lika stora rutor" + "Väggen: samma sex rutor" sist i index.html.
 - Maskinrutorna: status + förlopp, tryck öppnar kortet; maskinraderna ovanför tas bort. Maskinerna visar "46 % – 20 min": roboten planens estimat (`haRobKvar`), annars "ca" ur städtid (`a.min`) och procent.
-- Väggen: samma rutnät, höga rutor (148 px); `fitHus6` byter till mellan (76 px) och sist låga rader när något spelar/födelsedag inte får plats.
+- Väggen: samma rutnät, kvadratiska rutor (Henrik 10/12, `aspect-ratio:1`); `fitHus6` byter till mellan (76 px) och sist låga rader när något spelar/födelsedag inte får plats.
+- Ön/sidomenyn: spelande högtalare = `NX_SPK` (högtalare + två HTML-vågor som pulserar, CSS "Högtalaren som spelar"); förut `nx-eq` som saknade stil utanför #navx (tom cirkel). Knappen Lampor → Enheter. Test `hogtalare-o.js`.
 - Nästa: Henriks intryck på väggen. Test `verktyg/emu/hus6.js` telefon + vägg, alla-flikar telefon + vägg gröna.
 
 ## Att titta på: vad prickarna gäller (publicerad ht-v475 10/12, ångra-gren `version-fore-att-titta-pa`, PR #145)

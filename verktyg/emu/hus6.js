@@ -17,7 +17,7 @@ module.exports=async(pg,h)=>{
  await pg.evaluate(()=>window.__d(`(()=>{const a=haData().apparater.find(x=>x.typ==='robot'),R=a.rum.slice(0,3).map(r=>r.id);a.plan={steg:[{typ:'damm',rum:R,x:1}],i:0,klara:[[R[0]]],nu:R[1],nuT:Date.now()/1e3-120};render()})()`));await h.idle(500);
  console.log('ROBOT',await rob());assert.match(await rob(),/^\d+ % – \d+ (min|h)/,'Plan: procent och estimat');assert.match(await box.locator('.ot-r6b[data-id="diskmaskin"] small').innerText(),/^\d+ % – \d+ min$/,'Disk: procent och tid');
  if(vagg){const k=await box.locator('.ot-r6.fit-kompakt,.ot-r6.fit-mellan').count();console.log('KOMPAKT utan spelare',k);assert.equal(k,0,'Stora rutor när inget spelar');
-  assert.ok(+((await mat())[0].split('x')[1])>=130,'Höga rutor');assert.equal(await box.locator('.ot-r6b b').evaluateAll(L=>L.filter(e=>e.scrollWidth>e.clientWidth).length),0,'Inga avkortade namn');await h.shot('hus6-vagg-stora');
+  {const [b,hh]=(await mat())[0].split('x').map(Number);assert.ok(Math.abs(b-hh)<=2,'Kvadratiska rutor ('+b+'x'+hh+')')}assert.equal(await box.locator('.ot-r6b b').evaluateAll(L=>L.filter(e=>e.scrollWidth>e.clientWidth).length),0,'Inga avkortade namn');await h.shot('hus6-vagg-stora');
   await pg.evaluate(()=>window.__d(`haData().media.find(m=>m.id==='media_player.stor').st='playing';render()`));await h.idle(900);
   w=await mat();console.log('MED SPELARE',w.join(' '),'klass',await box.locator('.ot-r6').getAttribute('class'));
   const ov=await box.evaluate(e=>e.scrollHeight-e.clientHeight);assert.ok(ov<=1,'Inget skärs av ('+ov+')');await h.shot('hus6-vagg-spelar');return}
