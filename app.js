@@ -1794,12 +1794,14 @@ function otHus(tel){const hd=x=>'<div class="ot-h"><span class="ot-hi">'+I.home+
  const R=otRum(H);
  const akt=(H.lampor||[]).filter(x=>x.on).length+(H.apparater||[]).filter(haAppAktiv).length+(H.media||[]).filter(m=>!m.grupp&&haMedSpelar(m)).length;
  const ak=akt?akt+(akt>1?' enheter aktiva':' enhet aktiv'):'Allt avstängt',sc=husScener(H,1),hog=otHogRuta(H,tel);
+ if(tel&&HUS6())return'<section class="ot-c ot-hus hus6 hus6-'+HUS6()+'"'+RF('T19')+'>'+hd('<span class="ot-h2">'+esc(ak)+'</span>')+otNotis(H,3,0,1,1)+'<div class="ot-r6">'+otRuta6(H)+'</div>'+(sc?'<div class="ot-sc">'+sc+'</div>':'')+'</section>';
  if(tel)return'<section class="ot-c ot-hus"'+RF('T19')+'>'+hd('<span class="ot-h2">'+esc(ak)+'</span>')+otNotis(H,3,0,1)+'<div class="ot-ikr">'+R.map(x=>{const s=st(x),p=s.on||s.ak.length||s.sp.length;
   return'<button type="button" class="ot-ik'+(p?' on':'')+'" data-act="otRum" data-id="'+esc(x.r)+'" aria-label="'+esc((x.n||x.r)+', '+s.txt)+'"><span>'+s.ic+'</span><em>'+esc(x.n||x.r)+'</em></button>'}).join('')+hog+'</div>'+(sc?'<div class="ot-sc">'+sc+'</div>':'')+'</section>';
  const ruta=x=>{const s=st(x),p=s.on||s.ak.length||s.sp.length;
   return'<div class="ot-ti3'+(p?' on':'')+'" data-rum="'+esc(x.r)+'"><button type="button" class="ot-tb" data-act="otRum" data-id="'+esc(x.r)+'"><span class="ot-si">'+s.ic+'</span><b>'+esc(x.n||x.r)+'</b><span>'+esc(s.txt)+'</span></button></div>'};
 
  const med=otMed(),nt=otNotis(H,3,0,1,(()=>{try{return SIDO_O()}catch(e){return false}})()/* väggens ö visar redan maskinerna (Henrik 6/12) */);
+ if(HUS6()){const nt6=otNotis(H,3,0,1,1);return'<section class="ot-c ot-hus hus6 hus6-a'+(med||nt6?' spelar':'')+'"'+RF('T19')+'>'+hd('<span class="ot-h2">'+esc(ak)+'</span>')+nt6+'<div class="ot-r6">'+otRuta6(H)+'</div>'+med+(med&&nt6?'':'<div class="ot-scl">Scener</div><div class="ot-sc">'+sc+'</div>')+'</section>'}
  return'<section class="ot-c ot-hus'+(med||nt?' spelar':'')+'"'+RF('T19')+'>'+hd('<span class="ot-h2">'+esc(ak)+'</span>')+nt+'<div class="ot-rums">'+R.map(ruta).join('')+hog+'</div>'+med+(med&&nt?'':'<div class="ot-scl">Scener</div><div class="ot-sc">'+sc+'</div>')+'</section>'}
 /* Just nu i Smart hem (väggen, Skog): diskmaskin/tvätt klar tills någon trycker Klar eller den startas igen, robotdammsugaren när den
    städar eller behöver hjälp, och efter kl. 22 Släck allt om lampor är tända. Högst två rader; kvitteringen sparas per enhet (ht.otKvitt). */
@@ -2817,8 +2819,26 @@ function husScener(D,utanHog){
  return habScLista(D).filter(e=>!utanHog||!husHogSc(D,e)).map(e=>e.i!=null?habScT(e.s,e.i,D):haT(e.s.av?{id:'av',n:'Släck allt'}:Object.assign({},(D.scener||[]).find(x=>x.id===e.s.ha)))).join('')}
 // scenen som styr högtalarna (Home Assistant-skript med fält, t.ex. Ensam hemma); i Skogs översikt är den en ruta bland rummen
 const husHogSc=(D,e)=>{const x=e.s&&e.s.ha&&(D.scener||[]).find(z=>z.id===e.s.ha);return!!(x&&(x.falt||[]).length)};
+/* Telefonens Smart hem (Henrik 10/12, förslag): sex lika stora rutor, rummen överst (bara lampor) och maskinerna + högtalaren under.
+   Maskinens ruta visar status och förlopp (städar 46 %, 42 min kvar, klar) och öppnar maskinens kort. Henrik valde A 10/12. Väggen: stora rutor, små när det inte får plats (fitHus). */
+const HUS6=()=>lsGet('hus6')==='0'?'':'a';
+function otAppTxt(a){const ak=haAppAktiv(a);
+ if(a.typ==='robot'){if(a.vantar&&a.vantar.t&&!ak)return{t:'Startar '+omKl(a.vantar.t),p:null,on:1};const p=haStadar(a)?haRobPct(a):null,k=haRobKvar(a),
+  // utan plan (startad i Roborock-appen): räkna fram resten ur städtiden hittills och förloppet
+  g=!k&&p!=null&&p>=5&&p<100&&a.min>0?'ca '+haMin(a.min*60*(100-p)/p):'';return{t:/error/.test(a.st||'')?'Behöver hjälp':p!=null?p+' %'+(k?' – '+k.split(' kvar')[0]:g?' – '+g:''):haRobSt(a),p,on:ak,fel:/error/.test(a.st||'')}}
+ const k=haKvar(a);if(a.st==='finished')return{t:'Klar',p:null,on:1,klar:1};if(a.st==='pause')return{t:'Pausad',p:a.pct,on:1};
+ if(a.st==='delayedstart')return{t:a.slut?'Klar '+haKl(a.slut):'Väntar',p:null,on:1};
+ if(/run/.test(a.st||'')){const p=a.pct!=null?Math.round(a.pct):null;return{t:p!=null&&k!=null?p+' % – '+minTxt(k):k!=null?minTxt(k)+' kvar':p!=null?p+' %':'Igång',p,on:1}};return{t:'Av',p:null,on:0}}
+function otRuta6(H){const E=H.lampor||[],v=HUS6(),R=[];
+ HA_RUM.concat([...new Set(E.map(x=>x.rum).filter(r=>r&&!HA_RUM.includes(r)))]).forEach(r=>{const L=E.filter(x=>x.rum===r);if(L.length)R.push({r,L})});
+ const ruta=(cls,act,id,ic,n,t,p,extra)=>'<button type="button" class="ot-r6b'+cls+'" data-act="'+act+'" data-id="'+esc(id)+'"'+(extra||'')+' aria-label="'+esc(n+', '+t)+'">'+(p!=null?'<i class="ot-r6p" style="--p:'+p+'%"></i>':'')+'<span class="ot-r6i">'+ic+'</span><b>'+esc(n)+'</b><small>'+esc(t)+'</small></button>';
+ const rum=R.map(x=>{const on=x.L.filter(l=>l.on).length;return ruta(on?' on':'','otRum',x.r,HAI.bulb,x.r,on?(x.L.length>1?on+' av '+x.L.length+' på':'På'):'Släckt',null)});
+ const AP=(H.apparater||[]).slice().sort((a,b)=>(a.typ==='robot'?0:1)-(b.typ==='robot'?0:1)),NM={robot:'Dammsugare',disk:'Diskmaskin',tvatt:'Tvätt',tork:'Torktumlare'};
+ const app=AP.map(a=>{const s=otAppTxt(a);return ruta((s.on?' on':'')+(s.klar?' klar':'')+(s.fel?' fel':'')+' app','haApp',a.id,HAI_APP[a.typ]||HAI.plug,NM[a.typ]||a.n,s.t,s.p)});
+ const hog=otHogRuta(H,'6');return rum.concat(app).join('')+hog}
 function otHogRuta(H,tel){const e=habScLista(H).find(e=>husHogSc(H,e));if(!e)return'';const ig=haMedIgang(),P=habSpelar(),n=ig&&P.length?P.map(m=>m.n).join(' och '):'',id=e.i!=null?'':e.s.ha;
  const act=e.i!=null?'data-act="habScen" data-id="'+e.i+'"':'data-act="husScen" data-id="'+esc(id)+'" data-hold-lift="husScRed"',txt=ig?(P.some(haMedSpelar)?'Spelar':'Pausad')+(n?' på '+n:''):'Av';
+ if(tel==='6')return'<button type="button" class="ot-r6b'+(ig?' on':'')+'" '+act+' aria-label="Högtalare, '+esc(txt)+'"><span class="ot-r6i">'+HAI_SPK+'</span><b>Högtalare</b><small>'+esc(ig?P.some(haMedSpelar)?'Spelar':'Pausad':'Av')+'</small></button>';
  if(tel)return'<button type="button" class="ot-ik'+(ig?' on':'')+'" '+act+' aria-label="Högtalare, '+esc(txt)+'"><span>'+HAI_SPK+'</span><em>Högtalare</em></button>';
  return'<div class="ot-ti3'+(ig?' on':'')+'"><button type="button" class="ot-tb" '+act+' aria-label="Högtalare, '+esc(txt)+'"><span class="ot-si">'+HAI_SPK+'</span><b>Högtalare</b><span>'+esc(txt)+'</span></button></div>'}
 // Scenens senare steg: väggdatorns tjänst kör dem (fungerar även om telefonen låses). En äldre tjänst känner inte till dem,
@@ -5928,7 +5948,11 @@ window.addEventListener('resize',placeSky);
 // sedan från slutet i den högsta rutan), med "+N till" i stället. Mäts om efter 0,7 s när nya rader har fällts ut.
 // Smart hem-rutan på väggen (Skog) när spelaren och apparaterna tar plats: i stället för att rummen läggs ovanpå spelaren blir rummen
 // en kompakt rad, raden "Spelar på …" (står i spelaren) och de sista födelsedagarna (högst två) ger plats, och sist döljs rum bakom "+N rum"
-function fitHus(){const s=document.querySelector('body.wall .ot-v .ot-hus'),g=s&&s.querySelector('.ot-rums');if(!g)return;const v=s.closest('.ot-v');
+// sex-rutnätet på väggen (Henrik 10/12): stora rutor när det får plats, annars mellan, sist låga (spelar, födelsedag, väntande scen); sist döljs spelarrubriken och födelsedagsrader
+function fitHus6(s){const v=s.closest('.ot-v'),g=s.querySelector('.ot-r6');v.querySelectorAll('.fit-dold').forEach(e=>e.classList.remove('fit-dold'));g.classList.remove('fit-kompakt','fit-mellan');
+ const over=()=>s.scrollHeight>s.clientHeight+1;if(!over())return;const m=s.querySelector('.ot-mh'),K=[[g,'fit-mellan'],[g,'fit-kompakt']].concat(m?[[m,'fit-dold']]:[],[...v.querySelectorAll('.ot-fk .ot-fr')].slice(1).reverse().map(r=>[r,'fit-dold']));
+ for(const k of K){if(!over())break;k[0].classList.add(k[1])}}
+function fitHus(){const s=document.querySelector('body.wall .ot-v .ot-hus');if(s&&s.querySelector('.ot-r6'))return fitHus6(s);const g=s&&s.querySelector('.ot-rums');if(!g)return;const v=s.closest('.ot-v');
  v.querySelectorAll('.fit-dold').forEach(e=>e.classList.remove('fit-dold'));g.classList.remove('fit-kompakt');const f0=g.querySelector('.ot-fler');if(f0)f0.remove();
  const over=()=>s.scrollHeight>s.clientHeight+1;if(!over())return;
  // steg i ordning; när allt får plats prövas stegen baklänges igen (en födelsedag tillbaka kan ge plats åt spelarraden osv.)
