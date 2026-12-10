@@ -5,9 +5,10 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 
 
-## Vad notisprickarna gäller (förslag 10/12, Claude, gren `claude/project-thread-zdbr8y`)
-- Henrik 10/12: orange prick på H uppe till höger ska säga vad den gäller och helst leda rätt. Orsak: pricken på H = utkorgen osänd >10 s (`utkTick`, `html.utk .me-av::after`), inte något att göra; H öppnar Inställningar. Prickarna på notisbrickorna (T25) = `ton:'sen'` (försenad uppgift/städ ≥1,5× intervallet), grön = `klar`. Samma orange prick, två betydelser.
-- Förslag (bara mockup, `verktyg/emu/prick-forslag.js` + `prick-alt.js`, ALT=a|b|c, OPEN=1): A klartext ("2 inte sparade" bredvid H, "· 1 sen" i brickan, tryck → blad med osparade + Försök nu), B egen molnsymbol på H + klocka i brickan, C en rad "Att titta på" som samlar allt i ett blad. Bilder /mnt/project-files/notisprickar/. Nästa: Henriks val, sedan bygga.
+## Att titta på: vad prickarna gäller (förslag 10/12, Claude, gren `claude/project-thread-zdbr8y`)
+- Henrik 10/12: valde B med C:s blad. Orsak: orange prick på H = utkorgen osänd >10 s (`utkTick`), på notisbrickorna = sent; samma prick, två betydelser.
+- Byggt: molnmärke på profilknappen (`html.utk .me-av::after`) och då öppnar H bladet `titta` i stället för Inställningar (`meBtn`/`utkTick` byter data-act). Sena notisbrickor (T25) får klocka (`NT_KL`) och öppnar samma blad. `tittaHtml`: Sent (uppgifter efter förfallodag, städ ≥1,5× intervall, Klar + raden leder dit) och Inte sparat än (`utkTxt` beskriver utkorgen, Försök skicka nu). CSS "Att titta på" sist i index.html.
+- Test: `verktyg/emu/titta.js` telefon ljust/mörkt + vägg, alla-flikar telefon (notis=a) + vägg gröna. Nästa: Henriks ok, sedan "Pusha".
 
 ## Glasets styrka, reglage (publicerad ht-v474 10/12, ångra-gren `version-fore-glas-reglage`, PR #143)
 - Henrik 10/12: reglage för hur mycket Liquid Glass. Inställningar → Utseende → Glasets styrka (bara när Glas är valt), ls `ht.glasS` 0–100, 60 = standard (dagens utseende, sparas inte). `glasStyrka()` i app.js sätter `--lga` (under 60: mot Skogs fasta kort, ingen oskärpa/glans vid 0) och `--lgx` (över 60: klarare fyllning, mer glans/kant/oskärpa). CSS "Glasets styrka" sist i Glas-blocket. Blad, menyer och korten med vit text orörda.
