@@ -10,7 +10,8 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 - ls `ht.rull` (Utvecklarläge → Rullande tavla, bara vägg Skog/Glas): a = Spellista (helskärmsscener turas om, Översikt ingår, prickar under, tryck pausar 45 s, svep bläddrar), b = Dagsdelar (två scener sida vid sida, byter bara när dygnet går vidare, knapp till Översikt). Ruta T26.
 - Kod: block "Rullande tavla" efter `wallT3` i app.js (`rullLista` schema/vikter, `rullPar`, `rlWx/rlDag/rlMat/rlHem/rlImo`, `rullTick` från `tick`), CSS "Rullande tavla" sist i index.html. Ön och sidomenyn orörda.
 - Test: `verktyg/emu/rullande.js` (NOW morgon/em/kväll, a och b, autobyte + paus), alla-flikar vägg (rull=a) + standard + telefon gröna. Bilder /mnt/project-files/rullande-tavla/, gif `verktyg/emu/rull-gif.js`.
-- Nästa: Henriks val A/B och schemat; sedan ev. inställningar för vilka scener och hur länge.
+- C = Ny design (Henrik 11/12: "nya moderna dashboards för varje område"): samma motor som A men helskärmsscener med egen bakgrund (`ndWx/ndDag/ndMat/ndHem/ndImo`, CSS "Rullande tavla C"): väderhimmel + temperaturkurva, dygnsband per person + nedräkning, matfoto + laga-linje + veckan, ringar, natthimmel för imorgon.
+- Nästa: Henriks val A/B/C och schemat; sedan ev. inställningar för vilka scener och hur länge.
 
 ## Smart hem: sex rutor (publicerad ht-v476, kvadrater + högtalarikon ht-v477–478 10/12, ångra-grenar `version-fore-smart-hem-sex-rutor`, `version-fore-hogtalarikon`)
 - Henrik 10/12: Kök, Vardagsrum, Sovrum överst; Dammsugare, Diskmaskin, Högtalare under, lika stora. Henrik valde A (centrerat, tunn förloppslinje). `otRuta6`/`otAppTxt`/`HUS6()` (T19), standard nu, `ht.hus6=0` = gamla rutan. CSS "Smart hem på telefonen, sex lika stora rutor" + "Väggen: samma sex rutor" sist i index.html.
