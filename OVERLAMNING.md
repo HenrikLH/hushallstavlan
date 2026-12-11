@@ -2,6 +2,9 @@
 
 Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.claude/skills/`). Detaljer om publicerat arbete finns i git-loggen och PR:erna; denna fil har bara aktuell status.
 
+## Telefonens ö sitter fast (publicerad ht-v502 11/12, ångra-gren `version-fore-o-fast`)
+- Henrik 11/12: ön bytte storlek och gick att dra i. Raden är skärmbred, ön fyller den minus bubblans plats (`.nx-wrap.mb`), samma bredd för alla saker; vänsterkanten står still och bredden fjädrar när bubblan kommer/går (`tx` = 0 i `navxO5`); svep känns igen men ön följer inte fingret (`navxDra`). CSS "Ön sitter fast" sist i index.html.
+- Test `verktyg/emu/o-fast.js`, navx-o-bubbla, o-telefon. Nästa: Henriks intryck.
 ## Hemmet i 3D: ingen omladdningskänsla (publicerad ht-v501, ångra version-fore-hemmet-3d-ritas-inte-om)
 - Bilden (img-noden) och svepmenyns scrollposition behålls när Home Assistant-data ritar om vyn. Appens egen auto-uppdatering vid ny version väntar redan 2 min efter senaste tryck.
 ## Hemmet i 3D (publicerad {V}, bakom Utvecklarläge)
