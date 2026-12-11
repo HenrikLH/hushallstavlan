@@ -5,6 +5,11 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 
 
+## Väggens väderkort och platsen bredvid (förslag 11/12, gren `claude/project-thread-lk7n3k`, ägare Claude)
+- Henrik 11/12: väderkortet (T21) stack ut över rutnätet (`margin-left:-160px`). Nu i högerspalten, kompaktare (6 timmar, mindre siffror, `align-self:end`). Gäller alla lägen utan val.
+- Platsen till vänster, ls `ht.vTom` (bara vägg Skog/Glas): a = Middag ikväll-kort (T27, `otMidPill`) bredvid datumet, b = kompakt topp utan rubrikrad (rutorna växer, Schema 6 händelser), c = b + Middag. Rekommenderat C. CSS "Väggens väderkort i högerspalten" sist i index.html.
+- Test `verktyg/emu/vagg-vader-topp.js`, alla-flikar telefon + vägg (vTom=c) gröna på b12d3f6. Nästa: Henriks val, gör det till standard och ta bort de andra.
+
 ## Volym i väggens ö (publicerad ht-v484 11/12, ångra-gren `version-fore-o-volym`)
 - Henrik 11/12: dra-reglage för volym i öns svarta kort (valde A: vågrät stapel längst ner, 48 px, rundning 24 som knapparna, 16 px kant runt om). Smart hem-rutan (T19) på väggen visar inga mediaknappar när ön är på (`otMed` hoppas över med `SIDO_O()`), Scener syns i stället.
 - `sidoVol` i app.js (item `hm` = högtalarna i sessionen i `sidoLivL`), samma dragkod som `.hab-bar` (`data-hamvol="ruta"`). CSS "Volym i väggens ö" sist i index.html.
