@@ -5869,6 +5869,34 @@ html.ny.ui5 .rl-vsida.nw-in .nw-t:nth-child(n+4){animation-delay:.26s}html.ny.ui
 html.ny.ui5 .rl-vsida.nw-in .nw-ts{animation:none}}
 @keyframes nwHim{from{opacity:0}}@keyframes nwPanel{from{opacity:0;transform:translateX(48px)}}@keyframes nwUpp{from{opacity:0;transform:translateY(16px)}}
 html.ny.ui5 .rl-vsida .nw-kl{margin-top:24px}html.ny.ui5 .rl-vsida .nw-T>b{font-size:136px;line-height:128px}html.ny.ui5 .rl-vsida .nw-tip{margin-top:12px}
+/* Telefonens Väder som väggens dashboard (W18, prov i Utvecklarläge ht.wxtel=1): himmelpanel överst, sedan kurva, 9 dagar och rutor i en spalt */
+html.ny.ui5 .rl-vtel{padding:0 16px 32px}html.ny.ui5 .rl-vtel .rcp-top{margin:0 0 8px}
+html.ny.ui5 .nd.nw.nw-tel{position:relative;inset:auto;overflow:visible;display:flex;flex-direction:column;gap:12px;background:none;color:var(--ink)}
+html.ny.ui5 .nw-tel .nw-l{min-height:380px;padding:20px 20px 0;border-radius:var(--r5);cursor:default}
+html.ny.ui5 .nw-tel .nw-l>header b{font-size:17px;line-height:22px}html.ny.ui5 .nw-tel .nw-pin{width:17px;height:17px}
+html.ny.ui5 .nw-tel .nw-l>header small{font-size:15px;line-height:20px;margin-top:0}
+html.ny.ui5 .nw-tel .nw-sol{font-size:15px;line-height:20px}html.ny.ui5 .nw-tel .nw-l>header .nw-sol b{font-size:15px;line-height:20px}html.ny.ui5 .nw-tel .nw-si{width:20px;height:20px}
+html.ny.ui5 .nw-tel .nw-T{margin-top:16px}html.ny.ui5 .nw-tel .nw-T>b{font-size:96px;line-height:96px;letter-spacing:-3px;margin-right:-12px}
+html.ny.ui5 .nw-tel .nw-T>span{font-size:20px;line-height:26px}html.ny.ui5 .nw-tel .nw-T>span i{font-size:24px}
+html.ny.ui5 .nw-tel .nw-T>small{font-size:15px;line-height:20px}
+html.ny.ui5 .nw-tel .nw-tip{margin:12px 0 0;font-size:17px;line-height:22px}
+html.ny.ui5 .nw-tel .nw-land{position:relative;height:140px;margin:auto -20px 0;flex:none}
+html.ny.ui5 .nw-tel .nw-r{margin:0;padding:0;border-radius:0;background:none;gap:12px}
+html.ny.ui5 .nw-tel .nw-tim{margin:0}html.ny.ui5 .nw-tel .nw-th .wxC-k button{min-height:36px;padding:8px 12px}
+html.ny.ui5 .nw-tel .nw-d{position:static;padding:12px 16px 4px;background:var(--nw-k);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;color:var(--ink)}
+html.ny.ui5 .nw-tel .nw-d>header{color:var(--nw-i2);border-bottom-color:var(--nw-ln)}
+html.ny.ui5 .nd.nw-tel .nw-d>:is(div,button){grid-template-columns:48px 40px 36px minmax(0,1fr) 36px;min-height:44px;border-top-color:var(--nw-ln);width:100%;padding:0;border-left:0;border-right:0;border-bottom:0;background:none;color:inherit;font:inherit;text-align:left}
+html.ny.ui5 .nw-tel .nw-d>header+button{border-top:0}
+html.ny.ui5 .nw-tel .nw-d small{color:var(--nw-i2)}html.ny.ui5 .nw-tel .nw-d em{color:var(--nw-a)}
+html.ny.ui5 .nw-tel .nw-rb{background:var(--nw-ln)}html.ny.ui5 .nw-tel .nw-rb u{background:var(--ink);box-shadow:0 0 0 2px var(--nw-k)}
+html.ny.ui5 .nw-tel .nw-ts{grid-template-columns:repeat(2,minmax(0,1fr))}
+html.ny.ui5 .nw-tel .nw-t{min-height:136px;padding:12px;gap:8px}html.ny.ui5 .nw-tel .nw-th span{font-size:13px;line-height:18px}
+html.ny.ui5 .nw-tel .nw-th i{width:28px;height:28px;border-radius:8px}html.ny.ui5 .nw-tel .nw-th svg{width:17px;height:17px}
+html.ny.ui5 .nw-tel .nw-tv b,html.ny.ui5 .nw-tel .nw-g b{font-size:28px;line-height:34px}html.ny.ui5 .nw-tel .nw-tv small,html.ny.ui5 .nw-tel .nw-g small{font-size:15px}
+html.ny.ui5 .nw-tel .nw-g{gap:4px}html.ny.ui5 .nw-tel .nw-g svg{width:72px;height:48px}html.ny.ui5 .nw-tel .nw-g em{font-size:13px;line-height:18px}
+/* nd-regn är också regnstaplarnas klass: ikonerna i himmelpanelen ska inte bli regnstaplar när det regnar (gäller även väggen) */
+html.ny.ui5 .nw-l.nd-regn i{position:static;top:auto;width:auto;height:auto;margin:0;border-radius:0;background:none}
+html.ny.ui5 .nw-tel .nw-tri{gap:4px}html.ny.ui5 .nw-tel .nw-tri small{font-size:11px;line-height:13px}
 /* Schemadashboarden (rullande tavla C, scen Idag) */
 html.ny.ui5 .ns .nw-l>header b{font-size:34px;line-height:41px;font-weight:700}html.ny.ui5 .ns .nw-l>header small{font-size:17px;line-height:22px}
 html.ny.ui5 .ns-sub{position:relative;z-index:1;margin:8px 0 0;font-size:17px;line-height:22px;color:rgba(255,255,255,.85)}
