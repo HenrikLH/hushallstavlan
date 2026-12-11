@@ -2,6 +2,8 @@
 
 Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.claude/skills/`). Detaljer om publicerat arbete finns i git-loggen och PR:erna; denna fil har bara aktuell status.
 
+## Rullande tavla: schemadashboarden
+- ht-v493: scenen Idag i Rullande tavla C (Utvecklarläge, ls ht.rull=c) är Översiktens pärlband i stort format, 7 dagar. Ångra: version-fore-schema-parlband. Henrik har inte valt A/B/C.
 ## Hemmet i 3D (publicerad ht-v492, bakom Utvecklarläge)
 - Vyn finns; bilden är inte inbyggd i appen än. Ångra: version-fore-hemmet-3d. Pausad: väntar på sovrumsskiss och enhetslista (se tråden).
 ## Hemmet i 3D (förslag, ej publicerat)
