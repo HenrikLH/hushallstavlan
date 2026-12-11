@@ -2192,7 +2192,7 @@ const ndSeg=(n,on,c)=>'<span class="nw-seg">'+[...Array(n).keys()].map(i=>'<i'+(
 const ndBar=(p,a,b)=>'<span class="nw-bar"><i style="transform:scaleX('+Math.max(.03,Math.min(1,p)).toFixed(3)+')"></i></span><span class="nw-sk"><small>'+a+'</small><small>'+b+'</small></span>';
 const ndRikt=d=>d==null?'':['nord','nordost','ost','sydost','syd','sydväst','väst','nordväst'][Math.round(d/45)%8];
 function ndWx(){if(lsGet('rullwx')==='k')return ndWxKurva();const X=onWx(),TEL=!S.wall;if(!X)return'';const W=X.W,n=W.now,P=WX_POS(),st=sunTimes(today(),P.lat,P.lon),d=parse(today()),hh=new Date().getHours();
- const KU=wxHeroC(W,P,'','',W.days[0],null,st,TEL?Math.round((Math.min(innerWidth,700)-32)/6.2*12):Math.max(480,innerWidth-(document.body.classList.contains('sido')?104:0)-400+32-96-40-32),S.view==='vader'&&!TEL?Math.min(160,innerHeight-840):0);
+ const KU=wxHeroC(W,P,'','',W.days[0],null,st,TEL?Math.round((Math.min(innerWidth,700)-32)/8.6*12):Math.max(480,innerWidth-(document.body.classList.contains('sido')?104:0)-400+32-96-40-32),S.view==='vader'&&!TEL?Math.min(160,innerHeight-840):0);
  const fk=Math.round(feels(n.T,n.w||0)),hu=n.h!=null?Math.round(n.h):null,w=n.w||0,uv=ndUv(),prD=(W.days[0]||{}).pr||0,dl=st?(st[1]-st[0])/6e4:0;
  const ga=Math.min(1,w/20),ang=-120+ga*240,arc=(a0,a1)=>{const r=44,p=a=>[60+r*Math.sin(a*Math.PI/180),62-r*Math.cos(a*Math.PI/180)],[x0,y0]=p(a0),[x1,y1]=p(a1);return'M'+x0.toFixed(1)+' '+y0.toFixed(1)+'A'+r+' '+r+' 0 '+(a1-a0>180?1:0)+' 1 '+x1.toFixed(1)+' '+y1.toFixed(1)};
  const tile=(t,ic,v,u,x)=>'<div class="nw-t"><div class="nw-th"><span>'+t+'</span><i>'+ic+'</i></div><div class="nw-tv"><b class="num">'+v+'</b>'+(u?'<small>'+u+'</small>':'')+'</div>'+x+'</div>';
