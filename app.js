@@ -1763,7 +1763,7 @@ function otHead(tel){const n=new Date(),t=today(),d=parse(t),hh=n.getHours(),dy=
 /* Andel av dygnet som gått (0–1), steg om 15 min. Den gröna linjen i Schema uppdateras här var 15:e min utan omritning, och bara när ingen rört skärmen på en minut */
 function otDagAndel(){const n=new Date();return(Math.floor((n.getHours()*60+n.getMinutes())/15)/96).toFixed(3)}
 setInterval(()=>{if(Date.now()-(A.touch||0)<60000||motionDrag||sheetDrag)return;const v=otDagAndel();document.querySelectorAll('.ov-dagf').forEach(e=>{if(e.style.getPropertyValue('--dag')!==v)e.style.setProperty('--dag',v)})},60000);
-function otSchema(tel){const t=today(),n=new Date(),nm=n.getHours()*60+n.getMinutes(),d=D(),dagar=[...Array(tel?3:7).keys()].map(i=>addDays(t,i));
+function otSchema(tel,o){o=o||{};const t=today(),n=new Date(),nm=n.getHours()*60+n.getMinutes(),d=D(),dagar=[...Array(o.n||(tel?3:7)).keys()].map(i=>addDays(t,i));
  const all=dagar.map(k=>calItems(k).filter(x=>x.t!=='Laga').map(x=>(x.k=k,x))),hds=dagar.map(k=>d.events.filter(e=>e.date===k&&(isBdEv(e)||evMin(e.time)==null)));
  const knapp=(x,cls,st,inn)=>'<button type="button" class="ov-ev '+x.c+cls+'"'+(x.act?' data-act="'+x.act+'" data-id="'+esc(x.id)+'"'+(x.act==='evEdit'?holdAt('evMenu'):''):' data-act="otDagVy" data-id="'+esc(x.k)+'"')+(st?' style="'+st+'"':'')+'>'+inn+'</button>';
  const ikon=x=>/(^| )m( |$)/.test(x.c)?'<i class="ov-ic">'+I.fork+'</i>':'';
@@ -1771,14 +1771,14 @@ function otSchema(tel){const t=today(),n=new Date(),nm=n.getHours()*60+n.getMinu
   return'<div class="ov-dh'+(k===t?' idag':'')+'">'+(k===t&&dagar.length>1?'<i class="ov-dagf" style="--dag:'+otDagAndel()+'"></i>':'')+'<button type="button" class="ov-db" data-act="otDagVy" data-id="'+k+'" aria-label="'+esc(cap(dayHead(k)))+'"><small>'+(k===t?'Idag':cap(DAYS3[dt.getDay()]))+'</small><b class="num">'+dt.getDate()+'</b></button>'+(!tel&&VTOPP()==='b'?otDagWx(k):'')+
    (H.length?'<div class="ov-hd">'+H.slice(0,1).map(e=>'<button type="button"'+(isBdEv(e)?' class="bd" data-act="nav" data-id="fod"':' data-act="evEdit" data-id="'+d.events.indexOf(e)+'"'+holdAt('evMenu'))+'>'+(isBdEv(e)?I.cake:'')+'<span>'+esc(e.title)+'</span></button>').join('')+(H.length>1?'<em>+'+(H.length-1)+'</em>':'')+'</div>':'')+'</div>'}).join('');
  // pärlband: dagens saker i ordning på en lodrät linje, passerade idag döljs
-  const max=tel?5:VTOPP()?6:4,kol=dagar.map((k,i)=>{const A=all[i].filter(x=>!(k===t&&x.b<=nm));let h='',nu=k===t;A.slice(0,max).forEach(x=>{if(nu&&x.a>nm){h+='<i class="ov-nu"><b class="num">'+tpKl(nm)+'</b></i>';nu=false}
+  const max=o.max||(tel?5:VTOPP()?6:4),kol=dagar.map((k,i)=>{const A=all[i].filter(x=>!(k===t&&x.b<=nm));let h='',nu=k===t;A.slice(0,max).forEach(x=>{if(nu&&x.a>nm){h+='<i class="ov-nu"><b class="num">'+tpKl(nm)+'</b></i>';nu=false}
     const e=x.act==='evEdit'&&d.events[x.id],pg=k===t&&x.a<=nm&&e&&/[–-]\s*\d/.test(e.time||'')?Math.min(1,(nm-x.a)/Math.max(1,x.b-x.a)):-1;// pågår med sluttid: förloppsstapel och tid kvar
     h+=knapp(x,pg<0?'':' nu','','<span class="num">'+tpKl(x.a)+ikon(x)+'</span><b>'+esc(x.t)+'</b>'+(pg<0?'':'<em class="ov-pb"><i><u style="width:'+Math.max(3,Math.round(pg*100))+'%"></u></i><small class="num">'+minTxt(x.b-nm)+' kvar</small></em>'))});
    if(nu&&A.length&&A.length<=max)h+='<i class="ov-nu"><b class="num">'+tpKl(nm)+'</b></i>';
    if(A.length>max)h+='<button type="button" class="ov-mer" data-act="otDagVy" data-id="'+k+'">+'+(A.length-max)+' till</button>';
    return'<div class="ov-k" data-act="otDagVy" data-id="'+k+'">'+(h||'<span class="ov-tom">Ledigt</span>')+'</div>'}).join('');
  const h0='<div class="ot-h"><span class="ot-hi">'+I.cal+'</span><b>Schema</b><span class="ot-h2">'+(tel?'3 dagar':'kommande 7 dagar')+'</span><button type="button" class="ot-lnk" data-act="otVeckaVy" aria-label="Visa kalender">'+I.chev+'</button></div>';
- return'<section class="ot-c ot-sch ov-b'+'"'+RF('T18')+'>'+h0+'<div class="ov-w">'+
+ return'<section class="ot-c ot-sch ov-b'+'"'+(o.max?'':RF('T18'))+'>'+(o.utan?'':h0)+'<div class="ov-w">'+
   '<div class="ov-sc'+(hds.some(h=>h.length)?' hdx':'')+'"><div class="ov-rad ov-hr">'+hd+'</div><div class="ov-rad ov-kr">'+kol+'</div></div></div>'+'</section>'}
 /* Smart hem per rum: lampor efter rummet i Home Assistant, apparater och högtalare efter eget val (onskelista {hab:1,arum}) */
 const OT_ARUM0={disk:'Kök',tvatt:'Badrum',tork:'Badrum'};
@@ -2157,8 +2157,9 @@ function ndSchema(){if(lsGet('rullsk')==='0')return ndDag();const t=today(),d=pa
   HD(t).map(e=>'<div class="ns-hdl">'+(isBdEv(e)?I.cake:I.cal)+'<span>'+esc(e.title)+'</span></div>').join('')+
   '<div class="nw-land">'+otLand()+'</div>'+(X?'<button type="button" class="ns-wx" data-act="nav" data-id="vader"><i>'+wxIco(X.W.now)+'</i><b class="num">'+deg(X.T)+'</b><span>'+esc(cap(X.tx))+'<small class="num">H '+deg(X.hi)+' · L '+deg(X.lo)+'</small></span>'+(X.tip?'<em>'+esc(X.tip)+'</em>':'')+'</button>':'')+'</section>'+
   '<section class="nw-r"><header class="nw-hd"><b>'+(hh<5?'God natt':hh<10?'God morgon':hh<17?'Hej':hh<22?'God kväll':'God natt')+'</b><span>'+esc(sum)+'</span></header>'+
+  (lsGet('rullsk')==='p'?'<div class="nw-c ns-pb"><div class="nw-th"><span>Kommande 5 dagar</span><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v3M15.5 3.5v3"/></svg></i></div>'+otSchema(false,{max:9,utan:1,n:5})+'</div></section></div>':
   '<div class="nw-c ns-idag"><div class="nw-th"><span>Idag</span><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v3M15.5 3.5v3"/></svg></i></div>'+tl+'</div>'+
-  '<div class="nw-hd2">Kommande dagar</div><div class="ns-ds">'+kom+'</div></section></div>'}
+  '<div class="nw-hd2">Kommande dagar</div><div class="ns-ds">'+kom+'</div></section></div>')}
 function ndScen(k){return k==='wx'?ndWx():k==='dag'?ndSchema():k==='mat'?ndMat():k==='hem'?ndHem():k==='imo'?ndImo():''}
 function rullHtml(v){A.rlIn=1;let ov='';try{ov=wallT3().replace(otLand(),'')}finally{A.rlIn=0}
  const fas=otFas(),nu=Date.now(),anim=nu-RL.anim<900,lag=(k,inn,c)=>'<section class="rl-s rl-'+k+(c||'')+(k===RL.k?' on'+(anim?' in':''):k===RL.f&&anim?' ut':'')+'" data-k="'+k+'" aria-hidden="'+(k!==RL.k)+'">'+inn+'</section>';
