@@ -2,8 +2,32 @@
 
 Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.claude/skills/`). Detaljer om publicerat arbete finns i git-loggen och PR:erna; denna fil har bara aktuell status.
 
+## Hemmet i 3D (publicerad ht-v492, bakom Utvecklarläge)
+- Vyn finns; bilden är inte inbyggd i appen än. Ångra: version-fore-hemmet-3d. Pausad: väntar på sovrumsskiss och enhetslista (se tråden).
+## Hemmet i 3D (förslag, ej publicerat)
+- Ägare Claude, gren `claude/project-thread-yfjs8a`. Mål: 3D-karta över hemmet med smarta enheter där de står. Bakom Utvecklarläge: Hemmet → Hemmet i 3D (rutor H4/H5, vy `hem3d`, kod `h3d*`/`V.hem3d` efter `V.robot`).
+- Modellen byggs ur dammsugarens karta (`HA.km.kl`, rum per pixel): 10 cm-celler, golv per rum, väggar där golv saknas inom 20 cm, dörrar = där två rum möts. Skala ur rummens `m2`. Ortografisk canvas, enheter som knappar ovanpå.
+- Enheternas platser för hushållet i onskelista `{h3d:1,p:{id:[x,y]}}` (kartbildens pixlar); utan plats: mitt i rummet med samma namn, roboten vid `dockPx`.
+- Henriks rättade planritning (godkänd 13/11) läses från onskelista `{h3d:1,plan:[{id,n,p}],skala}` (kartbildens pixlar, 12,5 mm/px) → `h3dPlanModell` med raka väggar och öppningar; utan plan används robotkartan. Planen ligger INTE i repot (publikt); kopia i projektfilerna hem3d/verktyg/plan.json (celler à 10 cm, ×8 = px). Nästa: spara planen i arket (Henriks ok), placera enheter, fråga om den grå zonen mellan kök/sovrum.
+- Test `verktyg/emu/hem3d.js` (LS haDemo+dev), telefon ljust/mörkt + vägg; alla-flikar telefon+vägg gröna.
+- Pausad 29/11 (Henrik: "good enough for now"). Valt spår A: förrenderad bild + ljuslager. Renderaren (three.js offline, möbler ur Henriks foton, plan2.json med skrubb och sned badrumsdörr) ligger bara i projektfilerna hem3d/verktyg/render/, inte i repot. Senaste bilder hem3d/14-dag-v3.png, 15-kvall-v3.png. Öppet: garderober i sovrummet (vilken vägg), vilka lampor som är smarta (HA), väggskärmens plats; bilden är ännu inte inbyggd i appen.
 
 
+
+## Pusha som ett skript (publicerad ht-v490, ångra-gren `version-fore-pusha-skript`, PR #149)
+- Henrik 11/12: "Pusha" ska kosta minimalt med tokens. `bash verktyg/pusha.sh <namn> --msg ... --status ...` gör version, röktest, ångra-gren, push och Pages-kontroll; `--lista` visar innehållet, `--prova` pushar inget. Se skill hushallstavlan-publicera.
+- Första riktiga körningen var denna. Nästa: följ nästa Pusha.
+## Statusfältet på iPhone (publicerad ht-v489 11/12, ångra-gren `version-fore-statusfalt`)
+- Henrik 11/12: hård kant under klockan/Dynamic Island i Skog/Glas mörkt. `.sat-kant` (platt --bg) har nu sidans toning (`--sk-h1`→`--sk-h2`, 340 px, samma som `body::before`), regel efter Skog-blocket i index.html. Remsan finns kvar för iOS 26. Test `verktyg/emu/statusfalt.js` (simulerad --sat), alla-flikar telefon + vägg utan fel. Nästa: Henriks intryck i telefonen.
+
+## Väggens väderkort och kompakt topp (publicerad ht-v487 11/12, ångra-gren `version-fore-vagg-topp-b`)
+- Henrik 11/12: väderkortet (T21) stack ut över rutnätet (`margin-left:-160px`). Nu i högerspalten, kompaktare (6 timmar, mindre siffror).
+- Henrik valde B: kompakt topp på vägg Skog/Glas (`VTOM()`, ls `ht.vTom=0` = gamla), ingen rubrikrad, klocka + "datum · v. NN" + hälsning/namnsdag, raden lika hög som väderkortet, Schema visar 6 händelser. CSS "Väggens väderkort i högerspalten" sist i index.html.
+- Test `verktyg/emu/vagg-vader-topp.js`, vagg-avstand, alla-flikar telefon + vägg gröna. `vader-vagg.js` faller redan på main (klick tar slut på tid), inte rättat här. Nästa: Henriks intryck på väggen.
+
+## Ön växer ut ur kapseln (publicerad ht-v489 11/12, ångra-gren `version-fore-o-ihop`)
+- Henrik 11/12: kortet kom bredvid kapseln och knappen blev grå, inte som en Dynamic Island. Nu ligger kortet över kapseln (nedre vänstra hörnet i kapselns, `sidoQ` sätter `--ct/--cr`) och formen öppnas med clip-path ur kapseln (`.sido-q.ihop`, CSS "Ön som en Dynamic Island" sist i index.html); stängs tillbaka in. Ingen grå `vald`.
+- Test o-volym, hogtalare-o, sido-botten, vagg-o-spalt, alla-flikar vägg gröna. Nästa: Henriks intryck på väggen.
 
 ## Volym i väggens ö (publicerad ht-v484 11/12, ångra-gren `version-fore-o-volym`)
 - Henrik 11/12: dra-reglage för volym i öns svarta kort (valde A: vågrät stapel längst ner, 48 px, rundning 24 som knapparna, 16 px kant runt om). Smart hem-rutan (T19) på väggen visar inga mediaknappar när ön är på (`otMed` hoppas över med `SIDO_O()`), Scener syns i stället.

@@ -3369,7 +3369,7 @@ form[data-form="haLampa"] .ha-ctl{flex:1;justify-content:center;padding-top:24px
 .ha-ap{grid-column:1/-1;position:relative;overflow:hidden}.ha-ap .ha-i{background:rgba(120,120,128,.16);color:var(--ink-2)}.ha-ap.on.ha-ap-robot .ha-i{background:#0A84FF;color:#fff}.ha-ap.on.ha-ap-disk .ha-i{background:#30B0C7;color:#fff}
 .ha-ap .ha-tx{flex:1}.ha-ap-p{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(120,120,128,.18)}.ha-ap-p::after{content:'';position:absolute;inset:0 auto 0 0;width:var(--p);background:#0A84FF;border-radius:0 2px 2px 0}.ha-ap-disk .ha-ap-p::after{background:#30B0C7}
 .ha-g .ha-t.ha-ap.on{background:var(--fill);box-shadow:none}.ha-g-v .ha-t.ha-ap.on{background:var(--surface)}
-/* Smart hem-rutan: fyra scener överst och favoriter under, blad för att anpassa (ht-v486) */
+/* Smart hem-rutan: fyra scener överst och favoriter under, blad för att anpassa (ht-v492) */
 .hab-h{display:flex;align-items:center;gap:8px}.hab-h .wh{flex:1;min-width:0}
 .hab-mer{flex:none;display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:var(--fill);color:var(--ink-2);cursor:pointer;-webkit-tap-highlight-color:transparent}.hab-mer svg{width:18px;height:18px}
 /* Designskillen (hushallstavlan-apple-design): rutan har hörn 26 och kant 16, därför hörn 16 innanför (inte kapslar), 8-avstånd, text 15/13 */
@@ -4407,7 +4407,7 @@ html.ny.ui5 .ot-tom{display:flex;align-items:center;gap:8px;font-size:16px;color
 /* väggen: rutnät */
 html.ny.ui5 .ot-v{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);grid-template-rows:200px minmax(0,1fr) minmax(0,1fr);grid-template-areas:"h h w" "s s u" "g st u";gap:16px;height:calc(100vh / 1.0588 - var(--tabbar) - var(--tabgap) - 30px);padding:16px;box-sizing:border-box}
 html.ny.ui5 .ot-v>.ot-land{position:fixed;left:0;top:0;width:100vw;height:68vh;z-index:-1;-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent);mask-image:linear-gradient(180deg,#000 55%,transparent)}
-html.ny.ui5 .ot-v>.ot-head{grid-area:h}html.ny.ui5 .ot-v>.ot-wxk{grid-area:w;margin-left:-160px}html.ny.ui5 .ot-v>.ot-sch{grid-area:s}html.ny.ui5 .ot-v>.ot-hus{grid-area:u}html.ny.ui5 .ot-v>.ot-gora{grid-area:g}html.ny.ui5 .ot-v>.ot-stad{grid-area:st}
+html.ny.ui5 .ot-v>.ot-head{grid-area:h}html.ny.ui5 .ot-v>.ot-wxk{grid-area:w}html.ny.ui5 .ot-v>.ot-sch{grid-area:s}html.ny.ui5 .ot-v>.ot-hus{grid-area:u}html.ny.ui5 .ot-v>.ot-gora{grid-area:g}html.ny.ui5 .ot-v>.ot-stad{grid-area:st}
 /* väggen: namn, klocka, datum */
 html.ny.ui5 .ot-v .ot-head{display:flex;flex-direction:column;justify-content:space-between;padding:10px 8px 6px;color:#fff;text-shadow:0 1px 12px rgba(20,30,26,.35)}
 html.ny.ui5 .ot-brand{display:flex;align-items:center;gap:14px;min-width:0}
@@ -4589,6 +4589,8 @@ html.ny.ui5.skog[data-theme="dark"]{
 /* Sidan: sand med ett dis av skog och sjö högst upp, stilla (ingen oskärpa, väggdatorn orkar) */
 html.ny.ui5.skog body{background:var(--bg)}
 html.ny.ui5.skog body::before{content:"";position:fixed;inset:0 0 auto;height:340px;z-index:-1;pointer-events:none;background:linear-gradient(180deg,var(--sk-h1),var(--sk-h2))}
+/* Statusfältet (iPhone): remsan tar sidans toning i stället för platt --bg, annars syns en hård kant under klockan */
+html.ny.ui5.skog .sat-kant{height:calc(var(--sat) + 26px);background:var(--sk-h1) linear-gradient(180deg,var(--sk-h1),var(--sk-h2)) top/100% 340px no-repeat;-webkit-mask-image:linear-gradient(#000 var(--sat),transparent);mask-image:linear-gradient(#000 var(--sat),transparent)}
 /* Kort: ljusa, 1 px ljus kant, mjuk skugga, hörn 20 (väggen 24) */
 html.ny.ui5.skog :is(.group,.add-row,.wcard,.ws-card,.widget),html.ny.ui5.skog body:not(.wall) .ov>.hero{background:var(--surface);border:1px solid var(--sk-kb);box-shadow:var(--sk-skugga)}
 html.ny.ui5.skog :is(.group,.add-row,.wcard,.ws-card,.widget){border-radius:var(--r5)}
@@ -4826,7 +4828,7 @@ html.ny.ui5.skog body.wall:not(.sido){--tabgap:21px}
 html.ny.ui5.skog body.wall[data-view=oversikt] .wrap{max-width:none}html.ny.ui5.skog body.wall:has(.ot-v) main{padding-bottom:0}
 html.ny.ui5.skog body.wall .ot-v{gap:20px;padding:10px 20px 0;height:calc((100vh - var(--tabbar) - var(--tabgap)) / 1.0588 - 10px - 20px)}
 html.ny.ui5.skog body.wall.sido .ot-v{height:calc(100vh / 1.0588 - 10px - 20px)}html.ny.ui5.skog body.wall.sido.t3:not(.sido-ut) .ot-v{padding-left:calc(20px - 8px / 1.0588);padding-right:calc(20px - 8px / 1.0588)}
-html.ny.ui5.skog body.wall .ot-v>.ot-nu{margin-right:160px}html.ny.ui5.skog body.wall.sido .ot-v>.ot-nu{width:262px}
+html.ny.ui5.skog body.wall .ot-v>.ot-nu{margin-right:0}html.ny.ui5.skog body.wall.sido .ot-v>.ot-nu{width:262px}
 html.ny.ui5.skog body.wall .ot-hus .ot-rums{flex:0 0 auto;grid-auto-rows:minmax(44px,60px);gap:10px}
 html.ny.ui5.skog body.wall .ot-hus .ot-tb{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;column-gap:10px;row-gap:0;padding:0 12px}
 html.ny.ui5.skog body.wall .ot-hus .ot-si{grid-row:1/3;margin:0}html.ny.ui5.skog body.wall .ot-hus .ot-si svg{width:24px;height:24px}
@@ -5166,6 +5168,23 @@ html.ny.ui5.skog.glas:not(.lg-x)[data-theme="dark"]{--lgg:calc(var(--lga,1)*(1 +
  --lg-glans:linear-gradient(155deg,rgb(255 255 255/calc(.08*var(--lgg))),rgb(255 255 255/calc(.005*var(--lgg))) 32%,rgb(255 255 255/0) 60%,rgb(255 255 255/calc(.015*var(--lgg))));
  --lg-kant:inset 1px 1px 0 -.5px rgb(255 255 255/calc(.26*var(--lgg))),inset -1px -1px 0 -.5px rgb(255 255 255/calc(.09*var(--lgg))),inset 0 0 0 1px rgb(255 255 255/calc(.04*var(--lgg))),inset 0 6px 12px -10px rgb(255 255 255/calc(.1*var(--lgg)))}}
 @media (prefers-reduced-transparency: reduce){html.ny.ui5.skog.glas:not(.lg-x){--lg-kort:var(--sk-h2);--lg-fyll:var(--sk-h2);--bar:var(--sk-h2)}}
+/* Hemmet i 3D (utvecklarläge): canvas med väggarna, enheterna som knappar ovanpå */
+.h3d{position:relative;height:min(64vh,118vw,600px);margin:4px 16px 0;border-radius:22px;background:var(--surface);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+body.wall .h3d{height:calc(100vh - 290px)}
+.h3d.tom{display:grid;place-items:center;color:var(--ink-2);height:240px}
+.h3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.h3d-lag{position:absolute;inset:0;pointer-events:none}
+.h3d-p{position:absolute;left:0;top:0;will-change:transform;pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:2px;padding:0;border:0;background:none;color:inherit;font:inherit;translate:-50% -19px;cursor:pointer}
+.h3d-p .ha-i{width:34px;height:34px;background:var(--surface);color:var(--ink-2);box-shadow:0 2px 8px rgba(0,0,0,.22),0 0 0 .5px rgba(0,0,0,.08)}.h3d-p .ha-i svg{width:19px;height:19px}
+.h3d-p.on .ha-i{background:#FFD60A;color:#5A4500;box-shadow:0 0 0 4px rgba(255,214,10,.28),0 2px 10px rgba(255,180,0,.45)}
+.h3d-p.ap.on .ha-i{background:var(--accent);color:var(--on-accent);box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.h3d-n{font-size:11px;font-weight:600;line-height:1;padding:3px 6px;border-radius:7px;background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15);white-space:nowrap;max-width:96px;overflow:hidden;text-overflow:ellipsis}
+.h3d.fl .h3d-p{cursor:grab}.h3d.fl .h3d-p .ha-i{outline:2px dashed var(--accent);outline-offset:3px;animation:h3d-vick 1.6s ease-in-out infinite}
+@keyframes h3d-vick{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.h3d-kn{position:absolute;left:8px;right:8px;bottom:10px;display:flex;gap:6px;justify-content:center}
+.h3d-kn .pill{font-size:14px;padding:7px 12px;min-height:0;background:var(--surface);box-shadow:0 1px 6px rgba(0,0,0,.14);white-space:nowrap}.h3d-kn .pill.on{background:var(--accent);color:var(--on-accent)}
+.h3d-tips{margin:8px 20px 4px;font-size:13px;color:var(--ink-2);text-align:center}
+@media (prefers-reduced-motion:reduce){.h3d.fl .h3d-p .ha-i{animation:none}}
 /* Översikt: Schema som tre dagar vågrätt med pärlband (Henrik 29/11). Dagarna på en linje, varje dag med lodrät tidslinje */
 html.ny.ui5 .ot-sch.ov-b{--ov-hh:58px;}
 html.ny.ui5 .ov-w{display:flex;min-height:0;flex:1}
@@ -5863,6 +5882,17 @@ html.ny.ui5 body.wall .sido-q .sido-vol i{background:#F1F5F0}
 html.ny.ui5 body.wall .sido-q .sido-vol .hab-bi{left:16px;margin-top:-11px;color:#fff;mix-blend-mode:difference}html.ny.ui5 body.wall .sido-q .sido-vol .hab-bi svg{width:22px;height:22px}
 html.ny.ui5 body.wall .sido-q.va .sido-vol{height:48px;margin-top:8px;border-radius:24px}
 html.ny.ui5 body.wall .sido-q .sido-vol .ham-pct{position:absolute;right:16px;top:50%;transform:translateY(-50%);width:auto;color:#fff;mix-blend-mode:difference;font-style:normal;font-size:15px;font-weight:600}
+/* Väggens väderkort i högerspalten (Henrik 11/12: stack ut över rutnätet; lite längre till höger och kompaktare). Kompakt topp utan rubrikrad (Henrik valde B), ls ht.vTom=0 = gamla. */
+html.ny.ui5 .ot-v>.ot-wxk{align-self:end;gap:8px;padding:14px 18px 12px;border-radius:24px}
+html.ny.ui5 .ot-v .ot-wxk .ot-wt{gap:8px}html.ny.ui5 .ot-v .ot-wxk .ot-ic{width:46px;height:46px;font-size:38px;line-height:46px}html.ny.ui5 .ot-v .ot-wxk .ot-deg{font-size:46px;line-height:46px;letter-spacing:-1.5px}
+html.ny.ui5 .ot-v .ot-wxk .ot-wv{margin-left:4px;gap:8px}html.ny.ui5 .ot-v .ot-wxk .ot-wv b{font-size:17px;line-height:22px}html.ny.ui5 .ot-v .ot-wxk .ot-wv small{font-size:14px;line-height:18px;-webkit-line-clamp:1;white-space:nowrap;text-overflow:ellipsis;display:block}html.ny.ui5 .ot-v .ot-wxk .ot-wv>i{width:22px;height:22px}
+html.ny.ui5 .ot-v .ot-wxk .ot-tim em{font-size:13px;line-height:17px}html.ny.ui5 .ot-v .ot-wxk .ot-tim i{width:28px;height:28px;font-size:22px;line-height:28px}html.ny.ui5 .ot-v .ot-wxk .ot-tim b{font-size:16px;line-height:20px}
+/* Kompakt topp (B), ingen rubrikrad; raden blir lika hög som väderkortet och rutorna under växer */
+html.ny.ui5 .ot-v.vtom-b{grid-template-rows:auto minmax(0,1fr) minmax(0,1fr)}
+html.ny.ui5 .ot-v .ot-head.vtk{justify-content:center;padding:0 8px}
+html.ny.ui5 .ot-v .vtk .ot-kl{font-size:92px;line-height:88px}html.ny.ui5 .ot-v .vtk .ot-sep{height:64px}
+html.ny.ui5 .ot-v .vtk .ot-dat{font-size:28px;line-height:34px;white-space:nowrap}html.ny.ui5 .ot-v .vtk .ot-vk{font-size:18px;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.ny.ui5 .ot-v.vtom-b>.ot-wxk{align-self:stretch}
 html.ny.ui5 .nd .nw-d>button{width:100%;color:#fff;cursor:pointer;border-radius:8px}html.ny.ui5 .nd .nw-d>button:active{background:rgba(255,255,255,.12)}
 /* Schemadashboarden som pärlband (ls ht.rullsk=p): Översiktens Schema i stort format */
 html.ny.ui5 .ns-pb{flex:1;display:flex;flex-direction:column;min-height:0;padding:16px 8px 8px}html.ny.ui5 .ns-pb>.nw-th{padding:0 12px 8px}
@@ -5897,6 +5927,19 @@ html.ny.ui5 .nsp .ov-dh:not(.idag) .ov-db{border:2px solid var(--ot-linje);backg
 html.ny.ui5 .nsp .ov-k+.ov-k{border-left:1px solid color-mix(in srgb,var(--ink) 7%,transparent)}html.ny.ui5 .nsp .ov-k:before{content:none}
 html.ny.ui5 .nsp .ov-ev:not(:last-child):after{content:"";position:absolute;left:-16px;top:23px;bottom:-15px;width:2px;border-radius:2px;background:var(--ot-linje)}
 html.ny.ui5 body.wall .nsp .ov-ev b{-webkit-line-clamp:4}
+/* Ön som en Dynamic Island (Henrik 11/12): kortet ligger över kapseln och växer ut ur den (clip-path från kapselns form till kortets),
+   innehållet tonas in efteråt; stängs det krymper formen tillbaka in i kapseln. Ingen grå markering på knappen. */
+html.ny.ui5 body.wall .sido-q.ihop{transform-origin:0 100%;animation:sidoMorf .46s cubic-bezier(.3,1.15,.45,1) backwards}
+html.ny.ui5 body.wall .sido-q.ihop.stang{animation:sidoMorfIn .2s cubic-bezier(.4,0,.8,.6) forwards}
+@keyframes sidoMorf{from{clip-path:inset(var(--ct) var(--cr) 0 0 round 30px);box-shadow:none}to{clip-path:inset(0 0 0 0 round 26px)}}
+@keyframes sidoMorfIn{from{clip-path:inset(0 0 0 0 round 26px)}to{clip-path:inset(var(--ct) var(--cr) 0 0 round 30px);box-shadow:none}}
+html.ny.ui5 body.wall .sido-q.ihop>*{animation:sidoInn .24s .14s ease-out both}
+html.ny.ui5 body.wall .sido-q.ihop.stang>*{animation:sidoUtt .12s ease-in forwards}
+@keyframes sidoUtt{to{opacity:0}}
+html.ny.ui5 body.wall .nav.sido .sido-a .sido-o.vald{background:none}
+html.ny.ui5 body.wall .nav.sido .sido-liv.oppen{box-shadow:none}
+@media (prefers-reduced-motion:reduce){html.ny.ui5 body.wall .sido-q.ihop,html.ny.ui5 body.wall .sido-q.ihop>*{animation:none}}
+html.ny.ui5:not(.motion-dev) body.wall .sido-q.ihop,html.ny.ui5:not(.motion-dev) body.wall .sido-q.ihop>*{animation:none}
 </style>
 </head>
 <body>
@@ -5911,7 +5954,7 @@ html.ny.ui5 body.wall .nsp .ov-ev b{-webkit-line-clamp:4}
 <script src="matpoang.js?v=1"></script>
 <script src="restpoang.js?v=1"></script>
 <script src="kottveg.js?v=2"></script>
-<script src="app.js?v=486"></script>
+<script src="app.js?v=492"></script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 </body>
 </html>
