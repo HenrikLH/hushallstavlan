@@ -2,6 +2,8 @@
 
 Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.claude/skills/`). Detaljer om publicerat arbete finns i git-loggen och PR:erna; denna fil har bara aktuell status.
 
+## Hemmet i 3D: tända lampor (publicerad ht-v504, ångra version-fore-hemmet-3d-ljuslager)
+- Kvällsbild helt mörk (bilder/hem3d-natt.webp) + ett additivt ljuslager per modelllampa (hem3d-l0..11.webp). Appen kopplar varje placerad HA-lampa till närmaste modelllampa (H3LAMP i app.js) och sätter lagrets opacitet efter ljusstyrkan. Renderaren: /mnt/project-files/hem3d/verktyg/render, rendera.js med lamp=N.
 ## Hemmet i 3D: dölj enheter (publicerad ht-v503, ångra version-fore-hemmet-3d-dolj)
 - Flytta enheter: Dölj från kartan på vald enhet, dolda visas som knappar att visa igen (onskelista {h3d,dolj}). Korten visar entity-id och Otillgänglig.
 ## Telefonens ö sitter fast (publicerad ht-v502 11/12, ångra-gren `version-fore-o-fast`)

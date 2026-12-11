@@ -7,9 +7,12 @@ module.exports=async(pg,h)=>{
  assert.ok(await im.evaluate(e=>e.complete&&e.naturalWidth>500),'Bilden laddad');
  await pg.evaluate(()=>{window.__im=document.querySelector('.h3b img');window.__d('(render(),1)')});await h.idle(400);
  assert.ok(await pg.evaluate(()=>document.querySelector('.h3b img')===window.__im),'Bilden ritas inte om vid omritning');
- await h.shot('hem3d-1');
+ if(!await pg.locator('main .h3b.kv').count()){await pg.locator('main [data-act="h3bKvall"]').click();await h.idle(600)}
+ assert.equal(await pg.locator('main .h3b-l').count(),12,'Tolv lamplager i kvällsläge');
+ assert.ok(await pg.evaluate(()=>[...document.querySelectorAll('.h3b-l')].some(n=>+n.dataset.o>0)),'Tänd lampa ger ljuslager');
+ await h.idle(700);await h.shot('hem3d-1');
  await pg.locator('main [data-act="h3bKvall"]').click();await h.idle(500);
- assert.match(await pg.locator('main .h3b img').getAttribute('src'),/kvall|dag/,'Dag/kväll växlar');
+ assert.match(await pg.locator('main .h3b img').getAttribute('src'),/natt|dag/,'Dag/kväll växlar');
  const lp=pg.locator('main .h3b-p[aria-label="Golvlampa"]');assert.equal(await lp.count(),1,'Golvlampa finns');
  const on0=await lp.evaluate(e=>e.classList.contains('on'));await lp.click();await h.idle(700);
  assert.notEqual(await pg.locator('main .h3b-p[aria-label="Golvlampa"]').evaluate(e=>e.classList.contains('on')),on0,'Tryck växlar lampan');
