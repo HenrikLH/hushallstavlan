@@ -2,9 +2,6 @@
 
 Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.claude/skills/`). Detaljer om publicerat arbete finns i git-loggen och PR:erna; denna fil har bara aktuell status.
 
-## Telefonens ö: svart, rullande text, tydligare räknare (förslag, ej publicerat)
-- Ägare Claude, gren `claude/project-thread-76srkb`. Henrik 11/12: ön för grå, text klipps, orange 2:a + "+1" förvirrar. Ön är svart (#000, även bubblan), text som inte får plats rullar (`nxRull`, bara stängd ö, av vid reducerad rörelse), ingen orange siffra när rubriken redan har den. "Fler" = prickar under texten (sidindikator, svep = nästa), Henrik valde A 11/12. Placering orörd. CSS "Telefonens ö som en äkta Dynamic Island" sist i index.html.
-- Test `verktyg/emu/o-telefon.js` (NOW=2026-10-20T17:30, ljust/mörkt, GIF=1 ger rullbilder), alla-flikar telefon gröna. Nästa: väntar på "Pusha".
 ## Rullande tavla: Att göra och städ
 - ht-v494: scenen Hemma i Rullande tavla C (Utvecklarläge, ls ht.rull=c) = ndHem: nyckeltal (väder för sysslorna, veckan, städtid, robot), Att göra, Städ, Kommande. ls rullhem=0 ger de gamla ringarna. Ångra: version-fore-att-gora-stad.
 ## Rullande tavla: schemadashboarden
