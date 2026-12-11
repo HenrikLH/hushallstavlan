@@ -2,9 +2,6 @@
 
 Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.claude/skills/`). Detaljer om publicerat arbete finns i git-loggen och PR:erna; denna fil har bara aktuell status.
 
-## Telefonens ö: rullande text och dammsugaren (förslag, ej publicerat)
-- Ägare Claude, gren `claude/project-thread-76srkb`. Henrik 11/12: rullande text stannade efter ett varv i iPhone → `nxRull` använder Web Animations med fasta px och 1e6 varv (loopSync/vilaTick rör den inte). Dammsugarens knapprad krockade med ön (sticky-raden låg 33 px för lågt högst upp på sidan) → med ön är raden `position:fixed` med 14 px luft ovanför ön och #main får motsvarande utrymme. CSS "Dammsugarens knapprad och telefonens ö" sist i index.html.
-- Test `o-telefon.js` (rullar efter varv 1), `o-robot.js` ljust/mörkt, alla-flikar telefon gröna. Nästa: "Pusha".
 ## Väggens rubriker och Scener nere (publicerad ht-v505, ångra-gren `version-fore-vagg-rubriker`)
 - Henrik 11/12: väggens rutor heter som menyn (Schema→Kalender, Smart hem→Enheter, Middag→Mat), telefonen oförändrad. Scener längst ner i Enheter-rutan (T19, margin-top:auto), rutans storlek oförändrad, Födelsedagar kvar under.
 - Test: vagg-enheter-fod, röktest telefon + vägg. Nästa: Henriks intryck på väggen.
