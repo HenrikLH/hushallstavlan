@@ -2969,21 +2969,24 @@ function h3dEnh(a,k,M){const D=haData()||{},sp=h3dGet().p||{},R=a.rum||[],ut=[],
   const r=rumAv(e.rum);if(!r){ut.push(e);return}const l=per[r.id]||(per[r.id]=[]);l.push(e);e.auto=1;e.r=r});
  Object.values(per).forEach(l=>l.forEach((e,i)=>{const v=l.length>1?i/l.length*Math.PI*2-Math.PI/2:-Math.PI/2,rr=.8/M.s;e.p=[Math.round(e.r.cx+Math.cos(v)*rr),Math.round(e.r.cy+Math.sin(v)*rr)]}));
  return{alla:E.filter(e=>e.p),ut}}
+const H3B={hold:0};
 const H3STD=[[/diskmask/i,.493,.286],[/skärm/i,.421,.44],[/golvlamp/i,.332,.55],[/donut/i,.739,.617],[/roborock|dammsug|robot/i,.781,.684],[/högtalare/i,.71,.76]];
 function h3bEnh(){const D=haData()||{},q=h3dGet().q||{},E=(D.lampor||[]).map(x=>({id:x.id,n:x.n,ik:haIk(x),on:!!x.on,act:'haLampa',st:haIkSt(x),lamp:1}))
   .concat((D.media||[]).filter(m=>!m.grupp).map(m=>({id:m.id,n:m.n,ik:HAI_SPK,on:haMedSpelar(m),act:'haMedOpen'})),(D.apparater||[]).map(x=>({id:x.id,n:x.n,ik:HAI_APP[x.typ]||HAI.plug,on:haAppAktiv(x),act:'haApp',ap:1})));
  const ut=[];E.forEach(e=>{let p=q[e.id];if(!Array.isArray(p)){const s=H3STD.find(r=>r[0].test(e.n));if(s)p=[s[1],s[2]]}if(Array.isArray(p))e.p=p.slice();else ut.push(e)});const A2=E.filter(e=>e.p);A2.forEach((e,i)=>{for(let t=0;t<8;t++){const o=A2.slice(0,i).find(f=>Math.hypot(f.p[0]-e.p[0],(f.p[1]-e.p[1])*.92)<.055);if(!o)break;const v=t*2.4+i;e.p=[Math.min(.97,Math.max(.03,e.p[0]+Math.cos(v)*.045)),Math.min(.97,Math.max(.03,e.p[1]+Math.sin(v)*.045))]}});return{alla:A2,ut}}
 function h3bV(bak){const{alla,ut}=h3bEnh(),fl=!!S.h3Flytta,kv=S.h3Kvall==null?(new Date().getHours()>=17||new Date().getHours()<7):S.h3Kvall,B=1;
- const pin=e=>'<button type="button" class="h3b-p'+(e.on?' on':'')+(e.ap?' ap':'')+'" style="left:'+(e.p[0]*100).toFixed(2)+'%;top:'+(e.p[1]*100).toFixed(2)+'%" data-id="'+esc(e.id)+'"'+(fl?'':' data-act="'+e.act+'"')+' aria-label="'+esc(e.n)+'"><span class="ha-i"'+(e.on?e.st||'':'')+'>'+e.ik+'</span><span class="h3d-n">'+esc(e.n)+'</span></button>';
+ const pin=e=>'<button type="button" class="h3b-p'+(e.on?' on':'')+(e.ap?' ap':'')+'" style="left:'+(e.p[0]*100).toFixed(2)+'%;top:'+(e.p[1]*100).toFixed(2)+'%" data-id="'+esc(e.id)+'"'+(fl?'':' data-act="h3bT" data-a="'+(e.lamp?'haTog':e.act==='haMedOpen'?'haMedTog':e.act)+'" data-o="'+e.act+'"')+' aria-label="'+esc(e.n)+'"><span class="ha-i"'+(e.on?e.st||'':'')+'>'+e.ik+'</span><span class="h3d-n">'+esc(e.n)+'</span></button>';
  const glod=alla.filter(e=>e.lamp&&e.on).map(e=>'<i class="h3b-g" style="left:'+(e.p[0]*100).toFixed(2)+'%;top:'+(e.p[1]*100).toFixed(2)+'%"></i>').join('');
  const tr=fl?ut.splice(0):[],rad=Math.ceil(tr.length/6);tr.forEach((e,i)=>{const n=Math.min(6,tr.length-Math.floor(i/6)*6);e.p=[(.5+((i%6)-(n-1)/2)*.15),.945-(rad-1-Math.floor(i/6))*.095];alla.push(e)});
  let h=bak+head('Hemmet i 3D',{sub:'Tryck på en enhet för att styra den'});
  h+='<div class="h3b'+(fl?' fl':'')+(kv?' kv':'')+'"'+RF('H5')+'><img src="bilder/hem3d-'+(kv?'kvall':'dag')+'.jpg?v='+B+'" alt="Hemmet uppifrån" draggable="false"><div class="h3b-lag">'+(tr.length?'<div class="h3b-tray" style="height:'+(rad*9.5+1)+'%"></div>':'')+glod+alla.map(pin).join('')+'</div>'+
-  '<div class="h3d-kn"><button type="button" class="pill'+(kv?' on':'')+'" data-act="h3bKvall" aria-pressed="'+kv+'">Kväll</button><button type="button" class="pill'+(fl?' on':'')+'" data-act="h3dFlytta" aria-pressed="'+fl+'">'+(fl?'Klar':'Flytta enheter')+'</button></div></div>';
- h+='<p class="h3d-tips">'+(fl?'Dra enheterna från fältet längst ner dit de står. Platsen sparas för hela hushållet.':'Tryck på en enhet för att styra den.')+'</p>';
+  '</div><div class="h3b-kn"><button type="button" class="pill'+(kv?' on':'')+'" data-act="h3bKvall" aria-pressed="'+kv+'">'+(kv?'Dag':'Kväll')+'</button><button type="button" class="pill'+(fl?' on':'')+'" data-act="h3dFlytta" aria-pressed="'+fl+'">'+(fl?'Klar':'Flytta enheter')+'</button></div>';
+ h+='<p class="h3d-tips">'+(fl?'Dra enheterna från fältet längst ner dit de står. Platsen sparas för hela hushållet.':'Tryck för att tända/släcka eller starta. Håll in för alla reglage.')+'</p>';
  if(ut.length)h+=sh('Inte utplacerade')+group(ut.map(e=>'<button type="button" class="cell link" data-act="'+(fl?'h3dSatt':e.act)+'" data-id="'+esc(e.id)+'"><span class="ha-i sm">'+e.ik+'</span><span class="grow">'+esc(e.n)+'<span class="meta">'+(fl?'Tryck för att sätta ut':'Inte utplacerad')+'</span></span>'+chevron+'</button>').join(''));
  return h}
-(function(){let d=null;
+(function(){let d=null,tm=0,x0=0,y0=0;
+ document.addEventListener('pointerdown',e=>{const q=!S.h3Flytta&&e.target.closest('.h3b-p');if(!q||e.button>0)return;x0=e.clientX;y0=e.clientY;clearTimeout(tm);tm=setTimeout(()=>{tm=0;H3B.hold=Date.now();try{navigator.vibrate&&navigator.vibrate(12)}catch(er){}ACT[q.dataset.o]&&ACT[q.dataset.o](q.dataset.id)},480)});
+ const ut=()=>{clearTimeout(tm);tm=0};document.addEventListener('pointerup',ut);document.addEventListener('pointercancel',ut);document.addEventListener('pointermove',e=>{if(tm&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)ut()});
  document.addEventListener('pointerdown',e=>{const p=S.h3Flytta&&e.target.closest('.h3b-p');if(!p||e.button>0)return;e.preventDefault();d={p,id:e.pointerId,r:p.closest('.h3b').getBoundingClientRect()};try{p.setPointerCapture(e.pointerId)}catch(err){}});
  document.addEventListener('pointermove',e=>{if(!d||d.id!==e.pointerId)return;const x=Math.max(.02,Math.min(.98,(e.clientX-d.r.left)/d.r.width)),y=Math.max(.02,Math.min(.98,(e.clientY-d.r.top)/d.r.height));d.x=x;d.y=y;d.p.style.left=x*100+'%';d.p.style.top=y*100+'%'});
  const slut=e=>{if(!d||d.id!==e.pointerId)return;const o=d;d=null;if(o.x==null)return;const q=Object.assign({},h3dGet().q||{});q[o.p.dataset.id]=[+o.x.toFixed(4),+o.y.toFixed(4)];h3dSet({q})};
@@ -7729,6 +7732,7 @@ const ACT={
  h3dTopp(){const t=h3dCam().pit>1.5;h3dTill(t?{pit:.82,yaw:-.45}:{pit:Math.PI/2,yaw:0});const b=document.querySelector('[data-act=h3dTopp]');if(b){b.classList.toggle('on',!t);b.setAttribute('aria-pressed',!t)}},
  h3dVagg(){lsSet('h3dVagg',lsGet('h3dVagg')==='hel'?null:'hel');render()},
  h3dFlytta(){S.h3Flytta=!S.h3Flytta;render()},
+ h3bT(id,el){if(Date.now()-H3B.hold<900)return;const a=el&&el.dataset.a;if(a&&ACT[a])ACT[a](id)},
  h3bKvall(){const n=new Date().getHours(),k=S.h3Kvall==null?(n>=17||n<7):S.h3Kvall;S.h3Kvall=!k;render()},
  h3dSatt(id){if(document.querySelector('.h3b')){const q=Object.assign({},h3dGet().q||{});q[id]=[.5,.5];h3dSet({q});return}const el=document.querySelector('.h3d');if(!el||!H3.m)return;const[wx,wy]=h3dProj(H3.m,el).golv(el.clientWidth/2,el.clientHeight/2),sp=Object.assign({},h3dGet().p||{});sp[id]=h3dPx(H3.m,wx,wy);h3dSet({p:sp})},
  haRumVy(id){S.haRum=id?(id==='_'?'':id):null;try{scrollTo(0,0)}catch(e){}render()},

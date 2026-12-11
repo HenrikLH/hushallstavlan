@@ -8,6 +8,11 @@ module.exports=async(pg,h)=>{
  await h.shot('hem3d-1');
  await pg.locator('main [data-act="h3bKvall"]').click();await h.idle(500);
  assert.match(await pg.locator('main .h3b img').getAttribute('src'),/kvall|dag/,'Dag/kväll växlar');
+ const lp=pg.locator('main .h3b-p[aria-label="Golvlampa"]');assert.equal(await lp.count(),1,'Golvlampa finns');
+ const on0=await lp.evaluate(e=>e.classList.contains('on'));await lp.click();await h.idle(700);
+ assert.notEqual(await pg.locator('main .h3b-p[aria-label="Golvlampa"]').evaluate(e=>e.classList.contains('on')),on0,'Tryck växlar lampan');
+ const bb=await pg.locator('main .h3b-p[aria-label="Golvlampa"]').boundingBox();await pg.mouse.move(bb.x+bb.width/2,bb.y+bb.height/2);await pg.mouse.down();await h.idle(800);await pg.mouse.up();await h.idle(600);
+ assert.equal(await pg.evaluate(()=>window.__d('S.sheet')),'haLampa','Håll in öppnar kortet');await pg.evaluate(()=>window.__d('(closeSheets(),render(),1)'));await h.idle(400);
  await pg.locator('main [data-act="h3dFlytta"]').click();await h.idle(400);
  if(!await pg.locator('main .h3b-p').count()){await pg.locator('main [data-act="h3dSatt"]').first().click();await h.idle(600)}
  const p=pg.locator('main .h3b-p').first(),id=await p.getAttribute('data-id'),pb=await p.boundingBox();
