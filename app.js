@@ -2113,7 +2113,7 @@ const ndSeg=(n,on,c)=>'<span class="nw-seg">'+[...Array(n).keys()].map(i=>'<i'+(
 const ndBar=(p,a,b)=>'<span class="nw-bar"><i style="transform:scaleX('+Math.max(.03,Math.min(1,p)).toFixed(3)+')"></i></span><span class="nw-sk"><small>'+a+'</small><small>'+b+'</small></span>';
 const ndRikt=d=>d==null?'':['nord','nordost','ost','sydost','syd','sydväst','väst','nordväst'][Math.round(d/45)%8];
 function ndWx(){if(lsGet('rullwx')==='k')return ndWxKurva();const X=onWx();if(!X)return'';const W=X.W,n=W.now,P=WX_POS(),st=sunTimes(today(),P.lat,P.lon),d=parse(today()),hh=new Date().getHours();
- const KU=wxHeroC(W,P,'','',W.days[0],null,st,Math.max(480,innerWidth-(document.body.classList.contains('sido')?104:0)-400+32-96-40-32));
+ const KU=wxHeroC(W,P,'','',W.days[0],null,st,Math.max(480,innerWidth-(document.body.classList.contains('sido')?104:0)-400+32-96-40-32),S.view==='vader'?Math.min(160,innerHeight-840):0);
  const fk=Math.round(feels(n.T,n.w||0)),hu=n.h!=null?Math.round(n.h):null,w=n.w||0,uv=ndUv(),prD=(W.days[0]||{}).pr||0,dl=st?(st[1]-st[0])/6e4:0;
  const ga=Math.min(1,w/20),ang=-120+ga*240,arc=(a0,a1)=>{const r=44,p=a=>[60+r*Math.sin(a*Math.PI/180),62-r*Math.cos(a*Math.PI/180)],[x0,y0]=p(a0),[x1,y1]=p(a1);return'M'+x0.toFixed(1)+' '+y0.toFixed(1)+'A'+r+' '+r+' 0 '+(a1-a0>180?1:0)+' 1 '+x1.toFixed(1)+' '+y1.toFixed(1)};
  const tile=(t,ic,v,u,x)=>'<div class="nw-t"><div class="nw-th"><span>'+t+'</span><i>'+ic+'</i></div><div class="nw-tv"><b class="num">'+v+'</b>'+(u?'<small>'+u+'</small>':'')+'</div>'+x+'</div>';
@@ -6503,10 +6503,10 @@ function wxHrInfo(x,k){const K=WXC_K,t=symInfo(x.s)[1],e=new Date(x.d.getTime()+
  if(k===WXC_NP)return'<b>Nu</b><span>Känns som '+deg(feels(x.T,x.w||0))+'</span><span>'+pr+(K===1?' den närmaste timmen':' de närmaste tre timmarna')+'</span>';
  return'<b>Kl '+pad(x.d.getHours())+(K===1?'':'–'+pad(e.getHours()))+(ymd(x.d)!==today()?' '+DAYS3[x.d.getDay()]:'')+'</b>'+(t?'<span>'+esc(t)+'</span>':'')+
   '<span>Känns som '+deg(feels(x.T,x.w||0))+'</span><span>'+esc(windText(x))+'</span><span>'+pr+'</span>'}
-function wxHeroC(W,P,ic,tx,d0,F,sun,bw){const K=WXC_K,F0=wxHours(W),PA=wxPast(F0[0]),H=PA.concat(F0),np=WXC_NP=PA.length/K,G=WXC_H=wxSegs(H,K).map(x=>wxDayNight(x,P,new Date(x.d.getTime()+K*30*6e4)));
+function wxHeroC(W,P,ic,tx,d0,F,sun,bw,eh){const E=bw&&eh>0?Math.round(eh):0;const K=WXC_K,F0=wxHours(W),PA=wxPast(F0[0]),H=PA.concat(F0),np=WXC_NP=PA.length/K,G=WXC_H=wxSegs(H,K).map(x=>wxDayNight(x,P,new Date(x.d.getTime()+K*30*6e4)));
  // åtta steg ska rymmas i kortets bredd
  const mw=(document.getElementById('main')||document.querySelector('main')||document.body).clientWidth||innerWidth;
- const cw=WXC_SW=Math.max(36,Math.floor(((bw||Math.min(mw,700)-64))/(bw?12:8)*10)/10),hw=cw/K,n=G.length,h=182,yT=24,yB=70,base=88,f=v=>v.toFixed(1);
+ const cw=WXC_SW=Math.max(36,Math.floor(((bw||Math.min(mw,700)-64))/(bw?12:8)*10)/10),hw=cw/K,n=G.length,h=182+E,yT=24,yB=70+E,base=88+E,f=v=>v.toFixed(1);
  // soluppgång/solnedgång som egen kolumn mellan stegen, som på Översikt (Henrik 4/12; ht.wxsolk=0 ger strecken i stället): allt efter kolumnen flyttas en kolumnbredd åt höger
  const SE=[];if(lsGet('wxsolk')!=='0'){const nu=Date.now();for(let k=-1;k<4;k++){const st=sunTimes(addDays(today(),k),P.lat,P.lon);if(st)st.forEach((t,u)=>{const ts=+t;if(ts<=nu)return;let q=-1;for(let j=0;j<n;j++)if(+G[j].d<=ts)q=j;if(q>=0&&q<n-1)SE.push({t,ts,q,u:!u})})}
   SE.sort((a,b)=>a.ts-b.ts);SE.forEach((e,i)=>{e.x=(e.q+1+i)*cw})}
@@ -6534,14 +6534,14 @@ function wxHeroC(W,P,ic,tx,d0,F,sun,bw){const K=WXC_K,F0=wxHours(W),PA=wxPast(F0
  const stp=3,ticks=[];for(let T=Math.ceil(lo/stp)*stp;T<=lo+sp+.01;T+=stp)ticks.push(T);
  s=s.replace('<path d="'+d+' L',ticks.map(T=>'<line x1="0" x2="'+f(w)+'" y1="'+f(Y(T))+'" y2="'+f(Y(T))+'" class="wxC-grid"/>').join('')+'<path d="'+d+' L');
  // under kurvan: klockslag, ikon (i HTML), grader och nederbörd per steg
- SE.forEach(e=>{const xx=e.x+cw/2;s+='<text x="'+f(xx)+'" y="106" class="wxC-h">'+hhmm(e.t)+'</text>'+SOL_IC(e.u,'x="'+f(xx-12)+'" y="115" width="24" height="24" class="wxC-si"')+'<text x="'+f(xx)+'" y="160" class="wxC-t">Sol '+(e.u?'↑':'↓')+'</text>'});
+ SE.forEach(e=>{const xx=e.x+cw/2;s+='<text x="'+f(xx)+'" y="'+(106+E)+'" class="wxC-h">'+hhmm(e.t)+'</text>'+SOL_IC(e.u,'x="'+f(xx-12)+'" y="'+(115+E)+'" width="24" height="24" class="wxC-si"')+'<text x="'+f(xx)+'" y="'+(160+E)+'" class="wxC-t">Sol '+(e.u?'↑':'↓')+'</text>'});
  G.forEach((x,i)=>{const xx=CX(i)+cw/2,yy=Y(x.T),nu=i===np,was=i<np?' wxC-was':'';
   if(x.pr>=.1){const bh=Math.min(16,3+x.pr*12/K);s+='<rect x="'+f(xx-6)+'" y="'+f(base-bh)+'" width="12" height="'+f(bh)+'" rx="2.5" class="wxC-pr'+was+'"/>'}
   s+='<circle cx="'+f(xx)+'" cy="'+f(yy)+'" r="'+(nu?5:3)+'" fill="'+(nu?tempCol(x.T):'var(--surface)')+'" stroke="'+tempCol(x.T)+'" stroke-width="2"'+(was?' class="wxC-was"':'')+'/>'+
-   '<text x="'+f(xx)+'" y="106" class="wxC-h'+(nu?' nu':'')+was+'">'+(nu?'Nu':pad(x.d.getHours()))+'</text>'+
-   '<text x="'+f(xx)+'" y="160" class="wxC-t'+was+'">'+deg(x.T)+'</text>'+
-   (x.pr>=.1?'<text x="'+f(xx)+'" y="177" class="wxC-mm'+was+'">'+String(Math.round(x.pr*10)/10).replace('.',',')+'</text>':'')});
- const cols=G.map((x,i)=>'<button class="wxC-col'+(i<np?' wxC-was':'')+'" data-act="wxHr" data-id="'+i+'" style="left:'+f(CX(i))+'px;width:'+f(cw)+'px" aria-label="'+(i===np?'Nu':(i<np?'Var klockan ':'Klockan ')+pad(x.d.getHours()))+', '+deg(x.T)+'"><span>'+symInfo(x.s)[0]+'</span></button>').join('');
+   '<text x="'+f(xx)+'" y="'+(106+E)+'" class="wxC-h'+(nu?' nu':'')+was+'">'+(nu?'Nu':pad(x.d.getHours()))+'</text>'+
+   '<text x="'+f(xx)+'" y="'+(160+E)+'" class="wxC-t'+was+'">'+deg(x.T)+'</text>'+
+   (x.pr>=.1?'<text x="'+f(xx)+'" y="'+(177+E)+'" class="wxC-mm'+was+'">'+String(Math.round(x.pr*10)/10).replace('.',',')+'</text>':'')});
+ const cols=G.map((x,i)=>'<button class="wxC-col'+(i<np?' wxC-was':'')+'" data-act="wxHr" data-id="'+i+'" style="left:'+f(CX(i))+'px;width:'+f(cw)+'px'+(E?';height:'+h+'px;--wxe:'+E+'px':'')+'" aria-label="'+(i===np?'Nu':(i<np?'Var klockan ':'Klockan ')+pad(x.d.getHours()))+', '+deg(x.T)+'"><span>'+symInfo(x.s)[0]+'</span></button>').join('');
  const tg='<div class="wxC-k" role="group" aria-label="Steg i grafen">'+[[3,'3 h'],[1,'1 h']].map(([k,l])=>'<button data-act="wxK" data-id="'+k+'" aria-pressed="'+(K===k)+'">'+l+'</button>').join('')+'</div>';
  const gw='<div class="wxC-w"><div class="wxC-sc"><div class="wxC-in" style="width:'+f(w)+'px">'+s+'</svg>'+cols+'</div></div><div class="wxC-y" aria-hidden="true">'+ticks.map(T=>'<span class="num" style="top:'+f(Y(T))+'px">'+deg(T)+'</span>').join('')+'</div></div>';
  if(bw)return{g:gw,tg,info:wxHrInfo(G[sel],sel)};
