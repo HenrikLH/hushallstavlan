@@ -5187,7 +5187,7 @@ body.wall .h3d{height:calc(100vh - 290px)}
 .h3b img{display:block;width:100%;height:auto;pointer-events:none}
 body.wall .h3b{max-width:calc((100vh - 300px)*1.086);margin-left:auto;margin-right:auto}
 .h3b-lag{position:absolute;inset:0}
-.h3b-p{position:absolute;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px;border:0;background:none;color:inherit;font:inherit;translate:-50% -50%;cursor:pointer;touch-action:none}.h3b-p .ha-i svg{width:15px;height:15px}.h3b-p .h3d-n{display:none;position:absolute;top:100%;margin-top:-4px;white-space:nowrap;z-index:2}.h3b-p:active .h3d-n,.h3b-p:focus-visible .h3d-n,.h3b.fl .h3b-p .h3d-n{display:block}@media (hover:hover){.h3b-p:hover .h3d-n{display:block}}
+.h3b-p{position:absolute;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px;border:0;background:none;color:inherit;font:inherit;translate:-50% -50%;cursor:pointer;touch-action:none}.h3b-p .ha-i svg{width:15px;height:15px}.h3b-p .h3d-n{display:none;position:absolute;top:100%;margin-top:-4px;white-space:nowrap;z-index:2}.h3b-p:active .h3d-n,.h3b-p:focus-visible .h3d-n@media (hover:hover){.h3b-p:hover .h3d-n{display:block}}
 .h3b-p .ha-i{width:26px;height:26px;background:var(--surface);color:var(--ink-2);box-shadow:0 2px 8px rgba(0,0,0,.28),0 0 0 .5px rgba(0,0,0,.1)}
 .h3b-p.on .ha-i{background:#FFD60A;color:#5A4500;box-shadow:0 0 0 5px rgba(255,214,10,.3),0 2px 10px rgba(255,180,0,.5)}
 .h3b-p.ap.on .ha-i{background:var(--accent);color:var(--on-accent)}
@@ -5195,6 +5195,8 @@ body.wall .h3b{max-width:calc((100vh - 300px)*1.086);margin-left:auto;margin-rig
 .h3b.fl .h3b-p{cursor:grab}.h3b.fl .h3b-p .ha-i{outline:2px dashed var(--accent);outline-offset:3px}
 .h3b-g{position:absolute;width:34%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,214,120,.5),rgba(255,214,120,0));mix-blend-mode:screen;opacity:.35}
 .h3b.kv .h3b-g{opacity:1}
+.h3b.fl .h3d-kn{bottom:auto;top:8px}
+.h3b-tray{position:absolute;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--surface) 82%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}.h3b-tray~.h3b-p,.h3b-lag .h3b-p{z-index:1}
 .h3d-tips{margin:8px 20px 4px;font-size:13px;color:var(--ink-2);text-align:center}
 @media (prefers-reduced-motion:reduce){.h3d.fl .h3d-p .ha-i{animation:none}}
 /* Översikt: Schema som tre dagar vågrätt med pärlband (Henrik 29/11). Dagarna på en linje, varje dag med lodrät tidslinje */

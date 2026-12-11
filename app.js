@@ -2976,10 +2976,11 @@ function h3bEnh(){const D=haData()||{},q=h3dGet().q||{},E=(D.lampor||[]).map(x=>
 function h3bV(bak){const{alla,ut}=h3bEnh(),fl=!!S.h3Flytta,kv=S.h3Kvall==null?(new Date().getHours()>=17||new Date().getHours()<7):S.h3Kvall,B=1;
  const pin=e=>'<button type="button" class="h3b-p'+(e.on?' on':'')+(e.ap?' ap':'')+'" style="left:'+(e.p[0]*100).toFixed(2)+'%;top:'+(e.p[1]*100).toFixed(2)+'%" data-id="'+esc(e.id)+'"'+(fl?'':' data-act="'+e.act+'"')+' aria-label="'+esc(e.n)+'"><span class="ha-i"'+(e.on?e.st||'':'')+'>'+e.ik+'</span><span class="h3d-n">'+esc(e.n)+'</span></button>';
  const glod=alla.filter(e=>e.lamp&&e.on).map(e=>'<i class="h3b-g" style="left:'+(e.p[0]*100).toFixed(2)+'%;top:'+(e.p[1]*100).toFixed(2)+'%"></i>').join('');
+ const tr=fl?ut.splice(0):[],rad=Math.ceil(tr.length/6);tr.forEach((e,i)=>{const n=Math.min(6,tr.length-Math.floor(i/6)*6);e.p=[(.5+((i%6)-(n-1)/2)*.15),.945-(rad-1-Math.floor(i/6))*.095];alla.push(e)});
  let h=bak+head('Hemmet i 3D',{sub:'Tryck på en enhet för att styra den'});
- h+='<div class="h3b'+(fl?' fl':'')+(kv?' kv':'')+'"'+RF('H5')+'><img src="bilder/hem3d-'+(kv?'kvall':'dag')+'.jpg?v='+B+'" alt="Hemmet uppifrån" draggable="false"><div class="h3b-lag">'+glod+alla.map(pin).join('')+'</div>'+
+ h+='<div class="h3b'+(fl?' fl':'')+(kv?' kv':'')+'"'+RF('H5')+'><img src="bilder/hem3d-'+(kv?'kvall':'dag')+'.jpg?v='+B+'" alt="Hemmet uppifrån" draggable="false"><div class="h3b-lag">'+(tr.length?'<div class="h3b-tray" style="height:'+(rad*9.5+1)+'%"></div>':'')+glod+alla.map(pin).join('')+'</div>'+
   '<div class="h3d-kn"><button type="button" class="pill'+(kv?' on':'')+'" data-act="h3bKvall" aria-pressed="'+kv+'">Kväll</button><button type="button" class="pill'+(fl?' on':'')+'" data-act="h3dFlytta" aria-pressed="'+fl+'">'+(fl?'Klar':'Flytta enheter')+'</button></div></div>';
- h+='<p class="h3d-tips">'+(fl?'Dra en enhet dit den står. Platsen sparas för hela hushållet.':'Tryck på en enhet för att styra den.')+'</p>';
+ h+='<p class="h3d-tips">'+(fl?'Dra enheterna från fältet längst ner dit de står. Platsen sparas för hela hushållet.':'Tryck på en enhet för att styra den.')+'</p>';
  if(ut.length)h+=sh('Inte utplacerade')+group(ut.map(e=>'<button type="button" class="cell link" data-act="'+(fl?'h3dSatt':e.act)+'" data-id="'+esc(e.id)+'"><span class="ha-i sm">'+e.ik+'</span><span class="grow">'+esc(e.n)+'<span class="meta">'+(fl?'Tryck för att sätta ut':'Inte utplacerad')+'</span></span>'+chevron+'</button>').join(''));
  return h}
 (function(){let d=null;
