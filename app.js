@@ -2747,13 +2747,53 @@ function haKartaTolka(k,img,a){const W=img.naturalWidth||img.width,H=img.natural
   if(bj>=0){const[bx0,by0,bx1,by1]=rum[bj].b,X=x+x0,Y=y+y0;if(X<bx0-30||X>bx1+30||Y<by0-30||Y>by1+30)continue;kl[y*cw+x]=bj;sx[bj]+=X;sy[bj]+=Y;sn[bj]++}}
  rum.forEach((r,j)=>{r.cx=sn[j]?sx[j]/sn[j]:(r.b[0]+r.b[2])/2;r.cy=sn[j]?sy[j]/sn[j]:(r.b[1]+r.b[3])/2});
  Object.assign(k,{W,H,crop:[x0,y0,cw,ch],rum,kl,bas:g.getImageData(x0,y0,cw,ch)})}
-function haKartaUrl(k,a,V){const key=V.join(',')+'|'+(a.rum||[]).map(r=>haRumN(a,r)).join(',');if(k.url[key])return k.url[key];
- const[x0,y0,cw,ch]=k.crop,s=Math.min(1,900/Math.max(cw,ch)),c=document.createElement('canvas');c.width=cw;c.height=ch;const g=c.getContext('2d'),B=new ImageData(new Uint8ClampedArray(k.bas.data),cw,ch),P=B.data;
- if(V.length){const val=k.rum.map(r=>V.includes(r.id));for(let i=0;i<k.kl.length;i++){const j=k.kl[i];if(j<0||val[j])continue;const p=i*4,l=.3*P[p]+.59*P[p+1]+.11*P[p+2];P[p]=P[p+1]=P[p+2]=l*.45+70;P[p+3]=P[p+3]*.7}}
- g.putImageData(B,0,0);const fs=Math.round(Math.max(cw,ch)/26);g.font='600 '+fs+'px -apple-system,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
- k.rum.forEach(r=>{const R=(a.rum||[]).find(x=>x.id===r.id);if(!R)return;const t=haRumN(a,R),x=r.cx-x0,y=r.cy-y0,on=!V.length||V.includes(r.id);g.lineWidth=fs*.28;g.strokeStyle=on?'rgba(255,255,255,.85)':'rgba(40,38,48,.6)';g.strokeText(t,x,y);g.fillStyle=on?'#1C1C1E':'rgba(255,255,255,.75)';g.fillText(t,x,y)});
- let ut=c;if(s<1){ut=document.createElement('canvas');ut.width=Math.round(cw*s);ut.height=Math.round(ch*s);ut.getContext('2d').drawImage(c,0,0,ut.width,ut.height)}
- const keys=Object.keys(k.url);if(keys.length>12)delete k.url[keys[0]];return k.url[key]=ut.toDataURL('image/png')}
+/* Kartan ritad som en planritning (Henrik 11/12: "ska se professionell ut"). Robotens pixelkarta tolkas en gång (haKartaForm):
+   varje rum blir ett mjukt fält (golvet utan rum, t.ex. mattor och spår, går till närmaste rum; små hinder fylls), mattor och no-go-zoner egna fält,
+   roboten och dockan hittas i bilden. Vid ritning tröskelvärdas fälten i full upplösning: rundade, kantutjämnade rum med en tunn vägglinje
+   mellan och runt, dämpade färger efter ljust/mörkt, mattor som fina linjer, no-go randigt, robot och docka som ikoner. */
+function haKartaForm(k){if(k.fo)return k.fo;const[x0,y0,cw,ch]=k.crop,D=k.bas.data,f=Math.max(1,Math.round(Math.max(cw,ch)/440)),gw=Math.ceil(cw/f),gh=Math.ceil(ch/f),n=k.rum.length,N=gw*gh;
+ const lab=new Int8Array(N).fill(-2),mat=new Float32Array(N),ng=new Float32Array(N),q=new Int32Array(N);let qn=0,rx=0,ry=0,rn=0,tx=0,ty=0,tn=0;
+ for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){const p=(y*cw+x)*4,r=D[p],g=D[p+1],b=D[p+2];if(D[p+3]<200)continue;
+  if(r>235&&g>235&&b>235){rx+=x;ry+=y;rn++}else if(Math.abs(r-97)<14&&Math.abs(g-181)<14&&Math.abs(b-172)<14){tx+=x;ty+=y;tn++}}
+ for(let gy=0;gy<gh;gy++)for(let gx=0;gx<gw;gx++){const i=gy*gw+gx,cn=new Int32Array(n+1);let ok=0,mt=0,nn=0,wl=0;
+  for(let y=gy*f;y<Math.min(ch,gy*f+f);y++)for(let x=gx*f;x<Math.min(cw,gx*f+f);x++){const j=k.kl[y*cw+x],p=(y*cw+x)*4,r=D[p],g=D[p+1],b=D[p+2];if(D[p+3]<200)continue;ok++;
+   if(j>=0)cn[j+1]++;if(g>r+50&&g>b+50)mt++;else if(r>g+50&&b>g+15&&r>b+20||r>230&&g<40&&b<40)nn++;else if(j<0&&Math.abs(r-g)<20&&Math.abs(g-b)<34&&r+g+b<450)wl++}
+  mat[i]=ok?mt/ok:0;ng[i]=ok?nn/ok:0;if(!ok)continue;let bj=-1,bc=0;for(let j=0;j<n;j++)if(cn[j+1]>bc){bc=cn[j+1];bj=j}
+  if(bj>=0&&bc*2>=ok-wl){lab[i]=bj;q[qn++]=i}else if(wl*2<ok)lab[i]=-1}
+ // golv utan rum (mattor, spår, no-go, roboten) tar närmaste rums färg
+ for(let h=0;h<qn;h++){const i=q[h],x=i%gw,j=lab[i];for(const d of[x>0?-1:0,x<gw-1?1:0,-gw,gw]){const m=i+d;if(d&&m>=0&&m<N&&lab[m]===-1){lab[m]=j;q[qn++]=m}}}
+ const blur=(A,r,pass)=>{const T=new Float32Array(N);for(let p=0;p<pass;p++){for(let y=0;y<gh;y++){let s=0;const o=y*gw;for(let x=-r;x<=r;x++)s+=A[o+Math.min(gw-1,Math.max(0,x))];for(let x=0;x<gw;x++){T[o+x]=s/(2*r+1);s+=A[o+Math.min(gw-1,x+r+1)]-A[o+Math.max(0,x-r)]}}
+  for(let x=0;x<gw;x++){let s=0;for(let y=-r;y<=r;y++)s+=T[Math.min(gh-1,Math.max(0,y))*gw+x];for(let y=0;y<gh;y++){A[y*gw+x]=s/(2*r+1);s+=T[Math.min(gh-1,y+r+1)*gw+x]-T[Math.max(0,y-r)*gw+x]}}}return A};
+ const R=Math.max(2,Math.round(7/f)),F=k.rum.map((_,j)=>{const A=new Float32Array(N);for(let i=0;i<N;i++)A[i]=lab[i]===j?1:0;return blur(A,R,3)});
+ blur(mat,Math.max(1,Math.round(R/2)),3);blur(ng,1,2);const U=new Float32Array(N);F.forEach(A=>{for(let i=0;i<N;i++)U[i]+=A[i]});
+ // etikettens plats: rummets tyngdpunkt om den ligger väl inne i rummet, annars där rummet är som bredast
+ const lp=F.map((A,j)=>{const r=k.rum[j],cx=(r.cx-x0)/f,cy=(r.cy-y0)/f,B=blur(Float32Array.from(A,v=>v>.5?1:0),R*3,2),dm=Math.max(gw,gh);let bi=0,bs=-9;
+  for(let i=0;i<N;i++){const sc=B[i]-.35*Math.hypot(i%gw-cx,Math.floor(i/gw)-cy)/dm;if(sc>bs){bs=sc;bi=i}}return[(bi%gw+.5)*f,(Math.floor(bi/gw)+.5)*f]});
+ return k.fo={f,gw,gh,F,U,mat,ng,lp,sig:Math.sqrt(R*(R+1)),rob:rn>8?[rx/rn,ry/rn]:null,dock:tn>8?[tx/tn,ty/tn]:null}}
+const HA_KPAL={l:['#CFDCC9','#E8DCC2','#CBD9E6','#E6CFC5','#D9D1E6','#DCE1C8','#C9E0DC','#E8D6D9'],d:['#3C4C40','#4F4A3C','#3A4756','#54423D','#463F55','#474C3B','#38504C','#4F3E44']};
+function haKartaUrl(k,a,V){const mork=isDark(),acc=(getComputedStyle(document.documentElement).getPropertyValue('--accent')||'').trim()||'#2F6B4F',key=V.join(',')+'|'+(a.rum||[]).map(r=>haRumN(a,r)).join(',')+'|'+mork+acc+'|'+(a.dockPx||'');if(k.url[key])return k.url[key];
+ const[x0,y0,cw,ch]=k.crop,fo=haKartaForm(k),{f,gw,gh,F}=fo,s=Math.min(1.2,1000/Math.max(cw,ch)),OW=Math.round(cw*s),OH=Math.round(ch*s),c=document.createElement('canvas');c.width=OW;c.height=OH;const g=c.getContext('2d'),B=g.createImageData(OW,OH),P=B.data;
+ const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),pal=HA_KPAL[mork?'d':'l'],val=k.rum.map(r=>!V.length||V.includes(r.id)),RC=k.rum.map((r,j)=>hx(val[j]?pal[j%pal.length]:mork?'#353937':'#E0E2DF')),WC=hx(mork?'#6E7872':'#8E9893'),NG=hx(mork?'#E5706B':'#C9504B');
+ const w=1.3/(fo.sig*2.5066*f*s),st=(v,t)=>v<=t-w/2?0:v>=t+w/2?1:(v-t)/w+.5,st2=(v,t,q)=>v<=t-q/2?0:v>=t+q/2?1:(v-t)/q+.5,n=F.length,sc=1/(s*f);
+ for(let y=0;y<OH;y++){let u0=(y+.5)*sc-.5;u0=Math.max(0,Math.min(gh-1.001,u0));const yi=Math.floor(u0),fy=u0-yi;
+  for(let x=0;x<OW;x++){let u=(x+.5)*sc-.5;u=Math.max(0,Math.min(gw-1.001,u));const xi=Math.floor(u),fx=u-xi,i=yi*gw+xi,bl=A=>(A[i]*(1-fx)+A[i+1]*fx)*(1-fy)+(A[i+gw]*(1-fx)+A[i+gw+1]*fx)*fy;
+   let U=0,b1=0,bj=-1;for(let j=0;j<n;j++){const v=bl(F[j]);U+=v;if(v>b1){b1=v;bj=j}}if(U<.2)continue;
+   // kantutjämning efter fältets lutning just här: skarpa kanter även där fälten är flacka
+   const gr=A=>Math.max(w*.25,Math.hypot(A[i+1]-A[i],A[i+gw]-A[i])*sc*1.1),gU=gr(fo.U),aW=st2(U,.36,gU),aR=bj<0?0:st2(b1,.57,gr(F[bj])),al=aW+aR*(1-aW);if(al<=0)continue;const o=(y*OW+x)*4;let col=bj<0?WC:RC[bj];
+   if(aR>0){const m=st2(bl(fo.mat),.28,gr(fo.mat));if(m>0){const t=(mork?1:-1)*m*((x+y)%10<2?.09:.035);col=col.map(v=>v+(t>0?(255-v)*t:v*t))}
+    const z=bl(fo.ng);if(z>.2){const kz=st(z,.5),rand=st(z,.32)-kz,tz=Math.max(rand*.85,kz*((x-y+999)%12<4?.38:.16));col=col.map((v,h)=>v+(NG[h]-v)*tz)}}
+   for(let h=0;h<3;h++)P[o+h]=(col[h]*aR+WC[h]*aW*(1-aR))/al;P[o+3]=al*255}}
+ g.putImageData(B,0,0);const M=Math.max(OW,OH),fs=Math.round(M/27);g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
+ k.rum.forEach((r,j)=>{const RR=(a.rum||[]).find(x=>x.id===r.id);if(!RR)return;const t=haRumN(a,RR),[lx,ly]=fo.lp[j];g.font='600 '+fs+'px -apple-system,"SF Pro Text",system-ui,sans-serif';
+  const tw=g.measureText(t).width/2+fs*.3,X=Math.max(tw,Math.min(OW-tw,lx*s)),Y=Math.max(fs,Math.min(OH-fs,ly*s));g.lineWidth=fs*.32;g.strokeStyle='rgba('+RC[j].join(',')+',.9)';g.strokeText(t,X,Y);g.fillStyle=val[j]?mork?'#EEF1EE':'#1F2622':mork?'rgba(238,241,238,.5)':'rgba(31,38,34,.45)';g.fillText(t,X,Y)});
+ // dockan och roboten
+ const RR=M*.032,dk=a.dockPx?[a.dockPx[0]-x0,a.dockPx[1]-y0]:fo.dock,rb=fo.rob,blixt=(x,y,r)=>{g.fillStyle='#fff';g.beginPath();g.moveTo(x+r*.15,y-r*.62);g.lineTo(x-r*.38,y+r*.1);g.lineTo(x-r*.02,y+r*.1);g.lineTo(x-r*.15,y+r*.62);g.lineTo(x+r*.38,y-r*.1);g.lineTo(x+r*.02,y-r*.1);g.closePath();g.fill()};
+ const vid=dk&&rb&&Math.hypot(dk[0]-rb[0],dk[1]-rb[1])*s<RR*2.6;
+ if(dk&&!vid){const x=dk[0]*s,y=dk[1]*s,r=RR*.78;g.save();g.shadowColor='rgba(0,0,0,.25)';g.shadowBlur=RR*.5;g.shadowOffsetY=RR*.12;g.fillStyle=mork?'#E9ECEA':'#26302B';g.beginPath();g.roundRect(x-r,y-r,2*r,2*r,r*.45);g.fill();g.restore();g.save();if(!mork)blixt(x,y,r);else{g.fillStyle='#26302B';blixt(x,y,r)}g.restore()}
+ if(rb){const x=rb[0]*s,y=rb[1]*s;g.save();g.shadowColor='rgba(0,0,0,.3)';g.shadowBlur=RR*.6;g.shadowOffsetY=RR*.15;g.fillStyle='#fff';g.beginPath();g.arc(x,y,RR,0,7);g.fill();g.restore();
+  g.lineWidth=RR*.16;g.strokeStyle=acc;g.beginPath();g.arc(x,y,RR*.86,0,7);g.stroke();g.fillStyle=acc;g.beginPath();g.arc(x,y-RR*.22,RR*.3,0,7);g.fill();g.fillStyle='rgba(0,0,0,.12)';g.fillRect(x-RR*.5,y+RR*.32,RR,RR*.1);
+  if(vid){const bx=x+RR*.78,by=y-RR*.78,br=RR*.46;g.fillStyle='#34A853';g.beginPath();g.arc(bx,by,br,0,7);g.fill();g.lineWidth=RR*.12;g.strokeStyle=mork?'#1C211E':'#fff';g.stroke();blixt(bx,by,br*1.05)}}
+ const keys=Object.keys(k.url);if(keys.length>12)delete k.url[keys[0]];return k.url[key]=c.toDataURL('image/png')}
 const HAI_K={damm:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M8 10a5 5 0 0 1 8 0"/><circle cx="12" cy="13.5" r="1.6"/></svg>',mopp:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c3 3.6 5.5 6.6 5.5 9.9a5.5 5.5 0 0 1-11 0c0-3.3 2.5-6.3 5.5-9.9z"/></svg>',rot:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4.5h-4.5"/></svg>',zon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="3.2 2.6"><rect x="4" y="5" width="16" height="14" rx="2"/></svg>'};
 const haZonStil=(k,z)=>{const[x0,y0,cw,ch]=k.crop,p=v=>(v*100).toFixed(2)+'%';return'left:'+p((Math.min(z[0],z[2])-x0)/cw)+';top:'+p((Math.min(z[1],z[3])-y0)/ch)+';width:'+p(Math.abs(z[2]-z[0])/cw)+';height:'+p(Math.abs(z[3]-z[1])/ch)};
 function haKarta(a){const V0=S.haRobRum||[],V=S.haZon?[]:V0.length?V0:a.plan&&!a.plan.klar?[...new Set(a.plan.steg.flatMap(x=>x.rum))]:[],k=haKartaLas(a);
