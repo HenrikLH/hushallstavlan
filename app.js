@@ -359,11 +359,11 @@ function navxO5(el,ST){if(el.__h!=='o'){el.innerHTML='<div class="nx-wrap"><div 
  else if(ob){ob.classList.add('nx-av');if(forst||stilla)ob.remove();else{ab=ob;ab.classList.add('nx-ab')}}
  const tona=bytt&&!forst&&!stilla;NXS.sk=sk;
  if(gl){if(!tona)gl.remove();else{gl.classList.add('nx-gl');gl.style.width=r0.width-12+'px';gl.animate([{opacity:1,transform:'translateX(-50%)'},{opacity:0,transform:'translateX(calc(-50% + '+(-dir*28)+'px)) scale(.9)'}],{duration:ut?130:180,easing:'ease-in',fill:'forwards'}).onfinish=()=>gl.remove()}}
- sh.querySelectorAll('.nx-gl').forEach(g=>{if(g!==gl)g.remove()});sh.appendChild(ny);navxTid0(el);if(!ut)nxRull(ny);const r1=sh.getBoundingClientRect(),wr=wrap.getBoundingClientRect();
+ sh.querySelectorAll('.nx-gl').forEach(g=>{if(g!==gl)g.remove()});sh.appendChild(ny);navxTid0(el);wrap.classList.toggle('mb',!!bh)/* fast bredd: hela raden, minus bubblans plats när den finns */;if(!ut)nxRull(ny);const r1=sh.getBoundingClientRect(),wr=wrap.getBoundingClientRect();
  if(!forst&&!stilla&&(nb||ab||Math.abs(r1.width-r0.width)>1||Math.abs(r1.height-r0.height)>1)){
   const f=Math.abs(r1.height-r0.height)>40?nxFj(.5,.74):nxFj(.42,.66),d=f.length*1000/60;ny.style.width=r1.width-12+'px';
   // öns mitt i förhållande till skärmens mitt, före och efter: flyttas i samma fjäder som storleken
-  const x0=wr.left+wr.width/2,s0=r0.left+r0.width/2-x0,s1=r1.left+r1.width/2-x0,fl=nb||ab,tx=p=>(fl?s0+(s1-s0)*p:0).toFixed(1)+'px 0';
+  const x0=wr.left+wr.width/2,s0=r0.left+r0.width/2-x0,s1=r1.left+r1.width/2-x0,fl=nb||ab,tx=p=>'0px 0'/* ön står still, bara bredden ändras (Henrik 11/12) */;
   if(nb)nb.classList.add('nx-ab');
   const a=sh.animate(f.map(p=>({width:(r0.width+(r1.width-r0.width)*p).toFixed(1)+'px',height:Math.max(30,r0.height+(r1.height-r0.height)*p).toFixed(1)+'px',translate:tx(p)})),{duration:d,easing:'linear'});
   a.onfinish=()=>{ny.style.width='';if(nb){nb.getAnimations().forEach(x=>x.cancel());nb.classList.remove('nx-ab')}};a.oncancel=()=>{ny.style.width=''};
@@ -382,7 +382,7 @@ function navxDra(el){let p=null,svep=0,hT=0;const wrap=()=>el.querySelector('.nx
  el.addEventListener('pointerdown',e=>{const w=wrap();if(!w||!e.target.closest('.nx-o'))return;p={x:e.clientX,y:e.clientY,id:e.pointerId,dx:0,dy:0};svep=0;w.querySelector('.nx-o').classList.add('tryck');w.style.transition='none';
   clearTimeout(hT);if(!NX.o&&!NX.q&&e.target.closest('.nx-otop'))hT=setTimeout(()=>{if(!p||Math.hypot(p.dx,p.dy)>8)return;p.hold=1;svep=1;const sh=w.querySelector('.nx-o');if(sh)sh.classList.remove('tryck');NX.q=NX.ck;nxLjud('upp');render()},430)});
  el.addEventListener('pointermove',e=>{if(!p||e.pointerId!==p.id)return;const w=wrap();if(!w)return;p.dx=e.clientX-p.x;p.dy=e.clientY-p.y;if(Math.hypot(p.dx,p.dy)>8){clearTimeout(hT);const sh=w.querySelector('.nx-o');sh.classList.remove('tryck');if(!p.fang){p.fang=1;try{sh.setPointerCapture(p.id)}catch(e){}}
-  const g=v=>Math.sign(v)*Math.min(Math.abs(v)*.32,30);w.style.transform='translate('+g(NX.o||NX.q?0:p.dx).toFixed(1)+'px,'+g(p.dy).toFixed(1)+'px)'}});
+  /* ön sitter fast (Henrik 11/12): svepet känns igen men ön följer inte fingret */}});
  const slut=e=>{clearTimeout(hT);if(!p)return;const w=wrap(),{dx,dy,hold}=p;p=null;if(!w)return;const sh=w.querySelector('.nx-o');if(sh)sh.classList.remove('tryck');
   w.style.transition=nxLugn()?'none':'transform .5s cubic-bezier(.3,1.45,.5,1)';w.style.transform='';if(e.type==='pointercancel'||hold)return;
   const ut=NX.o||NX.q;

@@ -2,6 +2,9 @@
 
 Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.claude/skills/`). Detaljer om publicerat arbete finns i git-loggen och PR:erna; denna fil har bara aktuell status.
 
+## Telefonens ö sitter fast (förslag, ej publicerat)
+- Ägare Claude, gren `claude/project-thread-76srkb`. Henrik 11/12: ön bytte storlek och gick att dra i. Nu: raden är skärmbred, ön fyller den minus bubblans plats (`.nx-wrap.mb`), samma bredd för alla saker; vänsterkanten står still och bredden fjädrar när bubblan kommer/går (`tx` = 0 i `navxO5`); svep känns igen men ön följer inte fingret (`navxDra`). CSS "Ön sitter fast" sist i index.html.
+- Test `verktyg/emu/o-fast.js` (GIF=1), navx-o-bubbla, o-telefon, alla-flikar telefon gröna. Nästa: "Pusha".
 ## Hemmet i 3D (publicerad {V}, bakom Utvecklarläge)
 - Flytta enheter: svepmeny med ett kort per enhet, tryck i bilden placerar, dra/ta bort. Tryck växlar, håll öppnar kortet. Ångra: {A}.
 - Nästa: Henrik placerar ut enheterna, sedan renderas lamporna in i bilden; sovrummets östvägg/valv väntar på skiss med mått.

@@ -6041,6 +6041,14 @@ html #navx .nx-og button.hot small{color:var(--o-hot)}
 html #navx .nx-bar{background:var(--o-spar)}html #navx .nx-bar::after{background:var(--o-ring)}
 html #navx .nx-pr i{background:var(--o-pr)}html #navx .nx-pr i.pa{background:var(--o-pra)}
 html #navx .nx-o.larm{color:#fff}html #navx .nx-o.larm .nx-pr i{background:rgba(255,255,255,.45)}html #navx .nx-o.larm .nx-pr i.pa{background:#fff}
+/* Ön sitter fast (Henrik 11/12): raden är alltid lika bred som skärmen, ön fyller den (minus bubblans plats) oavsett text,
+   så den byter inte storlek mellan sakerna. Bubblan kommer/går i höger kant och ön ändrar bredd i samma mjuka fjäder. Ingen förflyttning när man drar. */
+#navx .nx-wrap{width:calc(100vw - 28px);max-width:none}
+#navx .nx-o{flex:none;width:100%}
+#navx .nx-wrap.mb .nx-o:not(.ut){width:calc(100% - 72px)}
+#navx .nx-bub{margin-left:auto}
+#navx .nx-bub.nx-ab{left:auto;right:0}
+#navx .nx-otop{min-width:0}
 </style>
 </head>
 <body>
