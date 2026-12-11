@@ -64,7 +64,7 @@ Telefon / väggskärm (PWA)  ──GET/POST──▶  Google Apps Script-webbapp
 
 ## 4. Versioner och publicering (gör så här varje gång)
 
-Följ `.claude/skills/hushallstavlan-publicera/SKILL.md` steg för steg. Det viktigaste:
+**Vid "Pusha": kör `bash verktyg/pusha.sh <kort-namn> --msg "…" --status "…"` och svara med en rad** (flaggor och reservrutin i `.claude/skills/hushallstavlan-publicera/SKILL.md`). Skriptet gör allt nedan automatiskt. Det viktigaste:
 
 - Jobba på egen gren, aldrig direkt på `main`. Kör `node verktyg/version.js` precis före publicering (merge av `origin/main` + versionshöjning ett steg över main: `ht-vNNN` i `sw.js`, `app.js?v=` i `index.html` och `sw.js`, även vid bara CSS-ändring).
 - Ångra-gren `version-fore-<namn>` från `main` före sammanslagning, versionen i commit-meddelandet, kontrollera att "pages build and deployment" blev grönt, uppdatera `OVERLAMNING.md`.
