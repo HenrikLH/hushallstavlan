@@ -6054,6 +6054,9 @@ html #navx .nx-o.larm{color:#fff}html #navx .nx-o.larm .nx-pr i{background:rgba(
 /* Väggens Enheter-ruta: Scener längst ner, enhetsrutorna kvar uppe (Henrik 11/12) */
 html.ny.ui5 body.wall .ot-hus .ot-scl{margin-top:auto;padding-top:14px}
 html.ny.ui5 body.wall .ot-hus .ot-scl+.ot-sc{margin-bottom:0}
+/* Telefonen: inga tillbaka-knappar överst (svep från vänsterkanten eller ön går tillbaka; knappen finns kvar i sidan för svepet) */
+body:not(.wall) .rcp-top .back,body:not(.wall) .rc-top .back,body:not(.wall) #navbar .back{display:none}
+body:not(.wall) .rcp-top:not(.rcp5):not(:has(*:not(.back))){display:none}
 </style>
 </head>
 <body>
