@@ -7,7 +7,7 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 ## Volym i väggens ö (förslag 11/12, Claude, gren claude/project-thread-4pefcv)
 - Henrik 11/12: dra-reglage för volym i öns svarta kort; Smart hem-rutan (T19) på väggen tappar mediaknapparna när ön är på (`otMed` hoppas över med `SIDO_O()`).
-- `sidoVol`/`SIDO_VOL` i app.js (item `hm` = högtalarna i sessionen i `sidoLivL`), samma dragkod som `.hab-bar` (`data-hamvol="ruta"`, nu även lodrät `.lod`). A vågrät överst (standard), B lodrät höger kant (ls `ht.ovol=b`). CSS "Volym i väggens ö" sist i index.html.
+- `sidoVol`/`SIDO_VOL` i app.js (item `hm` = högtalarna i sessionen i `sidoLivL`), samma dragkod som `.hab-bar` (`data-hamvol="ruta"`, nu även lodrät `.lod`). A vågrät längst ner, hörn 26−8=18 (standard, Henrik 11/12), B lodrät höger kant (ls `ht.ovol=b`). CSS "Volym i väggens ö" sist i index.html.
 - Test `verktyg/emu/o-volym.js` (A och OVOL=b), alla-flikar vägg grönt. Nästa: Henriks val A/B, ta bort den andra, publicera.
 
 ## Scroll reveal (publicerad ht-v481 11/12, ångra-gren `version-fore-scroll-reveal`, PR #148)
