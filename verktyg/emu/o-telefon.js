@@ -9,7 +9,7 @@ module.exports=async(pg,h)=>{const r=s=>pg.evaluate(s=>window.__d(s),s);
  assert.equal(await r(`S.view`),'oversikt','Översikt öppnad via ön');
  const info=await r(`(()=>{const o=document.querySelector('#navx .nx-otop');return{txt:o.innerText,em:!!o.querySelector('em'),fler:!!o.querySelector('.nx-fler'),pr:o.querySelectorAll('.nx-pr i').length,till:(o.querySelector('.nx-till')||{}).textContent||'',rull:o.querySelectorAll('.rull').length,bg:getComputedStyle(document.querySelector('#navx .nx-o')).backgroundColor}})()`);
  console.log('ö:',JSON.stringify(info));
- assert.equal(info.fler,false,'inget "+1"');assert.equal(info.bg,'rgb(0, 0, 0)','svart ö');
+ assert.equal(info.fler,false,'inget "+1"');assert.equal(info.bg,process.env.THEME==='dark'?'rgb(0, 0, 0)':'rgb(255, 255, 255)','ön följer ljust/mörkt');
  const zoom=async n=>{const x=await (await pg.$('#navx .nx-wrap')).boundingBox();await pg.screenshot({path:'verktyg/emu/shots/'+n+'.png',clip:{x:0,y:x.y-90,width:390,height:x.height+104}})};
  await zoom('o-tel-zoom-a');await pg.waitForTimeout(4500);await zoom('o-tel-zoom-b');
  await h.shot('o-tel-1-oversikt');
