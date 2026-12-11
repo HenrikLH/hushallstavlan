@@ -4082,12 +4082,10 @@ function sidoQInfo(x){const H=haOn(false)&&haData(),a=x.g==='app'&&H&&(H.apparat
  const K=[];// skötsel (silen, vattnet) görs i dammsugarvyn, inte i ön (Henrik 4/12); röd visar bara felet
  if(a&&a.typ==='robot'&&sidoTon(x)==='rod')L=haDockLage(a).fel.slice();
  if(!L.length&&x.s&&!/^Tryck/.test(x.s))L=[x.s];return{L,K}}
-// volym i öns kort (Henrik 11/12): A vågrät stapel längst ner, hörnen följer kortets (Henrik 11/12), B lodrät stapel längs högra kanten (ls ht.ovol=b)
-const SIDO_VOL=()=>lsGet('ovol')==='b'?'b':'a';
-function sidoVol(x){if(!x.hm)return'';const ids=x.hm.split(','),P=haMedia().filter(m=>ids.includes(m.id));if(!P.length)return'';const v=habVolNu(P),b=SIDO_VOL()==='b';
- return'<div class="hab-bar sido-vol'+(b?' lod':'')+'" data-hamvol="ruta" style="--p:'+v+'%" role="slider" aria-label="Volym" aria-orientation="'+(b?'vertical':'horizontal')+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+v+'"><i></i><span class="hab-bi">'+HAI_VOL(1)+'</span><em class="ham-pct num">'+v+' %</em></div>'}
-function sidoQHtml(x){const vol=sidoVol(x),vb=vol&&SIDO_VOL()==='b';if(vol)return sidoQHtmlV(x,vol,vb);return sidoQHtml0(x)}
-function sidoQHtmlV(x,vol,vb){const h=sidoQHtml0(x);return h.replace('<div class="sido-q','<div data-hm="'+esc(x.hm)+'" class="sido-q med '+(vb?'vb':'va')).replace('<div class="sido-qh">',vb?'<div class="sido-qv">'+vol+'</div><div class="sido-qm"><div class="sido-qh">':'<div class="sido-qh">').replace(/<\/div>$/,vb?'</div></div>':vol+'</div>')}
+// volym i öns kort (Henrik 11/12, valde A): vågrät stapel längst ner, samma mått som knapparna ovanför
+function sidoVol(x){if(!x.hm)return'';const ids=x.hm.split(','),P=haMedia().filter(m=>ids.includes(m.id));if(!P.length)return'';const v=habVolNu(P);
+ return'<div class="hab-bar sido-vol" data-hamvol="ruta" style="--p:'+v+'%" role="slider" aria-label="Volym" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+v+'"><i></i><span class="hab-bi">'+HAI_VOL(1)+'</span><em class="ham-pct num">'+v+' %</em></div>'}
+function sidoQHtml(x){const h=sidoQHtml0(x),vol=sidoVol(x);return vol?h.replace('<div class="sido-q','<div data-hm="'+esc(x.hm)+'" class="sido-q med va').replace(/<\/div>$/,vol+'</div>'):h}
 function sidoQHtml0(x){const t=sidoTon(x),{L:I2,K}=sidoQInfo(x),Q=(x.q||[]).filter(q=>q&&!(q[1]===x.act&&String(q[2])===String(x.id)&&q[0]==='Öppna')).concat(K),gaTill=x.act&&!Q.some(q=>q[1]===x.act)?'<button type="button" class="sido-qg" data-act="'+x.act+'" data-id="'+esc(x.id)+'">'+(t==='rod'?'Åtgärda':'Öppna')+I.chev+'</button>':'';
  return'<div class="sido-q'+(t?' '+t:'')+'" role="dialog" aria-label="'+esc(x.b)+'"><div class="sido-qh"><span class="sido-oi'+(x.p!=null?' ring':'')+'"'+(x.p!=null?' style="--p:'+x.p+'"':'')+'>'+x.ic+'</span><span><b>'+esc(x.b)+'</b>'+(x.num?'<small class="num">'+esc(x.num)+'</small>':'')+'</span><button type="button" class="sido-qx" data-act="sidoQx" aria-label="Stäng">✕</button></div>'+
   (I2.length?'<ul class="sido-qi">'+I2.map(z=>'<li>'+esc(z)+'</li>').join('')+'</ul>':'')+
