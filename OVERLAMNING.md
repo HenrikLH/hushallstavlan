@@ -2,6 +2,8 @@
 
 Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.claude/skills/`). Detaljer om publicerat arbete finns i git-loggen och PR:erna; denna fil har bara aktuell status.
 
+## Hemmet i 3D (publicerad ht-v492, bakom Utvecklarläge)
+- Vyn finns; bilden är inte inbyggd i appen än. Ångra: version-fore-hemmet-3d. Pausad: väntar på sovrumsskiss och enhetslista (se tråden).
 ## Hemmet i 3D (förslag, ej publicerat)
 - Ägare Claude, gren `claude/project-thread-yfjs8a`. Mål: 3D-karta över hemmet med smarta enheter där de står. Bakom Utvecklarläge: Hemmet → Hemmet i 3D (rutor H4/H5, vy `hem3d`, kod `h3d*`/`V.hem3d` efter `V.robot`).
 - Modellen byggs ur dammsugarens karta (`HA.km.kl`, rum per pixel): 10 cm-celler, golv per rum, väggar där golv saknas inom 20 cm, dörrar = där två rum möts. Skala ur rummens `m2`. Ortografisk canvas, enheter som knappar ovanpå.
