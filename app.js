@@ -3060,17 +3060,10 @@ const h3bQ2W=q=>h3bW(H3A0,(140+q[0]*1140)/1600,(20+q[1]*1050)/1200,H3HA);
 function h3bQ2V(q,psi){const w=h3bQ2W(q);return h3bF(psi,w[0],H3HA,w[1])}
 function h3bV2Q(f,psi){const w=h3bW(psi,f[0],f[1],H3HA),v=h3bF(H3A0,w[0],H3HA,w[1]);return[+((v[0]*1600-140)/1140).toFixed(4),+((v[1]*1200-20)/1050).toFixed(4)]}
 const h3bK=()=>((Math.round(((S.h3A==null?H3A0:S.h3A)-H3A0)/45)%H3N)+H3N)%H3N,h3bPsi=k=>H3A0+45*k;
-function h3bLamp(e){const n=e.n||'',c=e.on?'#FFD27A':'#9A9A94',g=e.on?'#FFF1C4':'#C9C9C3';
- const sv=b=>'<svg viewBox="0 0 32 36" aria-hidden="true">'+b+'</svg>';
- if(/golv/i.test(n))return sv('<path d="M8 34h10M13 34V14c0-6 4-9 9-9" fill="none" stroke="#7B7B76" stroke-width="2.2" stroke-linecap="round"/><path d="M17 8l10 0-3 8h-4z" fill="'+c+'" stroke="#7B7B76" stroke-width="1.2"/><circle cx="22" cy="17" r="2" fill="'+g+'"/>');
- if(/vägg|vitrin/i.test(n))return sv('<rect x="4" y="10" width="5" height="16" rx="2" fill="#7B7B76"/><path d="M9 14c9-2 15 3 15 9H9z" fill="'+c+'" stroke="#7B7B76" stroke-width="1.2"/>');
- if(/fönster|stjärn/i.test(n))return sv('<path d="M16 3l3.5 9.5L29 16l-9.5 3.5L16 29l-3.5-9.5L3 16l9.5-3.5z" fill="'+c+'" stroke="#7B7B76" stroke-width="1.2" stroke-linejoin="round"/>');
- if(/bord|svamp|lampa$/i.test(n)&&!/sovrum|tak/i.test(n))return sv('<path d="M16 22v9M10 32h12" stroke="#7B7B76" stroke-width="2.2" stroke-linecap="round"/><path d="M5 22c0-9 5-15 11-15s11 6 11 15z" fill="'+c+'" stroke="#7B7B76" stroke-width="1.2"/>');
- return sv('<path d="M16 1v8" stroke="#7B7B76" stroke-width="1.6"/><ellipse cx="16" cy="21" rx="12" ry="11" fill="'+c+'" stroke="#7B7B76" stroke-width="1.2"/><ellipse cx="13" cy="17" rx="4" ry="3" fill="'+g+'" opacity=".7"/>')}
 function h3bV(bak){const{alla,ut,E,dolda}=h3bEnh(),fl=!!S.h3Flytta,kv=S.h3Kvall==null?(new Date().getHours()>=17||new Date().getHours()<7):S.h3Kvall,k=h3bK(),psi=h3bPsi(k),z=S.h3Z||H3Z0;
  if(fl&&!E.some(e=>e.id===S.h3Val))S.h3Val=(ut[0]||E[0]||{}).id;const vald=fl&&E.find(e=>e.id===S.h3Val);
  const pos=e=>{const v=h3bQ2V(e.p,psi);return'left:'+(v[0]*100).toFixed(2)+'%;top:'+(v[1]*100).toFixed(2)+'%'};
- const pin=e=>'<button type="button" class="h3b-p'+(e.lamp?' lamp':'')+(vald&&e.id===vald.id?' sel':'')+(e.on?' on':'')+(e.ap?' ap':'')+'" style="'+pos(e)+'" data-q="'+e.p.join(',')+'" data-id="'+esc(e.id)+'"'+(fl?'':' data-act="h3bT" data-a="'+(e.lamp?'haTog':e.act==='haMedOpen'?'haMedTog':e.act)+'" data-o="'+e.act+'"')+' aria-label="'+esc(e.n)+'">'+(e.lamp?'<span class="h3b-lm">'+h3bLamp(e)+'</span>':'<span class="ha-i"'+(e.on?e.st||'':'')+'>'+e.ik+'</span>')+'<span class="h3d-n">'+esc(e.n)+'</span></button>';
+ const pin=e=>'<button type="button" class="h3b-p'+(e.lamp?' lamp':'')+(vald&&e.id===vald.id?' sel':'')+(e.on?' on':'')+(e.ap?' ap':'')+'" style="'+pos(e)+'" data-q="'+e.p.join(',')+'" data-id="'+esc(e.id)+'"'+(fl?'':' data-act="h3bT" data-a="'+(e.lamp?'haTog':e.act==='haMedOpen'?'haMedTog':e.act)+'" data-o="'+e.act+'"')+' aria-label="'+esc(e.n)+'">'+'<span class="h3b-ring"></span>'+'<span class="h3d-n">'+esc(e.n)+'</span></button>';
  const ljus=new Array(H3LAMP.length).fill(0),ej=[];alla.filter(e=>e.lamp&&e.on).forEach(e=>{let bi=-1,bd=.13;H3LAMP.forEach((q,i)=>{const d=Math.hypot(q[0]-e.p[0],(q[1]-e.p[1])*.92);if(d<bd){bd=d;bi=i}});const o=.85*Math.pow(Math.max(.1,Math.min(100,e.b||100)/100),.8);if(bi<0)ej.push(e);else ljus[bi]=Math.max(ljus[bi],o)});
  const glod=(kv?ej:alla.filter(e=>e.lamp&&e.on)).map(e=>'<i class="h3b-g" data-q="'+e.p.join(',')+'" style="'+pos(e)+'"></i>').join('');
  let h=bak+head('Hemmet i 3D',{sub:'Tryck på en enhet för att styra den'});
@@ -3081,7 +3074,7 @@ function h3bV(bak){const{alla,ut,E,dolda}=h3bEnh(),fl=!!S.h3Flytta,kv=S.h3Kvall=
 function h3bStack(kv){const m=kv?'n':'d',st=H3B.st||(H3B.st={});if(st[m])return st[m];const d=document.createElement('div');d.className='h3b-st';
  for(let k=0;k<H3N;k++){const v=document.createElement('div');v.className='h3b-vw';v.dataset.k=k;v.innerHTML='<img class="h3b-b" alt="" draggable="false" width="1600" height="1200">'+(kv?H3LAMP.map(()=>'<img class="h3b-l" alt="" draggable="false" width="1600" height="1200">').join(''):'');v.dataset.l=0;d.appendChild(v)}
  st[m]=d;return d}
-function h3bLaddaVy(v,kv){if(v.dataset.l==='1')return;v.dataset.l='1';const k=v.dataset.k;v.querySelector('.h3b-b').src='bilder/hem3d/y'+k+(kv?'-natt':'-dag')+'.webp?v=1';if(kv)v.querySelectorAll('.h3b-l').forEach((im,i)=>{im.src='bilder/hem3d/y'+k+'-l'+i+'.webp?v=1'})}
+function h3bLaddaVy(v,kv){if(v.dataset.l==='1')return;v.dataset.l='1';const k=v.dataset.k;v.querySelector('.h3b-b').src='bilder/hem3d/y'+k+(kv?'-natt':'-dag')+'.webp?v=2';if(kv)v.querySelectorAll('.h3b-l').forEach((im,i)=>{im.src='bilder/hem3d/y'+k+'-l'+i+'.webp?v=2'})}
 function h3bVisa(){const w=document.querySelector('.h3b-w');if(!w)return;const kv=w.dataset.kv==='1',st=h3bStack(kv),k=h3bK();if(st.parentNode!==w)w.insertBefore(st,w.firstChild);
  const lj=(w.dataset.lj||'').split(',').map(Number);
  st.querySelectorAll('.h3b-vw').forEach(v=>{const on=+v.dataset.k===k;if(on||H3B.fyll)h3bLaddaVy(v,kv);v.classList.toggle('on',on);v.querySelectorAll('.h3b-l').forEach((im,i)=>{im.style.opacity=on?(lj[i]||0):0})});
@@ -5877,7 +5870,7 @@ function wxArtVars(W){if(WXART==='original')return'';const sc=wxScene(W),geo=WXA
  return' style="--art-bg:'+bg+';--art-end:'+end+';--art-ink:'+(sc.dark?'#F5F5FC':'#172D3E')+';--art-sub:'+(sc.dark?'#B9C8E2':'#344A59')+';--art-line:'+(sc.dark?'#536181':'#A6BDC5')+';--art-stars:'+Math.max(0,1-(W.now.cf!=null?W.now.cf/100:sc.sky==='cloudy'?1:sc.sky==='partly'?.5:sc.sky==='fair'?.18:0)).toFixed(2)+';--art-star:'+(sc.dark?'#FFFFFF':'#D9A33C')+';--art-moon:'+(sc.dark?'#F3F5FF':'#D9A33C')+'"'}
 /* Riktiga bildlager från den valda illustrationen. Himlen/nederbörden är fortfarande fristående.
    Dag/natt och årstider blandas mellan registrerade motiv; hundarnas atlas är ett separat lager. */
-const geoAsset=name=>'bilder/vader/'+name+'.webp?v=1';
+const geoAsset=name=>'bilder/vader/'+name+'.webp?v=2';
 function geoSeasonBlend(t){const T=treeStage(t),K=[[1,'winter'],[70,'winter'],[120,'spring'],[170,'summer'],[245,'summer'],[282,'autumn'],[309,'autumn'],[335,'winter'],[366,'winter']];
  let i=1;while(i<K.length-1&&K[i][0]<T.doy)i++;const A=K[i-1],B=K[i];if(A[1]===B[1])return[[A[1],1]];let k=Math.max(0,Math.min(1,(T.doy-A[0])/(B[0]-A[0])));
  if(A[1]==='winter'&&B[1]==='spring')k=Math.min(k,T.d*1.6);return[[A[1],1-k],[B[1],k]].filter(([,w])=>w>.001)}
