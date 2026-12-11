@@ -5,14 +5,15 @@
 #      ångra-gren version-fore-<namn> från main -> push till main (vid krock med annan publicering: om igen, max 3 gånger) ->
 #      väntar på "pages build and deployment". Skriver sist EN rad: OK ... eller FEL ...
 #   --lista    bara visa vad som ligger på grenen mot main (inget ändras)
+#   --prova    kör allt lokalt (version, test, commit) men pushar ingenting
 #   --status   text som läggs först i OVERLAMNING.md (före första "## "); {V} = version, {A} = ångra-gren
 #   Hoppar du över röktestet (--utan-test) skriv varför i svaret till Henrik.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 REPO=HenrikLH/hushallstavlan
-NAMN=""; MSG=""; STATUS=""; LISTA=0; TEST=1; AGENT=Claude
+NAMN=""; MSG=""; STATUS=""; LISTA=0; PROVA=0; TEST=1; AGENT=Claude
 while [[ $# -gt 0 ]]; do case "$1" in
-  --msg) MSG="$2"; shift 2;; --status) STATUS="$2"; shift 2;; --lista) LISTA=1; shift;;
+  --msg) MSG="$2"; shift 2;; --status) STATUS="$2"; shift 2;; --lista) LISTA=1; shift;; --prova) PROVA=1; shift;;
   --utan-test) TEST=0; shift;; --agent) AGENT="$2"; shift 2;; -*) echo "FEL okänd flagga $1"; exit 2;;
   *) NAMN="$1"; shift;; esac; done
 fel(){ echo "FEL $*"; exit 1; }
@@ -62,6 +63,7 @@ for f in 1 2 3; do
 Agent: $AGENT
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01Cu2PzmHCt63WeLkMcnM1vW" || true
+  [[ $PROVA == 1 ]] && { echo "PROVA ok $V (inget pushat, ångra-gren skulle bli $A, test: $([[ $TESTAD == 1 ]] && echo körda || echo ej körda))"; exit 0; }
   git push -q origin "origin/main:refs/heads/$A" 2>/dev/null || git push -q -f origin "origin/main:refs/heads/$A" || fel "kunde inte skapa ångra-grenen $A"
   git push -q origin "$BR" 2>/dev/null
   if git push -q origin HEAD:main 2>/tmp/push.err; then SHA=$(git rev-parse HEAD); break; fi
