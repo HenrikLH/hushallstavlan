@@ -2,9 +2,62 @@
 
 Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.claude/skills/`). Detaljer om publicerat arbete finns i git-loggen och PR:erna; denna fil har bara aktuell status.
 
+## Telefonens ö som Dynamic Island (publicerad ht-v496 11/12, ångra-gren `version-fore-o-svart`)
+- Henrik 11/12: ön för grå, text klipptes, orange 2:a + "+1" förvirrade. Ön och bubblan är svarta (#000), text som inte får plats rullar (`nxRull`, bara stängd ö, av vid reducerad rörelse), ingen orange siffra när rubriken redan har den, fler saker = prickar under texten (`nxMer`, Henrik valde A). Placering orörd. CSS "Telefonens ö som en äkta Dynamic Island" sist i index.html.
+- Test `verktyg/emu/o-telefon.js` (NOW=2026-10-20T17:30), alla-flikar telefon + vägg. Nästa: Henriks intryck i telefonen.
+## Hemmet i 3D (publicerad ht-v495, bakom Utvecklarläge)
+- Renderad bild (bilder/hem3d-*.jpg) med enhetsprickar, Dag/Kväll, Flytta enheter (dra ur fältet), tryck växlar och håll öppnar kortet. Ångra: version-fore-hemmet-3d-bild.
+- Nästa: Henrik placerar ut enheterna, sedan renderas lamporna in i bilden; sovrummets östvägg/valv väntar på skiss med mått.
+## Rullande tavla: Att göra och städ
+- ht-v494: scenen Hemma i Rullande tavla C (Utvecklarläge, ls ht.rull=c) = ndHem: nyckeltal (väder för sysslorna, veckan, städtid, robot), Att göra, Städ, Kommande. ls rullhem=0 ger de gamla ringarna. Ångra: version-fore-att-gora-stad.
+## Rullande tavla: schemadashboarden
+- ht-v493: scenen Idag i Rullande tavla C (Utvecklarläge, ls ht.rull=c) är Översiktens pärlband i stort format, 7 dagar. Ångra: version-fore-schema-parlband. Henrik har inte valt A/B/C.
+## Hemmet i 3D (publicerad ht-v492, bakom Utvecklarläge)
+- Vyn finns; bilden är inte inbyggd i appen än. Ångra: version-fore-hemmet-3d. Pausad: väntar på sovrumsskiss och enhetslista (se tråden).
+## Hemmet i 3D (förslag, ej publicerat)
+- Ägare Claude, gren `claude/project-thread-yfjs8a`. Mål: 3D-karta över hemmet med smarta enheter där de står. Bakom Utvecklarläge: Hemmet → Hemmet i 3D (rutor H4/H5, vy `hem3d`, kod `h3d*`/`V.hem3d` efter `V.robot`).
+- Modellen byggs ur dammsugarens karta (`HA.km.kl`, rum per pixel): 10 cm-celler, golv per rum, väggar där golv saknas inom 20 cm, dörrar = där två rum möts. Skala ur rummens `m2`. Ortografisk canvas, enheter som knappar ovanpå.
+- Enheternas platser för hushållet i onskelista `{h3d:1,p:{id:[x,y]}}` (kartbildens pixlar); utan plats: mitt i rummet med samma namn, roboten vid `dockPx`.
+- Henriks rättade planritning (godkänd 13/11) läses från onskelista `{h3d:1,plan:[{id,n,p}],skala}` (kartbildens pixlar, 12,5 mm/px) → `h3dPlanModell` med raka väggar och öppningar; utan plan används robotkartan. Planen ligger INTE i repot (publikt); kopia i projektfilerna hem3d/verktyg/plan.json (celler à 10 cm, ×8 = px). Nästa: spara planen i arket (Henriks ok), placera enheter, fråga om den grå zonen mellan kök/sovrum.
+- Test `verktyg/emu/hem3d.js` (LS haDemo+dev), telefon ljust/mörkt + vägg; alla-flikar telefon+vägg gröna.
+- Pausad 29/11 (Henrik: "good enough for now"). Valt spår A: förrenderad bild + ljuslager. Renderaren (three.js offline, möbler ur Henriks foton, plan2.json med skrubb och sned badrumsdörr) ligger bara i projektfilerna hem3d/verktyg/render/, inte i repot. Senaste bilder hem3d/14-dag-v3.png, 15-kvall-v3.png. Öppet: garderober i sovrummet (vilken vägg), vilka lampor som är smarta (HA), väggskärmens plats; bilden är ännu inte inbyggd i appen.
 
 
 
+## Pusha som ett skript (publicerad ht-v490, ångra-gren `version-fore-pusha-skript`, PR #149)
+- Henrik 11/12: "Pusha" ska kosta minimalt med tokens. `bash verktyg/pusha.sh <namn> --msg ... --status ...` gör version, röktest, ångra-gren, push och Pages-kontroll; `--lista` visar innehållet, `--prova` pushar inget. Se skill hushallstavlan-publicera.
+- Första riktiga körningen var denna. Nästa: följ nästa Pusha.
+## Statusfältet på iPhone (publicerad ht-v489 11/12, ångra-gren `version-fore-statusfalt`)
+- Henrik 11/12: hård kant under klockan/Dynamic Island i Skog/Glas mörkt. `.sat-kant` (platt --bg) har nu sidans toning (`--sk-h1`→`--sk-h2`, 340 px, samma som `body::before`), regel efter Skog-blocket i index.html. Remsan finns kvar för iOS 26. Test `verktyg/emu/statusfalt.js` (simulerad --sat), alla-flikar telefon + vägg utan fel. Nästa: Henriks intryck i telefonen.
+
+## Väggens väderkort och kompakt topp (publicerad ht-v487 11/12, ångra-gren `version-fore-vagg-topp-b`)
+- Henrik 11/12: väderkortet (T21) stack ut över rutnätet (`margin-left:-160px`). Nu i högerspalten, kompaktare (6 timmar, mindre siffror).
+- Henrik valde B: kompakt topp på vägg Skog/Glas (`VTOM()`, ls `ht.vTom=0` = gamla), ingen rubrikrad, klocka + "datum · v. NN" + hälsning/namnsdag, raden lika hög som väderkortet, Schema visar 6 händelser. CSS "Väggens väderkort i högerspalten" sist i index.html.
+- Test `verktyg/emu/vagg-vader-topp.js`, vagg-avstand, alla-flikar telefon + vägg gröna. `vader-vagg.js` faller redan på main (klick tar slut på tid), inte rättat här. Nästa: Henriks intryck på väggen.
+
+## Ön växer ut ur kapseln (publicerad ht-v489 11/12, ångra-gren `version-fore-o-ihop`)
+- Henrik 11/12: kortet kom bredvid kapseln och knappen blev grå, inte som en Dynamic Island. Nu ligger kortet över kapseln (nedre vänstra hörnet i kapselns, `sidoQ` sätter `--ct/--cr`) och formen öppnas med clip-path ur kapseln (`.sido-q.ihop`, CSS "Ön som en Dynamic Island" sist i index.html); stängs tillbaka in. Ingen grå `vald`.
+- Test o-volym, hogtalare-o, sido-botten, vagg-o-spalt, alla-flikar vägg gröna. Nästa: Henriks intryck på väggen.
+
+## Volym i väggens ö (publicerad ht-v484 11/12, ångra-gren `version-fore-o-volym`)
+- Henrik 11/12: dra-reglage för volym i öns svarta kort (valde A: vågrät stapel längst ner, 48 px, rundning 24 som knapparna, 16 px kant runt om). Smart hem-rutan (T19) på väggen visar inga mediaknappar när ön är på (`otMed` hoppas över med `SIDO_O()`), Scener syns i stället.
+- `sidoVol` i app.js (item `hm` = högtalarna i sessionen i `sidoLivL`), samma dragkod som `.hab-bar` (`data-hamvol="ruta"`). CSS "Volym i väggens ö" sist i index.html.
+- Test `verktyg/emu/o-volym.js`, hogtalare-o, alla-flikar telefon + vägg gröna. Nästa: Henriks intryck på väggen.
+
+## Scroll reveal (publicerad ht-v481 11/12, ångra-gren `version-fore-scroll-reveal`, PR #148)
+- Henrik 11/12: kort och listor glider in när de rullas fram. Rent CSS (`animation-timeline:view(block auto 60px)`, `entry 0% → entry min(100%,180px)`, reserv `cover 0–120px`, fyller bara bakåt), block "Scroll reveal" sist i index.html; `html.rv` sätts i `doRender`: Animationer på, inte väggen, bara Mat (ej Inköp), receptsidan, Kalender, Att göra/Städ, Väder, Födelsedagar, Ekonomi. Översikt, Inköp, Hemmet och blad orörda. Reducerad rörelse och webbläsare utan stöd: inget händer.
+- Mål: bara `.group/.wcard/.bcard/.wx-tile` direkt i sidans rullning; inte i rutor med overflow (då följer de fel rullning, testet larmar).
+- Test: `verktyg/emu/scroll-reveal.js` (telefon, REDUCED=1, motion 0, vägg, Glas mörkt), alla-flikar telefon + vägg gröna. Nästa: Henriks intryck i telefonen.
+
+## Väggens vädersida = väderdashboarden (ht-v480, uppdaterad ht-v482 11/12, ångra-grenar `version-fore-vader-dashboard`, `version-fore-vader-dashboard2`)
+- ht-v486: Skogs gröna i stället för blått (himmelpanel, plattor, staplar), ångra `version-fore-vader-gron`.
+- ht-v485: dagarna i prognosen är knappar (`wxDay`) som öppnar dagens väder, ångra `version-fore-vader-dagtryck`.
+- ht-v483: lägre rutor (128 px), dagskurvan får resten av höjden (`wxHeroC` eh, ångra `version-fore-vader-rutor`).
+- ht-v482: tolv tidssteg i kurvan (`wxHeroC` bw → cw=bw/12), rutorna fyller höjden, solsymbolerna (`SOL_IC`) uppe till höger, 9-dagarslista, egen intoning (`motionPage` hoppar över #main-glidningen när sidan har `.rl-ny`, klassen `nw-in`).
+- Henrik 11/12: dashboarden efter hans två förebilder + Apple-skill, med nuvarande dagskurva. `V.vader` på vägg Skog/Glas returnerar `ndWx()` (ruta W17, `ls ht.wxvagg=0` = gamla sidan); telefonen oförändrad. Himmelpanel (temp, 7-dagarslista med temperaturstaplar), Kommande timmar = `wxHeroC(...,bw)` som bara ger grafen, sex rutor. CSS "Väderdashboarden (C)" sist i index.html. Test `verktyg/emu/vader-vagg.js`.
+## Rullande tavla på väggen (förslag i PR #147, dolt bakom Utvecklarläge, Henrik har inte valt)
+- ls `ht.rull` a = Spellista, b = Dagsdelar, c = Ny design (helskärmsscener `ndWx/ndDag/ndMat/ndHem/ndImo`). Kod: block "Rullande tavla" efter `wallT3`, CSS "Rullande tavla"/"Rullande tavla C". Ruta T26. Test `verktyg/emu/rullande.js`. Bilder /mnt/project-files/rullande-tavla/.
+- Nästa: Henriks val A/B/C; ta bort de andra.
 ## Smart hem: sex rutor (publicerad ht-v476, kvadrater + högtalarikon ht-v477–478 10/12, ångra-grenar `version-fore-smart-hem-sex-rutor`, `version-fore-hogtalarikon`)
 - Henrik 10/12: Kök, Vardagsrum, Sovrum överst; Dammsugare, Diskmaskin, Högtalare under, lika stora. Henrik valde A (centrerat, tunn förloppslinje). `otRuta6`/`otAppTxt`/`HUS6()` (T19), standard nu, `ht.hus6=0` = gamla rutan. CSS "Smart hem på telefonen, sex lika stora rutor" + "Väggen: samma sex rutor" sist i index.html.
 - Maskinrutorna: status + förlopp, tryck öppnar kortet; maskinraderna ovanför tas bort. Maskinerna visar "46 % – 20 min": roboten planens estimat (`haRobKvar`), annars "ca" ur städtid (`a.min`) och procent.
