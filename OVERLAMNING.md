@@ -2,6 +2,9 @@
 
 Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.claude/skills/`). Detaljer om publicerat arbete finns i git-loggen och PR:erna; denna fil har bara aktuell status.
 
+## Hemmet i 3D (publicerad ht-v495, bakom Utvecklarläge)
+- Renderad bild (bilder/hem3d-*.jpg) med enhetsprickar, Dag/Kväll, Flytta enheter (dra ur fältet), tryck växlar och håll öppnar kortet. Ångra: version-fore-hemmet-3d-bild.
+- Nästa: Henrik placerar ut enheterna, sedan renderas lamporna in i bilden; sovrummets östvägg/valv väntar på skiss med mått.
 ## Rullande tavla: Att göra och städ
 - ht-v494: scenen Hemma i Rullande tavla C (Utvecklarläge, ls ht.rull=c) = ndHem: nyckeltal (väder för sysslorna, veckan, städtid, robot), Att göra, Städ, Kommande. ls rullhem=0 ger de gamla ringarna. Ångra: version-fore-att-gora-stad.
 ## Rullande tavla: schemadashboarden

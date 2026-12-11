@@ -3369,7 +3369,7 @@ form[data-form="haLampa"] .ha-ctl{flex:1;justify-content:center;padding-top:24px
 .ha-ap{grid-column:1/-1;position:relative;overflow:hidden}.ha-ap .ha-i{background:rgba(120,120,128,.16);color:var(--ink-2)}.ha-ap.on.ha-ap-robot .ha-i{background:#0A84FF;color:#fff}.ha-ap.on.ha-ap-disk .ha-i{background:#30B0C7;color:#fff}
 .ha-ap .ha-tx{flex:1}.ha-ap-p{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(120,120,128,.18)}.ha-ap-p::after{content:'';position:absolute;inset:0 auto 0 0;width:var(--p);background:#0A84FF;border-radius:0 2px 2px 0}.ha-ap-disk .ha-ap-p::after{background:#30B0C7}
 .ha-g .ha-t.ha-ap.on{background:var(--fill);box-shadow:none}.ha-g-v .ha-t.ha-ap.on{background:var(--surface)}
-/* Smart hem-rutan: fyra scener överst och favoriter under, blad för att anpassa (ht-v494) */
+/* Smart hem-rutan: fyra scener överst och favoriter under, blad för att anpassa (ht-v495) */
 .hab-h{display:flex;align-items:center;gap:8px}.hab-h .wh{flex:1;min-width:0}
 .hab-mer{flex:none;display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:var(--fill);color:var(--ink-2);cursor:pointer;-webkit-tap-highlight-color:transparent}.hab-mer svg{width:18px;height:18px}
 /* Designskillen (hushallstavlan-apple-design): rutan har hörn 26 och kant 16, därför hörn 16 innanför (inte kapslar), 8-avstånd, text 15/13 */
@@ -5183,6 +5183,20 @@ body.wall .h3d{height:calc(100vh - 290px)}
 @keyframes h3d-vick{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
 .h3d-kn{position:absolute;left:8px;right:8px;bottom:10px;display:flex;gap:6px;justify-content:center}
 .h3d-kn .pill{font-size:14px;padding:7px 12px;min-height:0;background:var(--surface);box-shadow:0 1px 6px rgba(0,0,0,.14);white-space:nowrap}.h3d-kn .pill.on{background:var(--accent);color:var(--on-accent)}
+.h3b{position:relative;margin:4px 16px 0;border-radius:22px;overflow:hidden;background:#e1e0de;user-select:none;-webkit-user-select:none;touch-action:none;container-type:inline-size}
+.h3b img{display:block;width:100%;height:auto;pointer-events:none}
+body.wall .h3b{max-width:calc((100vh - 300px)*1.086);margin-left:auto;margin-right:auto}
+.h3b-lag{position:absolute;inset:0}
+.h3b-p{position:absolute;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px;border:0;background:none;color:inherit;font:inherit;translate:-50% -50%;cursor:pointer;touch-action:none}.h3b-p .ha-i svg{width:15px;height:15px}.h3b-p .h3d-n{display:none;position:absolute;top:100%;margin-top:-4px;white-space:nowrap;z-index:2}.h3b-p:active .h3d-n,.h3b-p:focus-visible .h3d-n@media (hover:hover){.h3b-p:hover .h3d-n{display:block}}
+.h3b-p .ha-i{width:26px;height:26px;background:var(--surface);color:var(--ink-2);box-shadow:0 2px 8px rgba(0,0,0,.28),0 0 0 .5px rgba(0,0,0,.1)}
+.h3b-p.on .ha-i{background:#FFD60A;color:#5A4500;box-shadow:0 0 0 5px rgba(255,214,10,.3),0 2px 10px rgba(255,180,0,.5)}
+.h3b-p.ap.on .ha-i{background:var(--accent);color:var(--on-accent)}
+.h3b-p:active .ha-i{transform:scale(.94)}
+.h3b.fl .h3b-p{cursor:grab}.h3b.fl .h3b-p .ha-i{outline:2px dashed var(--accent);outline-offset:3px}
+.h3b-g{position:absolute;width:34%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,214,120,.5),rgba(255,214,120,0));mix-blend-mode:screen;opacity:.35}
+.h3b.kv .h3b-g{opacity:1}
+.h3b-kn{display:flex;gap:8px;justify-content:center;margin:10px 16px 0}.h3b-kn .pill{min-height:44px;padding:0 18px;background:var(--surface)}.h3b-kn .pill.on{background:var(--accent);color:var(--on-accent)}
+.h3b-tray{position:absolute;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--surface) 82%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}.h3b-tray~.h3b-p,.h3b-lag .h3b-p{z-index:1}
 .h3d-tips{margin:8px 20px 4px;font-size:13px;color:var(--ink-2);text-align:center}
 @media (prefers-reduced-motion:reduce){.h3d.fl .h3d-p .ha-i{animation:none}}
 /* Översikt: Schema som tre dagar vågrätt med pärlband (Henrik 29/11). Dagarna på en linje, varje dag med lodrät tidslinje */
@@ -6018,7 +6032,7 @@ html.ny.ui5 .nht-tom.sm{font-size:15px;line-height:20px;margin:4px 0 8px}
 <script src="matpoang.js?v=1"></script>
 <script src="restpoang.js?v=1"></script>
 <script src="kottveg.js?v=2"></script>
-<script src="app.js?v=494"></script>
+<script src="app.js?v=495"></script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 </body>
 </html>
