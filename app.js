@@ -4079,7 +4079,7 @@ function sidoLivRita(nav,so){let c=nav.querySelector('.sido-liv');if(!(so&&SIDO_
  const L=sidoLivL(),h=sidoLiv(L);if(!c){nav.insertAdjacentHTML('beforeend','<div class="sido-liv sido-a" aria-label="Igång nu"></div>');c=nav.querySelector('.sido-liv')}
  c.classList.toggle('tom',!h);if(c.__h!==h){c.innerHTML=h;c.__h=h}}
 let SIDOQF=null;
-function sidoQStang(direkt){if(SIDOQF){document.removeEventListener('click',SIDOQF,true);SIDOQF=null}document.querySelectorAll('.sido-q').forEach(e=>{if(direkt||!MOTION||matchMedia('(prefers-reduced-motion:reduce)').matches){e.remove();return}e.classList.add('stang');setTimeout(()=>e.remove(),200)});document.querySelectorAll('.sido-o.vald').forEach(e=>e.classList.remove('vald'))}
+function sidoQStang(direkt){if(SIDOQF){document.removeEventListener('click',SIDOQF,true);SIDOQF=null}document.querySelectorAll('.sido-q').forEach(e=>{if(direkt||!MOTION||matchMedia('(prefers-reduced-motion:reduce)').matches){e.remove();return}e.classList.add('stang');setTimeout(()=>e.remove(),200)});document.querySelectorAll('.sido-o.vald').forEach(e=>e.classList.remove('vald'));const kp=document.querySelector('.sido-liv.oppen');if(kp){if(direkt||!MOTION)kp.classList.remove('oppen');else setTimeout(()=>kp.classList.remove('oppen'),200)}}
 // vad som är fel (röd): dockans felkoder för dammsugaren, annars statusraden
 function sidoQInfo(x){const H=haOn(false)&&haData(),a=x.g==='app'&&H&&(H.apparater||[]).find(z=>z.id===x.id);let L=[];
  const K=[];// skötsel (silen, vattnet) görs i dammsugarvyn, inte i ön (Henrik 4/12); röd visar bara felet
@@ -7758,7 +7758,9 @@ const ACT={
  sidoQ(k){const ny=!document.querySelector('.sido-q[data-k="'+CSS.escape(String(k))+'"]');sidoQStang(1);if(!ny)return;const x=sidoLivL().find(z=>String(z.k)===String(k)),b=document.querySelector('.sido-liv .sido-o[data-id="'+CSS.escape(String(k))+'"]');if(!x||!b)return;
   /* bara Öppna att välja (t.ex. diskmaskinen som diskar): öppna direkt utan kapseln (Henrik 6/12) */if(x.act&&ACT[x.act]&&sidoTon(x)!=='rod'&&!(x.q||[]).some(q=>q&&q[0]!=='Öppna')){ACT[x.act](x.id);return}
   const r=b.getBoundingClientRect(),n=document.getElementById('nav').getBoundingClientRect();b.classList.add('vald');document.body.insertAdjacentHTML('beforeend',sidoQHtml(x));const q=document.body.lastElementChild;q.dataset.k=k;
-  q.style.left=Math.round(n.right+10)+'px';q.style.bottom=Math.max(12,Math.round(innerHeight-r.bottom-8))+'px';q.style.setProperty('--oy',Math.round(r.top+r.height/2)+'px');
+  /* kortet växer ut ur kapseln som en Dynamic Island (Henrik 11/12): samma svarta form, nedre vänstra hörnet i kapselns, formen öppnas med clip-path */
+  const kp=b.closest('.sido-liv'),c=kp?kp.getBoundingClientRect():r;q.classList.add('ihop');q.style.left=Math.round(c.left)+'px';q.style.bottom=Math.round(innerHeight-c.bottom)+'px';q.style.setProperty('--oy',Math.round(r.top+r.height/2)+'px');
+  const Q=q.getBoundingClientRect();q.style.setProperty('--ct',Math.max(0,Math.round(Q.height-c.height))+'px');q.style.setProperty('--cr',Math.max(0,Math.round(Q.width-c.width))+'px');if(kp)kp.classList.add('oppen');
   setTimeout(()=>{SIDOQF=e=>{if(e.target.closest('.sido-q .sido-qk,.sido-q .sido-qg'))setTimeout(()=>sidoQStang(),60);else if(!e.target.closest('.sido-q'))sidoQStang()};document.addEventListener('click',SIDOQF,true)},0)},
  sidoQx(){sidoQStang()},
  vaggmeny(id){VMENY=['vanster','o'].includes(id)?id:'nere';NX.o=false;NX.q=null;lsSet('vaggmeny',VMENY==='nere'?null:VMENY);render()},

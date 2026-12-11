@@ -5847,6 +5847,19 @@ html.ny.ui5 .ot-v .vtk .ot-kl{font-size:92px;line-height:88px}html.ny.ui5 .ot-v 
 html.ny.ui5 .ot-v .vtk .ot-dat{font-size:28px;line-height:34px;white-space:nowrap}html.ny.ui5 .ot-v .vtk .ot-vk{font-size:18px;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.ny.ui5 .ot-v.vtom-b>.ot-wxk{align-self:stretch}
 html.ny.ui5 .nd .nw-d>button{width:100%;color:#fff;cursor:pointer;border-radius:8px}html.ny.ui5 .nd .nw-d>button:active{background:rgba(255,255,255,.12)}
+/* Ön som en Dynamic Island (Henrik 11/12): kortet ligger över kapseln och växer ut ur den (clip-path från kapselns form till kortets),
+   innehållet tonas in efteråt; stängs det krymper formen tillbaka in i kapseln. Ingen grå markering på knappen. */
+html.ny.ui5 body.wall .sido-q.ihop{transform-origin:0 100%;animation:sidoMorf .46s cubic-bezier(.3,1.15,.45,1) backwards}
+html.ny.ui5 body.wall .sido-q.ihop.stang{animation:sidoMorfIn .2s cubic-bezier(.4,0,.8,.6) forwards}
+@keyframes sidoMorf{from{clip-path:inset(var(--ct) var(--cr) 0 0 round 30px);box-shadow:none}to{clip-path:inset(0 0 0 0 round 26px)}}
+@keyframes sidoMorfIn{from{clip-path:inset(0 0 0 0 round 26px)}to{clip-path:inset(var(--ct) var(--cr) 0 0 round 30px);box-shadow:none}}
+html.ny.ui5 body.wall .sido-q.ihop>*{animation:sidoInn .24s .14s ease-out both}
+html.ny.ui5 body.wall .sido-q.ihop.stang>*{animation:sidoUtt .12s ease-in forwards}
+@keyframes sidoUtt{to{opacity:0}}
+html.ny.ui5 body.wall .nav.sido .sido-a .sido-o.vald{background:none}
+html.ny.ui5 body.wall .nav.sido .sido-liv.oppen{box-shadow:none}
+@media (prefers-reduced-motion:reduce){html.ny.ui5 body.wall .sido-q.ihop,html.ny.ui5 body.wall .sido-q.ihop>*{animation:none}}
+html.ny.ui5:not(.motion-dev) body.wall .sido-q.ihop,html.ny.ui5:not(.motion-dev) body.wall .sido-q.ihop>*{animation:none}
 </style>
 </head>
 <body>
