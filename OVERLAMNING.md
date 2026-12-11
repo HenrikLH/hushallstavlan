@@ -13,6 +13,7 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 - C = Ny design (Henrik 11/12: "nya moderna dashboards för varje område"): samma motor som A men helskärmsscener med egen bakgrund (`ndWx/ndDag/ndMat/ndHem/ndImo`, CSS "Rullande tavla C"): väderhimmel + temperaturkurva, dygnsband per person + nedräkning, matfoto + laga-linje + veckan, ringar, natthimmel för imorgon.
 - Nästa: Henriks val A/B/C och schemat; sedan ev. inställningar för vilka scener och hur länge.
 
+- 11/12 kväll: ny väderdashboard i C (`ndWx`, CSS "Väderdashboarden (C)") efter Henriks två förebilder: himmelpanel med temp + 7 dagar i glas, ljus panel med timkurva och sex detaljrutor. Gamla C-vädret finns som `ndWxKurva` (ls `ht.rullwx=k`). Bilder /mnt/project-files/rullande-tavla/vader-dashboard/.
 ## Smart hem: sex rutor (publicerad ht-v476, kvadrater + högtalarikon ht-v477–478 10/12, ångra-grenar `version-fore-smart-hem-sex-rutor`, `version-fore-hogtalarikon`)
 - Henrik 10/12: Kök, Vardagsrum, Sovrum överst; Dammsugare, Diskmaskin, Högtalare under, lika stora. Henrik valde A (centrerat, tunn förloppslinje). `otRuta6`/`otAppTxt`/`HUS6()` (T19), standard nu, `ht.hus6=0` = gamla rutan. CSS "Smart hem på telefonen, sex lika stora rutor" + "Väggen: samma sex rutor" sist i index.html.
 - Maskinrutorna: status + förlopp, tryck öppnar kortet; maskinraderna ovanför tas bort. Maskinerna visar "46 % – 20 min": roboten planens estimat (`haRobKvar`), annars "ca" ur städtid (`a.min`) och procent.
