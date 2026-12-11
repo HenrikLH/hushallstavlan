@@ -5,11 +5,16 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 
 
-## Scroll reveal (publicerad ht-v480 11/12, ångra-gren `version-fore-scroll-reveal`, PR #148)
+## Scroll reveal (publicerad ht-v481 11/12, ångra-gren `version-fore-scroll-reveal`, PR #148)
 - Henrik 11/12: kort och listor glider in när de rullas fram. Rent CSS (`animation-timeline:view(block auto 60px)`, `entry 0% → entry min(100%,180px)`, reserv `cover 0–120px`, fyller bara bakåt), block "Scroll reveal" sist i index.html; `html.rv` sätts i `doRender`: Animationer på, inte väggen, bara Mat (ej Inköp), receptsidan, Kalender, Att göra/Städ, Väder, Födelsedagar, Ekonomi. Översikt, Inköp, Hemmet och blad orörda. Reducerad rörelse och webbläsare utan stöd: inget händer.
 - Mål: bara `.group/.wcard/.bcard/.wx-tile` direkt i sidans rullning; inte i rutor med overflow (då följer de fel rullning, testet larmar).
 - Test: `verktyg/emu/scroll-reveal.js` (telefon, REDUCED=1, motion 0, vägg, Glas mörkt), alla-flikar telefon + vägg gröna. Nästa: Henriks intryck i telefonen.
 
+## Väggens vädersida = väderdashboarden (publicerad ht-v480 11/12, ångra-gren `version-fore-vader-dashboard`)
+- Henrik 11/12: dashboarden efter hans två förebilder + Apple-skill, med nuvarande dagskurva. `V.vader` på vägg Skog/Glas returnerar `ndWx()` (ruta W17, `ls ht.wxvagg=0` = gamla sidan); telefonen oförändrad. Himmelpanel (temp, 7-dagarslista med temperaturstaplar), Kommande timmar = `wxHeroC(...,bw)` som bara ger grafen, sex rutor. CSS "Väderdashboarden (C)" sist i index.html. Test `verktyg/emu/vader-vagg.js`.
+## Rullande tavla på väggen (förslag i PR #147, dolt bakom Utvecklarläge, Henrik har inte valt)
+- ls `ht.rull` a = Spellista, b = Dagsdelar, c = Ny design (helskärmsscener `ndWx/ndDag/ndMat/ndHem/ndImo`). Kod: block "Rullande tavla" efter `wallT3`, CSS "Rullande tavla"/"Rullande tavla C". Ruta T26. Test `verktyg/emu/rullande.js`. Bilder /mnt/project-files/rullande-tavla/.
+- Nästa: Henriks val A/B/C; ta bort de andra.
 ## Smart hem: sex rutor (publicerad ht-v476, kvadrater + högtalarikon ht-v477–478 10/12, ångra-grenar `version-fore-smart-hem-sex-rutor`, `version-fore-hogtalarikon`)
 - Henrik 10/12: Kök, Vardagsrum, Sovrum överst; Dammsugare, Diskmaskin, Högtalare under, lika stora. Henrik valde A (centrerat, tunn förloppslinje). `otRuta6`/`otAppTxt`/`HUS6()` (T19), standard nu, `ht.hus6=0` = gamla rutan. CSS "Smart hem på telefonen, sex lika stora rutor" + "Väggen: samma sex rutor" sist i index.html.
 - Maskinrutorna: status + förlopp, tryck öppnar kortet; maskinraderna ovanför tas bort. Maskinerna visar "46 % – 20 min": roboten planens estimat (`haRobKvar`), annars "ca" ur städtid (`a.min`) och procent.
