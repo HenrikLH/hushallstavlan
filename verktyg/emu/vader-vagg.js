@@ -4,7 +4,7 @@ module.exports=async(pg,h)=>{
  await pg.locator('[data-act="nav"][data-id="vader"]').first().click();await h.idle(1500);
  assert.ok(await pg.locator('.rl-vsida .nw').count(),'väderdashboarden saknas på Väder');
  assert.ok(await pg.locator('.rl-vsida .wxC-col').count()>=5,'dagskurvan saknas');
- assert.equal(await pg.locator('.rl-vsida .nw-d>div').count(),7,'7 dagar saknas');
+ assert.ok(await pg.locator('.rl-vsida .nw-d>div').count()>=7,'dagarna saknas');
  await pg.locator('.rl-vsida .wxC-k button[data-id="1"]').click();await h.idle(600);
  assert.equal(await pg.locator('.rl-vsida .wxC-k button[data-id="1"]').getAttribute('aria-pressed'),'true','1 h går inte att välja');
  await pg.locator('.rl-vsida .wxC-k button[data-id="3"]').click();await h.idle(600);

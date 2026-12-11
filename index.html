@@ -5812,6 +5812,22 @@ html.ny.ui5 .nw-tim .nw-y u{position:absolute;width:12px;height:12px;margin:-6px
 html.ny.ui5 .nw-t{min-height:128px}html.ny.ui5 .nw-sum{margin:8px 0 8px;padding-bottom:8px}
 html.ny.ui5 .nw-th .wxC-k{margin:0}html.ny.ui5 .nw-th .wxC-k button{min-height:40px;padding:8px 16px;font-size:15px;line-height:20px}
 html.ny.ui5 .nw-tim .wxC-sc{margin:8px -20px 0}html.ny.ui5 .nw-tim .nw-sum{margin-bottom:0}
+html.ny.ui5 .nw-sol span{display:flex;align-items:center;gap:8px}html.ny.ui5 .nw-si{width:24px;height:24px;flex:none}
+html.ny.ui5 .nw-d>div{min-height:36px}
+html.ny.ui5 .rl-vsida .nw-ts{flex:1;grid-auto-rows:1fr}html.ny.ui5 .rl-vsida .nw-t{min-height:0}
+/* Väggens vädersida: egen intoning i stället för sidans glidning (den flyttar de fasta lagren) */
+html.ny.ui5 #main:is(.in-right,.in-left,.in-fade):has(.rl-ny){animation:none}
+@media (prefers-reduced-motion:no-preference){
+html.ny.ui5 .rl-vsida.nw-in .nw-l{animation:nwHim .5s ease-out both}
+html.ny.ui5 .rl-vsida.nw-in .nw-l>*:not(.nw-land){animation:nwUpp .6s cubic-bezier(.2,.8,.2,1) both}
+html.ny.ui5 .rl-vsida.nw-in .nw-l>.nw-T{animation-delay:.06s}html.ny.ui5 .rl-vsida.nw-in .nw-l>.nw-d{animation-delay:.16s}
+html.ny.ui5 .rl-vsida.nw-in .nw-r{animation:nwPanel .55s cubic-bezier(.2,.8,.2,1) both}
+html.ny.ui5 .rl-vsida.nw-in .nw-r>*,html.ny.ui5 .rl-vsida.nw-in .nw-t{animation:nwUpp .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:.12s}
+html.ny.ui5 .rl-vsida.nw-in .nw-tim{animation-delay:.16s}
+html.ny.ui5 .rl-vsida.nw-in .nw-t:nth-child(n+4){animation-delay:.26s}html.ny.ui5 .rl-vsida.nw-in .nw-t:nth-child(-n+3){animation-delay:.2s}
+html.ny.ui5 .rl-vsida.nw-in .nw-ts{animation:none}}
+@keyframes nwHim{from{opacity:0}}@keyframes nwPanel{from{opacity:0;transform:translateX(48px)}}@keyframes nwUpp{from{opacity:0;transform:translateY(16px)}}
+html.ny.ui5 .rl-vsida .nw-kl{margin-top:24px}html.ny.ui5 .rl-vsida .nw-T>b{font-size:136px;line-height:128px}html.ny.ui5 .rl-vsida .nw-tip{margin-top:12px}
 </style>
 </head>
 <body>
