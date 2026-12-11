@@ -3369,7 +3369,7 @@ form[data-form="haLampa"] .ha-ctl{flex:1;justify-content:center;padding-top:24px
 .ha-ap{grid-column:1/-1;position:relative;overflow:hidden}.ha-ap .ha-i{background:rgba(120,120,128,.16);color:var(--ink-2)}.ha-ap.on.ha-ap-robot .ha-i{background:#0A84FF;color:#fff}.ha-ap.on.ha-ap-disk .ha-i{background:#30B0C7;color:#fff}
 .ha-ap .ha-tx{flex:1}.ha-ap-p{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(120,120,128,.18)}.ha-ap-p::after{content:'';position:absolute;inset:0 auto 0 0;width:var(--p);background:#0A84FF;border-radius:0 2px 2px 0}.ha-ap-disk .ha-ap-p::after{background:#30B0C7}
 .ha-g .ha-t.ha-ap.on{background:var(--fill);box-shadow:none}.ha-g-v .ha-t.ha-ap.on{background:var(--surface)}
-/* Smart hem-rutan: fyra scener överst och favoriter under, blad för att anpassa (ht-v493) */
+/* Smart hem-rutan: fyra scener överst och favoriter under, blad för att anpassa (ht-v494) */
 .hab-h{display:flex;align-items:center;gap:8px}.hab-h .wh{flex:1;min-width:0}
 .hab-mer{flex:none;display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:var(--fill);color:var(--ink-2);cursor:pointer;-webkit-tap-highlight-color:transparent}.hab-mer svg{width:18px;height:18px}
 /* Designskillen (hushallstavlan-apple-design): rutan har hörn 26 och kant 16, därför hörn 16 innanför (inte kapslar), 8-avstånd, text 15/13 */
@@ -5954,6 +5954,57 @@ html.ny.ui5 body.wall .nav.sido .sido-a .sido-o.vald{background:none}
 html.ny.ui5 body.wall .nav.sido .sido-liv.oppen{box-shadow:none}
 @media (prefers-reduced-motion:reduce){html.ny.ui5 body.wall .sido-q.ihop,html.ny.ui5 body.wall .sido-q.ihop>*{animation:none}}
 html.ny.ui5:not(.motion-dev) body.wall .sido-q.ihop,html.ny.ui5:not(.motion-dev) body.wall .sido-q.ihop>*{animation:none}
+/* Rullande tavla C: Att göra och städ (Henrik 11/12), två listkort sida vid sida i schemadashboardens stil */
+html.ny.ui5 .nht-c{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:16px;min-height:0}
+html.ny.ui5 .nht-k{display:flex;flex-direction:column;min-height:0;padding:20px 24px 16px;border-radius:var(--r5);background:var(--surface)}
+html.ny.ui5 .nht-k>header{display:flex;align-items:center;gap:16px;padding-bottom:12px}html.ny.ui5 .nht-k>header>div{flex:1;display:flex;flex-direction:column}
+html.ny.ui5 .nht-k>header b{font-size:28px;line-height:34px;font-weight:700}html.ny.ui5 .nht-k>header span{font-size:17px;line-height:22px;color:var(--ink-2)}
+html.ny.ui5 .nht-ring{width:56px;height:56px;flex:none;transform:rotate(-90deg)}html.ny.ui5 .nht-ring circle{fill:none;stroke-width:5}html.ny.ui5 .nht-ring circle:first-child{stroke:var(--ot-linje,rgba(0,0,0,.08))}
+html.ny.ui5 .nht-ring circle+circle{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset .6s}
+html.ny.ui5 .nht-l{flex:1;min-height:0;overflow:hidden;-webkit-mask-image:linear-gradient(#000 calc(100% - 32px),transparent);mask-image:linear-gradient(#000 calc(100% - 32px),transparent)}
+html.ny.ui5 .nht-band{display:flex;align-items:baseline;gap:8px;padding:16px 0 4px;font-size:13px;line-height:18px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-2)}html.ny.ui5 .nht-band:first-child{padding-top:4px}
+html.ny.ui5 .nht-band em{font-style:normal;font-weight:500;color:var(--ink-3)}html.ny.ui5 .nht-band.red span{color:var(--red,#E5484D)}html.ny.ui5 .nht-band.gron span{color:var(--accent)}
+html.ny.ui5 .nht-r{display:flex;align-items:center;gap:16px;min-height:56px;border-top:1px solid var(--ot-linje,rgba(0,0,0,.08));cursor:pointer}html.ny.ui5 .nht-band+.nht-r{border-top:0}
+html.ny.ui5 .nht-r>i{display:grid;place-items:center;width:28px;height:28px;flex:none;box-sizing:border-box;border:2px solid var(--ink-3);border-radius:50%}html.ny.ui5 .nht-r>i svg{width:16px;height:16px;display:none;color:#fff}
+html.ny.ui5 .nht-r.klar>i{background:var(--accent);border-color:var(--accent)}html.ny.ui5 .nht-r.klar>i svg{display:block}html.ny.ui5 .nht-r.klar b{color:var(--ink-3);text-decoration:line-through;text-decoration-thickness:1px}
+html.ny.ui5 .nht-r>span{flex:1;min-width:0;display:flex;flex-direction:column;padding:8px 0}html.ny.ui5 .nht-r b{font-size:20px;line-height:26px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.ny.ui5 .nht-r small{font-size:15px;line-height:20px;color:var(--ink-2)}html.ny.ui5 .nht-band.red~.nht-r small{color:var(--red,#E5484D)}html.ny.ui5 .nht-band.imo~.nht-r small{color:var(--ink-2)}
+html.ny.ui5 .nht-l>.nht-r:first-child{border-top:0}html.ny.ui5 .nht-r>span.nht-m,html.ny.ui5 .nht-r>span.nht-v{flex:none;padding:0}html.ny.ui5 .nht-m{font-size:17px;line-height:22px;color:var(--ink-2)}
+html.ny.ui5 .nht-v{display:flex;align-items:center;gap:8px;font-size:15px;line-height:20px;color:var(--ink-2)}html.ny.ui5 .nht-v i{width:10px;height:10px;border-radius:50%;background:var(--pc,var(--ink-3))}
+html.ny.ui5 .nht-v.p1 i{background:var(--p1)}html.ny.ui5 .nht-v.p2 i{background:var(--p2)}
+html.ny.ui5 .nht-tom{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:20px;line-height:26px;color:var(--ink-2)}html.ny.ui5 .nht-tom svg{width:20px;height:20px;color:var(--accent)}
+html.ny.ui5 .nht-rum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 16px;padding-top:16px;border-top:1px solid var(--ot-linje,rgba(0,0,0,.08))}
+html.ny.ui5 .nht-rum>div{display:flex;flex-direction:column;gap:4px}html.ny.ui5 .nht-rum span{font-size:15px;line-height:20px;color:var(--ink-2)}
+html.ny.ui5 .nht-rum i{display:block;height:6px;border-radius:3px;background:var(--ot-linje,rgba(0,0,0,.08));overflow:hidden}html.ny.ui5 .nht-rum b{display:block;height:100%;background:var(--accent);transform-origin:left;border-radius:3px}
+html.ny.ui5 .nht-rum .warn b{background:var(--sk-amb,#E39A1E)}html.ny.ui5 .nht-rum .bad b{background:var(--red,#E5484D)}
+/* Att göra och städ: nyckeltal överst */
+html.ny.ui5 .nht-c{grid-template-rows:auto minmax(0,1fr)}
+html.ny.ui5 .nht-ts{grid-column:1/-1;display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:16px}html.ny.ui5 .nht-ts.utanv,html.ny.ui5 .nht-ts.utanr{grid-template-columns:1.6fr 1fr 1fr}html.ny.ui5 .nht-ts.utanv.utanr{grid-template-columns:1fr 1fr}
+html.ny.ui5 .nht-t{display:flex;flex-direction:column;gap:8px;min-height:160px;padding:16px 20px;border-radius:var(--r5);background:var(--surface);box-sizing:border-box}
+html.ny.ui5 .nht-th{display:flex;justify-content:space-between;align-items:center}html.ny.ui5 .nht-th span{font-size:15px;line-height:20px;font-weight:600;color:var(--ink-2)}
+html.ny.ui5 .nht-th i{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:var(--accent);color:#fff}html.ny.ui5 .nht-t.r .nht-th i{background:var(--sk-amb,#E39A1E)}html.ny.ui5 .nht-t.p .nht-th i{background:var(--p1)}
+html.ny.ui5 .nht-th svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html.ny.ui5 .nht-tv{display:flex;align-items:baseline;gap:8px}html.ny.ui5 .nht-tv b{font-size:34px;line-height:41px;font-weight:700}html.ny.ui5 .nht-tv small{font-size:17px;line-height:22px;color:var(--ink-2)}
+html.ny.ui5 .nht-t p{display:flex;gap:12px;margin:0;font-size:13px;line-height:18px;color:var(--ink-2)}html.ny.ui5 .nht-t p span{display:flex;align-items:center;gap:4px}html.ny.ui5 .nht-t p span i{width:8px;height:8px;border-radius:50%;background:var(--p1)}html.ny.ui5 .nht-t p span.p2 i{background:var(--p2)}
+html.ny.ui5 .nht-bar,html.ny.ui5 .nht-del{display:flex;height:8px;margin-top:auto;border-radius:4px;background:var(--ot-linje,rgba(0,0,0,.08));overflow:hidden}html.ny.ui5 .nht-bar i{display:block;background:var(--accent);border-radius:4px}
+html.ny.ui5 .nht-bar.warn i{background:var(--sk-amb,#E39A1E)}html.ny.ui5 .nht-bar.bad i{background:var(--red,#E5484D)}
+html.ny.ui5 .nht-del{gap:2px}html.ny.ui5 .nht-del i{min-width:0}html.ny.ui5 .nht-del i.p1{background:var(--p1)}html.ny.ui5 .nht-del i.p2{background:var(--p2)}
+html.ny.ui5 .nht-sta{flex:1;display:flex;gap:8px;align-items:stretch;min-height:56px}html.ny.ui5 .nht-sta span{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+html.ny.ui5 .nht-sta i{display:block;width:100%;margin-top:auto;border-radius:4px;background:color-mix(in srgb,var(--accent) 35%,transparent)}html.ny.ui5 .nht-sta .idag i{background:var(--accent)}
+html.ny.ui5 .nht-sta small{font-size:11px;line-height:13px;font-weight:500;color:var(--ink-3)}html.ny.ui5 .nht-sta .idag small{color:var(--ink);font-weight:700}
+/* Att göra och städ: väder för sysslorna, roboten och Kommande (Henrik 11/12) */
+html.ny.ui5 .nd .nht-c{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.25fr)}html.ny.ui5 .nht-k.k .nht-r b{-webkit-line-clamp:1}html.ny.ui5 .nht-k.k .nht-r small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.ny.ui5 .nht-vx{display:flex;flex-direction:column;gap:4px;margin-top:4px}
+html.ny.ui5 .nht-vr{display:flex;align-items:center;gap:12px;min-height:32px}html.ny.ui5 .nht-vr>i{display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:8px;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink-2)}
+html.ny.ui5 .nht-vr svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html.ny.ui5 .nht-vr>span{flex:1;font-size:17px;line-height:22px}html.ny.ui5 .nht-vr>b{font-size:17px;line-height:22px;font-weight:600;white-space:nowrap}
+html.ny.ui5 .nht-vr.ok>b{color:var(--accent)}html.ny.ui5 .nht-vr.ok>i{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}html.ny.ui5 .nht-vr.nej>b{color:var(--ink-2);font-weight:500}
+html.ny.ui5 .nht-t.x .nht-th i{background:#3B9BE0}html.ny.ui5 .nht-t.r{cursor:pointer}html.ny.ui5 .nht-t.r .nht-th i{background:var(--ink-2)}
+html.ny.ui5 .nht-t.r .nht-tv b{font-size:28px;line-height:34px}html.ny.ui5 .nht-pl{flex-direction:column;gap:0!important;margin-top:auto!important}html.ny.ui5 .nht-pl b.red{color:var(--red,#E5484D);font-weight:600}
+html.ny.ui5 .nht-k.k{padding-right:20px}html.ny.ui5 .nht-k.k>header{min-height:56px}
+html.ny.ui5 .nht-i{min-height:44px;cursor:default}html.ny.ui5 .nht-i>span{padding:4px 0}html.ny.ui5 .nht-k.k .nht-band{padding-top:12px}html.ny.ui5 .nht-r b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}html.ny.ui5 .nht-i>i{width:10px;height:10px;margin:0 9px;border:0;background:var(--ink-3)}html.ny.ui5 .nht-i.frys>i{background:#3B9BE0}html.ny.ui5 .nht-i.fod>i{background:var(--sk-amb,#E39A1E)}html.ny.ui5 .nht-i.sop>i{background:var(--accent)}html.ny.ui5 .nht-i.tv>i{background:#3B9BE0}html.ny.ui5 .nht-i.dl>i{background:var(--red,#E5484D)}
+html.ny.ui5 .nht-i b{font-size:17px;line-height:22px}html.ny.ui5 .nht-i small{font-size:13px;line-height:18px}html.ny.ui5 .nht-i .nht-m{font-size:15px;line-height:20px}
+html.ny.ui5 .nht-tom.sm{font-size:15px;line-height:20px;margin:4px 0 8px}
 </style>
 </head>
 <body>
@@ -5968,7 +6019,7 @@ html.ny.ui5:not(.motion-dev) body.wall .sido-q.ihop,html.ny.ui5:not(.motion-dev)
 <script src="matpoang.js?v=1"></script>
 <script src="restpoang.js?v=1"></script>
 <script src="kottveg.js?v=2"></script>
-<script src="app.js?v=493"></script>
+<script src="app.js?v=494"></script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 </body>
 </html>

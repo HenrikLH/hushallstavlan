@@ -2,6 +2,8 @@
 
 Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.claude/skills/`). Detaljer om publicerat arbete finns i git-loggen och PR:erna; denna fil har bara aktuell status.
 
+## Rullande tavla: Att göra och städ
+- ht-v494: scenen Hemma i Rullande tavla C (Utvecklarläge, ls ht.rull=c) = ndHem: nyckeltal (väder för sysslorna, veckan, städtid, robot), Att göra, Städ, Kommande. ls rullhem=0 ger de gamla ringarna. Ångra: version-fore-att-gora-stad.
 ## Rullande tavla: schemadashboarden
 - ht-v493: scenen Idag i Rullande tavla C (Utvecklarläge, ls ht.rull=c) är Översiktens pärlband i stort format, 7 dagar. Ångra: version-fore-schema-parlband. Henrik har inte valt A/B/C.
 ## Hemmet i 3D (publicerad ht-v492, bakom Utvecklarläge)
