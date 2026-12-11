@@ -21,6 +21,10 @@ module.exports=async(pg,h)=>{
  assert.equal(await pg.locator('main .h3b-p').count(),n0+1,'Tryck i bilden placerar vald enhet');
  await h.shot('hem3d-flytta');
  await pg.locator('main [data-act="h3bTaBort"]').first().click().catch(()=>{});await h.idle(400);
+ const nc=await pg.locator('main .h3b-c').count();await pg.locator('main [data-act="h3bDolj"]').first().click();await h.idle(600);
+ assert.equal(await pg.locator('main .h3b-c').count(),nc-1,'Dölj tar bort enheten');
+ await pg.locator('main [data-act="h3bVisa"]').first().click();await h.idle(600);
+ assert.equal(await pg.locator('main .h3b-c').count(),nc,'Visa igen');
  if(!await pg.locator('main .h3b-p').count()){await pg.locator('main [data-act="h3dSatt"]').first().click();await h.idle(600)}
  const p=pg.locator('main .h3b-p').first(),id=await p.getAttribute('data-id'),pb=await p.boundingBox();
  await pg.mouse.move(pb.x+pb.width/2,pb.y+20);await pg.mouse.down();await pg.mouse.move(pb.x+pb.width/2+40,pb.y+60,{steps:6});await pg.mouse.up();await h.idle(600);
