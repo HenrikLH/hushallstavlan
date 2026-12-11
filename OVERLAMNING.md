@@ -2,6 +2,9 @@
 
 Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.claude/skills/`). Detaljer om publicerat arbete finns i git-loggen och PR:erna; denna fil har bara aktuell status.
 
+## Inga tillbaka-knappar på telefonen (publicerad ht-v507, ångra-gren `version-fore-utan-tillbaka`)
+- Henrik 12/12: tillbaka-knapparna överst (t.ex. '< Att göra') dolda på telefonen, innehållet flyttat upp; väggen orörd. Tillbaka = svep från vänsterkanten (knappen finns kvar dold för svepet). CSS sist i index.html; alla-flikar klickar dolda knappar via JS.
+- Test: alla-flikar telefon + vägg. Nästa: Henriks intryck.
 ## Väggens rubriker och Scener nere (publicerad ht-v505, ångra-gren `version-fore-vagg-rubriker`)
 - Henrik 11/12: väggens rutor heter som menyn (Schema→Kalender, Smart hem→Enheter, Middag→Mat), telefonen oförändrad. Scener längst ner i Enheter-rutan (T19, margin-top:auto), rutans storlek oförändrad, Födelsedagar kvar under.
 - Test: vagg-enheter-fod, röktest telefon + vägg. Nästa: Henriks intryck på väggen.
