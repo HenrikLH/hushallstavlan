@@ -10,6 +10,10 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 - Henrik valde B: kompakt topp på vägg Skog/Glas (`VTOM()`, ls `ht.vTom=0` = gamla), ingen rubrikrad, klocka + "datum · v. NN" + hälsning/namnsdag, raden lika hög som väderkortet, Schema visar 6 händelser. CSS "Väggens väderkort i högerspalten" sist i index.html.
 - Test `verktyg/emu/vagg-vader-topp.js`, vagg-avstand, alla-flikar telefon + vägg gröna. `vader-vagg.js` faller redan på main (klick tar slut på tid), inte rättat här. Nästa: Henriks intryck på väggen.
 
+## Ön växer ut ur kapseln (publicerad ht-v488 11/12, ångra-gren `version-fore-o-ihop`)
+- Henrik 11/12: kortet kom bredvid kapseln och knappen blev grå, inte som en Dynamic Island. Nu ligger kortet över kapseln (nedre vänstra hörnet i kapselns, `sidoQ` sätter `--ct/--cr`) och formen öppnas med clip-path ur kapseln (`.sido-q.ihop`, CSS "Ön som en Dynamic Island" sist i index.html); stängs tillbaka in. Ingen grå `vald`.
+- Test o-volym, hogtalare-o, sido-botten, vagg-o-spalt, alla-flikar vägg gröna. Nästa: Henriks intryck på väggen.
+
 ## Volym i väggens ö (publicerad ht-v484 11/12, ångra-gren `version-fore-o-volym`)
 - Henrik 11/12: dra-reglage för volym i öns svarta kort (valde A: vågrät stapel längst ner, 48 px, rundning 24 som knapparna, 16 px kant runt om). Smart hem-rutan (T19) på väggen visar inga mediaknappar när ön är på (`otMed` hoppas över med `SIDO_O()`), Scener syns i stället.
 - `sidoVol` i app.js (item `hm` = högtalarna i sessionen i `sidoLivL`), samma dragkod som `.hab-bar` (`data-hamvol="ruta"`). CSS "Volym i väggens ö" sist i index.html.
