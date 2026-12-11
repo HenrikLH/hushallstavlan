@@ -1829,7 +1829,7 @@ function haRobEst(a,pl){const T=a.tider||{},Sn=pl.steg||[],sist=Sn.length-1,nu=D
  const steg=Sn.map((s,j)=>{const t=s.typ==='mopp'?'m':'v',rum={};let r=0,sl=true;s.rum.forEach(id=>{const e=haRumSek(a,id,s.typ,s.x,s.rutt||ru0);rum[id]=e.s;r+=e.s;if(!e.n)lart=sl=false});
   const resa=(T['resa|'+t]||[60])[0],dock=j<sist?(T['dock|'+t]||[t==='m'?90:60])[0]:0,st=r+resa;let g=0,nuG=0;
   if(kor){if(pl.klar||j<pl.i)g=st+dock;else if(j===pl.i){if(pl.hemma)g=st+(pl.hemmaT?Math.min(dock*.95,nu-pl.hemmaT):dock/2);else{const k=(pl.klara||[])[j]||[];let rg=s.rum.filter(id=>k.includes(id)).reduce((u,id)=>u+rum[id],0);
-   const e=pl.nu!=null&&!k.includes(pl.nu)&&rum[pl.nu];if(e){nuG=pl.nuT?Math.min(.95*e,Math.max(0,nu-pl.nuT)):s.rum.length===1&&a.pct!=null?Math.min(.95,a.pct/100)*e:e/2;rg+=nuG}g=r?rg/r*st:0}}}
+   const e=pl.nu!=null&&!k.includes(pl.nu)&&rum[pl.nu];if(e){nuG=pl.nuT?Math.min(.95*e,Math.max(0,nu-pl.nuT)):s.rum.length===1&&a.pct!=null?Math.min(.95,a.pct/100)*e:e/2;rg+=nuG}else if(pl.nu==null&&pl.tid){const ru=s.rum.filter(id=>!k.includes(id)).reduce((u,id)=>u+rum[id],0);rg+=Math.max(0,Math.min(.95*ru,nu-pl.tid-30))}g=r?rg/r*st:0}}}
   tot+=st+dock;gjort+=g;return{tot:st,dock,rum,g,nuG,lart:sl}});
  tot=Math.max(1,tot);return{tot,gjort:Math.min(gjort,tot),kvar:Math.max(0,tot-gjort),steg,lart}}
 const haMin=s=>{const m=Math.max(1,Math.round(s/60));return m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'')};
