@@ -5470,6 +5470,12 @@ html.ny.ui5 .nt-r button .nt-kl{display:grid;place-items:center;margin-left:-2px
 @media (prefers-reduced-motion:no-preference){.nx-spk b{animation:nxVag 1.4s ease-in-out infinite}.nx-spk b:nth-of-type(2){animation-delay:.25s}}
 @keyframes nxVag{0%,100%{opacity:.25;transform:scale(.92)}40%{opacity:1;transform:scale(1)}}
 html.ny.ui5 body.wall .nav.sido .sido-oi .nx-spk{width:24px;height:24px}html.ny.ui5 .sido-qh .nx-spk{width:30px;height:30px}
+/* Scroll reveal (Henrik 11/12): kort och listor glider in när de rullas fram. Bara telefonen (html.rv sätts i doRender: animationer på, inte väggen, inte Översikt/Inköp/Hemmet).
+   Rullningsstyrt (animation-timeline:view()), ingen JS per bildruta: ett kort som syns är alltid helt framme, även efter omritning. Fyller bara bakåt, så inget ligger kvar som lager när kortet är framme. */
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
+@keyframes rv-in{from{opacity:0;translate:0 28px;scale:.97}to{opacity:1;translate:none;scale:none}}
+html.rv #main :is(.group,.wcard,.bcard,.wx-tile){animation:rv-in linear backwards;animation-timeline:view();animation-range:cover 0px cover 120px}
+}}
 </style>
 </head>
 <body>
