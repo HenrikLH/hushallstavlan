@@ -5183,6 +5183,18 @@ body.wall .h3d{height:calc(100vh - 290px)}
 @keyframes h3d-vick{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
 .h3d-kn{position:absolute;left:8px;right:8px;bottom:10px;display:flex;gap:6px;justify-content:center}
 .h3d-kn .pill{font-size:14px;padding:7px 12px;min-height:0;background:var(--surface);box-shadow:0 1px 6px rgba(0,0,0,.14);white-space:nowrap}.h3d-kn .pill.on{background:var(--accent);color:var(--on-accent)}
+.h3b{position:relative;margin:4px 16px 0;border-radius:22px;overflow:hidden;background:#e1e0de;user-select:none;-webkit-user-select:none;touch-action:none;container-type:inline-size}
+.h3b img{display:block;width:100%;height:auto;pointer-events:none}
+body.wall .h3b{max-width:calc((100vh - 300px)*1.086);margin-left:auto;margin-right:auto}
+.h3b-lag{position:absolute;inset:0}
+.h3b-p{position:absolute;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 12px;border:0;background:none;color:inherit;font:inherit;translate:-50% -28px;cursor:pointer;touch-action:none}
+.h3b-p .ha-i{width:44px;height:44px;background:var(--surface);color:var(--ink-2);box-shadow:0 2px 8px rgba(0,0,0,.28),0 0 0 .5px rgba(0,0,0,.1)}
+.h3b-p.on .ha-i{background:#FFD60A;color:#5A4500;box-shadow:0 0 0 5px rgba(255,214,10,.3),0 2px 10px rgba(255,180,0,.5)}
+.h3b-p.ap.on .ha-i{background:var(--accent);color:var(--on-accent)}
+.h3b-p:active .ha-i{transform:scale(.94)}
+.h3b.fl .h3b-p{cursor:grab}.h3b.fl .h3b-p .ha-i{outline:2px dashed var(--accent);outline-offset:3px}
+.h3b-g{position:absolute;width:34%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,214,120,.5),rgba(255,214,120,0));mix-blend-mode:screen;opacity:.35}
+.h3b.kv .h3b-g{opacity:1}
 .h3d-tips{margin:8px 20px 4px;font-size:13px;color:var(--ink-2);text-align:center}
 @media (prefers-reduced-motion:reduce){.h3d.fl .h3d-p .ha-i{animation:none}}
 /* Översikt: Schema som tre dagar vågrätt med pärlband (Henrik 29/11). Dagarna på en linje, varje dag med lodrät tidslinje */
