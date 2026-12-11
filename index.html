@@ -5756,12 +5756,12 @@ html.ny.ui5 .nd-ringar{align-self:center;padding-top:0}
 html.ny.ui5.skog body.wall .wrap:has(.rl-ny){overflow:visible}
 html.ny.ui5.skog body.wall.sido:not(.sido-ut) .rl-ny>.rl-st{position:fixed;inset:0 0 0 104px}html.ny.ui5.skog body.wall:not(.sido) .rl-ny>.rl-st{position:fixed;inset:0 0 calc(var(--tabbar) + var(--tabgap)) 0}
 /* Väderdashboarden (C) */
-html.ny.ui5 .nd.nw{padding:0;display:grid;grid-template-columns:400px minmax(0,1fr);background:#5B93D9;--nw-a:#4A8FE0}
-html.ny.ui5 .nw-l{position:relative;display:flex;flex-direction:column;padding:32px 64px 0 32px;color:#fff;overflow:hidden;cursor:pointer;background:linear-gradient(170deg,#56657A,#8C99AA 60%,#C3CAD3)}
-html.ny.ui5 .nw-l.nd-klar{background:radial-gradient(ellipse 80% 40% at 90% 0%,rgba(255,232,170,.5),transparent 70%),linear-gradient(170deg,#2F7FD8,#5FA3E6 60%,#A9D2F2)}
-html.ny.ui5 .nw-l.nd-halv{background:radial-gradient(ellipse 80% 40% at 90% 0%,rgba(255,232,170,.35),transparent 70%),linear-gradient(170deg,#3E78B8,#79A6D6 65%,#BFD5EA)}
-html.ny.ui5 .nw-l.nd-regn{background:linear-gradient(170deg,#2E3B4E,#55667C 60%,#8796A8)}html.ny.ui5 .nw-l.nd-sno{background:linear-gradient(170deg,#7D93AB,#A9BACB 60%,#DDE6EF)}
-html.ny.ui5 .nw-l.nd-dimma{background:linear-gradient(170deg,#7F8892,#A6AEB6 60%,#CDD2D7)}html.ny.ui5 .nw-l.nd-natt{background:radial-gradient(ellipse 60% 30% at 80% 5%,rgba(170,190,255,.2),transparent 70%),linear-gradient(170deg,#0B1426,#1C2C48 60%,#34496B)}
+html.ny.ui5 .nd.nw{padding:0;display:grid;grid-template-columns:400px minmax(0,1fr);background:#4A6B57;--nw-a:var(--sk-gron,#6E9A5A)}
+html.ny.ui5 .nw-l{position:relative;display:flex;flex-direction:column;padding:32px 64px 0 32px;color:#fff;overflow:hidden;cursor:pointer;background:linear-gradient(170deg,#4F6359,#86978D 60%,#C2CCC4)}
+html.ny.ui5 .nw-l.nd-klar{background:radial-gradient(ellipse 80% 40% at 90% 0%,rgba(255,232,170,.5),transparent 70%),linear-gradient(170deg,#2F5D44,#5F8A6B 60%,#B5CCAF)}
+html.ny.ui5 .nw-l.nd-halv{background:radial-gradient(ellipse 80% 40% at 90% 0%,rgba(255,232,170,.35),transparent 70%),linear-gradient(170deg,#3A5F4B,#749581 65%,#C0D0BC)}
+html.ny.ui5 .nw-l.nd-regn{background:linear-gradient(170deg,#28362F,#4B5E55 60%,#7E8E85)}html.ny.ui5 .nw-l.nd-sno{background:linear-gradient(170deg,#7A8E84,#A8B7AE 60%,#DCE4DE)}
+html.ny.ui5 .nw-l.nd-dimma{background:linear-gradient(170deg,#7D8882,#A5AEA8 60%,#CCD2CE)}html.ny.ui5 .nw-l.nd-natt{background:radial-gradient(ellipse 60% 30% at 80% 5%,rgba(190,220,200,.14),transparent 70%),linear-gradient(170deg,#0C1712,#1A2B23 60%,#30453A)}
 html.ny.ui5 .nw-l>header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;position:relative;z-index:1}
 html.ny.ui5 .nw-l>header b{display:flex;align-items:center;gap:8px;font-size:20px;line-height:26px;font-weight:700}html.ny.ui5 .nw-pin{width:20px;height:20px}
 html.ny.ui5 .nw-l>header small{display:block;font-size:17px;line-height:22px;color:rgba(255,255,255,.85);margin-top:4px}
@@ -5799,7 +5799,7 @@ html.ny.ui5 .nw-tim{display:flex;flex-direction:column;margin-bottom:12px}html.n
 html.ny.ui5 .nw-k>div{display:flex;flex-direction:column;align-items:center;gap:4px;padding-bottom:4px}html.ny.ui5 .nw-k small{font-size:15px;line-height:20px;font-weight:600;color:var(--ink)}html.ny.ui5 .nw-k>div:first-child small{font-weight:700}
 html.ny.ui5 .nw-k i{font-style:normal;font-size:28px;line-height:34px;margin-top:8px}html.ny.ui5 .nw-k em{font-style:normal;height:18px;font-size:13px;line-height:18px;font-weight:600;color:var(--nw-a)}html.ny.ui5 .nw-k b{font-size:20px;line-height:26px;font-weight:600}
 
-html.ny.ui5 .nw-d{position:absolute;left:24px;right:56px;bottom:24px;z-index:1;padding:12px 16px 4px;border-radius:var(--r5);background:rgba(16,32,60,.24);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
+html.ny.ui5 .nw-d{position:absolute;left:24px;right:56px;bottom:24px;z-index:1;padding:12px 16px 4px;border-radius:var(--r5);background:rgba(18,38,28,.26);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
 html.ny.ui5 .nw-d>header{display:flex;align-items:center;gap:8px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.25);font-size:13px;line-height:18px;font-weight:600;text-transform:uppercase;color:rgba(255,255,255,.75)}html.ny.ui5 .nw-d>header svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 html.ny.ui5 .nw-d>:is(div,button){display:grid;grid-template-columns:52px 44px 36px minmax(0,1fr) 36px;align-items:center;column-gap:8px;min-height:40px;border-top:1px solid rgba(255,255,255,.18)}html.ny.ui5 .nw-d>header+div{border-top:0}
 html.ny.ui5 .nw-d b{font-size:17px;line-height:22px;font-weight:600}html.ny.ui5 .nw-d>:is(div,button)>b:last-child{text-align:right}
@@ -5831,7 +5831,7 @@ html.ny.ui5 .rl-vsida .nw-kl{margin-top:24px}html.ny.ui5 .rl-vsida .nw-T>b{font-
 /* Schemadashboarden (rullande tavla C, scen Idag) */
 html.ny.ui5 .ns .nw-l>header b{font-size:34px;line-height:41px;font-weight:700}html.ny.ui5 .ns .nw-l>header small{font-size:17px;line-height:22px}
 html.ny.ui5 .ns-sub{position:relative;z-index:1;margin:8px 0 0;font-size:17px;line-height:22px;color:rgba(255,255,255,.85)}
-html.ny.ui5 .ns-nx,html.ny.ui5 .ns-hdl,html.ny.ui5 .nd.ns button.ns-wx{position:relative;z-index:1;border-radius:var(--r5);background:rgba(16,32,60,.24);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);color:#fff}
+html.ny.ui5 .ns-nx,html.ny.ui5 .ns-hdl,html.ny.ui5 .nd.ns button.ns-wx{position:relative;z-index:1;border-radius:var(--r5);background:rgba(18,38,28,.26);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);color:#fff}
 html.ny.ui5 .ns-nx{display:flex;flex-direction:column;gap:4px;margin-top:24px;padding:16px 20px}html.ny.ui5 .ns-nx small{font-size:13px;line-height:18px;font-weight:600;text-transform:uppercase;color:rgba(255,255,255,.75)}
 html.ny.ui5 .ns-nx b{font-size:34px;line-height:41px;font-weight:700}html.ny.ui5 .ns-nx span{font-size:20px;line-height:26px;font-weight:600}html.ny.ui5 .ns-nx em{font-style:normal;font-size:15px;line-height:20px;color:rgba(255,255,255,.8)}
 html.ny.ui5 .ns-hdl{display:flex;align-items:center;gap:8px;margin-top:12px;padding:12px 16px;font-size:17px;line-height:22px;font-weight:600}html.ny.ui5 .ns-hdl svg{width:20px;height:20px;flex:none}
