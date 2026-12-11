@@ -2134,32 +2134,10 @@ function ndWx(){if(lsGet('rullwx')==='k')return ndWxKurva();const X=onWx();if(!X
   '<div class="nw-ts">'+tiles+'</div></section></div>'}
 // Schemadashboarden (Henrik 11/12: "rullande variant av schemat för hela väggskärmen"): samma upplägg som väderdashboarden.
 // Vänster himmelpanel med dagen, klockan, nästa händelse (nedräkning) och vädret; höger idag som tidslinje per person och de närmaste dagarna som kort.
-function ndSchema(){if(lsGet('rullsk')==='0')return ndDag();const t=today(),d=parse(t),n=new Date(),nm=n.getHours()*60+n.getMinutes(),dd=D(),dy=EXT.day&&EXT.day.date===t?EXT.day:null,X=onWx(),ps=people().slice(0,2),hh=n.getHours();
- const L=calItems(t).filter(x=>x.t!=='Laga'),E=onEv(t),nx=E.find(o=>o.s!=null&&o.s>=nm),om=nx?nx.s-nm:0,HD=k=>dd.events.filter(e=>e.date===k&&(isBdEv(e)||evMin(e.time)==null));
- const ism=x=>/(^| )m( |$)/.test(x.c),A0=Math.min(6*60,...L.map(x=>Math.floor(x.a/60)*60)),A1=24*60,pc=v=>((Math.max(A0,Math.min(A1,v))-A0)/(A1-A0)*100).toFixed(2)+'%';
- const rad=w=>L.filter(x=>w==='m'?ism(x):w==='o'?!ism(x)&&!ps.some(p=>x.c===pcls(p)):x.c===pcls(w));
- const R=[...ps.map(p=>[personLabel(p),rad(p),'ns-'+pcls(p)]),['Gemensamt',rad('o'),'ns-o'],['Middag',rad('m'),'ns-m']].filter(r=>r[1].length);
- const blk=x=>{const b=Math.max(x.b,x.a+30);return'<button type="button" class="ns-ev'+(b<=nm?' forbi':x.a<=nm?' nu':'')+'"'+(x.act?' data-act="'+x.act+'" data-id="'+esc(x.id)+'"':'')+' style="left:'+pc(x.a)+';width:calc('+pc(b)+' - '+pc(x.a)+')"><b>'+esc(x.t)+'</b><small class="num">'+tpKl(x.a)+'</small></button>'};
- const tl='<div class="ns-tl" style="--nuf:'+(Math.max(0,Math.min(1,(nm-A0)/(A1-A0)))).toFixed(4)+'"><div class="ns-ax">'+[6,9,12,15,18,21].filter(h=>h*60>=A0).map(h=>'<span style="left:'+pc(h*60)+'">'+pad(h)+'</span>').join('')+'</div>'+
-  (R.length?R.map(r=>'<div class="ns-rd '+r[2]+'"><span class="ns-rn">'+esc(r[0])+'</span><div class="ns-rs">'+r[1].map(blk).join('')+'</div></div>').join(''):'<p class="ns-tom">Inget i kalendern idag</p>')+'<i class="ns-nu"><b class="num">Nu · '+tpKl(nm)+'</b></i></div>';
- const dag=(k,i)=>{const dk=parse(k),I0=calItems(k).filter(x=>x.t!=='Laga'),H=HD(k),max=6,ev=I0.filter(x=>!ism(x)),m=I0.find(ism);
-  return'<button type="button" class="ns-d" data-act="otDagVy" data-id="'+k+'"><header><b>'+(i?cap(DAYS[dk.getDay()]):'Imorgon')+'</b><small>'+esc((i?'':cap(DAYS3[dk.getDay()])+' ')+dk.getDate()+' '+MON3[dk.getMonth()])+'</small></header>'+
-   H.map(e=>'<div class="ns-hd">'+(isBdEv(e)?I.cake:'')+'<span>'+esc(e.title)+'</span></div>').join('')+
-   (ev.length?ev.slice(0,max).map(x=>'<div class="ns-r '+x.c+'"><span class="num">'+tpKl(x.a)+'</span><b>'+esc(x.t)+'</b></div>').join('')+(ev.length>max?'<div class="ns-mer">+'+(ev.length-max)+' till</div>':''):(H.length?'':'<div class="ns-ledig">Inget inbokat</div>'))+
-   (m?'<div class="ns-mid">'+I.fork+'<span>'+esc(m.t)+'</span></div>':'')+'</button>'};
- const kom=[1,2,3,4].map(i=>dag(addDays(t,i),i-1)).join('');
- const nH=L.filter(x=>!ism(x)).length,kvar=L.filter(x=>!ism(x)&&x.b>nm).length;
- const sum=nH?(kvar?kvar+(kvar===1?' sak kvar':' saker kvar')+' idag'+(nx?', nästa '+tpKl(nx.s)+' '+(evParts(nx.e).title||nx.e.title):''):'Allt för idag är avklarat'):'En dag utan inbokningar';
- const sub=[dy&&dy.holiday?dy.holiday:'',dy&&dy.names&&dy.names.length?'Namnsdag '+dy.names.join(', '):'','Vecka '+isoWeek(d)].filter(Boolean);
- return'<div class="nd nw ns"><section class="nw-l nd-'+(X?ndHimmel(X.W.now.s):'mulet')+'" data-act="nav" data-id="kalender"><header><div><b>'+esc(cap(DAYS[d.getDay()]))+'</b><small>'+esc(d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear())+'</small></div></header>'+
-  '<b class="nw-kl rl-kl num">'+rlKl()+'</b><p class="ns-sub">'+sub.map(esc).join('<br>')+'</p>'+
-  (nx?'<div class="ns-nx"><small>'+(om<1?'Pågår nu':'Nästa, om')+'</small><b class="num">'+(om<1?'Nu':om<60?om+' min':Math.floor(om/60)+' h'+(om%60?' '+om%60+' min':''))+'</b><span>'+esc(evParts(nx.e).title||nx.e.title)+'</span><em class="num">'+tpKl(nx.s)+(evPerson(nx.e)?' · '+esc(personLabel(evPerson(nx.e))):'')+'</em></div>':'<div class="ns-nx tom"><small>Resten av dagen</small><b>Ledigt</b></div>')+
-  HD(t).map(e=>'<div class="ns-hdl">'+(isBdEv(e)?I.cake:I.cal)+'<span>'+esc(e.title)+'</span></div>').join('')+
-  '<div class="nw-land">'+otLand()+'</div>'+'</section>'+
-  '<section class="nw-r"><header class="nw-hd"><b>'+(hh<5?'God natt':hh<10?'God morgon':hh<17?'Hej':hh<22?'God kväll':'God natt')+'</b><span>'+esc(sum)+'</span></header>'+
-  (lsGet('rullsk')==='p'?'<div class="nw-c ns-pb"><div class="nw-th"><span>Kommande 7 dagar</span><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v3M15.5 3.5v3"/></svg></i></div>'+otSchema(false,{max:9,utan:1,n:7})+'</div></section></div>':
-  '<div class="nw-c ns-idag"><div class="nw-th"><span>Idag</span><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v3M15.5 3.5v3"/></svg></i></div>'+tl+'</div>'+
-  '<div class="nw-hd2">Kommande dagar</div><div class="ns-ds">'+kom+'</div></section></div>')}
+// Schemadashboarden (Henrik 11/12): bara pärlbandet, Översiktens Schema (T18) i stort format över hela skärmen, 7 dagar.
+function ndSchema(){if(lsGet('rullsk')==='0')return ndDag();const d=parse(today());
+ return'<div class="nd nsp"><header class="nsp-h"><b>'+esc(cap(DAYS[d.getDay()])+' '+d.getDate()+' '+MON[d.getMonth()])+'</b><span>Vecka '+isoWeek(d)+'</span><b class="nsp-kl rl-kl num">'+rlKl()+'</b></header>'+
+  '<div class="nsp-c ns-pb">'+otSchema(false,{max:10,utan:1,n:7})+'</div></div>'}
 function ndScen(k){return k==='wx'?ndWx():k==='dag'?ndSchema():k==='mat'?ndMat():k==='hem'?ndHem():k==='imo'?ndImo():''}
 function rullHtml(v){A.rlIn=1;let ov='';try{ov=wallT3().replace(otLand(),'')}finally{A.rlIn=0}
  const fas=otFas(),nu=Date.now(),anim=nu-RL.anim<900,lag=(k,inn,c)=>'<section class="rl-s rl-'+k+(c||'')+(k===RL.k?' on'+(anim?' in':''):k===RL.f&&anim?' ut':'')+'" data-k="'+k+'" aria-hidden="'+(k!==RL.k)+'">'+inn+'</section>';
