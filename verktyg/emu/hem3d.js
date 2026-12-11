@@ -14,6 +14,11 @@ module.exports=async(pg,h)=>{
  const bb=await pg.locator('main .h3b-p[aria-label="Golvlampa"]').boundingBox();await pg.mouse.move(bb.x+bb.width/2,bb.y+bb.height/2);await pg.mouse.down();await h.idle(800);await pg.mouse.up();await h.idle(600);
  assert.equal(await pg.evaluate(()=>window.__d('S.sheet')),'haLampa','Håll in öppnar kortet');await pg.evaluate(()=>window.__d('(closeSheets(),render(),1)'));await h.idle(400);
  await pg.locator('main [data-act="h3dFlytta"]').click();await h.idle(400);
+ assert.ok(await pg.locator('main .h3b-c').count()>=5,'Svepmeny med enheter');
+ const n0=await pg.locator('main .h3b-p').count(),ib=await pg.locator('main .h3b img').boundingBox();await pg.mouse.click(ib.x+ib.width*.3,ib.y+ib.height*.2);await h.idle(700);
+ assert.equal(await pg.locator('main .h3b-p').count(),n0+1,'Tryck i bilden placerar vald enhet');
+ await h.shot('hem3d-flytta');
+ await pg.locator('main [data-act="h3bTaBort"]').first().click().catch(()=>{});await h.idle(400);
  if(!await pg.locator('main .h3b-p').count()){await pg.locator('main [data-act="h3dSatt"]').first().click();await h.idle(600)}
  const p=pg.locator('main .h3b-p').first(),id=await p.getAttribute('data-id'),pb=await p.boundingBox();
  await pg.mouse.move(pb.x+pb.width/2,pb.y+20);await pg.mouse.down();await pg.mouse.move(pb.x+pb.width/2+40,pb.y+60,{steps:6});await pg.mouse.up();await h.idle(600);
