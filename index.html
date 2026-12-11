@@ -3369,7 +3369,7 @@ form[data-form="haLampa"] .ha-ctl{flex:1;justify-content:center;padding-top:24px
 .ha-ap{grid-column:1/-1;position:relative;overflow:hidden}.ha-ap .ha-i{background:rgba(120,120,128,.16);color:var(--ink-2)}.ha-ap.on.ha-ap-robot .ha-i{background:#0A84FF;color:#fff}.ha-ap.on.ha-ap-disk .ha-i{background:#30B0C7;color:#fff}
 .ha-ap .ha-tx{flex:1}.ha-ap-p{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(120,120,128,.18)}.ha-ap-p::after{content:'';position:absolute;inset:0 auto 0 0;width:var(--p);background:#0A84FF;border-radius:0 2px 2px 0}.ha-ap-disk .ha-ap-p::after{background:#30B0C7}
 .ha-g .ha-t.ha-ap.on{background:var(--fill);box-shadow:none}.ha-g-v .ha-t.ha-ap.on{background:var(--surface)}
-/* Smart hem-rutan: fyra scener överst och favoriter under, blad för att anpassa (ht-v487) */
+/* Smart hem-rutan: fyra scener överst och favoriter under, blad för att anpassa (ht-v491) */
 .hab-h{display:flex;align-items:center;gap:8px}.hab-h .wh{flex:1;min-width:0}
 .hab-mer{flex:none;display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:var(--fill);color:var(--ink-2);cursor:pointer;-webkit-tap-highlight-color:transparent}.hab-mer svg{width:18px;height:18px}
 /* Designskillen (hushallstavlan-apple-design): rutan har hörn 26 och kant 16, därför hörn 16 innanför (inte kapslar), 8-avstånd, text 15/13 */
@@ -4589,6 +4589,8 @@ html.ny.ui5.skog[data-theme="dark"]{
 /* Sidan: sand med ett dis av skog och sjö högst upp, stilla (ingen oskärpa, väggdatorn orkar) */
 html.ny.ui5.skog body{background:var(--bg)}
 html.ny.ui5.skog body::before{content:"";position:fixed;inset:0 0 auto;height:340px;z-index:-1;pointer-events:none;background:linear-gradient(180deg,var(--sk-h1),var(--sk-h2))}
+/* Statusfältet (iPhone): remsan tar sidans toning i stället för platt --bg, annars syns en hård kant under klockan */
+html.ny.ui5.skog .sat-kant{height:calc(var(--sat) + 26px);background:var(--sk-h1) linear-gradient(180deg,var(--sk-h1),var(--sk-h2)) top/100% 340px no-repeat;-webkit-mask-image:linear-gradient(#000 var(--sat),transparent);mask-image:linear-gradient(#000 var(--sat),transparent)}
 /* Kort: ljusa, 1 px ljus kant, mjuk skugga, hörn 20 (väggen 24) */
 html.ny.ui5.skog :is(.group,.add-row,.wcard,.ws-card,.widget),html.ny.ui5.skog body:not(.wall) .ov>.hero{background:var(--surface);border:1px solid var(--sk-kb);box-shadow:var(--sk-skugga)}
 html.ny.ui5.skog :is(.group,.add-row,.wcard,.ws-card,.widget){border-radius:var(--r5)}
@@ -5864,6 +5866,19 @@ html.ny.ui5 .ot-v .vtk .ot-kl{font-size:92px;line-height:88px}html.ny.ui5 .ot-v 
 html.ny.ui5 .ot-v .vtk .ot-dat{font-size:28px;line-height:34px;white-space:nowrap}html.ny.ui5 .ot-v .vtk .ot-vk{font-size:18px;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.ny.ui5 .ot-v.vtom-b>.ot-wxk{align-self:stretch}
 html.ny.ui5 .nd .nw-d>button{width:100%;color:#fff;cursor:pointer;border-radius:8px}html.ny.ui5 .nd .nw-d>button:active{background:rgba(255,255,255,.12)}
+/* Ön som en Dynamic Island (Henrik 11/12): kortet ligger över kapseln och växer ut ur den (clip-path från kapselns form till kortets),
+   innehållet tonas in efteråt; stängs det krymper formen tillbaka in i kapseln. Ingen grå markering på knappen. */
+html.ny.ui5 body.wall .sido-q.ihop{transform-origin:0 100%;animation:sidoMorf .46s cubic-bezier(.3,1.15,.45,1) backwards}
+html.ny.ui5 body.wall .sido-q.ihop.stang{animation:sidoMorfIn .2s cubic-bezier(.4,0,.8,.6) forwards}
+@keyframes sidoMorf{from{clip-path:inset(var(--ct) var(--cr) 0 0 round 30px);box-shadow:none}to{clip-path:inset(0 0 0 0 round 26px)}}
+@keyframes sidoMorfIn{from{clip-path:inset(0 0 0 0 round 26px)}to{clip-path:inset(var(--ct) var(--cr) 0 0 round 30px);box-shadow:none}}
+html.ny.ui5 body.wall .sido-q.ihop>*{animation:sidoInn .24s .14s ease-out both}
+html.ny.ui5 body.wall .sido-q.ihop.stang>*{animation:sidoUtt .12s ease-in forwards}
+@keyframes sidoUtt{to{opacity:0}}
+html.ny.ui5 body.wall .nav.sido .sido-a .sido-o.vald{background:none}
+html.ny.ui5 body.wall .nav.sido .sido-liv.oppen{box-shadow:none}
+@media (prefers-reduced-motion:reduce){html.ny.ui5 body.wall .sido-q.ihop,html.ny.ui5 body.wall .sido-q.ihop>*{animation:none}}
+html.ny.ui5:not(.motion-dev) body.wall .sido-q.ihop,html.ny.ui5:not(.motion-dev) body.wall .sido-q.ihop>*{animation:none}
 </style>
 </head>
 <body>
@@ -5878,7 +5893,7 @@ html.ny.ui5 .nd .nw-d>button{width:100%;color:#fff;cursor:pointer;border-radius:
 <script src="matpoang.js?v=1"></script>
 <script src="restpoang.js?v=1"></script>
 <script src="kottveg.js?v=2"></script>
-<script src="app.js?v=487"></script>
+<script src="app.js?v=491"></script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 </body>
 </html>
