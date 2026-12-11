@@ -5,6 +5,11 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 
 
+## Volym i väggens ö (förslag 11/12, Claude, gren claude/project-thread-4pefcv)
+- Henrik 11/12: dra-reglage för volym i öns svarta kort; Smart hem-rutan (T19) på väggen tappar mediaknapparna när ön är på (`otMed` hoppas över med `SIDO_O()`).
+- `sidoVol`/`SIDO_VOL` i app.js (item `hm` = högtalarna i sessionen i `sidoLivL`), samma dragkod som `.hab-bar` (`data-hamvol="ruta"`, nu även lodrät `.lod`). A vågrät överst (standard), B lodrät höger kant (ls `ht.ovol=b`). CSS "Volym i väggens ö" sist i index.html.
+- Test `verktyg/emu/o-volym.js` (A och OVOL=b), alla-flikar vägg grönt. Nästa: Henriks val A/B, ta bort den andra, publicera.
+
 ## Scroll reveal (publicerad ht-v481 11/12, ångra-gren `version-fore-scroll-reveal`, PR #148)
 - Henrik 11/12: kort och listor glider in när de rullas fram. Rent CSS (`animation-timeline:view(block auto 60px)`, `entry 0% → entry min(100%,180px)`, reserv `cover 0–120px`, fyller bara bakåt), block "Scroll reveal" sist i index.html; `html.rv` sätts i `doRender`: Animationer på, inte väggen, bara Mat (ej Inköp), receptsidan, Kalender, Att göra/Städ, Väder, Födelsedagar, Ekonomi. Översikt, Inköp, Hemmet och blad orörda. Reducerad rörelse och webbläsare utan stöd: inget händer.
 - Mål: bara `.group/.wcard/.bcard/.wx-tile` direkt i sidans rullning; inte i rutor med overflow (då följer de fel rullning, testet larmar).

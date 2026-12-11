@@ -248,7 +248,7 @@ function navxLiv(ST,del){const L=[],nu=Date.now(),hh=new Date().getHours(),av=nx
     else if(a.vantar&&a.vantar.t)L.push({...o,pr:35,b:n+' startar '+omKl(a.vantar.t),s:'Fördröjd start',at:a.vantar.t*1e3,q:[['Starta nu','haRobOmNu',a.id],['Avbryt','haRobOmStopp',a.id]]})}
    else if(a.st==='finished'&&!kv.includes(otKvitt(a)))L.push({...o,pr:85,b:n+' är klar',s:{disk:'Dags att plocka ur',tvatt:'Häng tvätten',tork:'Ta ur tvätten'}[a.typ]||'Dags att tömma',q:[['Klar','otKvitt',otKvitt(a)],opp]});
    else if(/run|pause/.test(a.st||'')){const q=haKvar(a);L.push({...o,pr:55,b:n,s:a.st==='pause'?'Pausad':({disk:'Diskar',tvatt:'Tvättar',tork:'Torkar'}[a.typ]||'Igång')+(a.slut?' · klar '+haKl(a.slut):''),p:a.pct!=null?Math.round(a.pct):null,num:q!=null?minTxt(q):'',q:[opp]})}});
-  const m=(H.media||[]).find(x=>!x.grupp&&haMedSpelar(x));if(m)L.push({g:'mus',live:1,k:'me'+m.id,pr:20,ic:NX_SPK,b:m.titel||'Spelar',s:[m.artist,m.n].filter(Boolean).join(' · '),act:'nav',id:'hemmet',q:[['Pausa','haMedTog',m.id],['Enheter','nav','hemmet']]})}}catch(e){}
+  const m=(H.media||[]).find(x=>!x.grupp&&haMedSpelar(x));if(m)L.push({g:'mus',live:1,k:'me'+m.id,pr:20,ic:NX_SPK,b:m.titel||'Spelar',s:[m.artist,m.n].filter(Boolean).join(' · '),act:'nav',id:'hemmet',hm:(()=>{try{const P=habSessioner(habSpelar()).find(P=>P.some(z=>z.id===m.id));return(P||[m]).map(z=>z.id).join(',')}catch(e){return m.id}})()/* volymreglaget i ön (Henrik 11/12) */,q:[['Pausa','haMedTog',m.id],['Enheter','nav','hemmet']]})}}catch(e){}
  const t=today(),EV=D().events.filter(e=>e.date===t&&!isBdEv(e));let forstEv=null;
  EV.forEach(e=>{const tm=String(e.time||''),a=tm.match(/(\d\d?)[:.](\d\d)/),b=tm.match(/[–-]\s*(\d\d?)[:.](\d\d)/);if(!a)return;
   const ts=new Date();ts.setHours(+a[1],+a[2],0,0);const te=b?new Date(ts).setHours(+b[1],+b[2],0,0):+ts,d=(ts-nu)/6e4,kl=pad(+a[1])+':'+a[2],o={g:'kal',live:1,k:'ev'+e.title+kl,ic:I.cal,b:e.title,act:'nav',id:'kalender',q:[['Kalender','nav','kalender']]};
@@ -1800,7 +1800,7 @@ function otHus(tel){const hd=x=>'<div class="ot-h"><span class="ot-hi">'+I.home+
  const ruta=x=>{const s=st(x),p=s.on||s.ak.length||s.sp.length;
   return'<div class="ot-ti3'+(p?' on':'')+'" data-rum="'+esc(x.r)+'"><button type="button" class="ot-tb" data-act="otRum" data-id="'+esc(x.r)+'"><span class="ot-si">'+s.ic+'</span><b>'+esc(x.n||x.r)+'</b><span>'+esc(s.txt)+'</span></button></div>'};
 
- const med=otMed(),nt=otNotis(H,3,0,1,(()=>{try{return SIDO_O()}catch(e){return false}})()/* väggens ö visar redan maskinerna (Henrik 6/12) */);
+ const so=(()=>{try{return SIDO_O()}catch(e){return false}})(),med=so?''/* ön styr uppspelning och volym (Henrik 11/12) */:otMed(),nt=otNotis(H,3,0,1,so/* väggens ö visar redan maskinerna (Henrik 6/12) */);
  if(HUS6()){const nt6=otNotis(H,3,0,1,1);return'<section class="ot-c ot-hus hus6 hus6-a'+(med||nt6?' spelar':'')+'"'+RF('T19')+'>'+hd('<span class="ot-h2">'+esc(ak)+'</span>')+nt6+'<div class="ot-r6">'+otRuta6(H)+'</div>'+med+(med&&nt6?'':'<div class="ot-scl">Scener</div><div class="ot-sc">'+sc+'</div>')+'</section>'}
  return'<section class="ot-c ot-hus'+(med||nt?' spelar':'')+'"'+RF('T19')+'>'+hd('<span class="ot-h2">'+esc(ak)+'</span>')+nt+'<div class="ot-rums">'+R.map(ruta).join('')+hog+'</div>'+med+(med&&nt?'':'<div class="ot-scl">Scener</div><div class="ot-sc">'+sc+'</div>')+'</section>'}
 /* Just nu i Smart hem (väggen, Skog): diskmaskin/tvätt klar tills någon trycker Klar eller den startas igen, robotdammsugaren när den
@@ -2517,7 +2517,7 @@ const habFvKort=(L,max)=>{const pr=e=>e.ap?(haAppAktiv(e.x)?0:2):e.x.on?1:2,ut=n
  L.map((e,i)=>[pr(e),i,e]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).forEach(([,,e])=>{if(n+habPl(e)<=max){ut.add(e);n+=habPl(e)}});return L.filter(e=>ut.has(e))};
 let habVolT=0;function habVolSkicka(v,P){P=P||habSpelar();if(!P.length)return;P.forEach(m=>m.vol=v);render();clearTimeout(habVolT);habVolT=setTimeout(()=>hamMedSend({media:P.map(m=>m.id),gor:'vol',vol:v}),350)}
 // dra eller tryck i volymreglaget
-(()=>{let d=null;const satt=(e,slut)=>{const r=d.getBoundingClientRect(),ru=d.dataset.hamvol==='ruta',F=S.haMed;if(!ru&&!F)return;const v=Math.max(0,Math.min(100,Math.round((e.clientX-r.left)/r.width*20)*5));if(!ru)F.vol=v;d.style.setProperty('--p',v+'%');const p=(ru?d.closest('.hab-med'):d.parentNode).querySelector('.ham-pct');if(p)p.textContent=v+' %';if(slut){if(ru)habVolSkicka(v,habKortP(d));else{render();hamVolLive()}}};
+(()=>{let d=null;const satt=(e,slut)=>{const r=d.getBoundingClientRect(),ru=d.dataset.hamvol==='ruta',F=S.haMed;if(!ru&&!F)return;const lod=d.classList.contains('lod'),v=Math.max(0,Math.min(100,Math.round((lod?(r.bottom-e.clientY)/r.height:(e.clientX-r.left)/r.width)*20)*5));if(!ru)F.vol=v;d.style.setProperty('--p',v+'%');d.setAttribute('aria-valuenow',v);const c=ru?d.closest('.hab-med,.sido-q'):d.parentNode,p=c&&c.querySelector('.ham-pct');if(p)p.textContent=v+' %';if(slut){if(ru)habVolSkicka(v,habKortP(d));else{render();hamVolLive()}}};
  document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-hamvol]');if(!b||e.button>0)return;e.preventDefault();d=b;try{b.setPointerCapture(e.pointerId)}catch(_){}satt(e)});
  document.addEventListener('pointermove',e=>{if(d)satt(e)});
  const upp=e=>{if(!d)return;satt(e,1);d=null};document.addEventListener('pointerup',upp);document.addEventListener('pointercancel',()=>{d=null})})();
@@ -4082,7 +4082,13 @@ function sidoQInfo(x){const H=haOn(false)&&haData(),a=x.g==='app'&&H&&(H.apparat
  const K=[];// skötsel (silen, vattnet) görs i dammsugarvyn, inte i ön (Henrik 4/12); röd visar bara felet
  if(a&&a.typ==='robot'&&sidoTon(x)==='rod')L=haDockLage(a).fel.slice();
  if(!L.length&&x.s&&!/^Tryck/.test(x.s))L=[x.s];return{L,K}}
-function sidoQHtml(x){const t=sidoTon(x),{L:I2,K}=sidoQInfo(x),Q=(x.q||[]).filter(q=>q&&!(q[1]===x.act&&String(q[2])===String(x.id)&&q[0]==='Öppna')).concat(K),gaTill=x.act&&!Q.some(q=>q[1]===x.act)?'<button type="button" class="sido-qg" data-act="'+x.act+'" data-id="'+esc(x.id)+'">'+(t==='rod'?'Åtgärda':'Öppna')+I.chev+'</button>':'';
+// volym i öns kort (Henrik 11/12): A vågrät stapel överst i stället för ikonen, B lodrät stapel längs högra kanten (ls ht.ovol=b)
+const SIDO_VOL=()=>lsGet('ovol')==='b'?'b':'a';
+function sidoVol(x){if(!x.hm)return'';const ids=x.hm.split(','),P=haMedia().filter(m=>ids.includes(m.id));if(!P.length)return'';const v=habVolNu(P),b=SIDO_VOL()==='b';
+ return'<div class="hab-bar sido-vol'+(b?' lod':'')+'" data-hamvol="ruta" style="--p:'+v+'%" role="slider" aria-label="Volym" aria-orientation="'+(b?'vertical':'horizontal')+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+v+'"><i></i><span class="hab-bi">'+HAI_VOL(1)+'</span><em class="ham-pct num">'+v+' %</em></div>'}
+function sidoQHtml(x){const vol=sidoVol(x),vb=vol&&SIDO_VOL()==='b';if(vol)return sidoQHtmlV(x,vol,vb);return sidoQHtml0(x)}
+function sidoQHtmlV(x,vol,vb){const h=sidoQHtml0(x);return h.replace('<div class="sido-q','<div data-hm="'+esc(x.hm)+'" class="sido-q med '+(vb?'vb':'va')).replace('<div class="sido-qh">',vb?'<div class="sido-qv">'+vol+'</div><div class="sido-qm"><div class="sido-qh">':vol+'<div class="sido-qh">').replace(/<\/div>$/,vb?'</div></div>':'</div>')}
+function sidoQHtml0(x){const t=sidoTon(x),{L:I2,K}=sidoQInfo(x),Q=(x.q||[]).filter(q=>q&&!(q[1]===x.act&&String(q[2])===String(x.id)&&q[0]==='Öppna')).concat(K),gaTill=x.act&&!Q.some(q=>q[1]===x.act)?'<button type="button" class="sido-qg" data-act="'+x.act+'" data-id="'+esc(x.id)+'">'+(t==='rod'?'Åtgärda':'Öppna')+I.chev+'</button>':'';
  return'<div class="sido-q'+(t?' '+t:'')+'" role="dialog" aria-label="'+esc(x.b)+'"><div class="sido-qh"><span class="sido-oi'+(x.p!=null?' ring':'')+'"'+(x.p!=null?' style="--p:'+x.p+'"':'')+'>'+x.ic+'</span><span><b>'+esc(x.b)+'</b>'+(x.num?'<small class="num">'+esc(x.num)+'</small>':'')+'</span><button type="button" class="sido-qx" data-act="sidoQx" aria-label="Stäng">✕</button></div>'+
   (I2.length?'<ul class="sido-qi">'+I2.map(z=>'<li>'+esc(z)+'</li>').join('')+'</ul>':'')+
   '<div class="sido-qk">'+Q.map(([l,act,qid,a])=>'<button type="button" data-act="'+act+'" data-id="'+esc(qid)+'"'+(a?' data-a="'+a+'"':'')+'>'+esc(l)+'</button>').join('')+'</div>'+gaTill+'</div>'}
