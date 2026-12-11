@@ -312,6 +312,11 @@ const navxTid0=el=>{const n=Date.now();el.querySelectorAll('[data-nxend]').forEa
 // ikon med förloppsring (p) runt, och det som står längst till höger: nedräkning, procent, minuter eller antal
 const nxIk=(c,cls)=>'<span class="'+cls+(c.p!=null?' ring':'')+'"'+(c.p!=null?' style="--p:'+c.p+'"':'')+'>'+c.ic+'</span>';
 const nxSlut=c=>c.end?'<span class="nx-num num" data-nxend="'+c.end+'"></span>':c.at?'<span class="nx-num" data-nxat="'+c.at+'"></span>':c.num?'<span class="nx-num num">'+esc(c.num)+'</span>':c.n?'<em class="num">'+c.n+'</em>':'';
+// fler saker i ön (Henrik 11/12: "+1" bredvid en orange 2:a förvirrade). A: prickar som sidindikator (svep åt sidan = nästa), B: "1 till". ls ht.oMer=b ger B.
+const nxMer=(C,i,fler)=>{if(C.length<2)return'';if(lsGet('oMer')==='b')return fler>0?'<span class="nx-till">'+fler+' till</span>':'';const n=Math.min(C.length,5),j=Math.min(i,n-1);let h='';for(let k=0;k<n;k++)h+='<i'+(k===j?' class="pa"':'')+'></i>';return'<span class="nx-pr" aria-label="'+(i+1)+' av '+C.length+'">'+h+'</span>'};
+// text som inte får plats rullar som i Dynamic Island: en kopia efter ett mellanrum, glider ett varv, vilar i början. Bara stängd ö och när rörelse är på.
+function nxRull(ny){if(nxLugn())return;const E=[...ny.querySelectorAll('.nx-otop .nx-ot>b,.nx-otop .nx-ot>small')].filter(e=>e.scrollWidth>e.clientWidth+1);if(!E.length)return;
+ const W=E.map(e=>e.scrollWidth),d=Math.max(...W)+36,t=(2.6+d/34).toFixed(2);E.forEach((e,k)=>{const x=e.innerHTML;e.classList.add('rull');e.style.setProperty('--rx',-(W[k]+36)+'px');e.style.setProperty('--rt',t+'s');e.innerHTML='<span>'+x+'</span><span aria-hidden="true">'+x+'</span>'})}
 const nxRad=(c,cls,act)=>'<button type="button" class="'+cls+'" data-act="'+(act||c.act)+'" data-id="'+esc(c.id)+'">'+nxIk({...c,p:null},'nx-li')+'<span class="nx-ot"><b>'+esc(c.b)+'</b>'+(c.s?'<small>'+esc(c.s)+'</small>':'')+'</span>'+nxSlut(c)+(c.p!=null?'<i class="nx-bar" style="--p:'+c.p+'"></i>':'')+'</button>';
 // alla delar i ön, i grupper (Henrik 29/11): Översikt överst, Idag (det som görs i dag), Planera och hemmet. Väntar något: orange siffra/prick
 // och orange undertext; delen du är i har en ljus ring och "Du är här". Ekonomi och Födelsedagar ligger här i stället för i Hemmet.
@@ -334,7 +339,7 @@ function navxO5(el,ST){if(el.__h!=='o'){el.innerHTML='<div class="nx-wrap"><div 
  const wrap=el.querySelector('.nx-wrap'),sh=wrap.querySelector('.nx-o');
  let h;if(Q)h='<button type="button" class="nx-grab" data-act="navxQ" aria-label="Stäng"></button>'+nxRad(Q,'nx-lr nx-qh')+'<div class="nx-q">'+Q.q.map(([l,act,id,a])=>'<button type="button" data-act="'+act+'" data-id="'+esc(id)+'"'+(a?' data-a="'+a+'"':'')+'>'+esc(l)+'</button>').join('')+'</div><button type="button" class="nx-qalla" data-act="navxO">Alla delar</button>';
  else if(NX.o)h='<button type="button" class="nx-grab" data-act="navxO" aria-label="Stäng"></button>'+L.slice(0,3).map(x=>nxRad(x,'nx-lr')).join('')+navxGrid(ST,del);
- else h='<button type="button" class="nx-otop" data-act="'+(c.larm&&c.act==='timerStop'?'timerStop" data-id="'+esc(c.id):'navxO')+'" aria-expanded="false" aria-label="'+esc(c.b)+'. Tryck för alla delar, håll in för snabbval">'+nxIk(c,'nx-oi')+'<span class="nx-ot"><b>'+esc(c.b)+'</b>'+(c.s?'<small>'+esc(c.s)+'</small>':'')+'</span>'+nxSlut(c)+(fler>0?'<span class="nx-fler">+'+fler+'</span>':'')+'</button>';
+ else h='<button type="button" class="nx-otop" data-act="'+(c.larm&&c.act==='timerStop'?'timerStop" data-id="'+esc(c.id):'navxO')+'" aria-expanded="false" aria-label="'+esc(c.b)+'. Tryck för alla delar, håll in för snabbval">'+nxIk(c,'nx-oi')+'<span class="nx-ot"><b>'+esc(c.b)+'</b>'+(c.s?'<small>'+esc(c.s)+'</small>':'')+'</span>'+nxSlut(c.n&&String(c.b).startsWith(c.n+' ')?{...c,n:0}:c)/* "2 att göra idag" har redan siffran, ingen orange 2:a till (Henrik 11/12) */+nxMer(C,i,fler)+'</button>';
  // struktur = vad som visas (inte siffror som tickar). Byts den tonar innehållet om och ön fjädrar till nya storleken; annars skrivs det bara om.
  const sk=(Q?'q|'+Q.k:NX.o?'o|'+L.slice(0,3).map(x=>x.k).join():'s|'+c.k)+'|'+(bub?bub.k:''),bytt=sk!==NXS.sk,dir=NX.dir||0;NX.dir=0;
  const bh=bub?'<button type="button" class="nx-bub'+(bub.hem?' nx-bhem':'')+'" data-act="'+bub.act+'" data-id="'+esc(bub.id)+'" aria-label="'+esc(bub.hem?'Till Översikt':bub.b)+'">'+nxIk(bub,'nx-bi')+'</button>':'';
@@ -354,7 +359,7 @@ function navxO5(el,ST){if(el.__h!=='o'){el.innerHTML='<div class="nx-wrap"><div 
  else if(ob){ob.classList.add('nx-av');if(forst||stilla)ob.remove();else{ab=ob;ab.classList.add('nx-ab')}}
  const tona=bytt&&!forst&&!stilla;NXS.sk=sk;
  if(gl){if(!tona)gl.remove();else{gl.classList.add('nx-gl');gl.style.width=r0.width-12+'px';gl.animate([{opacity:1,transform:'translateX(-50%)'},{opacity:0,transform:'translateX(calc(-50% + '+(-dir*28)+'px)) scale(.9)'}],{duration:ut?130:180,easing:'ease-in',fill:'forwards'}).onfinish=()=>gl.remove()}}
- sh.querySelectorAll('.nx-gl').forEach(g=>{if(g!==gl)g.remove()});sh.appendChild(ny);navxTid0(el);const r1=sh.getBoundingClientRect(),wr=wrap.getBoundingClientRect();
+ sh.querySelectorAll('.nx-gl').forEach(g=>{if(g!==gl)g.remove()});sh.appendChild(ny);navxTid0(el);if(!ut)nxRull(ny);const r1=sh.getBoundingClientRect(),wr=wrap.getBoundingClientRect();
  if(!forst&&!stilla&&(nb||ab||Math.abs(r1.width-r0.width)>1||Math.abs(r1.height-r0.height)>1)){
   const f=Math.abs(r1.height-r0.height)>40?nxFj(.5,.74):nxFj(.42,.66),d=f.length*1000/60;ny.style.width=r1.width-12+'px';
   // öns mitt i förhållande till skärmens mitt, före och efter: flyttas i samma fjäder som storleken
