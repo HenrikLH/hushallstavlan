@@ -3,7 +3,7 @@
 Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.claude/skills/`). Detaljer om publicerat arbete finns i git-loggen och PR:erna; denna fil har bara aktuell status.
 
 ## Telefonens Väder som väggens dashboard (förslag, gren `claude/project-thread-dhqh66`, ägare Claude)
-- Henrik 11/12: telefonvariant av väggens vädervy. `ndWx()` med `TEL=!S.wall`: himmelpanel (ingen klocka), Kommande timmar (6 steg syns, rullar), 9 dagar som ljust kort, rutor 2×3. Bakom Utvecklarläge → Väder som väggen (`WXTEL()`, ls `ht.wxtel=1`), ruta W18. CSS "Telefonens Väder som väggens dashboard" före Schemadashboarden i index.html.
+- Henrik 11/12: telefonvariant av väggens vädervy. `ndWx()` med `TEL=!S.wall`: ingen himmelpanel (Henrik 12/12: ta bort översta kortet), Kommande timmar (6 steg syns, rullar), 9 dagar som ljust kort, rutor 2×3. Bakom Utvecklarläge → Väder som väggen (`WXTEL()`, ls `ht.wxtel=1`), ruta W18. CSS "Telefonens Väder som väggens dashboard" före Schemadashboarden i index.html.
 - Rättat även för väggen: `.nd-regn i` (regnstaplar) gjorde ikonerna i himmelpanelen till blå staplar när det regnar.
 - Test `verktyg/emu/vader-telefon.js` (LS dev+wxtel, WXYR/WXMIX/WXPLUS) ljust/mörkt, alla-flikar telefon gröna på 3ae27ea. Nästa: Henriks intryck; standard utan Utvecklarläge om han vill.
 
