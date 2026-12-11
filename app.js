@@ -2134,10 +2134,26 @@ function ndWx(){if(lsGet('rullwx')==='k')return ndWxKurva();const X=onWx();if(!X
   '<div class="nw-ts">'+tiles+'</div></section></div>'}
 // Schemadashboarden (Henrik 11/12: "rullande variant av schemat för hela väggskärmen"): samma upplägg som väderdashboarden.
 // Vänster himmelpanel med dagen, klockan, nästa händelse (nedräkning) och vädret; höger idag som tidslinje per person och de närmaste dagarna som kort.
-// Schemadashboarden (Henrik 11/12): bara pärlbandet, Översiktens Schema (T18) i stort format över hela skärmen, 7 dagar.
-function ndSchema(){if(lsGet('rullsk')==='0')return ndDag();const d=parse(today());
- return'<div class="nd nsp"><header class="nsp-h"><b>'+esc(cap(DAYS[d.getDay()])+' '+d.getDate()+' '+MON[d.getMonth()])+'</b><span>Vecka '+isoWeek(d)+'</span><b class="nsp-kl rl-kl num">'+rlKl()+'</b></header>'+
-  '<div class="nsp-c ns-pb">'+otSchema(false,{max:10,utan:1,n:7})+'</div></div>'}
+// Schemadashboarden (Henrik 11/12): pärlbandet över hela skärmen, 7 dagar. Pärlorna ligger efter klockslag (06–24) så att höjden betyder tid,
+// idag är bredare med förloppsstapel, vädret under varje dagcirkel, färgförklaring uppe till höger och helgen svagt tonad.
+function ndSchema(){if(lsGet('rullsk')==='0')return ndDag();const t=today(),d0=parse(t),n=new Date(),nm=n.getHours()*60+n.getMinutes(),dd=D(),X=onWx(),WD=X?X.W.days:[];
+ const dagar=[...Array(7).keys()].map(i=>addDays(t,i)),all=dagar.map(k=>calItems(k).filter(x=>x.t!=='Laga')),ism=x=>/(^| )m( |$)/.test(x.c);
+ const A0=Math.min(6*60,...all.flat().map(x=>Math.floor(x.a/60)*60)),A1=24*60,yp=v=>(Math.max(A0,Math.min(A1,v))-A0)/(A1-A0)*100;
+ const H=Math.max(320,innerHeight-360);// spårets höjd; en händelse behöver ~66 px (idag 74), ligger två tätt skjuts den senare ned
+ const kol=dagar.map((k,i)=>{const dk=parse(k),L=all[i],idag=k===t,gap=(idag?76:68)/H*100;let y0=-99,h='';
+  L.forEach(x=>{const y=Math.max(yp(x.a),y0+gap);y0=y;const forbi=idag&&x.b<=nm,e=x.act==='evEdit'&&dd.events[x.id],pg=idag&&x.a<=nm&&x.b>nm&&e&&/[–-]\s*\d/.test(e.time||'')?(nm-x.a)/Math.max(1,x.b-x.a):-1;
+   h+='<button type="button" class="nsp-e '+x.c+(forbi?' forbi':'')+(pg>=0?' nu':'')+'" style="top:'+y.toFixed(2)+'%"'+(x.act?' data-act="'+x.act+'" data-id="'+esc(x.id)+'"'+(x.act==='evEdit'?holdAt('evMenu'):''):' data-act="otDagVy" data-id="'+k+'"')+'><span class="num">'+tpKl(x.a)+(ism(x)?I.fork:'')+'</span><b>'+esc(x.t)+'</b>'+
+    (pg>=0?'<em><i style="width:'+Math.max(3,Math.round(pg*100))+'%"></i><small class="num">'+minTxt(x.b-nm)+' kvar</small></em>':'')+'</button>'});
+  if(!L.length)h='<span class="nsp-tom">Ledigt</span>';
+  const w=WD.find(x=>x.date===k),hd=dd.events.filter(e=>e.date===k&&(isBdEv(e)||evMin(e.time)==null));
+  return'<div class="nsp-d'+(idag?' idag':'')+(dk.getDay()%6===0?' helg':'')+'" data-act="otDagVy" data-id="'+k+'"><header><button type="button" class="nsp-dc" data-act="otDagVy" data-id="'+k+'"><small>'+(idag?'Idag':cap(DAYS3[dk.getDay()]))+'</small><b class="num">'+dk.getDate()+'</b></button>'+
+   (w?'<div class="nsp-w"><i>'+wxIco({s:w.sym})+'</i><b class="num">'+deg(w.max)+'</b><small class="num">'+deg(w.min)+'</small></div>':'')+
+   (hd.length?'<div class="nsp-hd">'+(isBdEv(hd[0])?I.cake:'')+'<span>'+esc(hd[0].title)+'</span>'+(hd.length>1?'<em>+'+(hd.length-1)+'</em>':'')+'</div>':'')+'</header>'+
+   '<div class="nsp-k">'+h+(idag&&nm>=A0?'<i class="nsp-nu" style="top:'+yp(nm).toFixed(2)+'%"><b class="num">Nu · '+tpKl(nm)+'</b></i>':'')+'</div></div>'}).join('');
+ const tim=[9,12,15,18,21].filter(h=>h*60>A0).map(h=>'<span style="top:'+yp(h*60).toFixed(2)+'%"><b class="num">'+pad(h)+'</b></span>').join('');
+ const ps=people().slice(0,2),leg=ps.map(p=>'<span class="'+pcls(p)+'"><i></i>'+esc(personLabel(p))+'</span>').join('')+'<span class="o"><i></i>Gemensamt</span><span class="m"><i></i>Middag</span>';
+ return'<div class="nd nsp"><header class="nsp-h"><b>'+esc(cap(DAYS[d0.getDay()])+' '+d0.getDate()+' '+MON[d0.getMonth()])+'</b><span>Vecka '+isoWeek(d0)+'</span><div class="nsp-leg">'+leg+'</div><b class="nsp-kl rl-kl num">'+rlKl()+'</b></header>'+
+  '<div class="nsp-c"><div class="nsp-ds">'+kol+'</div><div class="nsp-tim" aria-hidden="true">'+tim+'</div></div></div>'}
 function ndScen(k){return k==='wx'?ndWx():k==='dag'?ndSchema():k==='mat'?ndMat():k==='hem'?ndHem():k==='imo'?ndImo():''}
 function rullHtml(v){A.rlIn=1;let ov='';try{ov=wallT3().replace(otLand(),'')}finally{A.rlIn=0}
  const fas=otFas(),nu=Date.now(),anim=nu-RL.anim<900,lag=(k,inn,c)=>'<section class="rl-s rl-'+k+(c||'')+(k===RL.k?' on'+(anim?' in':''):k===RL.f&&anim?' ut':'')+'" data-k="'+k+'" aria-hidden="'+(k!==RL.k)+'">'+inn+'</section>';
