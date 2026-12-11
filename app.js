@@ -1983,7 +1983,7 @@ function wallT3(){if(!A.rlIn&&RULL())return rullHtml(RULL());const fk=otFodKort(
    Scener: wx Väder, dag Idag, mat Middag, hem Att göra + Städ, imo Imorgon, ov Översikt. rullLista() väljer efter tid och vad som är aktuellt.
    Tryck pausar (RL_VILA), svep eller prickarna bläddrar. Byte = omritning; den nya scenen glider in (.in), den gamla tonar ut (.ut), bara opacity/transform. */
 const RULL=()=>{const v=S.wall&&ovNy()==='h'&&lsGet('rull')||'';return /^[abc]$/.test(v)?v:''};
-const RL_VILA=45000,RL_NAMN={ov:'Översikt',wx:'Väder',dag:'Idag',mat:'Middag',hem:'Hemma',imo:'Imorgon'},RL_DEL={morgon:'Morgon',dag:'Dagtid',em:'Eftermiddag',kvall:'Kväll',natt:'Natt'};
+const RL_VILA=45000,RL_NAMN={ov:'Översikt',wx:'Väder',dag:'Idag',mat:'Middag',hem:'Att göra och städ',imo:'Imorgon'},RL_DEL={morgon:'Morgon',dag:'Dagtid',em:'Eftermiddag',kvall:'Kväll',natt:'Natt'};
 const RL={k:'',e:0,t:0,f:'',anim:0,lst:''};
 const rlPaus=()=>Date.now()-(A.touch||0)<RL_VILA;
 function rullDel(){const n=new Date(),h=n.getHours()+n.getMinutes()/60,helg=[0,6].includes(n.getDay());return h<(helg?7:5.5)||h>=22?'natt':h<(helg?10.5:9)?'morgon':h<15?'dag':h<19?'em':'kvall'}
@@ -2095,7 +2095,29 @@ function ndMat(){const t=today(),M=onMat(t),n=new Date(),nm=n.getHours()*60+n.ge
   '<button type="button" class="nd-ink" data-act="navxGa" data-id="mat:inkop">'+I.basket+'<b class="num">'+Lst.length+'</b><small>på inköpslistan</small></button></aside></div>'}
 // Hemma: tre ringar (Att göra, Städ, Rummen) med nästa saker under
 function ndRing(p,c,inn,lbl,sub){const r=88,o=2*Math.PI*r;return'<div class="nd-ring '+c+'"><div class="nd-rw"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="'+r+'" class="b"/><circle cx="100" cy="100" r="'+r+'" class="f" stroke-dasharray="'+o.toFixed(1)+'" stroke-dashoffset="'+(o*(1-Math.max(0,Math.min(1,p)))).toFixed(1)+'"/></svg><div>'+inn+'</div></div><b>'+esc(lbl)+'</b><small>'+esc(sub)+'</small></div>'}
-function ndHem(){const t=today(),U=upgDag(),cp=cleanPlan(),ST=[...cp.routines,...cp.doneRot,...cp.todo],dn=ST.filter(doneToday).length,tot=ST.length,RH=roomHealth(),gd=D().tasks.filter(x=>x.done&&x.due===t).length,gt=gd+U.idag.length,rs=RH.length?RH.reduce((s,r)=>s+r.score,0)/RH.length:1;
+// Att göra och städ (Henrik 11/12): två listor sida vid sida i schemadashboardens stil. ls rullhem=0 ger de tre ringarna
+function ndHem(){if(lsGet('rullhem')==='0')return ndHem0();const t=today(),d0=parse(t),tm=addDays(t,1),o=D().tasks.filter(x=>!x.done),cp=cleanPlan(),ST=[...cp.routines,...cp.doneRot,...cp.todo],kvar=ST.filter(x=>!doneToday(x)),klar=ST.filter(doneToday),RH=roomHealth().sort((a,b)=>a.score-b.score);
+ const gd=D().tasks.filter(x=>x.done&&x.due===t).length,sen=o.filter(x=>isDate(x.due)&&x.due<t).sort((a,b)=>a.due.localeCompare(b.due)),idag=o.filter(x=>x.due===t),imo=o.filter(x=>x.due===tm),extra=presUpg().length+robVatten().length;
+ const ring=(p,c)=>{const r=16,u=2*Math.PI*r;return'<svg class="nht-ring '+c+'" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="'+r+'"/><circle cx="20" cy="20" r="'+r+'" stroke-dasharray="'+u.toFixed(1)+'" stroke-dashoffset="'+(u*(1-Math.max(0,Math.min(1,p)))).toFixed(1)+'"/></svg>'};
+ const vem=w=>w&&people().includes(w)?'<span class="nht-v '+pcls(w)+'"><i></i>'+esc(personLabel(w))+'</span>':'';
+ const rad=(act,id,tit,sub,hoger,c)=>'<label class="nht-r'+(c?' '+c:'')+'"><input type="checkbox" class="ot-cb" data-act="'+act+'" data-id="'+esc(id)+'"'+(c==='klar'?' checked':'')+'><i aria-hidden="true">'+I.tick+'</i><span><b>'+esc(tit)+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>'+(hoger||'')+'</label>';
+ const band=(t2,n,c)=>'<div class="nht-band'+(c?' '+c:'')+'"><span>'+t2+'</span>'+(n?'<em class="num">'+n+'</em>':'')+'</div>';
+ const tr=x=>rad('taskToggle',x.id,x.title,x.due<t?'Sedan '+esc(dateShort(x.due)):'',vem(x.who));
+ let gL='';if(sen.length)gL+=band('Sen',sen.length,'red')+sen.map(tr).join('');
+ const iL=presUpg().map(x=>rad('presKopt',x.id,x.title,esc(kr(x.kr)))).concat(robVatten().map(x=>rad('haTankFylld',x.id,x.title,esc(x.kort||''))),idag.map(tr));
+ if(iL.length)gL+=band('Idag',iL.length)+iL.join('');if(imo.length)gL+=band('Imorgon',imo.length,'imo')+imo.map(tr).join('');
+ const gn=sen.length+idag.length+extra,gt=gn+gd;
+ if(!gn)gL='<p class="nht-tom">'+I.tick+'Inget kvar idag</p>'+(imo.length?band('Imorgon',imo.length,'imo')+imo.map(tr).join(''):'');
+ const min=kvar.reduce((s,x)=>s+(x.min||0),0);
+ let sL=kvar.map(x=>rad('cleanToggle',x.id,x.title,esc(x.room||''),x.min?'<span class="nht-m num">'+x.min+' min</span>':'')).join('');
+ if(!kvar.length)sL='<p class="nht-tom">'+I.tick+'Allt städat idag</p>';
+ if(klar.length)sL+=band('Klart idag',klar.length,'gron')+klar.map(x=>rad('cleanToggle',x.id,x.title,esc(x.room||''),'','klar')).join('');
+ const rum=RH.length?'<footer class="nht-rum">'+RH.slice(0,5).map(r=>'<div class="'+healthCls(r.score)+'"><span>'+esc(r.room)+'</span><i><b style="transform:scaleX('+Math.max(.04,r.score).toFixed(2)+')"></b></i></div>').join('')+'</footer>':'';
+ const kort=(c,tit,sub,p,inn,fot)=>'<section class="nht-k '+c+'"><header><div><b>'+tit+'</b><span>'+sub+'</span></div>'+ring(p,c)+'</header><div class="nht-l">'+inn+'</div>'+(fot||'')+'</section>';
+ return'<div class="nd nsp nht"><header class="nsp-h"><b>Att göra och städ</b><span>'+esc(cap(DAYS[d0.getDay()])+' '+d0.getDate()+' '+MON[d0.getMonth()])+'</span><b class="nsp-kl rl-kl num">'+rlKl()+'</b></header><div class="nht-c">'+
+  kort('g','Att göra',gn?gn+' kvar'+(gd?' · '+gd+' klara':''):'Allt klart',gt?gd/gt:1,gL)+
+  kort('s','Städ',kvar.length?min+' min kvar · '+klar.length+' av '+ST.length+' klara':ST.length?'Allt klart':'Inget idag',ST.length?klar.length/ST.length:1,sL,rum)+'</div></div>'}
+function ndHem0(){const t=today(),U=upgDag(),cp=cleanPlan(),ST=[...cp.routines,...cp.doneRot,...cp.todo],dn=ST.filter(doneToday).length,tot=ST.length,RH=roomHealth(),gd=D().tasks.filter(x=>x.done&&x.due===t).length,gt=gd+U.idag.length,rs=RH.length?RH.reduce((s,r)=>s+r.score,0)/RH.length:1;
  const rad=(act,x,sub,red)=>'<label class="nd-ti"><input type="checkbox" class="ot-cb" data-act="'+act+'" data-id="'+esc(x.id)+'"><i aria-hidden="true">'+I.tick+'</i><b>'+esc(x.title)+'</b>'+(sub?'<small'+(red?' class="red"':'')+'>'+esc(sub)+'</small>':'')+'</label>';
  const gL=presUpg().map(x=>rad('presKopt',x,kr(x.kr))).concat(robVatten().map(x=>rad('haTankFylld',x,x.kort)),U.idag.map(x=>rad('taskToggle',x,x.due<t?'Sedan '+dateShort(x.due):'',x.due<t))),sL=ST.filter(x=>!doneToday(x)).map(x=>rad('cleanToggle',x,x.min?x.min+' min':''));
  const sv=RH.slice().sort((a,b)=>a.score-b.score);
