@@ -5,10 +5,10 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 
 
-## Scroll reveal (förslag 11/12, ägare Claude, gren `claude/project-thread-fzlzq3`, utkast-PR)
-- Henrik 11/12: kort och listor glider in när de rullas fram. Rent CSS (`animation-timeline:view()`, `cover 0–120px`, fyller bara bakåt), block "Scroll reveal" sist i index.html; `html.rv` sätts i `doRender`: Animationer på, inte väggen, bara Mat (ej Inköp), receptsidan, Kalender, Att göra/Städ, Väder, Födelsedagar, Ekonomi. Översikt, Inköp, Hemmet och blad orörda. Reducerad rörelse och webbläsare utan stöd: inget händer.
+## Scroll reveal (publicerad ht-v480 11/12, ångra-gren `version-fore-scroll-reveal`, PR #148)
+- Henrik 11/12: kort och listor glider in när de rullas fram. Rent CSS (`animation-timeline:view(block auto 60px)`, `entry 0% → entry min(100%,180px)`, reserv `cover 0–120px`, fyller bara bakåt), block "Scroll reveal" sist i index.html; `html.rv` sätts i `doRender`: Animationer på, inte väggen, bara Mat (ej Inköp), receptsidan, Kalender, Att göra/Städ, Väder, Födelsedagar, Ekonomi. Översikt, Inköp, Hemmet och blad orörda. Reducerad rörelse och webbläsare utan stöd: inget händer.
 - Mål: bara `.group/.wcard/.bcard/.wx-tile` direkt i sidans rullning; inte i rutor med overflow (då följer de fel rullning, testet larmar).
-- Test: `verktyg/emu/scroll-reveal.js` (telefon, REDUCED=1, motion 0, vägg, Glas mörkt), alla-flikar telefon + vägg gröna. Nästa: Henriks ok, sedan publicera.
+- Test: `verktyg/emu/scroll-reveal.js` (telefon, REDUCED=1, motion 0, vägg, Glas mörkt), alla-flikar telefon + vägg gröna. Nästa: Henriks intryck i telefonen.
 
 ## Smart hem: sex rutor (publicerad ht-v476, kvadrater + högtalarikon ht-v477–478 10/12, ångra-grenar `version-fore-smart-hem-sex-rutor`, `version-fore-hogtalarikon`)
 - Henrik 10/12: Kök, Vardagsrum, Sovrum överst; Dammsugare, Diskmaskin, Högtalare under, lika stora. Henrik valde A (centrerat, tunn förloppslinje). `otRuta6`/`otAppTxt`/`HUS6()` (T19), standard nu, `ht.hus6=0` = gamla rutan. CSS "Smart hem på telefonen, sex lika stora rutor" + "Väggen: samma sex rutor" sist i index.html.
