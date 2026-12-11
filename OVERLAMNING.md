@@ -2,6 +2,8 @@
 
 Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.claude/skills/`). Detaljer om publicerat arbete finns i git-loggen och PR:erna; denna fil har bara aktuell status.
 
+## Hemmet i 3D: ingen omladdningskänsla (publicerad ht-v501, ångra version-fore-hemmet-3d-ritas-inte-om)
+- Bilden (img-noden) och svepmenyns scrollposition behålls när Home Assistant-data ritar om vyn. Appens egen auto-uppdatering vid ny version väntar redan 2 min efter senaste tryck.
 ## Hemmet i 3D (publicerad {V}, bakom Utvecklarläge)
 - Flytta enheter: svepmeny med ett kort per enhet, tryck i bilden placerar, dra/ta bort. Tryck växlar, håll öppnar kortet. Ångra: {A}.
 - Nästa: Henrik placerar ut enheterna, sedan renderas lamporna in i bilden; sovrummets östvägg/valv väntar på skiss med mått.
