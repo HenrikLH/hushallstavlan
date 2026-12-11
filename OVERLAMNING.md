@@ -2,6 +2,8 @@
 
 Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.claude/skills/`). Detaljer om publicerat arbete finns i git-loggen och PR:erna; denna fil har bara aktuell status.
 
+## Hemmet i 3D: dölj enheter (publicerad ht-v503, ångra version-fore-hemmet-3d-dolj)
+- Flytta enheter: Dölj från kartan på vald enhet, dolda visas som knappar att visa igen (onskelista {h3d,dolj}). Korten visar entity-id och Otillgänglig.
 ## Telefonens ö sitter fast (publicerad ht-v502 11/12, ångra-gren `version-fore-o-fast`)
 - Henrik 11/12: ön bytte storlek och gick att dra i. Raden är skärmbred, ön fyller den minus bubblans plats (`.nx-wrap.mb`), samma bredd för alla saker; vänsterkanten står still och bredden fjädrar när bubblan kommer/går (`tx` = 0 i `navxO5`); svep känns igen men ön följer inte fingret (`navxDra`). CSS "Ön sitter fast" sist i index.html.
 - Test `verktyg/emu/o-fast.js`, navx-o-bubbla, o-telefon. Nästa: Henriks intryck.
