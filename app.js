@@ -470,7 +470,7 @@ const navLins=(()=>{const L={p:null,v:0,t:0,R:.4,D:.8,s:0,sv:0,ts:0,raf:0,last:0
   drag(nav,x,w){L.nav=nav;L.w=w;fang();if(L.p==null)L.p=x;L.dragar=true;L.t=x;L.R=.17;L.D=.86;L.ts=1;nav.classList.add('lyft');kor()},
   slapp(nav,j){L.dragar=false;L.t=j;L.R=.4;L.D=.7;L.ts=0;nav.classList.remove('lyft');kor()},
   stor(){L.w=0;if(L.p!=null&&!L.raf)rita()}}})();
-addEventListener('resize',()=>navLins.stor());
+addEventListener('resize',()=>{navLins.stor();nspFit()});
 // Dra fingret längs flikraden för att flytta markeringen, släpp för att byta flik.
 (function(){const nav=document.getElementById('nav');let st=null,skip=false;
  const at=x=>{const r=nav.getBoundingClientRect(),w=(r.width-8-(nav.classList.contains('har-me')?parseFloat(getComputedStyle(nav).paddingRight)-4:0))/VIEWS.length,dx=Math.min(Math.max(x-r.left-4-w/2,0),w*(VIEWS.length-1));return{dx,j:Math.round(dx/w)}};
@@ -1122,7 +1122,7 @@ function doRender(){if(motionDrag||sheetDrag||bladDrag||haDragT&&Date.now()-haDr
  {const w=m.querySelector('.wk-sw');if(w&&S.wkX){w.scrollLeft=S.wkX;wkMonth(w)}}
  {const w=m.querySelector('.ha-kortr');if(w&&S.haSwX&&Math.round(w.scrollLeft/(w.clientWidth+12))!==S.haSwX)w.scrollLeft=S.haSwX*(w.clientWidth+12)}
  {const w=m.querySelector('.wxC-sc');if(w)w.scrollLeft=S.wxX!=null?S.wxX:(WXC_X[WXC_NP]!=null?WXC_X[WXC_NP]:WXC_NP*WXC_SW)}
- placeSky();skyFit();fitBoard();gpuLager();loopSync();
+ placeSky();skyFit();fitBoard();nspFit();gpuLager();loopSync();
  watchTitle();plPin();wsPin();vvFix();
  A.after(m);
 }
@@ -2138,22 +2138,26 @@ function ndWx(){if(lsGet('rullwx')==='k')return ndWxKurva();const X=onWx();if(!X
 // idag är bredare med förloppsstapel, vädret under varje dagcirkel, färgförklaring uppe till höger och helgen svagt tonad.
 function ndSchema(){if(lsGet('rullsk')==='0')return ndDag();const t=today(),d0=parse(t),n=new Date(),nm=n.getHours()*60+n.getMinutes(),dd=D(),X=onWx(),WD=X?X.W.days:[];
  const dagar=[...Array(7).keys()].map(i=>addDays(t,i)),all=dagar.map(k=>calItems(k).filter(x=>x.t!=='Laga')),ism=x=>/(^| )m( |$)/.test(x.c);
- const A0=Math.min(6*60,...all.flat().map(x=>Math.floor(x.a/60)*60)),A1=24*60,yp=v=>(Math.max(A0,Math.min(A1,v))-A0)/(A1-A0)*100;
+ const A0=Math.min(8*60,...all.flat().map(x=>Math.floor(x.a/60)*60)),A1=Math.max(21*60,...all.flat().map(x=>Math.ceil(Math.min(24*60,x.a+60)/60)*60)),yp=v=>(Math.max(A0,Math.min(A1,v))-A0)/(A1-A0)*100;
  const H=Math.max(320,innerHeight-360);// spårets höjd; en händelse behöver ~66 px (idag 74), ligger två tätt skjuts den senare ned
- const kol=dagar.map((k,i)=>{const dk=parse(k),L=all[i],idag=k===t,gap=(idag?76:68)/H*100;let y0=-99,h='';
+ const kol=dagar.map((k,i)=>{const dk=parse(k),L=all[i],idag=k===t,gap=(idag?74:60)/H*100;let y0=-99,h='';
   L.forEach(x=>{const y=Math.max(yp(x.a),y0+gap);y0=y;const forbi=idag&&x.b<=nm,e=x.act==='evEdit'&&dd.events[x.id],pg=idag&&x.a<=nm&&x.b>nm&&e&&/[–-]\s*\d/.test(e.time||'')?(nm-x.a)/Math.max(1,x.b-x.a):-1;
-   h+='<button type="button" class="nsp-e '+x.c+(forbi?' forbi':'')+(pg>=0?' nu':'')+'" style="top:'+y.toFixed(2)+'%"'+(x.act?' data-act="'+x.act+'" data-id="'+esc(x.id)+'"'+(x.act==='evEdit'?holdAt('evMenu'):''):' data-act="otDagVy" data-id="'+k+'"')+'><span class="num">'+tpKl(x.a)+(ism(x)?I.fork:'')+'</span><b>'+esc(x.t)+'</b>'+
+   h+='<button type="button" class="nsp-e '+x.c+(forbi?' forbi':'')+(pg>=0?' nu':'')+'" data-y="'+yp(x.a).toFixed(2)+'" style="top:'+y.toFixed(2)+'%"'+(x.act?' data-act="'+x.act+'" data-id="'+esc(x.id)+'"'+(x.act==='evEdit'?holdAt('evMenu'):''):' data-act="otDagVy" data-id="'+k+'"')+'><i class="nsp-p"></i><span class="num">'+tpKl(x.a)+(ism(x)?I.fork:'')+'</span><b>'+esc(x.t)+'</b>'+
     (pg>=0?'<em><i style="width:'+Math.max(3,Math.round(pg*100))+'%"></i><small class="num">'+minTxt(x.b-nm)+' kvar</small></em>':'')+'</button>'});
   if(!L.length)h='<span class="nsp-tom">Ledigt</span>';
   const w=WD.find(x=>x.date===k),hd=dd.events.filter(e=>e.date===k&&(isBdEv(e)||evMin(e.time)==null));
   return'<div class="nsp-d'+(idag?' idag':'')+(dk.getDay()%6===0?' helg':'')+'" data-act="otDagVy" data-id="'+k+'"><header><button type="button" class="nsp-dc" data-act="otDagVy" data-id="'+k+'"><small>'+(idag?'Idag':cap(DAYS3[dk.getDay()]))+'</small><b class="num">'+dk.getDate()+'</b></button>'+
    (w?'<div class="nsp-w"><i>'+wxIco({s:w.sym})+'</i><b class="num">'+deg(w.max)+'</b><small class="num">'+deg(w.min)+'</small></div>':'')+
    (hd.length?'<div class="nsp-hd">'+(isBdEv(hd[0])?I.cake:'')+'<span>'+esc(hd[0].title)+'</span>'+(hd.length>1?'<em>+'+(hd.length-1)+'</em>':'')+'</div>':'')+'</header>'+
-   '<div class="nsp-k">'+h+(idag&&nm>=A0?'<i class="nsp-nu" style="top:'+yp(nm).toFixed(2)+'%"><b class="num">Nu · '+tpKl(nm)+'</b></i>':'')+'</div></div>'}).join('');
- const tim=[9,12,15,18,21].filter(h=>h*60>A0).map(h=>'<span style="top:'+yp(h*60).toFixed(2)+'%"><b class="num">'+pad(h)+'</b></span>').join('');
+   '<div class="nsp-k">'+h+(idag&&nm>=A0&&nm<=A1?'<i class="nsp-nu" style="top:'+yp(nm).toFixed(2)+'%"></i>':'')+'</div></div>'}).join('');
+ const tim=(nm>=A0&&nm<=A1?'<span class="nu" style="top:'+yp(nm).toFixed(2)+'%"><b class="num">'+tpKl(nm)+'</b></span>':'')+[9,12,15,18,21].filter(h=>h*60>A0&&h*60<A1&&Math.abs(h*60-nm)>40).map(h=>'<span style="top:'+yp(h*60).toFixed(2)+'%"><b class="num">'+pad(h)+'</b></span>').join('');
  const ps=people().slice(0,2),leg=ps.map(p=>'<span class="'+pcls(p)+'"><i></i>'+esc(personLabel(p))+'</span>').join('')+'<span class="o"><i></i>Gemensamt</span><span class="m"><i></i>Middag</span>';
  return'<div class="nd nsp"><header class="nsp-h"><b>'+esc(cap(DAYS[d0.getDay()])+' '+d0.getDate()+' '+MON[d0.getMonth()])+'</b><span>Vecka '+isoWeek(d0)+'</span><div class="nsp-leg">'+leg+'</div><b class="nsp-kl rl-kl num">'+rlKl()+'</b></header>'+
   '<div class="nsp-c"><div class="nsp-ds">'+kol+'</div><div class="nsp-tim" aria-hidden="true">'+tim+'</div></div></div>'}
+// Schemats pärlband: lägg etiketterna efter uppmätt höjd så att inget krockar eller hamnar under kanten
+function nspFit(){document.querySelectorAll('.nsp-k').forEach(k=>{const H=k.clientHeight,B=[...k.querySelectorAll('.nsp-e')];if(!H||!B.length)return;const g=8,h=B.map(b=>b.offsetHeight),d=B.map(b=>(+b.dataset.y||0)/100*H-4),y=[];let lo=-1e9;
+ B.forEach((b,i)=>{y[i]=Math.max(d[i],lo);lo=y[i]+h[i]+g});let hi=H;for(let i=B.length-1;i>=0;i--){y[i]=Math.max(0,Math.min(y[i],hi-h[i]));hi=y[i]-g}
+ B.forEach((b,i)=>{b.style.top=Math.round(y[i])+'px';b.classList.toggle('flytt',Math.abs(y[i]-d[i])>3)})})}
 function ndScen(k){return k==='wx'?ndWx():k==='dag'?ndSchema():k==='mat'?ndMat():k==='hem'?ndHem():k==='imo'?ndImo():''}
 function rullHtml(v){A.rlIn=1;let ov='';try{ov=wallT3().replace(otLand(),'')}finally{A.rlIn=0}
  const fas=otFas(),nu=Date.now(),anim=nu-RL.anim<900,lag=(k,inn,c)=>'<section class="rl-s rl-'+k+(c||'')+(k===RL.k?' on'+(anim?' in':''):k===RL.f&&anim?' ut':'')+'" data-k="'+k+'" aria-hidden="'+(k!==RL.k)+'">'+inn+'</section>';
