@@ -5,10 +5,10 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 
 
-## Väggens väderkort och kompakt topp (väntar på "Pusha", gren `claude/project-thread-lk7n3k`, ägare Claude)
+## Väggens väderkort och kompakt topp (publicerad ht-v487 11/12, ångra-gren `version-fore-vagg-topp-b`)
 - Henrik 11/12: väderkortet (T21) stack ut över rutnätet (`margin-left:-160px`). Nu i högerspalten, kompaktare (6 timmar, mindre siffror).
-- Henrik valde B: kompakt topp på vägg Skog/Glas (`VTOM()`, ls `ht.vTom=0` = gamla), ingen rubrikrad, klocka + "datum · v. NN" + hälsning/namnsdag, raden lika hög som väderkortet, Schema visar 6 händelser. A/C (Middag-kortet, T27) borttagna. CSS "Väggens väderkort i högerspalten" sist i index.html.
-- Test `verktyg/emu/vagg-vader-topp.js`, vagg-avstand, alla-flikar telefon + vägg gröna. Nästa: publicera vid "Pusha".
+- Henrik valde B: kompakt topp på vägg Skog/Glas (`VTOM()`, ls `ht.vTom=0` = gamla), ingen rubrikrad, klocka + "datum · v. NN" + hälsning/namnsdag, raden lika hög som väderkortet, Schema visar 6 händelser. CSS "Väggens väderkort i högerspalten" sist i index.html.
+- Test `verktyg/emu/vagg-vader-topp.js`, vagg-avstand, alla-flikar telefon + vägg gröna. `vader-vagg.js` faller redan på main (klick tar slut på tid), inte rättat här. Nästa: Henriks intryck på väggen.
 
 ## Volym i väggens ö (publicerad ht-v484 11/12, ångra-gren `version-fore-o-volym`)
 - Henrik 11/12: dra-reglage för volym i öns svarta kort (valde A: vågrät stapel längst ner, 48 px, rundning 24 som knapparna, 16 px kant runt om). Smart hem-rutan (T19) på väggen visar inga mediaknappar när ön är på (`otMed` hoppas över med `SIDO_O()`), Scener syns i stället.
@@ -21,6 +21,8 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 - Test: `verktyg/emu/scroll-reveal.js` (telefon, REDUCED=1, motion 0, vägg, Glas mörkt), alla-flikar telefon + vägg gröna. Nästa: Henriks intryck i telefonen.
 
 ## Väggens vädersida = väderdashboarden (ht-v480, uppdaterad ht-v482 11/12, ångra-grenar `version-fore-vader-dashboard`, `version-fore-vader-dashboard2`)
+- ht-v486: Skogs gröna i stället för blått (himmelpanel, plattor, staplar), ångra `version-fore-vader-gron`.
+- ht-v485: dagarna i prognosen är knappar (`wxDay`) som öppnar dagens väder, ångra `version-fore-vader-dagtryck`.
 - ht-v483: lägre rutor (128 px), dagskurvan får resten av höjden (`wxHeroC` eh, ångra `version-fore-vader-rutor`).
 - ht-v482: tolv tidssteg i kurvan (`wxHeroC` bw → cw=bw/12), rutorna fyller höjden, solsymbolerna (`SOL_IC`) uppe till höger, 9-dagarslista, egen intoning (`motionPage` hoppar över #main-glidningen när sidan har `.rl-ny`, klassen `nw-in`).
 - Henrik 11/12: dashboarden efter hans två förebilder + Apple-skill, med nuvarande dagskurva. `V.vader` på vägg Skog/Glas returnerar `ndWx()` (ruta W17, `ls ht.wxvagg=0` = gamla sidan); telefonen oförändrad. Himmelpanel (temp, 7-dagarslista med temperaturstaplar), Kommande timmar = `wxHeroC(...,bw)` som bara ger grafen, sex rutor. CSS "Väderdashboarden (C)" sist i index.html. Test `verktyg/emu/vader-vagg.js`.
