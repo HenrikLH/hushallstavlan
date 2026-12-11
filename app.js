@@ -6506,7 +6506,7 @@ function wxHrInfo(x,k){const K=WXC_K,t=symInfo(x.s)[1],e=new Date(x.d.getTime()+
 function wxHeroC(W,P,ic,tx,d0,F,sun,bw){const K=WXC_K,F0=wxHours(W),PA=wxPast(F0[0]),H=PA.concat(F0),np=WXC_NP=PA.length/K,G=WXC_H=wxSegs(H,K).map(x=>wxDayNight(x,P,new Date(x.d.getTime()+K*30*6e4)));
  // åtta steg ska rymmas i kortets bredd
  const mw=(document.getElementById('main')||document.querySelector('main')||document.body).clientWidth||innerWidth;
- const cw=WXC_SW=Math.max(36,Math.floor(((bw||Math.min(mw,700)-64))/8*10)/10),hw=cw/K,n=G.length,h=182,yT=24,yB=70,base=88,f=v=>v.toFixed(1);
+ const cw=WXC_SW=Math.max(36,Math.floor(((bw||Math.min(mw,700)-64))/(bw?12:8)*10)/10),hw=cw/K,n=G.length,h=182,yT=24,yB=70,base=88,f=v=>v.toFixed(1);
  // soluppgång/solnedgång som egen kolumn mellan stegen, som på Översikt (Henrik 4/12; ht.wxsolk=0 ger strecken i stället): allt efter kolumnen flyttas en kolumnbredd åt höger
  const SE=[];if(lsGet('wxsolk')!=='0'){const nu=Date.now();for(let k=-1;k<4;k++){const st=sunTimes(addDays(today(),k),P.lat,P.lon);if(st)st.forEach((t,u)=>{const ts=+t;if(ts<=nu)return;let q=-1;for(let j=0;j<n;j++)if(+G[j].d<=ts)q=j;if(q>=0&&q<n-1)SE.push({t,ts,q,u:!u})})}
   SE.sort((a,b)=>a.ts-b.ts);SE.forEach((e,i)=>{e.x=(e.q+1+i)*cw})}
