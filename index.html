@@ -5835,41 +5835,17 @@ html.ny.ui5 body.wall .sido-q .sido-vol i{background:#F1F5F0}
 html.ny.ui5 body.wall .sido-q .sido-vol .hab-bi{left:16px;margin-top:-11px;color:#fff;mix-blend-mode:difference}html.ny.ui5 body.wall .sido-q .sido-vol .hab-bi svg{width:22px;height:22px}
 html.ny.ui5 body.wall .sido-q.va .sido-vol{height:48px;margin-top:8px;border-radius:24px}
 html.ny.ui5 body.wall .sido-q .sido-vol .ham-pct{position:absolute;right:16px;top:50%;transform:translateY(-50%);width:auto;color:#fff;mix-blend-mode:difference;font-style:normal;font-size:15px;font-weight:600}
-/* Väggens väderkort i högerspalten (Henrik 11/12: stack ut över rutnätet; lite längre till höger och kompaktare). Platsen till vänster: förslag ht.vTom (T27). */
+/* Väggens väderkort i högerspalten (Henrik 11/12: stack ut över rutnätet; lite längre till höger och kompaktare). Kompakt topp utan rubrikrad (Henrik valde B), ls ht.vTom=0 = gamla. */
 html.ny.ui5 .ot-v>.ot-wxk{align-self:end;gap:8px;padding:14px 18px 12px;border-radius:24px}
 html.ny.ui5 .ot-v .ot-wxk .ot-wt{gap:8px}html.ny.ui5 .ot-v .ot-wxk .ot-ic{width:46px;height:46px;font-size:38px;line-height:46px}html.ny.ui5 .ot-v .ot-wxk .ot-deg{font-size:46px;line-height:46px;letter-spacing:-1.5px}
 html.ny.ui5 .ot-v .ot-wxk .ot-wv{margin-left:4px;gap:8px}html.ny.ui5 .ot-v .ot-wxk .ot-wv b{font-size:17px;line-height:22px}html.ny.ui5 .ot-v .ot-wxk .ot-wv small{font-size:14px;line-height:18px;-webkit-line-clamp:1;white-space:nowrap;text-overflow:ellipsis;display:block}html.ny.ui5 .ot-v .ot-wxk .ot-wv>i{width:22px;height:22px}
 html.ny.ui5 .ot-v .ot-wxk .ot-tim em{font-size:13px;line-height:17px}html.ny.ui5 .ot-v .ot-wxk .ot-tim i{width:28px;height:28px;font-size:22px;line-height:28px}html.ny.ui5 .ot-v .ot-wxk .ot-tim b{font-size:16px;line-height:20px}
-/* A/C: Middag ikväll bredvid datumet */
-html.ny.ui5 .ot-v .vtm{letter-spacing:normal;margin-left:auto;display:flex;align-items:center;gap:14px;min-width:0;max-width:400px;padding:10px 14px 10px 10px;border:1px solid var(--ot-kb,rgba(255,255,255,.5));border-radius:22px;background:var(--ot-glas,rgba(255,255,255,.8));color:var(--ot-ink,#1D2420);font:inherit;text-align:left;text-shadow:none;cursor:pointer;box-shadow:var(--ot-skugga,0 8px 24px rgba(20,30,26,.12))}
-html.ny.ui5.skog.glas .ot-v .vtm{background:var(--lg-glans),var(--ot-glas);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur)}
-html.ny.ui5 .ot-v .vtm .dr-th,html.ny.ui5 .ot-v .vtm-i{width:64px;height:64px;border-radius:16px;flex:none;font-size:30px;display:grid;place-items:center;background:var(--ot-acc-l,rgba(76,122,67,.14));color:var(--ot-acc,#4C7A43)}html.ny.ui5 .ot-v .vtm-i svg{width:30px;height:30px}
-html.ny.ui5 .ot-v .vtm>span:not(.dr-th){min-width:0;display:flex;flex-direction:column;gap:1px}
-html.ny.ui5 .ot-v .vtm small{font-size:13px;line-height:17px;font-weight:600;color:var(--ot-acc,#4C7A43);text-transform:uppercase;letter-spacing:.4px}
-html.ny.ui5 .ot-v .vtm b{font-size:19px;line-height:24px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html.ny.ui5 .ot-v .vtm em{font-style:normal;font-size:14px;line-height:19px;color:var(--ot-ink2,#6A716C);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html.ny.ui5 .ot-v .vtm>svg{width:18px;height:18px;flex:none;opacity:.45}
-html.ny.ui5 .ot-v .ot-head .ot-tid{min-width:0}html.ny.ui5 .ot-v .ot-head .ot-tid>div:not(.ot-kl){min-width:0}
-/* B/C: kompakt topp, ingen rubrikrad; raden blir lika hög som väderkortet och rutorna under växer */
-html.ny.ui5 .ot-v.vtom-b,html.ny.ui5 .ot-v.vtom-c{grid-template-rows:auto minmax(0,1fr) minmax(0,1fr)}
+/* Kompakt topp (B), ingen rubrikrad; raden blir lika hög som väderkortet och rutorna under växer */
+html.ny.ui5 .ot-v.vtom-b{grid-template-rows:auto minmax(0,1fr) minmax(0,1fr)}
 html.ny.ui5 .ot-v .ot-head.vtk{justify-content:center;padding:0 8px}
 html.ny.ui5 .ot-v .vtk .ot-kl{font-size:92px;line-height:88px}html.ny.ui5 .ot-v .vtk .ot-sep{height:64px}
-html.ny.ui5 .ot-v .vtk .ot-dat{font-size:28px;line-height:34px}html.ny.ui5 .ot-v .vtk .ot-vk{font-size:18px;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html.ny.ui5 .ot-v.vtom-b>.ot-wxk,html.ny.ui5 .ot-v.vtom-c>.ot-wxk{align-self:stretch}
-/* A: Middag som eget kort i övre raden, lika högt som väderkortet; C: samma kort bredvid klockan */
-html.ny.ui5 .ot-v .ot-head.vtma{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:20px}
-html.ny.ui5 .ot-v .vtma>.ot-brand{grid-area:1/1}html.ny.ui5 .ot-v .vtma>.ot-tid{grid-area:2/1;align-self:end}
-html.ny.ui5 .ot-v .vtma .ot-kl{font-size:96px;line-height:92px}html.ny.ui5 .ot-v .vtma .ot-tid{gap:24px}html.ny.ui5 .ot-v .ot-dat{white-space:nowrap}
-html.ny.ui5 .ot-v .vtma>.vtm{grid-area:1/2/3/3;align-self:end;margin:0 -8px -6px auto;width:100%;max-width:300px;height:160px}
-html.ny.ui5 .ot-v .ot-head.vtk:has(.vtm){flex-direction:row;align-items:center;gap:20px}html.ny.ui5 .ot-v .vtk .ot-tid{flex:1 1 auto;min-width:0}html.ny.ui5 .ot-v .vtk .ot-tid>div{min-width:0}
-html.ny.ui5 .ot-v .vtk:has(.vtm) .ot-kl{font-size:84px;line-height:80px}html.ny.ui5 .ot-v .vtk:has(.vtm) .ot-tid{gap:22px}html.ny.ui5 .ot-v .vtk>.vtm{align-self:stretch;flex:0 0 280px;margin:0 -8px 0 auto}
-html.ny.ui5 .ot-v .vtm.st{box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);gap:10px 12px;align-items:start;padding:14px 16px;border-radius:24px}
-html.ny.ui5 .ot-v .vtm.st>.dr-th,html.ny.ui5 .ot-v .vtm.st>.vtm-i{width:52px;height:52px;border-radius:14px;font-size:26px}
-html.ny.ui5 .ot-v .vtm.st>span:not(.dr-th){display:contents}
-html.ny.ui5 .ot-v .vtm.st small{grid-area:1/2;align-self:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html.ny.ui5 .ot-v .vtm.st>svg{grid-area:1/3;align-self:center}
-html.ny.ui5 .ot-v .vtm.st b{grid-area:2/1/3/4;align-self:end;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;margin-bottom:22px}
-html.ny.ui5 .ot-v .vtm.st em{grid-area:2/1/3/4;align-self:end}
-html[data-theme="dark"].ny.ui5 .ot-v .vtm small{color:#9CC58F}@media (prefers-color-scheme:dark){html:not([data-theme="light"]).ny.ui5 .ot-v .vtm small{color:#9CC58F}}
+html.ny.ui5 .ot-v .vtk .ot-dat{font-size:28px;line-height:34px;white-space:nowrap}html.ny.ui5 .ot-v .vtk .ot-vk{font-size:18px;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.ny.ui5 .ot-v.vtom-b>.ot-wxk{align-self:stretch}
 </style>
 </head>
 <body>
