@@ -12,6 +12,24 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 
 
+## Väggens vädersida = väderdashboarden (publicerad ht-v480 11/12, ångra-gren `version-fore-vader-dashboard`)
+- Henrik 11/12: dashboarden efter hans två förebilder + Apple-skill, med nuvarande dagskurva. `V.vader` på vägg Skog/Glas returnerar `ndWx()` (ruta W17, `ls ht.wxvagg=0` = gamla sidan); telefonen oförändrad. Himmelpanel (temp, 7-dagarslista med temperaturstaplar), Kommande timmar = `wxHeroC(...,bw)` som bara ger grafen, sex rutor. CSS "Väderdashboarden (C)" sist i index.html. Test `verktyg/emu/vader-vagg.js`.
+## Rullande tavla på väggen (förslag i PR #147, dolt bakom Utvecklarläge, Henrik har inte valt)
+- ls `ht.rull` a = Spellista, b = Dagsdelar, c = Ny design (helskärmsscener `ndWx/ndDag/ndMat/ndHem/ndImo`). Kod: block "Rullande tavla" efter `wallT3`, CSS "Rullande tavla"/"Rullande tavla C". Ruta T26. Test `verktyg/emu/rullande.js`. Bilder /mnt/project-files/rullande-tavla/.
+- Nästa: Henriks val A/B/C; ta bort de andra.
+## Smart hem: sex rutor (publicerad ht-v476, kvadrater + högtalarikon ht-v477–478 10/12, ångra-grenar `version-fore-smart-hem-sex-rutor`, `version-fore-hogtalarikon`)
+- Henrik 10/12: Kök, Vardagsrum, Sovrum överst; Dammsugare, Diskmaskin, Högtalare under, lika stora. Henrik valde A (centrerat, tunn förloppslinje). `otRuta6`/`otAppTxt`/`HUS6()` (T19), standard nu, `ht.hus6=0` = gamla rutan. CSS "Smart hem på telefonen, sex lika stora rutor" + "Väggen: samma sex rutor" sist i index.html.
+- Maskinrutorna: status + förlopp, tryck öppnar kortet; maskinraderna ovanför tas bort. Maskinerna visar "46 % – 20 min": roboten planens estimat (`haRobKvar`), annars "ca" ur städtid (`a.min`) och procent.
+- Väggen: samma rutnät, kvadratiska rutor (Henrik 10/12, `aspect-ratio:1`); `fitHus6` byter till mellan (76 px) och sist låga rader när något spelar/födelsedag inte får plats.
+- Ön/sidomenyn: spelande högtalare = `NX_SPK` (högtalare + två koncentriska bågar runt konen, var och en i ett HTML-element som pulserar, CSS "Högtalaren som spelar"); förut `nx-eq` som saknade stil utanför #navx (tom cirkel). Knappen Lampor → Enheter. Test `hogtalare-o.js`.
+- Namn som inte fick plats (väggen, 10/12 kväll): `fitHus6Text` krymper text ner till 10 px tills den ryms, rutan förblir kvadratisk (publicerad ht-v479, ångra-gren `version-fore-hela-namn`, PR #146). Test `hus6.js` kräver inga avkortade namn.
+- Nästa: Henriks intryck på väggen. Test `verktyg/emu/hus6.js` telefon + vägg, alla-flikar telefon + vägg gröna.
+
+## Att titta på: vad prickarna gäller (publicerad ht-v475 10/12, ångra-gren `version-fore-att-titta-pa`, PR #145)
+- Henrik 10/12: valde B med C:s blad. Orsak: orange prick på H = utkorgen osänd >10 s (`utkTick`), på notisbrickorna = sent; samma prick, två betydelser.
+- Byggt: molnmärke på profilknappen (`html.utk .me-av::after`) och då öppnar H bladet `titta` i stället för Inställningar (`meBtn`/`utkTick` byter data-act). Sena notisbrickor (T25) får klocka (`NT_KL`) och öppnar samma blad. `tittaHtml`: Sent (uppgifter efter förfallodag, städ ≥1,5× intervall, Klar + raden leder dit) och Inte sparat än (`utkTxt` beskriver utkorgen, Försök skicka nu). CSS "Att titta på" sist i index.html.
+- Test: `verktyg/emu/titta.js` telefon ljust/mörkt + vägg, alla-flikar telefon (notis=a) + vägg gröna på 2ebfaff. Nästa: Henriks intryck; molnet syns bara när utkorgen väntat >10 s.
+
 ## Glasets styrka, reglage (publicerad ht-v474 10/12, ångra-gren `version-fore-glas-reglage`, PR #143)
 - Henrik 10/12: reglage för hur mycket Liquid Glass. Inställningar → Utseende → Glasets styrka (bara när Glas är valt), ls `ht.glasS` 0–100, 60 = standard (dagens utseende, sparas inte). `glasStyrka()` i app.js sätter `--lga` (under 60: mot Skogs fasta kort, ingen oskärpa/glans vid 0) och `--lgx` (över 60: klarare fyllning, mer glans/kant/oskärpa). CSS "Glasets styrka" sist i Glas-blocket. Blad, menyer och korten med vit text orörda.
 - Test: `verktyg/emu/glas-styrka.js` (drar reglaget 0/30/60/80/100, kontrast text ≥7, grå ≥4,5; uppstart med sparat värde) ljust/mörkt + vägg; alla-flikar telefon (100) + vägg (0) gröna. Bilder /mnt/project-files/liquid-glass/styrka/. Nästa: Henriks intryck; justera ändpunkterna i CSS-blocket vid behov.
