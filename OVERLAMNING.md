@@ -5,6 +5,9 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 
 
+## Pusha som ett skript (publicerad ht-v490, ångra-gren `version-fore-pusha-skript`, PR #149)
+- Henrik 11/12: "Pusha" ska kosta minimalt med tokens. `bash verktyg/pusha.sh <namn> --msg ... --status ...` gör version, röktest, ångra-gren, push och Pages-kontroll; `--lista` visar innehållet, `--prova` pushar inget. Se skill hushallstavlan-publicera.
+- Första riktiga körningen var denna. Nästa: följ nästa Pusha.
 ## Statusfältet på iPhone (publicerad ht-v489 11/12, ångra-gren `version-fore-statusfalt`)
 - Henrik 11/12: hård kant under klockan/Dynamic Island i Skog/Glas mörkt. `.sat-kant` (platt --bg) har nu sidans toning (`--sk-h1`→`--sk-h2`, 340 px, samma som `body::before`), regel efter Skog-blocket i index.html. Remsan finns kvar för iOS 26. Test `verktyg/emu/statusfalt.js` (simulerad --sat), alla-flikar telefon + vägg utan fel. Nästa: Henriks intryck i telefonen.
 
