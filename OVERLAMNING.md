@@ -2,10 +2,10 @@
 
 Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.claude/skills/`). Detaljer om publicerat arbete finns i git-loggen och PR:erna; denna fil har bara aktuell status.
 
-## Telefonens Väder som väggens dashboard (förslag, gren `claude/project-thread-dhqh66`, ägare Claude)
+## Telefonens Väder som väggens dashboard (publicerad 12/12 bakom Utvecklarläge, ångra-gren `version-fore-vader-telefon`)
 - Henrik 11/12: telefonvariant av väggens vädervy. `ndWx()` med `TEL=!S.wall`: ingen himmelpanel (Henrik 12/12: ta bort översta kortet), Kommande timmar (6 steg syns, rullar), 9 dagar som ljust kort, rutor 2×3. Bakom Utvecklarläge → Väder som väggen (`WXTEL()`, ls `ht.wxtel=1`), ruta W18. CSS "Telefonens Väder som väggens dashboard" före Schemadashboarden i index.html.
 - Rättat även för väggen: `.nd-regn i` (regnstaplar) gjorde ikonerna i himmelpanelen till blå staplar när det regnar.
-- Test `verktyg/emu/vader-telefon.js` (LS dev+wxtel, WXYR/WXMIX/WXPLUS) ljust/mörkt, alla-flikar telefon gröna på 3ae27ea. Nästa: Henriks intryck; standard utan Utvecklarläge om han vill.
+- Test `verktyg/emu/vader-telefon.js` (LS dev+wxtel, WXYR/WXMIX/WXPLUS) ljust/mörkt, alla-flikar telefon gröna på 3ae27ea. Timstegen smalare (ca 8 syns, Henrik 12/12). Nästa: Henriks intryck; standard utan Utvecklarläge om han vill.
 
 ## Väggens rubriker och Scener nere (publicerad ht-v505, ångra-gren `version-fore-vagg-rubriker`)
 - Henrik 11/12: väggens rutor heter som menyn (Schema→Kalender, Smart hem→Enheter, Middag→Mat), telefonen oförändrad. Scener längst ner i Enheter-rutan (T19, margin-top:auto), rutans storlek oförändrad, Födelsedagar kvar under.
