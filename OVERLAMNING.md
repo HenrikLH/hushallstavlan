@@ -2,6 +2,9 @@
 
 Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.claude/skills/`). Detaljer om publicerat arbete finns i git-loggen och PR:erna; denna fil har bara aktuell status.
 
+## Väggens rubriker och Scener nere (förslag, ej publicerat)
+- Ägare Claude, gren `claude/project-thread-9mdovy`. Henrik 11/12: rutornas rubriker på väggen = menyns namn (Schema→Kalender, Smart hem→Enheter, Middag→Mat; Att göra/Födelsedagar redan lika), Scener längst ner i Enheter-rutan (T19, `margin-top:auto`). Telefonen oförändrad. Väntar på Henriks ok/Pusha; test: vagg-vader-topp, alla-flikar vägg ej körda än.
+
 ## Hemmet i 3D: dölj enheter (publicerad ht-v503, ångra version-fore-hemmet-3d-dolj)
 - Flytta enheter: Dölj från kartan på vald enhet, dolda visas som knappar att visa igen (onskelista {h3d,dolj}). Korten visar entity-id och Otillgänglig.
 ## Telefonens ö sitter fast (publicerad ht-v502 11/12, ångra-gren `version-fore-o-fast`)

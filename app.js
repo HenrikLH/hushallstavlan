@@ -1786,7 +1786,7 @@ function otSchema(tel,o){o=o||{};const t=today(),n=new Date(),nm=n.getHours()*60
    if(nu&&A.length&&A.length<=max)h+='<i class="ov-nu"><b class="num">'+tpKl(nm)+'</b></i>';
    if(A.length>max)h+='<button type="button" class="ov-mer" data-act="otDagVy" data-id="'+k+'">+'+(A.length-max)+' till</button>';
    return'<div class="ov-k" data-act="otDagVy" data-id="'+k+'">'+(h||'<span class="ov-tom">Ledigt</span>')+'</div>'}).join('');
- const h0='<div class="ot-h"><span class="ot-hi">'+I.cal+'</span><b>Schema</b><span class="ot-h2">'+(tel?'3 dagar':'kommande 7 dagar')+'</span><button type="button" class="ot-lnk" data-act="otVeckaVy" aria-label="Visa kalender">'+I.chev+'</button></div>';
+ const h0='<div class="ot-h"><span class="ot-hi">'+I.cal+'</span><b>'+(tel?'Schema':'Kalender')+'</b><span class="ot-h2">'+(tel?'3 dagar':'kommande 7 dagar')+'</span><button type="button" class="ot-lnk" data-act="otVeckaVy" aria-label="Visa kalender">'+I.chev+'</button></div>';
  return'<section class="ot-c ot-sch ov-b'+'"'+(o.max?'':RF('T18'))+'>'+(o.utan?'':h0)+'<div class="ov-w">'+
   '<div class="ov-sc'+(hds.some(h=>h.length)?' hdx':'')+'"><div class="ov-rad ov-hr">'+hd+'</div><div class="ov-rad ov-kr">'+kol+'</div></div></div>'+'</section>'}
 /* Smart hem per rum: lampor efter rummet i Home Assistant, apparater och högtalare efter eget val (onskelista {hab:1,arum}) */
@@ -1796,7 +1796,7 @@ const otArum=x=>{const m=(habGet()||{}).arum||{};return m[x.id]!==undefined?m[x.
 function otRum(H){const E=H.lampor||[],AP=H.apparater||[],ME=(H.media||[]).filter(m=>!m.grupp),R=[];
  HA_RUM.concat([...new Set(E.map(x=>x.rum).filter(r=>r&&!HA_RUM.includes(r)))]).forEach(r=>{const L=E.filter(x=>x.rum===r),A=AP.filter(a=>otArum(a)===r),M=ME.filter(m=>otArum(m)===r);if(L.length||A.length||M.length)R.push({r,L,A,M})});
  return R}
-function otHus(tel){const hd=x=>'<div class="ot-h"><span class="ot-hi">'+I.home+'</span><div class="ot-ht"><b>Smart hem</b>'+x+'</div><button type="button" class="ot-lnk" data-act="nav" data-id="hus" aria-label="Alla enheter">'+I.chev+'</button></div>';
+function otHus(tel){const hd=x=>'<div class="ot-h"><span class="ot-hi">'+I.home+'</span><div class="ot-ht"><b>'+(tel?'Smart hem':'Enheter')+'</b>'+x+'</div><button type="button" class="ot-lnk" data-act="nav" data-id="hus" aria-label="Alla enheter">'+I.chev+'</button></div>';
  if(!haOn(!tel))return tel?'':'<section class="ot-c ot-hus tom"'+RF('T19')+'>'+hd('')+'<div class="ot-tom">'+HAI.bulb+'Smart hem syns här när väggdatorn är ansluten till Home Assistant.</div></section>';
  const H=haData();if(!H)return'';
  const st=x=>{const on=x.L.filter(l=>l.on).length,ak=x.A.filter(haAppAktiv),sp=x.M.filter(haMedSpelar);return{on,ak,sp,ic:ak.length?HAI.fan:sp.length?HAI_SPK:HAI.bulb,txt:[ak.length?(ak[0].typ==='robot'?haStadar(ak[0])?'Städar':'På väg hem':{disk:'Diskar',tvatt:'Tvättar',tork:'Torkar'}[ak[0].typ]||'Igång'):'',sp.length?'Spelar':'',x.L.length?on?on+' av '+x.L.length+' på':'Släckt':''].filter(Boolean)[0]||''}};
@@ -1977,7 +1977,7 @@ function otDagWx(k){const W=wxModel(),x=W&&W.days.find(z=>z.date===k);if(!x)retu
 function otMat(){const t=today(),M=onMat(t),M2=onMat(addDays(t,1)),L=D().shop.filter(i=>!i.done&&i.name),n=new Date(),nm=n.getHours()*60+n.getMinutes(),ti=m=>cap(m.m.title.replace(/^Storkok:\s*/i,'')),max=VTOPP()==='c'?3:5;
  const kv=M?(nm<M.start?'Börja laga '+onKl(M.start):nm<18*60?'Lagas nu · äta 18.00':'Ikväll'):'';
  const rad=i=>'<label class="ot-ti"><input type="checkbox" class="ot-cb" data-act="shopToggle" data-id="'+esc(i.id)+'"><i aria-hidden="true">'+I.tick+'</i><b>'+esc(i.name)+'</b>'+(i.qty?'<small>'+esc(i.qty)+'</small>':'')+'</label>';
- return'<section class="ot-c ot-mat"'+RF('T24')+'><div class="ot-h"><span class="ot-hi">'+I.fork+'</span><b>Middag</b><button type="button" class="ot-lnk" data-act="nav" data-id="mat" aria-label="Visa veckosedeln">'+I.chev+'</button></div>'+
+ return'<section class="ot-c ot-mat"'+RF('T24')+'><div class="ot-h"><span class="ot-hi">'+I.fork+'</span><b>Mat</b><button type="button" class="ot-lnk" data-act="nav" data-id="mat" aria-label="Visa veckosedeln">'+I.chev+'</button></div>'+
   (M?'<button type="button" class="vt-mr" data-act="'+(M.r?'recipe':'nav')+'" data-id="'+esc(M.r?M.r.id:'mat')+'">'+dishThumb(M.r,M.m.title)+'<span><b>'+esc(ti(M))+'</b><small>'+esc(kv)+(M.r&&M.r.min?' · '+minTxt(M.r.min):'')+'</small>'+(M2?'<em>Imorgon: '+esc(ti(M2))+'</em>':'')+'</span></button>':'<button type="button" class="vt-mr tom" data-act="nav" data-id="mat"><span><b>Ingen middag planerad</b><small>Välj ur receptbanken</small></span></button>')+
   '<button type="button" class="vt-ib" data-act="navxGa" data-id="mat:inkop"><i>'+I.basket+'</i><b>Inköp</b><span class="num">'+(L.length?L.length+(L.length>1?' varor':' vara'):'Listan är tom')+'</span>'+I.chev+'</button>'+
   (L.length?'<div class="ot-tl">'+L.slice(0,max).map(rad).join('')+(L.length>max?'<div class="ot-mer">+'+(L.length-max)+' till</div>':'')+'</div>':'')+'</section>'}
