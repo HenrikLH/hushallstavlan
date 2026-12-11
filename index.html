@@ -4589,6 +4589,8 @@ html.ny.ui5.skog[data-theme="dark"]{
 /* Sidan: sand med ett dis av skog och sjö högst upp, stilla (ingen oskärpa, väggdatorn orkar) */
 html.ny.ui5.skog body{background:var(--bg)}
 html.ny.ui5.skog body::before{content:"";position:fixed;inset:0 0 auto;height:340px;z-index:-1;pointer-events:none;background:linear-gradient(180deg,var(--sk-h1),var(--sk-h2))}
+/* Statusfältet (iPhone): remsan tar sidans toning i stället för platt --bg, annars syns en hård kant under klockan */
+html.ny.ui5.skog .sat-kant{background:var(--sk-h1) linear-gradient(180deg,var(--sk-h1),var(--sk-h2)) top/100% 340px no-repeat}
 /* Kort: ljusa, 1 px ljus kant, mjuk skugga, hörn 20 (väggen 24) */
 html.ny.ui5.skog :is(.group,.add-row,.wcard,.ws-card,.widget),html.ny.ui5.skog body:not(.wall) .ov>.hero{background:var(--surface);border:1px solid var(--sk-kb);box-shadow:var(--sk-skugga)}
 html.ny.ui5.skog :is(.group,.add-row,.wcard,.ws-card,.widget){border-radius:var(--r5)}
