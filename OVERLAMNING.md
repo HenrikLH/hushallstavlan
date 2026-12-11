@@ -11,6 +11,7 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 - Test: `verktyg/emu/scroll-reveal.js` (telefon, REDUCED=1, motion 0, vägg, Glas mörkt), alla-flikar telefon + vägg gröna. Nästa: Henriks intryck i telefonen.
 
 ## Väggens vädersida = väderdashboarden (ht-v480, uppdaterad ht-v482 11/12, ångra-grenar `version-fore-vader-dashboard`, `version-fore-vader-dashboard2`)
+- ht-v483: lägre rutor (128 px), dagskurvan får resten av höjden (`wxHeroC` eh, ångra `version-fore-vader-rutor`).
 - ht-v482: tolv tidssteg i kurvan (`wxHeroC` bw → cw=bw/12), rutorna fyller höjden, solsymbolerna (`SOL_IC`) uppe till höger, 9-dagarslista, egen intoning (`motionPage` hoppar över #main-glidningen när sidan har `.rl-ny`, klassen `nw-in`).
 - Henrik 11/12: dashboarden efter hans två förebilder + Apple-skill, med nuvarande dagskurva. `V.vader` på vägg Skog/Glas returnerar `ndWx()` (ruta W17, `ls ht.wxvagg=0` = gamla sidan); telefonen oförändrad. Himmelpanel (temp, 7-dagarslista med temperaturstaplar), Kommande timmar = `wxHeroC(...,bw)` som bara ger grafen, sex rutor. CSS "Väderdashboarden (C)" sist i index.html. Test `verktyg/emu/vader-vagg.js`.
 ## Rullande tavla på väggen (förslag i PR #147, dolt bakom Utvecklarläge, Henrik har inte valt)
