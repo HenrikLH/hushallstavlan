@@ -2,9 +2,13 @@
 
 Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.claude/skills/`). Detaljer om publicerat arbete finns i git-loggen och PR:erna; denna fil har bara aktuell status.
 
-## Hemmet i 3D (publicerad ht-v497, bakom Utvecklarläge)
-- Flytta enheter: svepmeny med ett kort per enhet, tryck i bilden placerar, dra/ta bort. Tryck växlar, håll öppnar kortet. Ångra: version-fore-hemmet-3d-placera.
+## Hemmet i 3D (publicerad {V}, bakom Utvecklarläge)
+- Flytta enheter: svepmeny med ett kort per enhet, tryck i bilden placerar, dra/ta bort. Tryck växlar, håll öppnar kortet. Ångra: {A}.
 - Nästa: Henrik placerar ut enheterna, sedan renderas lamporna in i bilden; sovrummets östvägg/valv väntar på skiss med mått.
+
+## Telefonens ö följer ljust/mörkt (publicerad ht-v497 11/12, ångra-gren `version-fore-o-ljus`)
+- Henrik 11/12: ön ska byta utseende med ljust/mörkt. Ljust: vit ö, mörk text; mörkt: svart (som ht-v496). Färger som variabler `--o-*` på #navx, block "Ön följer ljust/mörkt läge" sist i index.html; gäller även bubblan och öppna menyn.
+- Test `verktyg/emu/o-telefon.js` THEME=light/dark. Nästa: Henriks intryck.
 ## Telefonens ö som Dynamic Island (publicerad ht-v496 11/12, ångra-gren `version-fore-o-svart`)
 - Henrik 11/12: ön för grå, text klipptes, orange 2:a + "+1" förvirrade. Ön och bubblan är svarta (#000), text som inte får plats rullar (`nxRull`, bara stängd ö, av vid reducerad rörelse), ingen orange siffra när rubriken redan har den, fler saker = prickar under texten (`nxMer`, Henrik valde A). Placering orörd. CSS "Telefonens ö som en äkta Dynamic Island" sist i index.html.
 - Test `verktyg/emu/o-telefon.js` (NOW=2026-10-20T17:30), alla-flikar telefon + vägg. Nästa: Henriks intryck i telefonen.

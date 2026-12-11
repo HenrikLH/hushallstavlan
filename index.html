@@ -6024,6 +6024,23 @@ html.ny.ui5 .nht-tom.sm{font-size:15px;line-height:20px;margin:4px 0 8px}
 #navx .nx-pr i.pa{width:12px;background:rgba(255,255,255,.9)}
 #navx .nx-o.larm .nx-pr i{background:rgba(255,255,255,.45)}#navx .nx-o.larm .nx-pr i.pa{background:#fff}
 @media (prefers-reduced-motion:reduce){#navx .nx-ot .rull>span{animation:none}}
+/* Ön följer ljust/mörkt läge (Henrik 11/12): ljus ö i ljust läge, svart i mörkt. Färgerna som variabler; mörkt = samma som ht-v497. */
+#navx{--o-bg:#FFFFFF;--o-kant:rgba(20,30,25,.08);--o-skugga:0 10px 30px rgba(20,30,25,.16);--o-ink:#17201C;--o-ink2:rgba(23,32,28,.6);--o-ink3:rgba(23,32,28,.42);--o-num:#2E6B3E;--o-yta:rgba(23,32,28,.055);--o-ytav:rgba(47,93,58,.1);--o-ytavk:rgba(47,93,58,.55);--o-ik:#2F5D3A;--o-ring:#4E9A45;--o-spar:rgba(23,32,28,.12);--o-pr:rgba(23,32,28,.2);--o-pra:rgba(23,32,28,.75);--o-hot:#C2501C}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]) #navx{--o-bg:#000;--o-kant:rgba(255,255,255,.07);--o-skugga:0 10px 28px rgba(0,0,0,.32);--o-ink:#F0F5F0;--o-ink2:rgba(255,255,255,.62);--o-ink3:rgba(240,245,240,.5);--o-num:#B9E3AE;--o-yta:rgba(255,255,255,.08);--o-ytav:rgba(220,232,210,.14);--o-ytavk:rgba(220,232,210,.7);--o-ik:#DCE8D2;--o-ring:#9AD58F;--o-spar:rgba(255,255,255,.16);--o-pr:rgba(255,255,255,.32);--o-pra:rgba(255,255,255,.9);--o-hot:#F6A877}}
+html[data-theme="dark"] #navx{--o-bg:#000;--o-kant:rgba(255,255,255,.07);--o-skugga:0 10px 28px rgba(0,0,0,.32);--o-ink:#F0F5F0;--o-ink2:rgba(255,255,255,.62);--o-ink3:rgba(240,245,240,.5);--o-num:#B9E3AE;--o-yta:rgba(255,255,255,.08);--o-ytav:rgba(220,232,210,.14);--o-ytavk:rgba(220,232,210,.7);--o-ik:#DCE8D2;--o-ring:#9AD58F;--o-spar:rgba(255,255,255,.16);--o-pr:rgba(255,255,255,.32);--o-pra:rgba(255,255,255,.9);--o-hot:#F6A877}
+html #navx .nx-o,html #navx .nx-bub{background:var(--o-bg);color:var(--o-ink);box-shadow:0 0 0 1px var(--o-kant),var(--o-skugga)}
+html #navx .nx-o .nx-ot small,html #navx .nx-og small{color:var(--o-ink2)}
+html #navx .nx-num{color:var(--o-num)}html #navx .nx-gh,html #navx .nx-qalla{color:var(--o-ink3)}
+html #navx .ring{background:var(--o-ytav);color:var(--o-ik)}
+html #navx .ring::after{background:conic-gradient(var(--o-ring) calc(var(--p)*1%),var(--o-spar) 0)}
+html #navx .nx-grab{background:var(--o-pr)}
+html #navx .nx-lr,html #navx .nx-og button:not(.nx-hem),html #navx .nx-q button+button{background:var(--o-yta);color:var(--o-ink)}
+html #navx .nx-og button:not(.nx-hem) svg{color:var(--o-ik)}
+html #navx .nx-og button[aria-current]:not(.nx-hem){background:var(--o-ytav);box-shadow:inset 0 0 0 1.5px var(--o-ytavk)}html #navx .nx-og button[aria-current]:not(.nx-hem) small{color:var(--o-num)}
+html #navx .nx-og button.hot small{color:var(--o-hot)}
+html #navx .nx-bar{background:var(--o-spar)}html #navx .nx-bar::after{background:var(--o-ring)}
+html #navx .nx-pr i{background:var(--o-pr)}html #navx .nx-pr i.pa{background:var(--o-pra)}
+html #navx .nx-o.larm{color:#fff}html #navx .nx-o.larm .nx-pr i{background:rgba(255,255,255,.45)}html #navx .nx-o.larm .nx-pr i.pa{background:#fff}
 </style>
 </head>
 <body>
