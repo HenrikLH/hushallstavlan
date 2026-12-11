@@ -2,6 +2,8 @@
 
 Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.claude/skills/`). Detaljer om publicerat arbete finns i git-loggen och PR:erna; denna fil har bara aktuell status.
 
+## Dammsugarens procent utan känt rum (publicerad ht-v497, ångra-gren version-fore-dammsugare-procent, PR #150)
+- Ägare Claude. Henrik 11/12: procenten stod på 0 % under körning. Orsak: tjänstens rumsmatchning (rumNr) hittar inget rum, så plan.nu saknas. App: utan känt rum räknas förflutna minuter mot estimatet (tak 95 % per omgång, haRobEst). Kvar: rätta rumsmatchningen i ljussensor.py (kräver riktiga HA-värden, RC kunde inte startas). Test robot-tid, robot-ringar gröna; vader-dag faller även på main (ej vårt).
 ## Telefonens ö som Dynamic Island (publicerad ht-v496 11/12, ångra-gren `version-fore-o-svart`)
 - Henrik 11/12: ön för grå, text klipptes, orange 2:a + "+1" förvirrade. Ön och bubblan är svarta (#000), text som inte får plats rullar (`nxRull`, bara stängd ö, av vid reducerad rörelse), ingen orange siffra när rubriken redan har den, fler saker = prickar under texten (`nxMer`, Henrik valde A). Placering orörd. CSS "Telefonens ö som en äkta Dynamic Island" sist i index.html.
 - Test `verktyg/emu/o-telefon.js` (NOW=2026-10-20T17:30), alla-flikar telefon + vägg. Nästa: Henriks intryck i telefonen.
