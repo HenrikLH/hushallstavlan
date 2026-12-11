@@ -5,12 +5,18 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 
 
+## Volym i väggens ö (publicerad ht-v484 11/12, ångra-gren `version-fore-o-volym`)
+- Henrik 11/12: dra-reglage för volym i öns svarta kort (valde A: vågrät stapel längst ner, 48 px, rundning 24 som knapparna, 16 px kant runt om). Smart hem-rutan (T19) på väggen visar inga mediaknappar när ön är på (`otMed` hoppas över med `SIDO_O()`), Scener syns i stället.
+- `sidoVol` i app.js (item `hm` = högtalarna i sessionen i `sidoLivL`), samma dragkod som `.hab-bar` (`data-hamvol="ruta"`). CSS "Volym i väggens ö" sist i index.html.
+- Test `verktyg/emu/o-volym.js`, hogtalare-o, alla-flikar telefon + vägg gröna. Nästa: Henriks intryck på väggen.
+
 ## Scroll reveal (publicerad ht-v481 11/12, ångra-gren `version-fore-scroll-reveal`, PR #148)
 - Henrik 11/12: kort och listor glider in när de rullas fram. Rent CSS (`animation-timeline:view(block auto 60px)`, `entry 0% → entry min(100%,180px)`, reserv `cover 0–120px`, fyller bara bakåt), block "Scroll reveal" sist i index.html; `html.rv` sätts i `doRender`: Animationer på, inte väggen, bara Mat (ej Inköp), receptsidan, Kalender, Att göra/Städ, Väder, Födelsedagar, Ekonomi. Översikt, Inköp, Hemmet och blad orörda. Reducerad rörelse och webbläsare utan stöd: inget händer.
 - Mål: bara `.group/.wcard/.bcard/.wx-tile` direkt i sidans rullning; inte i rutor med overflow (då följer de fel rullning, testet larmar).
 - Test: `verktyg/emu/scroll-reveal.js` (telefon, REDUCED=1, motion 0, vägg, Glas mörkt), alla-flikar telefon + vägg gröna. Nästa: Henriks intryck i telefonen.
 
 ## Väggens vädersida = väderdashboarden (ht-v480, uppdaterad ht-v482 11/12, ångra-grenar `version-fore-vader-dashboard`, `version-fore-vader-dashboard2`)
+- ht-v485: dagarna i prognosen är knappar (`wxDay`) som öppnar dagens väder, ångra `version-fore-vader-dagtryck`.
 - ht-v483: lägre rutor (128 px), dagskurvan får resten av höjden (`wxHeroC` eh, ångra `version-fore-vader-rutor`).
 - ht-v482: tolv tidssteg i kurvan (`wxHeroC` bw → cw=bw/12), rutorna fyller höjden, solsymbolerna (`SOL_IC`) uppe till höger, 9-dagarslista, egen intoning (`motionPage` hoppar över #main-glidningen när sidan har `.rl-ny`, klassen `nw-in`).
 - Henrik 11/12: dashboarden efter hans två förebilder + Apple-skill, med nuvarande dagskurva. `V.vader` på vägg Skog/Glas returnerar `ndWx()` (ruta W17, `ls ht.wxvagg=0` = gamla sidan); telefonen oförändrad. Himmelpanel (temp, 7-dagarslista med temperaturstaplar), Kommande timmar = `wxHeroC(...,bw)` som bara ger grafen, sex rutor. CSS "Väderdashboarden (C)" sist i index.html. Test `verktyg/emu/vader-vagg.js`.
