@@ -3058,7 +3058,7 @@ function h3bV(bak){const{alla,ut,E}=h3bEnh(),fl=!!S.h3Flytta,kv=S.h3Kvall==null?
  const glod=alla.filter(e=>e.lamp&&e.on).map(e=>'<i class="h3b-g" style="left:'+(e.p[0]*100).toFixed(2)+'%;top:'+(e.p[1]*100).toFixed(2)+'%"></i>').join('');
  const tr=[],rad=0;if(fl&&!E.some(e=>e.id===S.h3Val))S.h3Val=(ut[0]||E[0]||{}).id;const vald=fl&&E.find(e=>e.id===S.h3Val);
  let h=bak+head('Hemmet i 3D',{sub:'Tryck på en enhet för att styra den'});
- h+='<div class="h3b'+(fl?' fl':'')+(kv?' kv':'')+'"'+RF('H5')+'><img src="bilder/hem3d-'+(kv?'kvall':'dag')+'.jpg?v='+B+'" alt="Hemmet uppifrån" draggable="false"><div class="h3b-lag">'+(tr.length?'<div class="h3b-tray" style="height:'+(rad*9.5+1)+'%"></div>':'')+glod+alla.map(pin).join('')+'</div>'+
+ h+='<div class="h3b'+(fl?' fl':'')+(kv?' kv':'')+'"'+RF('H5')+'><img src="bilder/hem3d-'+(kv?'kvall':'dag')+'.jpg?v='+B+'" alt="Hemmet uppifrån" width="1140" height="1050" decoding="sync" draggable="false"><div class="h3b-lag">'+(tr.length?'<div class="h3b-tray" style="height:'+(rad*9.5+1)+'%"></div>':'')+glod+alla.map(pin).join('')+'</div>'+
   '</div>'+(fl?h3bVal(E,vald,alla):'')+'<div class="h3b-kn"><button type="button" class="pill'+(kv?' on':'')+'" data-act="h3bKvall" aria-pressed="'+kv+'">'+(kv?'Dag':'Kväll')+'</button><button type="button" class="pill'+(fl?' on':'')+'" data-act="h3dFlytta" aria-pressed="'+fl+'">'+(fl?'Klar':'Flytta enheter')+'</button></div>';
  h+='<p class="h3d-tips">'+(fl?'Platsen sparas för hela hushållet.':'Tryck för att tända/släcka eller starta. Håll in för alla reglage.')+'</p>';
  if(ut.length&&!fl)h+=sh('Inte utplacerade')+group(ut.map(e=>'<button type="button" class="cell link" data-act="'+(fl?'h3dSatt':e.act)+'" data-id="'+esc(e.id)+'"><span class="ha-i sm">'+e.ik+'</span><span class="grow">'+esc(e.n)+'<span class="meta">'+(fl?'Tryck för att sätta ut':'Inte utplacerad')+'</span></span>'+chevron+'</button>').join(''));
@@ -3109,7 +3109,7 @@ function h3dRita(){H3.raf=0;const el=document.querySelector('.h3d');if(!el||!H3.
  // enheter och rumsnamn ovanpå
  el.querySelectorAll('[data-p]').forEach(e=>{const[px,py]=e.dataset.p.split(',').map(Number),[wx,wy]=h3dV(M,px,py),p=P(wx,wy,0);e.style.transform='translate('+p[0].toFixed(1)+'px,'+p[1].toFixed(1)+'px)';e.style.zIndex=1000+Math.round(p[2]*20)})}
 const h3dNy=()=>{if(!H3.raf)H3.raf=requestAnimationFrame(h3dRita)};
-function h3dMount(){if(S.view!=='hem3d')return;h3dNy()}
+function h3dMount(){if(S.view!=='hem3d')return;h3dNy();const im=document.querySelector('.h3b img');if(im){if(H3B.img&&H3B.img!==im&&H3B.img.getAttribute('src')===im.getAttribute('src'))im.replaceWith(H3B.img);else H3B.img=im}const sv=document.querySelector('.h3b-sv');if(sv){if(S.h3Sv)sv.scrollLeft=S.h3Sv;sv.addEventListener('scroll',()=>{S.h3Sv=sv.scrollLeft},{passive:true})}}
 addEventListener('resize',()=>{if(S.view==='hem3d')h3dNy()});
 // vrid (ett finger), nyp och flytta (två fingrar), hjul zoomar; i Flytta-läget dras enheterna på golvet
 (()=>{const kl=v=>Math.max(.35,Math.min(Math.PI/2,v));
