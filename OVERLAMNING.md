@@ -10,7 +10,8 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 - Mål: bara `.group/.wcard/.bcard/.wx-tile` direkt i sidans rullning; inte i rutor med overflow (då följer de fel rullning, testet larmar).
 - Test: `verktyg/emu/scroll-reveal.js` (telefon, REDUCED=1, motion 0, vägg, Glas mörkt), alla-flikar telefon + vägg gröna. Nästa: Henriks intryck i telefonen.
 
-## Väggens vädersida = väderdashboarden (publicerad ht-v480 11/12, ångra-gren `version-fore-vader-dashboard`)
+## Väggens vädersida = väderdashboarden (ht-v480, uppdaterad ht-v482 11/12, ångra-grenar `version-fore-vader-dashboard`, `version-fore-vader-dashboard2`)
+- ht-v482: tolv tidssteg i kurvan (`wxHeroC` bw → cw=bw/12), rutorna fyller höjden, solsymbolerna (`SOL_IC`) uppe till höger, 9-dagarslista, egen intoning (`motionPage` hoppar över #main-glidningen när sidan har `.rl-ny`, klassen `nw-in`).
 - Henrik 11/12: dashboarden efter hans två förebilder + Apple-skill, med nuvarande dagskurva. `V.vader` på vägg Skog/Glas returnerar `ndWx()` (ruta W17, `ls ht.wxvagg=0` = gamla sidan); telefonen oförändrad. Himmelpanel (temp, 7-dagarslista med temperaturstaplar), Kommande timmar = `wxHeroC(...,bw)` som bara ger grafen, sex rutor. CSS "Väderdashboarden (C)" sist i index.html. Test `verktyg/emu/vader-vagg.js`.
 ## Rullande tavla på väggen (förslag i PR #147, dolt bakom Utvecklarläge, Henrik har inte valt)
 - ls `ht.rull` a = Spellista, b = Dagsdelar, c = Ny design (helskärmsscener `ndWx/ndDag/ndMat/ndHem/ndImo`). Kod: block "Rullande tavla" efter `wallT3`, CSS "Rullande tavla"/"Rullande tavla C". Ruta T26. Test `verktyg/emu/rullande.js`. Bilder /mnt/project-files/rullande-tavla/.
