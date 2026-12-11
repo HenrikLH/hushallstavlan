@@ -2,6 +2,9 @@
 
 Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.claude/skills/`). Detaljer om publicerat arbete finns i git-loggen och PR:erna; denna fil har bara aktuell status.
 
+## Telefonens ö: rullande text och dammsugaren (publicerad ht-v509 12/12, ångra-gren `version-fore-o-rull-robot`)
+- Henrik 11/12: rullande text stannade efter ett varv i iPhone → `nxRull` använder Web Animations med fasta px och 1e6 varv (loopSync/vilaTick rör den inte). Dammsugarens knapprad krockade med ön (sticky-raden låg 33 px för lågt högst upp) → med ön är raden `position:fixed` med 14 px luft ovanför ön, #main får utrymme. CSS "Dammsugarens knapprad och telefonens ö" sist i index.html.
+- Test `o-telefon.js`, `o-robot.js` ljust/mörkt. Nästa: Henriks intryck.
 ## Inga tillbaka-knappar på telefonen (publicerad ht-v507, ångra-gren `version-fore-utan-tillbaka`)
 - Henrik 12/12: tillbaka-knapparna överst (t.ex. '< Att göra') dolda på telefonen, innehållet flyttat upp; väggen orörd. Tillbaka = svep från vänsterkanten (knappen finns kvar dold för svepet). CSS sist i index.html; alla-flikar klickar dolda knappar via JS.
 - Test: alla-flikar telefon + vägg. Nästa: Henriks intryck.
