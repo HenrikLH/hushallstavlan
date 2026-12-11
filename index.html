@@ -5801,8 +5801,8 @@ html.ny.ui5 .nw-k i{font-style:normal;font-size:28px;line-height:34px;margin-top
 
 html.ny.ui5 .nw-d{position:absolute;left:24px;right:56px;bottom:24px;z-index:1;padding:12px 16px 4px;border-radius:var(--r5);background:rgba(16,32,60,.24);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
 html.ny.ui5 .nw-d>header{display:flex;align-items:center;gap:8px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.25);font-size:13px;line-height:18px;font-weight:600;text-transform:uppercase;color:rgba(255,255,255,.75)}html.ny.ui5 .nw-d>header svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-html.ny.ui5 .nw-d>div{display:grid;grid-template-columns:52px 44px 36px minmax(0,1fr) 36px;align-items:center;column-gap:8px;min-height:40px;border-top:1px solid rgba(255,255,255,.18)}html.ny.ui5 .nw-d>header+div{border-top:0}
-html.ny.ui5 .nw-d b{font-size:17px;line-height:22px;font-weight:600}html.ny.ui5 .nw-d>div>b:last-child{text-align:right}
+html.ny.ui5 .nw-d>:is(div,button){display:grid;grid-template-columns:52px 44px 36px minmax(0,1fr) 36px;align-items:center;column-gap:8px;min-height:40px;border-top:1px solid rgba(255,255,255,.18)}html.ny.ui5 .nw-d>header+div{border-top:0}
+html.ny.ui5 .nw-d b{font-size:17px;line-height:22px;font-weight:600}html.ny.ui5 .nw-d>:is(div,button)>b:last-child{text-align:right}
 html.ny.ui5 .nw-d i{display:flex;flex-direction:column;align-items:center;font-style:normal;font-size:22px;line-height:24px}html.ny.ui5 .nw-d em{font-style:normal;font-size:11px;line-height:13px;font-weight:600;color:#fff}
 html.ny.ui5 .nw-d small{font-size:17px;line-height:22px;font-weight:600;color:rgba(255,255,255,.7);text-align:right}
 html.ny.ui5 .nw-rb{position:relative;height:4px;border-radius:2px;background:rgba(0,0,0,.25)}html.ny.ui5 .nw-rb s{position:absolute;top:0;bottom:0;border-radius:2px;min-width:4px}
@@ -5813,7 +5813,7 @@ html.ny.ui5 .nw-t{min-height:128px}html.ny.ui5 .nw-sum{margin:8px 0 8px;padding-
 html.ny.ui5 .nw-th .wxC-k{margin:0}html.ny.ui5 .nw-th .wxC-k button{min-height:40px;padding:8px 16px;font-size:15px;line-height:20px}
 html.ny.ui5 .nw-tim .wxC-sc{margin:8px -20px 0}html.ny.ui5 .nw-tim .nw-sum{margin-bottom:0}
 html.ny.ui5 .nw-sol span{display:flex;align-items:center;gap:8px}html.ny.ui5 .nw-si{width:24px;height:24px;flex:none}
-html.ny.ui5 .nw-d>div{min-height:36px}
+html.ny.ui5 .nw-d>:is(div,button){min-height:36px}
 html.ny.ui5 .wxC-col span{top:calc(114px + var(--wxe,0px))}html.ny.ui5 .rl-vsida .nw-t{min-height:128px;gap:4px}
 /* Väggens vädersida: egen intoning i stället för sidans glidning (den flyttar de fasta lagren) */
 html.ny.ui5 #main:is(.in-right,.in-left,.in-fade):has(.rl-ny){animation:none}
@@ -5835,6 +5835,7 @@ html.ny.ui5 body.wall .sido-q .sido-vol i{background:#F1F5F0}
 html.ny.ui5 body.wall .sido-q .sido-vol .hab-bi{left:16px;margin-top:-11px;color:#fff;mix-blend-mode:difference}html.ny.ui5 body.wall .sido-q .sido-vol .hab-bi svg{width:22px;height:22px}
 html.ny.ui5 body.wall .sido-q.va .sido-vol{height:48px;margin-top:8px;border-radius:24px}
 html.ny.ui5 body.wall .sido-q .sido-vol .ham-pct{position:absolute;right:16px;top:50%;transform:translateY(-50%);width:auto;color:#fff;mix-blend-mode:difference;font-style:normal;font-size:15px;font-weight:600}
+html.ny.ui5 .nd .nw-d>button{width:100%;color:#fff;cursor:pointer;border-radius:8px}html.ny.ui5 .nd .nw-d>button:active{background:rgba(255,255,255,.12)}
 </style>
 </head>
 <body>
