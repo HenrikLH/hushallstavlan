@@ -316,7 +316,9 @@ const nxSlut=c=>c.end?'<span class="nx-num num" data-nxend="'+c.end+'"></span>':
 const nxMer=(C,i)=>{if(C.length<2)return'';const n=Math.min(C.length,5),j=Math.min(i,n-1);let h='';for(let k=0;k<n;k++)h+='<i'+(k===j?' class="pa"':'')+'></i>';return'<span class="nx-pr" aria-label="'+(i+1)+' av '+C.length+'">'+h+'</span>'};
 // text som inte får plats rullar som i Dynamic Island: en kopia efter ett mellanrum, glider ett varv, vilar i början. Bara stängd ö och när rörelse är på.
 function nxRull(ny){if(nxLugn())return;const E=[...ny.querySelectorAll('.nx-otop .nx-ot>b,.nx-otop .nx-ot>small')].filter(e=>e.scrollWidth>e.clientWidth+1);if(!E.length)return;
- const W=E.map(e=>e.scrollWidth),d=Math.max(...W)+36,t=(2.6+d/34).toFixed(2);E.forEach((e,k)=>{const x=e.innerHTML;e.classList.add('rull');e.style.setProperty('--rx',-(W[k]+36)+'px');e.style.setProperty('--rt',t+'s');e.innerHTML='<span>'+x+'</span><span aria-hidden="true">'+x+'</span>'})}
+ const W=E.map(e=>e.scrollWidth),d=Math.max(...W)+36,t=(2.6+d/34).toFixed(2);E.forEach((e,k)=>{const x=e.innerHTML;e.classList.add('rull');e.innerHTML='<span>'+x+'</span><span aria-hidden="true">'+x+'</span>';
+  // Web Animations med fasta px (Henrik 11/12: CSS-varvet med var() stannade efter ett varv i iPhone). 1e6 varv i stället för Infinity så att loopSync/vilaTick inte hoppar i den.
+  e.querySelectorAll('span').forEach(s=>s.animate([{transform:'none'},{transform:'none',offset:.28},{transform:'translateX('+-(W[k]+36)+'px)'}],{duration:t*1000,iterations:1e6,easing:'linear'}))})}
 const nxRad=(c,cls,act)=>'<button type="button" class="'+cls+'" data-act="'+(act||c.act)+'" data-id="'+esc(c.id)+'">'+nxIk({...c,p:null},'nx-li')+'<span class="nx-ot"><b>'+esc(c.b)+'</b>'+(c.s?'<small>'+esc(c.s)+'</small>':'')+'</span>'+nxSlut(c)+(c.p!=null?'<i class="nx-bar" style="--p:'+c.p+'"></i>':'')+'</button>';
 // alla delar i ön, i grupper (Henrik 29/11): Översikt överst, Idag (det som görs i dag), Planera och hemmet. Väntar något: orange siffra/prick
 // och orange undertext; delen du är i har en ljus ring och "Du är här". Ekonomi och Födelsedagar ligger här i stället för i Hemmet.

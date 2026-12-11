@@ -6018,7 +6018,7 @@ html.ny.ui5 .nht-tom.sm{font-size:15px;line-height:20px;margin:4px 0 8px}
 #navx .nx-o,#navx .nx-bub{background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.07),0 10px 28px rgba(0,0,0,.32)}
 #navx .nx-o .nx-ot small{color:rgba(255,255,255,.62)}
 #navx .nx-ot .rull{text-overflow:clip;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}
-#navx .nx-ot .rull>span{display:inline-block;padding-right:36px;animation:nxRull var(--rt,8s) linear infinite}
+#navx .nx-ot .rull>span{display:inline-block;padding-right:36px}
 @keyframes nxRull{0%,28%{transform:none}100%{transform:translateX(var(--rx))}}
 #navx .nx-otop{position:relative}
 #navx .nx-pr{position:absolute;left:50%;bottom:-4px;translate:-50% 0;display:flex;gap:4px;align-items:center;pointer-events:none}
@@ -6054,6 +6054,10 @@ html #navx .nx-o.larm{color:#fff}html #navx .nx-o.larm .nx-pr i{background:rgba(
 /* Väggens Enheter-ruta: Scener längst ner, enhetsrutorna kvar uppe (Henrik 11/12) */
 html.ny.ui5 body.wall .ot-hus .ot-scl{margin-top:auto;padding-top:14px}
 html.ny.ui5 body.wall .ot-hus .ot-scl+.ot-sc{margin-bottom:0}
+/* Dammsugarens knapprad och telefonens ö (Henrik 11/12: krockade): luft mellan knapparna och ön, och raden tonar in en bit ovanför knapparna så att innehållet bakom inte syns igenom. Ön flyttas inte. */
+html.navx-d.navx-o.ny.ui5 .rob-vy .ha-bar{position:fixed;left:0;right:0;bottom:0;margin:0;padding:22px 16px calc(var(--tabgap,14px) + 64px + 14px)}
+html.navx-d.navx-o body:has(.rob-vy .ha-bar) #main{padding-bottom:calc(var(--tabgap,14px) + 64px + 14px + 58px + 22px + 16px)}
+html.navx-d.navx-o.ny.ui5 .rob-vy .ha-bar::before{background:linear-gradient(color-mix(in srgb,var(--bg) 0%,transparent),color-mix(in srgb,var(--bg) 92%,transparent) 22px);-webkit-mask-image:linear-gradient(transparent,#000 22px);mask-image:linear-gradient(transparent,#000 22px)}
 </style>
 </head>
 <body>
