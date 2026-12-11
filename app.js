@@ -2113,9 +2113,7 @@ const ndSeg=(n,on,c)=>'<span class="nw-seg">'+[...Array(n).keys()].map(i=>'<i'+(
 const ndBar=(p,a,b)=>'<span class="nw-bar"><i style="transform:scaleX('+Math.max(.03,Math.min(1,p)).toFixed(3)+')"></i></span><span class="nw-sk"><small>'+a+'</small><small>'+b+'</small></span>';
 const ndRikt=d=>d==null?'':['nord','nordost','ost','sydost','syd','sydväst','väst','nordväst'][Math.round(d/45)%8];
 function ndWx(){if(lsGet('rullwx')==='k')return ndWxKurva();const X=onWx();if(!X)return'';const W=X.W,n=W.now,P=WX_POS(),st=sunTimes(today(),P.lat,P.lon),d=parse(today()),hh=new Date().getHours();
- const H=W.hours.slice(0,12),tc=tempCol,T=H.map(x=>x.T),tl=Math.min(...T)-1,th=Math.max(...T)+1,yy=t=>(6+(th-t)/(th-tl)*40),pts=T.map((t,i)=>[(i+.5)/H.length*1000,yy(t)]),gid='nwg'+Date.now()%1e5;
- const graf='<div class="nw-y"><svg viewBox="0 0 1000 72" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="'+gid+'" x1="0" y1="6" x2="0" y2="46" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="'+tc(th-1)+'"/><stop offset="1" stop-color="'+tc(tl+1)+'"/></linearGradient><linearGradient id="'+gid+'f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+tc(th-1)+'" stop-opacity=".28"/><stop offset="1" stop-color="'+tc(tl+1)+'" stop-opacity="0"/></linearGradient></defs>'+H.map((x,i)=>{const h=Math.min(1,(x.pr||0)/Math.max(1,...H.map(z=>z.pr||0)))*24;return h>0?'<rect x="'+((i+.5)/H.length*1000-14).toFixed(1)+'" y="'+(72-h).toFixed(1)+'" width="28" height="'+h.toFixed(1)+'" rx="3" class="p"/>':''}).join('')+'<path d="'+ndKurva(pts)+'L'+pts[pts.length-1][0].toFixed(1)+' 72L'+pts[0][0].toFixed(1)+' 72Z" fill="url(#'+gid+'f)"/><path d="'+ndKurva(pts)+'" class="s" stroke="url(#'+gid+')"/></svg><u style="left:'+(.5/H.length*100).toFixed(2)+'%;top:'+(pts[0][1]/72*100).toFixed(1)+'%"></u></div>';
- const kol=H.map((x,i)=>{const w=(x.pr||0)>=.1;return'<div><small>'+(i?pad(x.d.getHours()):'Nu')+'</small><i>'+wxIco(x)+'</i><em class="num">'+(w?String(Math.round(x.pr*10)/10).replace('.',','):'')+'</em><b class="num">'+deg(x.T)+'</b></div>'}).join('');
+ const KU=wxHeroC(W,P,'','',W.days[0],null,st,Math.max(480,innerWidth-(document.body.classList.contains('sido')?104:0)-400+32-96-40-32));
  const fk=Math.round(feels(n.T,n.w||0)),hu=n.h!=null?Math.round(n.h):null,w=n.w||0,uv=ndUv(),prD=(W.days[0]||{}).pr||0,dl=st?(st[1]-st[0])/6e4:0;
  const ga=Math.min(1,w/20),ang=-120+ga*240,arc=(a0,a1)=>{const r=44,p=a=>[60+r*Math.sin(a*Math.PI/180),62-r*Math.cos(a*Math.PI/180)],[x0,y0]=p(a0),[x1,y1]=p(a1);return'M'+x0.toFixed(1)+' '+y0.toFixed(1)+'A'+r+' '+r+' 0 '+(a1-a0>180?1:0)+' 1 '+x1.toFixed(1)+' '+y1.toFixed(1)};
  const tile=(t,ic,v,u,x)=>'<div class="nw-t"><div class="nw-th"><span>'+t+'</span><i>'+ic+'</i></div><div class="nw-tv"><b class="num">'+v+'</b>'+(u?'<small>'+u+'</small>':'')+'</div>'+x+'</div>';
@@ -2127,12 +2125,12 @@ function ndWx(){if(lsGet('rullwx')==='k')return ndWxKurva();const X=onWx();if(!X
   uv==null?tile('Molnighet','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.4-9 6 6 0 0 1 11.5 1.6A3.7 3.7 0 0 1 17.5 18z"/></svg>',Math.round(n.cf||0)+'%','',ndBar((n.cf||0)/100,'klart','mulet')):tile('UV-index','<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>',Math.round(uv),uvT,ndSeg(5,Math.min(5,Math.ceil(uv/2)))+'<span class="nw-sk"><small>0–2</small><small>11+</small></span>'),
   tile('Känns som','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14.2V5a2 2 0 0 1 4 0v9.2a4 4 0 1 1-4 0z"/><path d="M12 10v6"/></svg>',fk+'°','',ndBar((fk+20)/50,'−20°','30°')),
   st?tile('Dagsljus','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17h16M7.5 17a4.5 4.5 0 0 1 9 0M12 4v4M9.5 6.5 12 4l2.5 2.5M4.5 13l1.5.8M19.5 13l-1.5.8M4 20.5h16"/></svg>',Math.floor(dl/60)+' h '+Math.round(dl%60),'min',ndBar(Math.max(0,Math.min(1,(Date.now()-st[0])/(st[1]-st[0]))),hhmm(st[0]),hhmm(st[1]))):''].filter(Boolean).slice(0,6).join('');
- const D7=W.days.slice(0,7),wl=Math.min(...D7.map(x=>x.min)),wh=Math.max(...D7.map(x=>x.max)),sp=Math.max(1,wh-wl);
+ const tc=tempCol,D7=W.days.slice(0,7),wl=Math.min(...D7.map(x=>x.min)),wh=Math.max(...D7.map(x=>x.max)),sp=Math.max(1,wh-wl);
  const D=D7.map((x,i)=>{const dd=parse(x.date),l=(x.min-wl)/sp*100,r=(x.max-wl)/sp*100,g=[x.min,(x.min+x.max)/2,x.max].map(tc).join(','),nu=i?'':'<u style="left:'+(Math.max(0,Math.min(1,(X.T-x.min)/Math.max(1,x.max-x.min)))*100).toFixed(1)+'%"></u>';return'<div><b>'+(i?cap(DAYS3[dd.getDay()]):'Idag')+'</b><i>'+wxIco({s:x.sym})+((x.pr||0)>=1?'<em class="num">'+Math.round(x.pr)+' mm</em>':'')+'</i><small class="num">'+deg(x.min)+'</small><span class="nw-rb"><s style="left:'+l.toFixed(1)+'%;right:'+(100-r).toFixed(1)+'%;background:linear-gradient(90deg,'+g+')">'+nu+'</s></span><b class="num">'+deg(x.max)+'</b></div>'}).join('');
  return'<div class="nd nw"><section class="nw-l nd-'+ndHimmel(n.s)+'" data-act="nav" data-id="vader"><header><div><b>'+'<svg class="nw-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4 3.5 10.6l7 2.9 2.9 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'+'Värnamo</b><small>'+esc(cap(DAYS[d.getDay()])+' '+d.getDate()+' '+MON[d.getMonth()])+'</small></div><div class="nw-sol">'+(st?'<span>↑ <b class="num">'+hhmm(st[0])+'</b></span><span>↓ <b class="num">'+hhmm(st[1])+'</b></span>':'')+'</div></header>'+
   '<b class="nw-kl rl-kl num">'+rlKl()+'</b><div class="nw-T"><b class="num">'+Math.round(X.T)+'°</b><span><i>'+wxIco(n)+'</i>'+esc(cap(X.tx))+'</span><small class="num">H '+deg(X.hi)+' · L '+deg(X.lo)+' · Känns som '+fk+'°</small></div>'+(X.tip?'<p class="nw-tip">'+esc(X.tip)+'</p>':'')+'<div class="nw-land">'+otLand()+'</div><div class="nw-d"><header><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v3M15.5 3.5v3"/></svg>7-dagarsprognos</header>'+D+'</div></section>'+
   '<section class="nw-r"><header class="nw-hd"><b>'+(hh<5?'God natt':hh<10?'God morgon':hh<17?'Hej':hh<22?'God kväll':'God natt')+'</b><span>'+esc('Högst '+deg(X.hi)+' och lägst '+deg(X.lo)+' i Värnamo idag')+'</span></header>'+
-  '<div class="nw-c nw-tim"><div class="nw-th"><span>Kommande timmar</span><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></i></div><p class="nw-sum">'+esc(X.R.wet?X.R.txt:cap(X.tx)+' och uppehåll de närmaste timmarna')+'</p><div class="nw-k">'+kol+'</div>'+graf+'</div>'+
+  '<div class="nw-c nw-tim"><div class="nw-th"><span>Kommande timmar</span>'+KU.tg+'</div><p class="nw-sum">'+esc(X.R.wet?X.R.txt:cap(X.tx)+' och uppehåll de närmaste timmarna')+'</p>'+KU.g+'</div>'+
   '<div class="nw-ts">'+tiles+'</div></section></div>'}
 function ndScen(k){return k==='wx'?ndWx():k==='dag'?ndDag():k==='mat'?ndMat():k==='hem'?ndHem():k==='imo'?ndImo():''}
 function rullHtml(v){A.rlIn=1;let ov='';try{ov=wallT3().replace(otLand(),'')}finally{A.rlIn=0}
@@ -2147,7 +2145,7 @@ function rullHtml(v){A.rlIn=1;let ov='';try{ov=wallT3().replace(otLand(),'')}fin
 function rullGa(k,manuell){if(!k||k===RL.k)return;RL.f=RL.k;RL.k=k;RL.e=0;RL.anim=Date.now();if(!manuell)A.rlAuto=1;render();A.rlAuto=0}
 function rullSteg(d){const L=RULL()==='b'?[['del'],['ov']]:rullLista(),i=L.findIndex(x=>x[0]===RL.k);rullGa(L[(i+d+L.length)%L.length][0],1)}
 // varje sekund från tick(): klockor, paus, nästa scen, ny spellista när dygnet gått vidare
-function rullTick(){const v=RULL(),r=document.querySelector('.rl');if(!v||!r||S.view!=='oversikt'||S.sheet){RL.t=Date.now();return}
+function rullTick(){if(S.view==='vader')document.querySelectorAll('.rl-vsida .rl-kl').forEach(e=>{const t=rlKl();if(e.textContent!==t)e.textContent=t});const v=RULL(),r=document.querySelector('.rl');if(!v||!r||S.view!=='oversikt'||S.sheet){RL.t=Date.now();return}
  const nu=Date.now(),dt=Math.min(5000,nu-(RL.t||nu)),p=rlPaus();RL.t=nu;
  r.querySelectorAll('.rl-kl').forEach(e=>{const k=rlKl();if(e.textContent!==k)e.textContent=k});
  const b=r.querySelector('.rl-bar');if(b&&v!=='b'){b.classList.toggle('paus',p);const pp=b.querySelector('.rl-pp');if(pp&&pp.dataset.p!==String(p)){pp.dataset.p=p;pp.innerHTML=p?I.play:I.pause;pp.setAttribute('aria-label',p?'Fortsätt':'Pausa')}}
@@ -6505,10 +6503,10 @@ function wxHrInfo(x,k){const K=WXC_K,t=symInfo(x.s)[1],e=new Date(x.d.getTime()+
  if(k===WXC_NP)return'<b>Nu</b><span>Känns som '+deg(feels(x.T,x.w||0))+'</span><span>'+pr+(K===1?' den närmaste timmen':' de närmaste tre timmarna')+'</span>';
  return'<b>Kl '+pad(x.d.getHours())+(K===1?'':'–'+pad(e.getHours()))+(ymd(x.d)!==today()?' '+DAYS3[x.d.getDay()]:'')+'</b>'+(t?'<span>'+esc(t)+'</span>':'')+
   '<span>Känns som '+deg(feels(x.T,x.w||0))+'</span><span>'+esc(windText(x))+'</span><span>'+pr+'</span>'}
-function wxHeroC(W,P,ic,tx,d0,F,sun){const K=WXC_K,F0=wxHours(W),PA=wxPast(F0[0]),H=PA.concat(F0),np=WXC_NP=PA.length/K,G=WXC_H=wxSegs(H,K).map(x=>wxDayNight(x,P,new Date(x.d.getTime()+K*30*6e4)));
+function wxHeroC(W,P,ic,tx,d0,F,sun,bw){const K=WXC_K,F0=wxHours(W),PA=wxPast(F0[0]),H=PA.concat(F0),np=WXC_NP=PA.length/K,G=WXC_H=wxSegs(H,K).map(x=>wxDayNight(x,P,new Date(x.d.getTime()+K*30*6e4)));
  // åtta steg ska rymmas i kortets bredd
  const mw=(document.getElementById('main')||document.querySelector('main')||document.body).clientWidth||innerWidth;
- const cw=WXC_SW=Math.max(36,Math.floor((Math.min(mw,700)-64)/8*10)/10),hw=cw/K,n=G.length,h=182,yT=24,yB=70,base=88,f=v=>v.toFixed(1);
+ const cw=WXC_SW=Math.max(36,Math.floor(((bw||Math.min(mw,700)-64))/8*10)/10),hw=cw/K,n=G.length,h=182,yT=24,yB=70,base=88,f=v=>v.toFixed(1);
  // soluppgång/solnedgång som egen kolumn mellan stegen, som på Översikt (Henrik 4/12; ht.wxsolk=0 ger strecken i stället): allt efter kolumnen flyttas en kolumnbredd åt höger
  const SE=[];if(lsGet('wxsolk')!=='0'){const nu=Date.now();for(let k=-1;k<4;k++){const st=sunTimes(addDays(today(),k),P.lat,P.lon);if(st)st.forEach((t,u)=>{const ts=+t;if(ts<=nu)return;let q=-1;for(let j=0;j<n;j++)if(+G[j].d<=ts)q=j;if(q>=0&&q<n-1)SE.push({t,ts,q,u:!u})})}
   SE.sort((a,b)=>a.ts-b.ts);SE.forEach((e,i)=>{e.x=(e.q+1+i)*cw})}
@@ -6545,11 +6543,15 @@ function wxHeroC(W,P,ic,tx,d0,F,sun){const K=WXC_K,F0=wxHours(W),PA=wxPast(F0[0]
    (x.pr>=.1?'<text x="'+f(xx)+'" y="177" class="wxC-mm'+was+'">'+String(Math.round(x.pr*10)/10).replace('.',',')+'</text>':'')});
  const cols=G.map((x,i)=>'<button class="wxC-col'+(i<np?' wxC-was':'')+'" data-act="wxHr" data-id="'+i+'" style="left:'+f(CX(i))+'px;width:'+f(cw)+'px" aria-label="'+(i===np?'Nu':(i<np?'Var klockan ':'Klockan ')+pad(x.d.getHours()))+', '+deg(x.T)+'"><span>'+symInfo(x.s)[0]+'</span></button>').join('');
  const tg='<div class="wxC-k" role="group" aria-label="Steg i grafen">'+[[3,'3 h'],[1,'1 h']].map(([k,l])=>'<button data-act="wxK" data-id="'+k+'" aria-pressed="'+(K===k)+'">'+l+'</button>').join('')+'</div>';
+ const gw='<div class="wxC-w"><div class="wxC-sc"><div class="wxC-in" style="width:'+f(w)+'px">'+s+'</svg>'+cols+'</div></div><div class="wxC-y" aria-hidden="true">'+ticks.map(T=>'<span class="num" style="top:'+f(Y(T))+'px">'+deg(T)+'</span>').join('')+'</div></div>';
+ if(bw)return{g:gw,tg,info:wxHrInfo(G[sel],sel)};
  return'<section class="wx2 wxC"'+RF('W2')+'>'+wxTopHtml(W,P,ic,tx,d0,1,tg)+'<div class="wxC-w"><div class="wxC-sc"><div class="wxC-in" style="width:'+f(w)+'px">'+s+'</svg>'+cols+'</div></div>'+
   '<div class="wxC-y" aria-hidden="true">'+ticks.map(T=>'<span class="num" style="top:'+f(Y(T))+'px">'+deg(T)+'</span>').join('')+'</div></div>'+
   '<div class="wxC-info" aria-live="polite">'+wxHrInfo(G[sel],sel)+'</div>'+wxBarHtml(W,F)+'</section>'}
 
 V.vader=function(){const W=wxModel(),P=WX_POS();
+ // väggen (Skog/Glas): väderdashboarden från den rullande tavlan är vädersidan (Henrik 11/12); telefonen oförändrad
+ if(S.wall&&ovNy()==='h'&&lsGet('wxvagg')!=='0'){const x=ndWx();if(x){NB.title='Väder';return'<div class="ot rl rl-ny rl-vsida ot-'+otFas()+'"'+RF('W17')+'><div class="rl-st"><section class="rl-s rl-wx on">'+x+'</section></div></div>'}}
  let h='<div class="rcp-top"><button class="back" data-act="nav" data-id="oversikt">'+I.back+'Översikt</button></div>';
  NB.title='Väder';
  if(!W)return h+'<header class="head"><h1 class="lt" id="lt">Väder</h1></header>'+group(emptyCell('Prognosen kunde inte hämtas just nu.'))+'<div class="block"><button class="btn-tint" style="width:100%" data-act="wxRefresh">Försök igen</button></div>';
