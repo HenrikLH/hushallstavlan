@@ -1,5 +1,5 @@
 // Telefonens ö (Henrik 11/12): svart, rullande text, prickar/"1 till" i stället för orange 2:a + "+1". Öppnar Översikt genom att klicka.
-// Kör: LS='{"ovny":"h","navx":"o"}' node verktyg/emu/run.js verktyg/emu/o-telefon.js   (B: lägg till "oMer":"b")
+// Kör: LS='{"ovny":"h","navx":"o"}' node verktyg/emu/run.js verktyg/emu/o-telefon.js
 const assert=require('node:assert/strict');
 module.exports=async(pg,h)=>{const r=s=>pg.evaluate(s=>window.__d(s),s);
  await h.idle(1500);
