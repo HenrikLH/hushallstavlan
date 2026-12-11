@@ -5,6 +5,8 @@ module.exports=async(pg,h)=>{
  await h.act('main [data-act="nav"][data-id="hem3d"]');await h.idle(1500);
  const im=pg.locator('main .h3b img');assert.equal(await im.count(),1,'Bilden finns');
  assert.ok(await im.evaluate(e=>e.complete&&e.naturalWidth>500),'Bilden laddad');
+ await pg.evaluate(()=>{window.__im=document.querySelector('.h3b img');window.__d('(render(),1)')});await h.idle(400);
+ assert.ok(await pg.evaluate(()=>document.querySelector('.h3b img')===window.__im),'Bilden ritas inte om vid omritning');
  await h.shot('hem3d-1');
  await pg.locator('main [data-act="h3bKvall"]').click();await h.idle(500);
  assert.match(await pg.locator('main .h3b img').getAttribute('src'),/kvall|dag/,'Dag/kväll växlar');
