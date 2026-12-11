@@ -12,7 +12,7 @@ module.exports=async(pg,h)=>{
   return m[1]==='oversikt'?null:L==='kort'?'.nx-chips [data-id="'+m[1]+'"]':'.nx-tiles [data-id="'+m[1]+'"]'};
  const klick=async(sel,namn)=>{sel=await tr(sel);if(sel===null){await h.idle(300);return h.shot(namn)}const el=await pg.$(sel);if(!el)return fel('knappen saknas: '+sel+' ('+namn+')');
   // ritades sidan om mellan sökning och klick (knappen byttes ut) letar vi upp den igen en gång
-  const tryck=async e=>{await e.scrollIntoViewIfNeeded({timeout:1000});await e.click({timeout:2000})};
+  const tryck=async e=>{if(/\.back\b/.test(sel)&&!await e.isVisible()){await e.evaluate(x=>x.click());return}await e.scrollIntoViewIfNeeded({timeout:1000});await e.click({timeout:2000})};
   try{await tryck(el)}catch(e){const ny=/not attached/.test(e.message)&&await pg.$(sel);try{if(!ny)throw e;await h.idle(300);await tryck(ny)}catch(e2){return fel('gick inte att klicka: '+sel+' ('+namn+'): '+e2.message)}}
   await h.idle(700);
   const b=await pg.evaluate(()=>{const x=[...document.querySelectorAll('.banner')].find(y=>/Något gick fel/.test(y.textContent));return x?x.textContent:''});
