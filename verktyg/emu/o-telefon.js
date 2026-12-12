@@ -13,6 +13,11 @@ module.exports=async(pg,h)=>{const r=s=>pg.evaluate(s=>window.__d(s),s);
  const zoom=async n=>{const x=await (await pg.$('#navx .nx-wrap')).boundingBox();await pg.screenshot({path:'verktyg/emu/shots/'+n+'.png',clip:{x:0,y:x.y-90,width:390,height:x.height+104}})};
  await zoom('o-tel-zoom-a');await pg.waitForTimeout(4500);await zoom('o-tel-zoom-b');
  await h.shot('o-tel-1-oversikt');
+ // texten ska fortsätta rulla efter första varvet, även när sidan ritas om (Henrik 11/12)
+ const per=await r(`(()=>{const a=document.querySelector('#navx .rull>span').getAnimations()[0];return a?a.effect.getTiming().duration:0})()`);assert.ok(per>0,'rullningen finns');
+ await pg.waitForTimeout(per+300);await r(`(render(),loopSync(),1)`);
+ const tx=()=>r(`(()=>{const e=document.querySelector('#navx .rull>span');return e?getComputedStyle(e).transform:'saknas'})()`);const t1=await tx();await pg.waitForTimeout(per*.3);const t2=await tx();await pg.waitForTimeout(per*.2);const t3=await tx();
+ console.log('rullar efter varv 1:',t1,t2,t3);assert.ok(new Set([t1,t2,t3]).size>1,'texten rullar vidare efter första varvet');
  if(process.env.GIF)for(let k=0;k<45;k++){await zoom('gif-'+String(k).padStart(2,'0'));await pg.waitForTimeout(150)}
  // svep åt sidan: nästa sak, prickarna följer
  if(info.pr){await r(`(ACT.navxNx?ACT.navxNx(1):0,1)`)}
