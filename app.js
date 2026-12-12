@@ -2747,10 +2747,8 @@ function haKartaTolka(k,img,a){const W=img.naturalWidth||img.width,H=img.natural
   if(bj>=0){const[bx0,by0,bx1,by1]=rum[bj].b,X=x+x0,Y=y+y0;if(X<bx0-30||X>bx1+30||Y<by0-30||Y>by1+30)continue;kl[y*cw+x]=bj;sx[bj]+=X;sy[bj]+=Y;sn[bj]++}}
  rum.forEach((r,j)=>{r.cx=sn[j]?sx[j]/sn[j]:(r.b[0]+r.b[2])/2;r.cy=sn[j]?sy[j]/sn[j]:(r.b[1]+r.b[3])/2});
  Object.assign(k,{W,H,crop:[x0,y0,cw,ch],rum,kl,bas:g.getImageData(x0,y0,cw,ch)})}
-/* Kartan ritad som en planritning (Henrik 11/12: "ska se professionell ut"). Robotens pixelkarta tolkas en gång (haKartaForm):
-   varje rum blir ett mjukt fält (golvet utan rum, t.ex. mattor och spår, går till närmaste rum; små hinder fylls), mattor och no-go-zoner egna fält,
-   roboten och dockan hittas i bilden. Vid ritning tröskelvärdas fälten i full upplösning: rundade, kantutjämnade rum med en tunn vägglinje
-   mellan och runt, dämpade färger efter ljust/mörkt, mattor som fina linjer, no-go randigt, robot och docka som ikoner. */
+/* Kartan (Henrik 11–12/12: "professionell", "utgå från originalet men mindre grynig"). haKartaForm tolkar pixelkartan en gång grovt:
+   rummens etikettplats (där rummet är bredast nära tyngdpunkten), roboten och dockan. Själva bilden ritas av haKartaO/haKartaORit nedan. */
 function haKartaForm(k){if(k.fo)return k.fo;const[x0,y0,cw,ch]=k.crop,D=k.bas.data,f=Math.max(1,Math.round(Math.max(cw,ch)/440)),gw=Math.ceil(cw/f),gh=Math.ceil(ch/f),n=k.rum.length,N=gw*gh;
  const lab=new Int8Array(N).fill(-2),mat=new Float32Array(N),ng=new Float32Array(N),q=new Int32Array(N);let qn=0,rx=0,ry=0,rn=0,tx=0,ty=0,tn=0;
  for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){const p=(y*cw+x)*4,r=D[p],g=D[p+1],b=D[p+2];if(D[p+3]<200)continue;
@@ -2765,49 +2763,15 @@ function haKartaForm(k){if(k.fo)return k.fo;const[x0,y0,cw,ch]=k.crop,D=k.bas.da
  const blur=(A,r,pass)=>{const T=new Float32Array(N);for(let p=0;p<pass;p++){for(let y=0;y<gh;y++){let s=0;const o=y*gw;for(let x=-r;x<=r;x++)s+=A[o+Math.min(gw-1,Math.max(0,x))];for(let x=0;x<gw;x++){T[o+x]=s/(2*r+1);s+=A[o+Math.min(gw-1,x+r+1)]-A[o+Math.max(0,x-r)]}}
   for(let x=0;x<gw;x++){let s=0;for(let y=-r;y<=r;y++)s+=T[Math.min(gh-1,Math.max(0,y))*gw+x];for(let y=0;y<gh;y++){A[y*gw+x]=s/(2*r+1);s+=T[Math.min(gh-1,y+r+1)*gw+x]-T[Math.max(0,y-r)*gw+x]}}}return A};
  const R=Math.max(2,Math.round(7/f)),F=k.rum.map((_,j)=>{const A=new Float32Array(N);for(let i=0;i<N;i++)A[i]=lab[i]===j?1:0;return blur(A,R,3)});
- blur(mat,Math.max(1,Math.round(R/2)),3);blur(ng,1,2);const U=new Float32Array(N);F.forEach(A=>{for(let i=0;i<N;i++)U[i]+=A[i]});
+ 
  // etikettens plats: rummets tyngdpunkt om den ligger väl inne i rummet, annars där rummet är som bredast
  const lp=F.map((A,j)=>{const r=k.rum[j],cx=(r.cx-x0)/f,cy=(r.cy-y0)/f,B=blur(Float32Array.from(A,v=>v>.5?1:0),R*3,2),dm=Math.max(gw,gh);let bi=0,bs=-9;
   for(let i=0;i<N;i++){const sc=B[i]-.35*Math.hypot(i%gw-cx,Math.floor(i/gw)-cy)/dm;if(sc>bs){bs=sc;bi=i}}return[(bi%gw+.5)*f,(Math.floor(bi/gw)+.5)*f]});
- return k.fo={blur,f,gw,gh,F,U,mat,ng,lp,sig:Math.sqrt(R*(R+1)),rob:rn>8?[rx/rn,ry/rn]:null,dock:tn>8?[tx/tn,ty/tn]:null}}
-// konturer ur ett fält (marching squares) → slutna polygoner i rutnätets koordinater, förenklade till raka linjer
-function haKontur(A,gw,gh,t,eps,minA){const v=(x,y)=>x<0||y<0||x>=gw||y>=gh?0:A[y*gw+x],P={},N={},kp=(x,y,h)=>x+','+y+h,
-  pt=(x,y,h)=>{const k=kp(x,y,h);if(!P[k]){const a=v(x,y),b=h?v(x+1,y):v(x,y+1),q=(t-a)/((b-a)||1e-9);P[k]=h?[x+q,y]:[x,y+q]}return k},
-  lnk=(a,b)=>{(N[a]=N[a]||[]).push(b);(N[b]=N[b]||[]).push(a)};
- for(let y=-1;y<gh;y++)for(let x=-1;x<gw;x++){const c0=v(x,y)>=t,c1=v(x+1,y)>=t,c2=v(x+1,y+1)>=t,c3=v(x,y+1)>=t,id=c0<<3|c1<<2|c2<<1|c3;if(!id||id===15)continue;
-  const T=()=>pt(x,y,1),R=()=>pt(x+1,y,0),B=()=>pt(x,y+1,1),L=()=>pt(x,y,0),mid=(v(x,y)+v(x+1,y)+v(x+1,y+1)+v(x,y+1))/4>=t;
-  ({1:()=>lnk(L(),B()),2:()=>lnk(B(),R()),3:()=>lnk(L(),R()),4:()=>lnk(T(),R()),5:()=>mid?(lnk(T(),L()),lnk(B(),R())):(lnk(T(),R()),lnk(L(),B())),6:()=>lnk(T(),B()),7:()=>lnk(T(),L()),8:()=>lnk(T(),L()),9:()=>lnk(T(),B()),
-   10:()=>mid?(lnk(T(),R()),lnk(L(),B())):(lnk(T(),L()),lnk(B(),R())),11:()=>lnk(T(),R()),12:()=>lnk(L(),R()),13:()=>lnk(B(),R()),14:()=>lnk(L(),B())})[id]()}
- const sett={},ut=[],dp=(Q,e)=>{if(Q.length<3)return Q;const[a,b]=[Q[0],Q[Q.length-1]],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1e-9;let mi=0,md=0;for(let i=1;i<Q.length-1;i++){const d=Math.abs((Q[i][0]-a[0])*dy-(Q[i][1]-a[1])*dx)/l;if(d>md){md=d;mi=i}}
-  return md>e?dp(Q.slice(0,mi+1),e).slice(0,-1).concat(dp(Q.slice(mi),e)):[a,b]};
- Object.keys(N).forEach(s=>{if(sett[s])return;const Q=[];let p=null,c=s;while(c&&!sett[c]){sett[c]=1;Q.push(P[c].slice());const n=N[c].find(z=>z!==p&&!sett[z]);p=c;c=n}
-  if(Q.length<4)return;let ar=0;for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length];ar+=a[0]*b[1]-b[0]*a[1]}if(Math.abs(ar/2)<minA)return;
-  let fi=0,fd=0;Q.forEach((q,i)=>{const d=(q[0]-Q[0][0])**2+(q[1]-Q[0][1])**2;if(d>fd){fd=d;fi=i}});let S=dp(Q.slice(0,fi+1),eps).slice(0,-1).concat(dp(Q.slice(fi).concat([Q[0]]),eps).slice(0,-1));
-  // räta upp nästan vågräta/lodräta väggar
-  for(let r=0;r<2;r++)for(let i=0;i<S.length;i++){const a=S[i],b=S[(i+1)%S.length],dx=Math.abs(b[0]-a[0]),dy=Math.abs(b[1]-a[1]);if(dy<=dx*.2){const m=(a[1]+b[1])/2;a[1]=b[1]=m}else if(dx<=dy*.2){const m=(a[0]+b[0])/2;a[0]=b[0]=m}}
-  S=S.filter((q,i)=>{const a=S[(i+S.length-1)%S.length];return Math.hypot(q[0]-a[0],q[1]-a[1])>.4});if(S.length>=3)ut.push(S)});return ut}
-// rena former för ritningen: hål (möbler) fylls, smala glipor stängs och tunna utskott tas bort med fyrkantig morfologi (behåller räta hörn)
-function haKartaVek(k){const fo=haKartaForm(k);if(fo.vek)return fo.vek;const{gw,gh,f,blur}=fo,N=gw*gh,e=Math.max(2,10/f),ma=2500/(f*f);
- const mor=(B,r,dil)=>{const A=blur(Float32Array.from(B),r,1),u=new Float32Array(N);for(let i=0;i<N;i++)u[i]=dil?(A[i]>.001?1:0):(A[i]>.999?1:0);return u};
- const fyll=B=>{const yt=new Uint8Array(N),q=[];for(let x=0;x<gw;x++)q.push(x,(gh-1)*gw+x);for(let y=0;y<gh;y++)q.push(y*gw,y*gw+gw-1);
-  while(q.length){const i=q.pop();if(yt[i]||B[i]>=.5)continue;yt[i]=1;const x=i%gw;if(x>0)q.push(i-1);if(x<gw-1)q.push(i+1);if(i>=gw)q.push(i-gw);if(i<N-gw)q.push(i+gw)}for(let i=0;i<N;i++)if(!yt[i])B[i]=1;return B};
- const rc=Math.max(2,Math.round(12/f)),ro=Math.max(1,Math.round(6/f)),ren=A=>{let B=fyll(Float32Array.from(A,v=>v>=.5?1:0));B=mor(mor(B,rc,1),rc,0);B=mor(mor(B,ro,0),ro,1);return fyll(B)};
- const R=fo.F.map(ren),U=new Float32Array(N);R.forEach(B=>{for(let i=0;i<N;i++)if(B[i])U[i]=1});fyll(U);
- const rak=L=>L.map(S=>haRata(S,e));
- return fo.vek={rum:R.map(B=>rak(haKontur(B,gw,gh,.5,e,ma))),hus:rak(haKontur(U,gw,gh,.5,e,ma)),mat:haKontur(fo.mat,gw,gh,.28,e,ma*.25).map(S=>{const xs=S.map(p=>p[0]),ys=S.map(p=>p[1]),a=Math.min(...xs),b=Math.min(...ys),c=Math.max(...xs),d=Math.max(...ys),r=Math.min(c-a,d-b)*.18;
-  // mattan som en rundad rektangel runt det roboten kände som matta
-  const P=[];for(let i=0;i<4;i++){const cx=i<1||i>2?a+r:c-r,cy=i<2?b+r:d-r,s0=Math.PI*(1+i/2);for(let t=0;t<=4;t++){const v=s0+t*Math.PI/8;P.push([cx+Math.cos(v)*r,cy+Math.sin(v)*r])}}return P}),ng:haKontur(fo.ng,gw,gh,.45,e*.5,ma*.03)}}
-// väggar i 0°, 45° och 90° där de nästan är det; hörnen blir skärningen mellan grannväggarna
-function haRata(S,e){const n=S.length;if(n<4)return S;let E=S.map((a,i)=>{const b=S[(i+1)%n],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy),an=Math.atan2(dy,dx),sn=Math.round(an/(Math.PI/4))*(Math.PI/4),d=Math.abs(an-sn)<.21?sn:an;return{m:[(a[0]+b[0])/2,(a[1]+b[1])/2],d:[Math.cos(d),Math.sin(d)],l}});
- // slå ihop grannar med samma riktning
- for(let ch=1;ch&&E.length>3;){ch=0;for(let i=0;i<E.length&&E.length>3;i++){const a=E[i],b=E[(i+1)%E.length];if(Math.abs(a.d[0]*b.d[1]-a.d[1]*b.d[0])<1e-3&&a.d[0]*b.d[0]+a.d[1]*b.d[1]>0){const L=a.l+b.l;a.m=[(a.m[0]*a.l+b.m[0]*b.l)/L,(a.m[1]*a.l+b.m[1]*b.l)/L];a.l=L;E.splice((i+1)%E.length,1);ch=1}}}
- const ut=[];for(let i=0;i<E.length;i++){const a=E[(i+E.length-1)%E.length],b=E[i],den=a.d[0]*b.d[1]-a.d[1]*b.d[0];let p;
-  if(Math.abs(den)>.05){const t=((b.m[0]-a.m[0])*b.d[1]-(b.m[1]-a.m[1])*b.d[0])/den;p=[a.m[0]+a.d[0]*t,a.m[1]+a.d[1]*t];if(Math.hypot(p[0]-a.m[0],p[1]-a.m[1])>a.l/2+e*3)p=null}
-  if(!p)p=[(a.m[0]+a.d[0]*a.l/2+b.m[0]-b.d[0]*b.l/2)/2,(a.m[1]+a.d[1]*a.l/2+b.m[1]-b.d[1]*b.l/2)/2];ut.push(p)}return ut}
+ return k.fo={f,gw,gh,F,lp,rob:rn>8?[rx/rn,ry/rn]:null,dock:tn>8?[tx/tn,ty/tn]:null}}
 /* Stil O (Henrik 12/12: "utgå från originalet men mindre grynigt, harmonierande färger"): robotens egen karta med väggar, möbler och spår kvar,
    men varje kartpunkt blir ett mjukt fält som tröskelvärdas i full upplösning (inga trappsteg eller prickar), mattans rutmönster blir en jämn ton
-   och rummen får färger ur en sammanhållen palett (ls ht.kpal: skog/jord). */
-function haKartaO(k){if(k.fo2)return k.fo2;const[x0,y0,cw,ch]=k.crop,D=k.bas.data,f=2,gw=Math.ceil(cw/f),gh=Math.ceil(ch/f),n=k.rum.length,N=gw*gh,blur=haKartaForm(k).blur;
+   och rummen får färger ur paletten Skog. */
+function haKartaO(k){if(k.fo2)return k.fo2;const[,,cw,ch]=k.crop,D=k.bas.data,f=2,gw=Math.ceil(cw/f),gh=Math.ceil(ch/f),N=gw*gh;
  const lab=new Int8Array(N).fill(-2),W=new Float32Array(N),mat=new Float32Array(N),sp=new Float32Array(N),ng=new Float32Array(N),q=new Int32Array(N);let qn=0;
  const bl=(A,r,p)=>{// samma lådoskärpa som haKartaForm men för detta rutnät
   const T=new Float32Array(N);for(let z=0;z<p;z++){for(let y=0;y<gh;y++){let s=0;const o=y*gw;for(let x=-r;x<=r;x++)s+=A[o+Math.min(gw-1,Math.max(0,x))];for(let x=0;x<gw;x++){T[o+x]=s/(2*r+1);s+=A[o+Math.min(gw-1,x+r+1)]-A[o+Math.max(0,x-r)]}}
@@ -2819,10 +2783,9 @@ function haKartaO(k){if(k.fo2)return k.fo2;const[x0,y0,cw,ch]=k.crop,D=k.bas.dat
  for(let h=0;h<qn;h++){const i=q[h],x=i%gw,j=lab[i];for(const d of[x>0?-1:0,x<gw-1?1:0,-gw,gw]){const m=i+d;if(d&&m>=0&&m<N&&lab[m]===-1&&!W[m]){lab[m]=j;q[qn++]=m}}}
  const F=k.rum.map((_,j)=>bl(Float32Array.from(lab,v=>v===j?1:0),1,3));bl(W,1,2);bl(mat,3,2);bl(sp,1,1);bl(ng,1,2);
  return k.fo2={f,gw,gh,F,W,mat,sp,ng}}
-const HA_OPAL={skog:['#A7C4A0','#D9C79E','#8FB6AE','#C9B59A','#A9BCCB','#BFC79A','#B7AFC6','#D6B4A2'],jord:['#C9B99A','#D7A98E','#A9B591','#E1CDA6','#B9A6B5','#9FB4B4','#D2BC8C','#C4A69A']};
-const KPAL=()=>lsGet('kpal')==='jord'?'jord':'skog';
+const HA_OPAL=['#A7C4A0','#D9C79E','#8FB6AE','#C9B59A','#A9BCCB','#BFC79A','#B7AFC6','#D6B4A2'];// paletten Skog (Henrik valde 12/12)
 function haKartaORit(g,k,V,mork,OW,OH,s){const o=haKartaO(k),{f,gw,gh,F}=o,B=g.createImageData(OW,OH),P=B.data,n=F.length,sc=1/(s*f),hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
- const mx=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),bas=HA_OPAL[KPAL()].map(hx),bg=hx(mork?'#1E2421':'#FFFFFF'),val=k.rum.map(r=>!V.length||V.includes(r.id));
+ const mx=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),bas=HA_OPAL.map(hx),bg=hx(mork?'#1E2421':'#FFFFFF'),val=k.rum.map(r=>!V.length||V.includes(r.id));
  const RC=k.rum.map((r,j)=>{const c=bas[j%bas.length],gr=hx(mork?'#3B403D':'#DDDFDB');return val[j]?(mork?mx(c,bg,.55):c):gr}),WC=hx(mork?'#38403C':'#68756F'),NG=hx(mork?'#E5706B':'#C9504B'),VIT=[255,255,255];
  const st=(v,t,q)=>v<=t-q/2?0:v>=t+q/2?1:(v-t)/q+.5;
  for(let y=0;y<OH;y++){let u0=Math.max(0,Math.min(gh-1.001,(y+.5)*sc-.5));const yi=Math.floor(u0),fy=u0-yi;
@@ -2834,46 +2797,15 @@ function haKartaORit(g,k,V,mork,OW,OH,s){const o=haKartaO(k),{f,gw,gh,F}=o,B=g.c
    const z=bl(o.ng);if(z>.15){const kz=st(z,.5,.15),ra=st(z,.3,.15)-kz;col=mx(col,NG,Math.max(ra*.85,kz*((x-y+999)%12<4?.4:.15)))}
    col=mx(col,WC,st(w,.5,gr(o.W)));const q=(y*OW+x)*4;P[q]=col[0];P[q+1]=col[1];P[q+2]=col[2];P[q+3]=al*255}}
  g.putImageData(B,0,0);return RC}
-const KSTIL=()=>['a','b','c'].includes(lsGet('kstil'))?lsGet('kstil'):'o';
-const HA_KPAL={b:{l:['#B9D3B0','#EBD3A6','#AFC8E3','#EBB9A9','#CDBDE6','#D5DDA9','#A9D6CF','#EBB9C8'],d:['#3F5E47','#6A5A3A','#3B5370','#6E453B','#54476E','#565F38','#35605A','#6A4152']},
- c:{l:['#E9E2D3','#E6DCCB','#E3E3DC','#EADBD0','#E2DDE6','#E5E5D3','#DCE5E1','#E8DCDD'],d:['#3A3B37','#3D3A34','#363A3B','#3E3734','#39363D','#3A3C34','#343C3A','#3D3637']}};
-function haKartaUrl(k,a,V){const mork=isDark(),stil=KSTIL(),acc=(getComputedStyle(document.documentElement).getPropertyValue('--accent')||'').trim()||'#2F6B4F',key=V.join(',')+'|'+(a.rum||[]).map(r=>haRumN(a,r)).join(',')+'|'+mork+acc+stil+KPAL()+'|'+(a.dockPx||'');if(k.url[key])return k.url[key];
- const[x0,y0,cw,ch]=k.crop,fo=haKartaForm(k),VK=stil==='o'?null:haKartaVek(k),s=Math.min(1.2,1000/Math.max(cw,ch)),OW=Math.round(cw*s),OH=Math.round(ch*s),M=Math.max(OW,OH),c=document.createElement('canvas');c.width=OW;c.height=OH;const g=c.getContext('2d'),q=fo.f*s,X=p=>(p+.5)*q;
- const val=k.rum.map(r=>!V.length||V.includes(r.id)),poly=(G,L)=>{G.beginPath();L.forEach(S=>{S.forEach((p,i)=>i?G.lineTo(X(p[0]),X(p[1])):G.moveTo(X(p[0]),X(p[1])));G.closePath()})};
- const rand=(G,col,lw,gap)=>{G.save();G.clip('evenodd');G.strokeStyle=col;G.lineWidth=lw;G.beginPath();for(let d=-OH;d<OW;d+=gap){G.moveTo(d,0);G.lineTo(d+OH,OH)}G.stroke();G.restore()};
- const ink=mork?'#ECEEEB':'#232825',ink2=mork?'rgba(236,238,235,.55)':'rgba(35,40,37,.5)',red=mork?'#F07A73':'#C9453F';let lblC=j=>val[j]?ink:ink2,lblUp=0,lblHalo=null;
- if(stil==='o'){const RC=haKartaORit(g,k,V,mork,OW,OH,s);lblHalo=j=>'rgba('+RC[j].join(',')+',.9)'}
- else if(stil==='a'){// arkitektritning: ljusa golv, tjocka mörka ytterväggar, tunna innerväggar
-  const golv=mork?'#2B302D':'#FBFAF6',av=mork?'#232725':'#E9E8E3',vagg=mork?'#E4E7E3':'#2A2F2C';
-  VK.rum.forEach((L,j)=>{poly(g,L);g.fillStyle=val[j]?(V.length?'color-mix(in srgb,'+acc+' 14%,'+golv+')':golv):av;g.fill('evenodd')});
-  VK.mat.forEach(S=>{poly(g,[S]);rand(g,mork?'rgba(255,255,255,.13)':'rgba(0,0,0,.09)',M*.0018,M*.009)});
-  g.lineJoin='miter';g.strokeStyle=vagg;VK.rum.forEach(L=>{poly(g,L);g.lineWidth=M*.0035;g.globalAlpha=.55;g.stroke()});g.globalAlpha=1;poly(g,VK.hus);g.lineWidth=M*.011;g.stroke();
-  VK.ng.forEach(S=>{poly(g,[S]);g.fillStyle=mork?'rgba(240,122,115,.12)':'rgba(201,69,63,.08)';g.fill();rand(g,red,M*.002,M*.012);poly(g,[S]);g.setLineDash([M*.008,M*.006]);g.lineWidth=M*.003;g.strokeStyle=red;g.stroke();g.setLineDash([])});
-  lblUp=1}
- else if(stil==='b'){// rumsbrickor: varje rum en egen färgad bricka med mellanrum och mjuk skugga, som i Hem-appen
-  const t=document.createElement('canvas');t.width=OW;t.height=OH;const G=t.getContext('2d'),P=HA_KPAL.b[mork?'d':'l'];
-  VK.rum.forEach((L,j)=>{poly(G,L);G.fillStyle=val[j]?P[j%P.length]:mork?'#3A3E3B':'#DCDEDA';G.fill('evenodd')});
-  VK.mat.forEach(S=>{poly(G,[S]);G.save();G.clip();G.fillStyle=mork?'rgba(255,255,255,.07)':'rgba(255,255,255,.35)';G.fillRect(0,0,OW,OH);G.restore();poly(G,[S]);rand(G,mork?'rgba(255,255,255,.12)':'rgba(255,255,255,.6)',M*.002,M*.008)});
-  VK.ng.forEach(S=>{poly(G,[S]);G.fillStyle=mork?'rgba(240,122,115,.25)':'rgba(255,255,255,.55)';G.fill();rand(G,red,M*.0025,M*.011);poly(G,[S]);G.lineWidth=M*.003;G.strokeStyle=red;G.lineJoin='round';G.stroke()});
-  G.globalCompositeOperation='destination-out';G.lineJoin='round';G.lineWidth=M*.012;VK.rum.forEach(L=>{poly(G,L);G.stroke()});G.globalCompositeOperation='source-over';
-  g.save();g.shadowColor=mork?'rgba(0,0,0,.45)':'rgba(40,50,40,.18)';g.shadowBlur=M*.02;g.shadowOffsetY=M*.006;g.drawImage(t,0,0);g.restore()}
- else{// 3D: golv i mjuka toner, väggarna reser sig så att man ser dem snett uppifrån
-  const P=HA_KPAL.c[mork?'d':'l'],h=M*.024,topp=mork?'#5B625D':'#FFFFFF',sida=mork?'#454B47':'#D8D4CC',sida2=mork?'#3A3F3C':'#C9C4BA';
-  VK.rum.forEach((L,j)=>{poly(g,L);g.fillStyle=val[j]?(V.length?'color-mix(in srgb,'+acc+' 18%,'+P[j%P.length]+')':P[j%P.length]):mork?'#2B2E2C':'#D9D9D5';g.fill('evenodd')});
-  VK.mat.forEach(S=>{poly(g,[S]);g.save();g.clip();g.fillStyle=mork?'rgba(255,255,255,.06)':'rgba(120,100,70,.08)';g.fillRect(0,0,OW,OH);g.restore();poly(g,[S]);rand(g,mork?'rgba(255,255,255,.08)':'rgba(120,100,70,.12)',M*.0018,M*.007)});
-  VK.ng.forEach(S=>{poly(g,[S]);g.fillStyle='rgba(201,69,63,.12)';g.fill();rand(g,red,M*.0022,M*.011)});
-  g.strokeStyle=mork?'rgba(255,255,255,.1)':'rgba(0,0,0,.12)';g.lineWidth=M*.0025;VK.rum.forEach(L=>{poly(g,L);g.stroke()});
-  // skugga på golvet längs väggarna
-  g.save();poly(g,VK.hus);g.clip('evenodd');g.strokeStyle=mork?'rgba(0,0,0,.35)':'rgba(60,50,30,.16)';g.lineWidth=h*1.4;g.filter='blur('+(h*.35)+'px)';poly(g,VK.hus);g.stroke();g.restore();
-  const E=[];VK.hus.forEach(S=>S.forEach((p,i)=>{const b=S[(i+1)%S.length];E.push([X(p[0]),X(p[1]),X(b[0]),X(b[1])])}));E.sort((u,w)=>Math.max(u[1],u[3])-Math.max(w[1],w[3]));
-  g.lineJoin='round';E.forEach(([ax,ay,bx,by])=>{g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.lineTo(bx,by-h);g.lineTo(ax,ay-h);g.closePath();const nx=Math.abs(by-ay)/(Math.hypot(bx-ax,by-ay)||1);g.fillStyle=nx>.7?sida2:sida;g.fill();g.strokeStyle=g.fillStyle;g.lineWidth=1;g.stroke()});
-  g.save();g.translate(0,-h);g.strokeStyle=topp;g.lineWidth=M*.008;poly(g,VK.hus);g.stroke();g.strokeStyle=mork?'rgba(0,0,0,.4)':'rgba(0,0,0,.18)';g.lineWidth=M*.0015;poly(g,VK.hus);g.globalCompositeOperation='destination-over';g.restore();
-  lblHalo=mork?'rgba(30,32,31,.75)':'rgba(255,255,255,.85)'}
+function haKartaUrl(k,a,V){const mork=isDark(),acc=(getComputedStyle(document.documentElement).getPropertyValue('--accent')||'').trim()||'#2F6B4F',key=V.join(',')+'|'+(a.rum||[]).map(r=>haRumN(a,r)).join(',')+'|'+mork+acc+'|'+(a.dockPx||'');if(k.url[key])return k.url[key];
+ const[x0,y0,cw,ch]=k.crop,fo=haKartaForm(k),s=Math.min(1.2,1000/Math.max(cw,ch)),OW=Math.round(cw*s),OH=Math.round(ch*s),M=Math.max(OW,OH),c=document.createElement('canvas');c.width=OW;c.height=OH;const g=c.getContext('2d');
+ const val=k.rum.map(r=>!V.length||V.includes(r.id)),ink=mork?'#ECEEEB':'#232825',ink2=mork?'rgba(236,238,235,.55)':'rgba(35,40,37,.5)';
+ const RC=haKartaORit(g,k,V,mork,OW,OH,s);
  // etiketter
- const fs=Math.round(M/(lblUp?38:27));g.textAlign='center';g.textBaseline='middle';
- k.rum.forEach((r,j)=>{const R=(a.rum||[]).find(x=>x.id===r.id);if(!R)return;let t=haRumN(a,R);if(lblUp)t=t.toUpperCase();const[lx,ly]=fo.lp[j];g.font=(lblUp?'600 ':'600 ')+fs+'px -apple-system,"SF Pro Text",system-ui,sans-serif';if(lblUp)g.letterSpacing=(fs*.12)+'px';
+ const fs=Math.round(M/27);g.textAlign='center';g.textBaseline='middle';
+ k.rum.forEach((r,j)=>{const R=(a.rum||[]).find(x=>x.id===r.id);if(!R)return;const t=haRumN(a,R);const[lx,ly]=fo.lp[j];g.font='600 '+fs+'px -apple-system,"SF Pro Text",system-ui,sans-serif';
   const tw=g.measureText(t).width/2+fs*.3,x=Math.max(tw,Math.min(OW-tw,lx*s)),y=Math.max(fs,Math.min(OH-fs,ly*s));
-  if(lblHalo){g.lineJoin='round';g.lineWidth=fs*.42;g.strokeStyle=typeof lblHalo==='function'?lblHalo(j):lblHalo;g.strokeText(t,x,y)}g.fillStyle=lblC(j);g.fillText(t,x,y);g.letterSpacing='0px'});
+  g.lineJoin='round';g.lineWidth=fs*.42;g.strokeStyle='rgba('+RC[j].join(',')+',.9)';g.strokeText(t,x,y);g.fillStyle=val[j]?ink:ink2;g.fillText(t,x,y)});
  // dockan och roboten
  const RR=M*.03,dk=a.dockPx?[a.dockPx[0]-x0,a.dockPx[1]-y0]:fo.dock,rb=fo.rob,blixt=(x,y,r)=>{g.beginPath();g.moveTo(x+r*.15,y-r*.62);g.lineTo(x-r*.38,y+r*.1);g.lineTo(x-r*.02,y+r*.1);g.lineTo(x-r*.15,y+r*.62);g.lineTo(x+r*.38,y-r*.1);g.lineTo(x+r*.02,y-r*.1);g.closePath();g.fill()};
  const vid=dk&&rb&&Math.hypot(dk[0]-rb[0],dk[1]-rb[1])*s<RR*2.6;
