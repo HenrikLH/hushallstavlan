@@ -4592,7 +4592,7 @@ html.ny.ui5.skog body::before{content:"";position:fixed;inset:0 0 auto;height:34
 /* Statusfältet (iPhone): remsan tar sidans toning i stället för platt --bg, annars syns en hård kant under klockan */
 html.ny.ui5.skog .sat-kant{height:calc(var(--sat) + 26px);background:var(--sk-h1) linear-gradient(180deg,var(--sk-h1),var(--sk-h2)) top/100% 340px no-repeat;-webkit-mask-image:linear-gradient(#000 var(--sat),transparent);mask-image:linear-gradient(#000 var(--sat),transparent)}
 /* Kort: ljusa, 1 px ljus kant, mjuk skugga, hörn 20 (väggen 24) */
-html.ny.ui5.skog :is(.group,.add-row,.wcard,.ws-card,.widget),html.ny.ui5.skog body:not(.wall) .ov>.hero{background:var(--surface);border:1px solid var(--sk-kb);box-shadow:var(--sk-skugga)}
+html.ny.ui5.skog :is(.group,.add-row,.wcard,.ws-card,.widget,.stad-rob-g),html.ny.ui5.skog body:not(.wall) .ov>.hero{background:var(--surface);border:1px solid var(--sk-kb);box-shadow:var(--sk-skugga)}
 html.ny.ui5.skog :is(.group,.add-row,.wcard,.ws-card,.widget){border-radius:var(--r5)}
 html.ny.ui5.skog body.wall{--r5:24px}
 /* Rubriker: kortrubriker i fet text, inte versaler */
@@ -5099,7 +5099,7 @@ html.ny.ui5.skog.glas[data-theme="dark"]{--lg-bg:#121715;--lg-dis:#1C2622}
 html.ny.ui5.skog.glas body{background:var(--lg-bg)}
 html.ny.ui5.skog.glas body::before{inset:0;height:auto;background:linear-gradient(180deg,var(--lg-dis) 0,var(--lg-bg) 340px,var(--lg-bg))}
 /* Glaset: kort och listor */
-html.ny.ui5.skog.glas :is(.group,.add-row,.wcard,.ws-card,.widget,.wsum,.bcard,.wx2,.mswitch,.pin-k,.sx-hero,.sx-ringar,.sx-mer),html.ny.ui5.skog.glas body:not(.wall) .ov>.hero{background:var(--lg-glans),var(--lg-kort);border:0;box-shadow:var(--lg-kant),var(--lg-kontur),var(--lg-skugga);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur)}
+html.ny.ui5.skog.glas :is(.group,.add-row,.wcard,.ws-card,.widget,.wsum,.bcard,.wx2,.mswitch,.pin-k,.sx-hero,.stad-rob-g,.sx-ringar,.sx-mer),html.ny.ui5.skog.glas body:not(.wall) .ov>.hero{background:var(--lg-glans),var(--lg-kort);border:0;box-shadow:var(--lg-kant),var(--lg-kontur),var(--lg-skugga);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur)}
 html.ny.ui5.skog.glas .ot{--ot-band:var(--sk-band);--ot-idag:var(--sk-idag);--ot-glas:var(--lg-kort);--ot-kb:transparent;--ot-ruta:var(--lg-ruta);--ot-skugga:var(--lg-kant),var(--lg-kontur),var(--lg-skugga);--ot-i2:var(--ink-2)}
 html.ny.ui5.skog.glas :is(.ot-c,.ot-t .ot-wxk,.nx-chips button){background:var(--lg-glans),var(--ot-glas);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur)}
 html.ny.ui5.skog.glas .pref-body .group{box-shadow:var(--lg-kant),var(--lg-kontur)}
