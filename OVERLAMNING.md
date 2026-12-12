@@ -2,6 +2,9 @@
 
 Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.claude/skills/`). Detaljer om publicerat arbete finns i git-loggen och PR:erna; denna fil har bara aktuell status.
 
+## Dammsugarkartan utjämnad (publicerad ht-v514, ångra-gren `version-fore-dammsugarkarta`)
+- Henrik 12/12: kartan ska se professionell ut; utgå från originalet men mindre grynig, harmoniska färger, valde Skog och lite klarare. haKartaO/haKartaORit i app.js: fält per kartpunkt tröskelvärdade i full upplösning, mattans rutmönster jämn ton, svagt spår, no-go randigt, robot/docka-ikoner, palett HA_OPAL.
+- Test: verktyg/emu/robot-karta.js (KARTA=/mnt/project-files/hem3d/robotkarta-original.png), apparater.js, alla-flikar telefon + vägg. Nästa: Henriks intryck med riktiga kartan.
 ## Dammsugarrutan i Städ fick tillbaka kanten (12/12)
 - Henrik 12/12: S12 (`.stad-rob-g`) saknade kant/bakgrund i Skog. Lagd till i Skogs och Glas kortlistor i index.html. Test `verktyg/emu/stad-robot-kant.js` (ljust/mörkt gröna). `robot-ringar.js` är inaktuellt (letar efter `data-id="hus"`), faller även på main.
 Hemmet i 3D: lampor som armaturer, diskmaskin och docka, rotera/zooma (ht-v512, rollback version-fore-hemmet-3d-lampor)
