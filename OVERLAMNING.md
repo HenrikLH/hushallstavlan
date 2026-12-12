@@ -4,6 +4,7 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 ## Dammsugarrutan i Städ fick tillbaka kanten (12/12)
 - Henrik 12/12: S12 (`.stad-rob-g`) saknade kant/bakgrund i Skog. Lagd till i Skogs och Glas kortlistor i index.html. Test `verktyg/emu/stad-robot-kant.js` (ljust/mörkt gröna). `robot-ringar.js` är inaktuellt (letar efter `data-id="hus"`), faller även på main.
+Hemmet i 3D: lampor som armaturer, diskmaskin och docka, rotera/zooma (ht-v512, rollback version-fore-hemmet-3d-lampor)
 ## Telefonens Väder som väggens dashboard (publicerad 12/12 bakom Utvecklarläge, ångra-gren `version-fore-vader-telefon`)
 - Henrik 11/12: telefonvariant av väggens vädervy. `ndWx()` med `TEL=!S.wall`: ingen himmelpanel (Henrik 12/12: ta bort översta kortet), Kommande timmar (6 steg syns, rullar), 9 dagar som ljust kort, rutor 2×3. Bakom Utvecklarläge → Väder som väggen (`WXTEL()`, ls `ht.wxtel=1`), ruta W18. CSS "Telefonens Väder som väggens dashboard" före Schemadashboarden i index.html.
 - Rättat även för väggen: `.nd-regn i` (regnstaplar) gjorde ikonerna i himmelpanelen till blå staplar när det regnar.
