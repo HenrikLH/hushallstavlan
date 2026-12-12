@@ -2804,15 +2804,46 @@ function haRata(S,e){const n=S.length;if(n<4)return S;let E=S.map((a,i)=>{const 
  const ut=[];for(let i=0;i<E.length;i++){const a=E[(i+E.length-1)%E.length],b=E[i],den=a.d[0]*b.d[1]-a.d[1]*b.d[0];let p;
   if(Math.abs(den)>.05){const t=((b.m[0]-a.m[0])*b.d[1]-(b.m[1]-a.m[1])*b.d[0])/den;p=[a.m[0]+a.d[0]*t,a.m[1]+a.d[1]*t];if(Math.hypot(p[0]-a.m[0],p[1]-a.m[1])>a.l/2+e*3)p=null}
   if(!p)p=[(a.m[0]+a.d[0]*a.l/2+b.m[0]-b.d[0]*b.l/2)/2,(a.m[1]+a.d[1]*a.l/2+b.m[1]-b.d[1]*b.l/2)/2];ut.push(p)}return ut}
-const KSTIL=()=>['a','b','c'].includes(lsGet('kstil'))?lsGet('kstil'):'a';
+/* Stil O (Henrik 12/12: "utgå från originalet men mindre grynigt, harmonierande färger"): robotens egen karta med väggar, möbler och spår kvar,
+   men varje kartpunkt blir ett mjukt fält som tröskelvärdas i full upplösning (inga trappsteg eller prickar), mattans rutmönster blir en jämn ton
+   och rummen får färger ur en sammanhållen palett (ls ht.kpal: skog/jord). */
+function haKartaO(k){if(k.fo2)return k.fo2;const[x0,y0,cw,ch]=k.crop,D=k.bas.data,f=2,gw=Math.ceil(cw/f),gh=Math.ceil(ch/f),n=k.rum.length,N=gw*gh,blur=haKartaForm(k).blur;
+ const lab=new Int8Array(N).fill(-2),W=new Float32Array(N),mat=new Float32Array(N),sp=new Float32Array(N),ng=new Float32Array(N),q=new Int32Array(N);let qn=0;
+ const bl=(A,r,p)=>{// samma lådoskärpa som haKartaForm men för detta rutnät
+  const T=new Float32Array(N);for(let z=0;z<p;z++){for(let y=0;y<gh;y++){let s=0;const o=y*gw;for(let x=-r;x<=r;x++)s+=A[o+Math.min(gw-1,Math.max(0,x))];for(let x=0;x<gw;x++){T[o+x]=s/(2*r+1);s+=A[o+Math.min(gw-1,x+r+1)]-A[o+Math.max(0,x-r)]}}
+   for(let x=0;x<gw;x++){let s=0;for(let y=-r;y<=r;y++)s+=T[Math.min(gh-1,Math.max(0,y))*gw+x];for(let y=0;y<gh;y++){A[y*gw+x]=s/(2*r+1);s+=T[Math.min(gh-1,y+r+1)*gw+x]-T[Math.max(0,y-r)*gw+x]}}}return A};
+ for(let gy=0;gy<gh;gy++)for(let gx=0;gx<gw;gx++){const i=gy*gw+gx,x=Math.min(cw-1,gx*f+1),y=Math.min(ch-1,gy*f+1),p=(y*cw+x)*4,r=D[p],g=D[p+1],b=D[p+2],j=k.kl[y*cw+x];if(D[p+3]<200)continue;
+  if(Math.abs(r-147)<10&&Math.abs(g-194)<10&&Math.abs(b-238)<10)sp[i]=1;
+  if(j<0&&g>r+50&&g>b+50)mat[i]=1;else if(j<0&&(r>g+50&&b>g+15&&r>b+20||r>230&&g<40&&b<40))ng[i]=1;
+  if(j>=0&&!sp[i]){lab[i]=j;q[qn++]=i}else if(!sp[i]&&j<0&&Math.abs(r-g)<20&&Math.abs(g-b)<34&&r+g+b<450)W[i]=1;else lab[i]=-1}
+ for(let h=0;h<qn;h++){const i=q[h],x=i%gw,j=lab[i];for(const d of[x>0?-1:0,x<gw-1?1:0,-gw,gw]){const m=i+d;if(d&&m>=0&&m<N&&lab[m]===-1&&!W[m]){lab[m]=j;q[qn++]=m}}}
+ const F=k.rum.map((_,j)=>bl(Float32Array.from(lab,v=>v===j?1:0),1,3));bl(W,1,2);bl(mat,3,2);bl(sp,1,1);bl(ng,1,2);
+ return k.fo2={f,gw,gh,F,W,mat,sp,ng}}
+const HA_OPAL={skog:['#A7C4A0','#D9C79E','#8FB6AE','#C9B59A','#A9BCCB','#BFC79A','#B7AFC6','#D6B4A2'],jord:['#C9B99A','#D7A98E','#A9B591','#E1CDA6','#B9A6B5','#9FB4B4','#D2BC8C','#C4A69A']};
+const KPAL=()=>lsGet('kpal')==='jord'?'jord':'skog';
+function haKartaORit(g,k,V,mork,OW,OH,s){const o=haKartaO(k),{f,gw,gh,F}=o,B=g.createImageData(OW,OH),P=B.data,n=F.length,sc=1/(s*f),hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+ const mx=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),bas=HA_OPAL[KPAL()].map(hx),bg=hx(mork?'#1E2421':'#FFFFFF'),val=k.rum.map(r=>!V.length||V.includes(r.id));
+ const RC=k.rum.map((r,j)=>{const c=bas[j%bas.length],gr=hx(mork?'#3B403D':'#DDDFDB');return val[j]?(mork?mx(c,bg,.55):c):gr}),WC=hx(mork?'#38403C':'#68756F'),NG=hx(mork?'#E5706B':'#C9504B'),VIT=[255,255,255];
+ const st=(v,t,q)=>v<=t-q/2?0:v>=t+q/2?1:(v-t)/q+.5;
+ for(let y=0;y<OH;y++){let u0=Math.max(0,Math.min(gh-1.001,(y+.5)*sc-.5));const yi=Math.floor(u0),fy=u0-yi;
+  for(let x=0;x<OW;x++){const u=Math.max(0,Math.min(gw-1.001,(x+.5)*sc-.5)),xi=Math.floor(u),fx=u-xi,i=yi*gw+xi,bl=A=>(A[i]*(1-fx)+A[i+1]*fx)*(1-fy)+(A[i+gw]*(1-fx)+A[i+gw+1]*fx)*fy,gr=A=>Math.max(.02,Math.hypot(A[i+1]-A[i],A[i+gw]-A[i])*sc*1.1);
+   let v1=0,v2=0,j1=-1,j2=-1,U=0;for(let j=0;j<n;j++){const v=bl(F[j]);U+=v;if(v>v1){v2=v1;j2=j1;v1=v;j1=j}else if(v>v2){v2=v;j2=j}}const w=bl(o.W);U+=w;if(U<.15)continue;
+   const al=st(U,.5,gr(o.W)+.03);if(al<=0)continue;let col=j1<0?WC:RC[j1];if(j2>=0&&v2>0){const t=st(v1-v2,0,.12);col=mx(RC[j2],col,t)}
+   const m=bl(o.mat);if(m>.15)col=mx(col,mork?VIT:[40,50,40],st(m,.45,.12)*(mork?.08:.1));
+   const p=bl(o.sp);if(p>.1)col=mx(col,VIT,st(p,.3,.25)*(mork?.1:.28));
+   const z=bl(o.ng);if(z>.15){const kz=st(z,.5,.15),ra=st(z,.3,.15)-kz;col=mx(col,NG,Math.max(ra*.85,kz*((x-y+999)%12<4?.4:.15)))}
+   col=mx(col,WC,st(w,.5,gr(o.W)));const q=(y*OW+x)*4;P[q]=col[0];P[q+1]=col[1];P[q+2]=col[2];P[q+3]=al*255}}
+ g.putImageData(B,0,0);return RC}
+const KSTIL=()=>['a','b','c'].includes(lsGet('kstil'))?lsGet('kstil'):'o';
 const HA_KPAL={b:{l:['#B9D3B0','#EBD3A6','#AFC8E3','#EBB9A9','#CDBDE6','#D5DDA9','#A9D6CF','#EBB9C8'],d:['#3F5E47','#6A5A3A','#3B5370','#6E453B','#54476E','#565F38','#35605A','#6A4152']},
  c:{l:['#E9E2D3','#E6DCCB','#E3E3DC','#EADBD0','#E2DDE6','#E5E5D3','#DCE5E1','#E8DCDD'],d:['#3A3B37','#3D3A34','#363A3B','#3E3734','#39363D','#3A3C34','#343C3A','#3D3637']}};
-function haKartaUrl(k,a,V){const mork=isDark(),stil=KSTIL(),acc=(getComputedStyle(document.documentElement).getPropertyValue('--accent')||'').trim()||'#2F6B4F',key=V.join(',')+'|'+(a.rum||[]).map(r=>haRumN(a,r)).join(',')+'|'+mork+acc+stil+'|'+(a.dockPx||'');if(k.url[key])return k.url[key];
- const[x0,y0,cw,ch]=k.crop,fo=haKartaForm(k),VK=haKartaVek(k),s=Math.min(1.2,1000/Math.max(cw,ch)),OW=Math.round(cw*s),OH=Math.round(ch*s),M=Math.max(OW,OH),c=document.createElement('canvas');c.width=OW;c.height=OH;const g=c.getContext('2d'),q=fo.f*s,X=p=>(p+.5)*q;
+function haKartaUrl(k,a,V){const mork=isDark(),stil=KSTIL(),acc=(getComputedStyle(document.documentElement).getPropertyValue('--accent')||'').trim()||'#2F6B4F',key=V.join(',')+'|'+(a.rum||[]).map(r=>haRumN(a,r)).join(',')+'|'+mork+acc+stil+KPAL()+'|'+(a.dockPx||'');if(k.url[key])return k.url[key];
+ const[x0,y0,cw,ch]=k.crop,fo=haKartaForm(k),VK=stil==='o'?null:haKartaVek(k),s=Math.min(1.2,1000/Math.max(cw,ch)),OW=Math.round(cw*s),OH=Math.round(ch*s),M=Math.max(OW,OH),c=document.createElement('canvas');c.width=OW;c.height=OH;const g=c.getContext('2d'),q=fo.f*s,X=p=>(p+.5)*q;
  const val=k.rum.map(r=>!V.length||V.includes(r.id)),poly=(G,L)=>{G.beginPath();L.forEach(S=>{S.forEach((p,i)=>i?G.lineTo(X(p[0]),X(p[1])):G.moveTo(X(p[0]),X(p[1])));G.closePath()})};
  const rand=(G,col,lw,gap)=>{G.save();G.clip('evenodd');G.strokeStyle=col;G.lineWidth=lw;G.beginPath();for(let d=-OH;d<OW;d+=gap){G.moveTo(d,0);G.lineTo(d+OH,OH)}G.stroke();G.restore()};
  const ink=mork?'#ECEEEB':'#232825',ink2=mork?'rgba(236,238,235,.55)':'rgba(35,40,37,.5)',red=mork?'#F07A73':'#C9453F';let lblC=j=>val[j]?ink:ink2,lblUp=0,lblHalo=null;
- if(stil==='a'){// arkitektritning: ljusa golv, tjocka mörka ytterväggar, tunna innerväggar
+ if(stil==='o'){const RC=haKartaORit(g,k,V,mork,OW,OH,s);lblHalo=j=>'rgba('+RC[j].join(',')+',.9)'}
+ else if(stil==='a'){// arkitektritning: ljusa golv, tjocka mörka ytterväggar, tunna innerväggar
   const golv=mork?'#2B302D':'#FBFAF6',av=mork?'#232725':'#E9E8E3',vagg=mork?'#E4E7E3':'#2A2F2C';
   VK.rum.forEach((L,j)=>{poly(g,L);g.fillStyle=val[j]?(V.length?'color-mix(in srgb,'+acc+' 14%,'+golv+')':golv):av;g.fill('evenodd')});
   VK.mat.forEach(S=>{poly(g,[S]);rand(g,mork?'rgba(255,255,255,.13)':'rgba(0,0,0,.09)',M*.0018,M*.009)});
@@ -2842,7 +2873,7 @@ function haKartaUrl(k,a,V){const mork=isDark(),stil=KSTIL(),acc=(getComputedStyl
  const fs=Math.round(M/(lblUp?38:27));g.textAlign='center';g.textBaseline='middle';
  k.rum.forEach((r,j)=>{const R=(a.rum||[]).find(x=>x.id===r.id);if(!R)return;let t=haRumN(a,R);if(lblUp)t=t.toUpperCase();const[lx,ly]=fo.lp[j];g.font=(lblUp?'600 ':'600 ')+fs+'px -apple-system,"SF Pro Text",system-ui,sans-serif';if(lblUp)g.letterSpacing=(fs*.12)+'px';
   const tw=g.measureText(t).width/2+fs*.3,x=Math.max(tw,Math.min(OW-tw,lx*s)),y=Math.max(fs,Math.min(OH-fs,ly*s));
-  if(lblHalo){g.lineJoin='round';g.lineWidth=fs*.42;g.strokeStyle=lblHalo;g.strokeText(t,x,y)}g.fillStyle=lblC(j);g.fillText(t,x,y);g.letterSpacing='0px'});
+  if(lblHalo){g.lineJoin='round';g.lineWidth=fs*.42;g.strokeStyle=typeof lblHalo==='function'?lblHalo(j):lblHalo;g.strokeText(t,x,y)}g.fillStyle=lblC(j);g.fillText(t,x,y);g.letterSpacing='0px'});
  // dockan och roboten
  const RR=M*.03,dk=a.dockPx?[a.dockPx[0]-x0,a.dockPx[1]-y0]:fo.dock,rb=fo.rob,blixt=(x,y,r)=>{g.beginPath();g.moveTo(x+r*.15,y-r*.62);g.lineTo(x-r*.38,y+r*.1);g.lineTo(x-r*.02,y+r*.1);g.lineTo(x-r*.15,y+r*.62);g.lineTo(x+r*.38,y-r*.1);g.lineTo(x+r*.02,y-r*.1);g.closePath();g.fill()};
  const vid=dk&&rb&&Math.hypot(dk[0]-rb[0],dk[1]-rb[1])*s<RR*2.6;

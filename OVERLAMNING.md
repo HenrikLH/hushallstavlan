@@ -2,9 +2,9 @@
 
 Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.claude/skills/`). Detaljer om publicerat arbete finns i git-loggen och PR:erna; denna fil har bara aktuell status.
 
-## Dammsugarkartan: designval A/B/C (förslag, ej publicerat)
-- Ägare Claude, gren `claude/project-thread-4p7b2j`. Henrik 11/12: kartan ska se professionell ut; första mjuka versionen "inte snygg", vill se olika stilar. Nu vektor: `haKartaForm` (fält ur pixelkartan) → `haKartaVek` (hål fylls, morfologi, konturer, `haRata` rätar väggar till 0/45/90°) → `haKartaUrl` ritar stil `KSTIL()` (ls `ht.kstil` a=arkitektritning, b=rumsbrickor, c=3D-väggar). Spåret visas inte. Bara kartritningen ändrad.
-- Test `verktyg/emu/robot-karta.js` (KARTA=/mnt/project-files/hem3d/robotkarta-original.png, LS kstil). Bilder /mnt/project-files/dammsugarkarta/A.png B.png C.png. Nästa: Henrik väljer, sedan val i Inställningar eller fast stil, Pusha.
+## Dammsugarkartan: originalet utjämnat (förslag, ej publicerat)
+- Ägare Claude, gren `claude/project-thread-4p7b2j`. Henrik 12/12: "utgå från originalet men mindre grynigt, harmonierande färger" (efter att mjuk v1 och vektorstilar A/B/C inte föll i smak). Standard nu stil O: `haKartaO` (fält per kartpunkt, f=2) + `haKartaORit` (tröskel i full upplösning, mattans rutmönster jämn ton, svagt spår, no-go randigt), paletter `HA_OPAL` skog/jord (ls `ht.kpal`). A/B/C finns kvar via ls `ht.kstil` tills Henrik valt; ta bort dem vid publicering om de inte väljs.
+- Test `verktyg/emu/robot-karta.js` (KARTA=/mnt/project-files/hem3d/robotkarta-original.png, LS kpal). Bild /mnt/project-files/dammsugarkarta/original-skog-jord.png. Nästa: Henrik väljer palett, sedan Pusha.
 
 ## Väggens rubriker och Scener nere (publicerad ht-v505, ångra-gren `version-fore-vagg-rubriker`)
 - Henrik 11/12: väggens rutor heter som menyn (Schema→Kalender, Smart hem→Enheter, Middag→Mat), telefonen oförändrad. Scener längst ner i Enheter-rutan (T19, margin-top:auto), rutans storlek oförändrad, Födelsedagar kvar under.
