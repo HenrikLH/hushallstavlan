@@ -2783,10 +2783,10 @@ function haKartaO(k){if(k.fo2)return k.fo2;const[,,cw,ch]=k.crop,D=k.bas.data,f=
  for(let h=0;h<qn;h++){const i=q[h],x=i%gw,j=lab[i];for(const d of[x>0?-1:0,x<gw-1?1:0,-gw,gw]){const m=i+d;if(d&&m>=0&&m<N&&lab[m]===-1&&!W[m]){lab[m]=j;q[qn++]=m}}}
  const F=k.rum.map((_,j)=>bl(Float32Array.from(lab,v=>v===j?1:0),1,3));bl(W,1,2);bl(mat,3,2);bl(sp,1,1);bl(ng,1,2);
  return k.fo2={f,gw,gh,F,W,mat,sp,ng}}
-const HA_OPAL=['#A7C4A0','#D9C79E','#8FB6AE','#C9B59A','#A9BCCB','#BFC79A','#B7AFC6','#D6B4A2'];// paletten Skog (Henrik valde 12/12)
+const HA_OPAL=['#A0CF95','#EBCE8C','#83C2B5','#D7B78C','#9FBDD5','#C8D58C','#B5A8CD','#E6AF92'];// paletten Skog (Henrik valde 12/12)
 function haKartaORit(g,k,V,mork,OW,OH,s){const o=haKartaO(k),{f,gw,gh,F}=o,B=g.createImageData(OW,OH),P=B.data,n=F.length,sc=1/(s*f),hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
  const mx=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),bas=HA_OPAL.map(hx),bg=hx(mork?'#1E2421':'#FFFFFF'),val=k.rum.map(r=>!V.length||V.includes(r.id));
- const RC=k.rum.map((r,j)=>{const c=bas[j%bas.length],gr=hx(mork?'#3B403D':'#DDDFDB');return val[j]?(mork?mx(c,bg,.55):c):gr}),WC=hx(mork?'#38403C':'#68756F'),NG=hx(mork?'#E5706B':'#C9504B'),VIT=[255,255,255];
+ const RC=k.rum.map((r,j)=>{const c=bas[j%bas.length],gr=hx(mork?'#3B403D':'#DDDFDB');return val[j]?(mork?mx(c,bg,.48):c):gr}),WC=hx(mork?'#38403C':'#68756F'),NG=hx(mork?'#E5706B':'#C9504B'),VIT=[255,255,255];
  const st=(v,t,q)=>v<=t-q/2?0:v>=t+q/2?1:(v-t)/q+.5;
  for(let y=0;y<OH;y++){let u0=Math.max(0,Math.min(gh-1.001,(y+.5)*sc-.5));const yi=Math.floor(u0),fy=u0-yi;
   for(let x=0;x<OW;x++){const u=Math.max(0,Math.min(gw-1.001,(x+.5)*sc-.5)),xi=Math.floor(u),fx=u-xi,i=yi*gw+xi,bl=A=>(A[i]*(1-fx)+A[i+1]*fx)*(1-fy)+(A[i+gw]*(1-fx)+A[i+gw+1]*fx)*fy,gr=A=>Math.max(.02,Math.hypot(A[i+1]-A[i],A[i+gw]-A[i])*sc*1.1);
