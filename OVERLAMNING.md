@@ -2,10 +2,6 @@
 
 Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.claude/skills/`). Detaljer om publicerat arbete finns i git-loggen och PR:erna; denna fil har bara aktuell status.
 
-## Dammsugarkartan: originalet utjämnat, palett Skog (klar för Pusha, ej publicerat)
-- Ägare Claude, gren `claude/project-thread-4p7b2j`. Henrik 12/12: "utgå från originalet men mindre grynig, harmonierande färger", valde paletten Skog. `haKartaO` (fält per kartpunkt, f=2) + `haKartaORit` (tröskel i full upplösning, mattans rutmönster jämn ton, svagt spår, no-go randigt), `HA_OPAL`. Vektorstilarna A/B/C och Jord är borttagna. Bara kartritningen ändrad.
-- Test `verktyg/emu/robot-karta.js` (KARTA=/mnt/project-files/hem3d/robotkarta-original.png), apparater.js, alla-flikar telefon + vägg utan fel. Nästa: Pusha.
-
 ## Väggens rubriker och Scener nere (publicerad ht-v505, ångra-gren `version-fore-vagg-rubriker`)
 - Henrik 11/12: väggens rutor heter som menyn (Schema→Kalender, Smart hem→Enheter, Middag→Mat), telefonen oförändrad. Scener längst ner i Enheter-rutan (T19, margin-top:auto), rutans storlek oförändrad, Födelsedagar kvar under.
 - Test: vagg-enheter-fod, röktest telefon + vägg. Nästa: Henriks intryck på väggen.
