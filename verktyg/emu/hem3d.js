@@ -44,17 +44,16 @@ module.exports=async(pg,h)=>{
  assert.notEqual(q,'null','Platsen sparad');
  await pg.locator('main [data-act="h3dFlytta"]').click();await h.idle(400);
  await h.shot('hem3d-2');
- // kontroller: vrid-knappar, zoomknappar och dubbeltryck
+ // fri rotation: mellan två vyer blandas båda
+ await pg.evaluate(()=>window.__d('(S.h3A=H3A0+7.5,h3bVisa(),h3bPinnar(),1)'));await h.idle(300);
+ assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('.h3b-vw')].map(v=>+v.style.opacity).filter(o=>o>0).sort()),[.5,1],'Mellan två vyer blandas båda');
+ await pg.evaluate(()=>window.__d('(S.h3A=H3A0,h3bVisa(),h3bPinnar(),1)'));
+ // dubbeltryck
  await pg.locator('main [data-act="h3bNoll"]').click({timeout:1500}).catch(()=>{});await pg.evaluate(()=>window.__d('(S.h3A=H3A0,S.h3Z=H3Z0,S.h3X=0,S.h3Y=0,render(),1)'));await h.idle(500);
- const kk0=await pg.evaluate(()=>window.__d('h3bK()'));await pg.locator('main .h3b-ct [data-id="h"]').click();await h.idle(300);
- assert.equal(await pg.evaluate(()=>window.__d('h3bK()')),(kk0+1)%8,'Vrid-knappen vrider ett steg');
- await pg.locator('main .h3b-ct [data-id="v"]').click();await h.idle(300);assert.equal(await pg.evaluate(()=>window.__d('h3bK()')),kk0,'Vrid åt andra hållet');
- const z0=await pg.evaluate(()=>window.__d('S.h3Z||H3Z0'));await pg.locator('main .h3b-ct [data-id="in"]').click();await h.idle(300);assert.ok(await pg.evaluate(()=>window.__d('S.h3Z'))>z0,'Zooma in-knappen');
- await pg.locator('main .h3b-ct [data-id="ut"]').click();await h.idle(200);
- {const bx=await pg.locator('main .h3b').boundingBox(),x=bx.x+bx.width*.3,y=bx.y+bx.height*.8;await pg.mouse.click(x,y);await pg.waitForTimeout(90);await pg.mouse.click(x,y);await h.idle(400);assert.ok(await pg.evaluate(()=>window.__d('S.h3Z'))>2,'Dubbeltryck zoomar in');await pg.mouse.click(x,y);await pg.waitForTimeout(90);await pg.mouse.click(x,y);await h.idle(400);assert.ok(await pg.evaluate(()=>window.__d('S.h3Z'))<1.5,'Dubbeltryck zoomar ut')}
+ {const bx=await pg.locator('main .h3b').boundingBox(),x=bx.x+bx.width*.3,y=bx.y+bx.height*.8;await pg.mouse.click(x,y);await pg.waitForTimeout(90);await pg.mouse.click(x,y);await h.idle(400);assert.ok(await pg.evaluate(()=>window.__d('S.h3Z'))>1.7,'Dubbeltryck zoomar in');await pg.mouse.click(x,y);await pg.waitForTimeout(90);await pg.mouse.click(x,y);await h.idle(400);assert.ok(await pg.evaluate(()=>window.__d('S.h3Z'))<1.5,'Dubbeltryck zoomar ut')}
  {const pn=pg.locator('main .h3b-p[aria-label="Golvlampa"]'),on0=await pn.evaluate(e=>e.classList.contains('on')),bx=await pn.boundingBox(),x=bx.x+bx.width-3,y=bx.y+bx.height/2;await pg.evaluate(()=>window.__d('(S.h3Z=H3Z0,S.h3X=0,S.h3Y=0,h3bXf(),1)'));await h.idle(300);
   await pg.mouse.click(x,y);await pg.waitForTimeout(90);await pg.mouse.click(x,y);await h.idle(900);
-  assert.ok(await pg.evaluate(()=>window.__d('S.h3Z'))>2,'Dubbeltryck på en knapps kant zoomar');
+  assert.ok(await pg.evaluate(()=>window.__d('S.h3Z'))>1.7,'Dubbeltryck på en knapps kant zoomar');
   assert.equal(await pg.locator('main .h3b-p[aria-label="Golvlampa"]').evaluate(e=>e.classList.contains('on')),on0,'Dubbeltrycket lämnar lampan som den var');
   await pg.evaluate(()=>window.__d('(S.h3Z=H3Z0,S.h3X=0,S.h3Y=0,h3bXf(),1)'));await h.idle(300)}
  // klunga: fyra lampor på samma plats slås ihop till en siffra, öppnas till en ring, löses upp vid zoom

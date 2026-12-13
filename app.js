@@ -3134,22 +3134,22 @@ function h3bEnh(){let D=haData()||{},q=h3dGet().q||{},E=(D.lampor||[]).map(x=>({
 function h3bVal(E,v,alla,dolda){const pl=new Set(alla.map(e=>e.id));
  return'<div class="h3b-vi"><div class="h3b-vn">'+(v?esc(v.n):'')+'</div><div class="h3b-vm">'+(v?esc([v.tp,typeof v.rum==='string'&&v.rum].filter(Boolean).join(' · '))+' · '+(v.nas?'Otillgänglig i Home Assistant. ':'')+(pl.has(v.id)?'Placerad. Tryck i bilden för att flytta den.':'Inte placerad. Tryck i bilden där den står.'):'')+'</div>'+(v?'<div class="h3b-ac">'+(pl.has(v.id)?'<button type="button" class="h3b-tb" data-act="h3bTaBort" data-id="'+esc(v.id)+'">Ta bort placering</button>':'')+'<button type="button" class="h3b-tb" data-act="h3bDolj" data-id="'+esc(v.id)+'">Dölj från kartan</button></div>':'')+'</div>'+
  '<div class="h3b-sv" role="listbox" aria-label="Enheter">'+E.map(e=>'<button type="button" class="h3b-c'+(v&&e.id===v.id?' sel':'')+(pl.has(e.id)?' pl':'')+'" role="option" data-act="h3bVal" data-id="'+esc(e.id)+'"><span class="ha-i sm">'+e.ik+'</span><b>'+esc(e.n)+'</b><i>'+esc([e.tp,typeof e.rum==='string'&&e.rum].filter(Boolean).join(' · '))+'</i><i class="h3b-id">'+esc(e.id)+'</i><u>'+(e.nas?'Otillgänglig · ':'')+(pl.has(e.id)?'Placerad':'Ej placerad')+'</u></button>').join('')+'</div>'+(dolda.length?'<div class="h3b-dl"><div class="h3b-vm">Dolda enheter, tryck för att visa igen</div>'+dolda.map(e=>'<button type="button" class="pill" data-act="h3bVisa" data-id="'+esc(e.id)+'">'+esc(e.n)+'</button>').join('')+'</div>':'')}
-const H3Z0=1.3,H3EL=52*Math.PI/180,H3KX=.057627,H3KY=.076836,H3A0=-35,H3N=8,H3HA=.9;
+const H3Z0=1.3,H3EL=52*Math.PI/180,H3KX=.057627,H3KY=.076836,H3A0=-35,H3N=24,H3ST=15,H3HA=.9;
 function h3bB(psi){const p=psi*Math.PI/180,ce=Math.cos(H3EL),se=Math.sin(H3EL),f=[-Math.sin(p)*ce,-se,-Math.cos(p)*ce];let r=[-f[2],0,f[0]];const l=Math.hypot(r[0],r[2]);r=[r[0]/l,0,r[2]/l];return{r,u:[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]]}}
 const h3bF=(psi,X,Y,Z)=>{const B=h3bB(psi);return[.5+H3KX*(X*B.r[0]+Y*B.r[1]+Z*B.r[2]),.5-H3KY*(X*B.u[0]+Y*B.u[1]+Z*B.u[2])]};
 function h3bW(psi,fx,fy,Y){const B=h3bB(psi),a=(fx-.5)/H3KX-Y*B.r[1],b=(.5-fy)/H3KY-Y*B.u[1],d=B.r[0]*B.u[2]-B.r[2]*B.u[0];return[(a*B.u[2]-b*B.r[2])/d,(b*B.r[0]-a*B.u[0])/d]}
 const h3bQ2W=q=>h3bW(H3A0,(140+q[0]*1140)/1600,(20+q[1]*1050)/1200,H3HA);
 function h3bQ2V(q,psi){const w=h3bQ2W(q);return h3bF(psi,w[0],H3HA,w[1])}
 function h3bV2Q(f,psi){const w=h3bW(psi,f[0],f[1],H3HA),v=h3bF(H3A0,w[0],H3HA,w[1]);return[+((v[0]*1600-140)/1140).toFixed(4),+((v[1]*1200-20)/1050).toFixed(4)]}
-const h3bK=()=>((Math.round(((S.h3A==null?H3A0:S.h3A)-H3A0)/45)%H3N)+H3N)%H3N,h3bPsi=k=>H3A0+45*k;
-function h3bV(bak,mini){const{alla,ut,E,dolda}=h3bEnh(),fl=!mini&&!!S.h3Flytta,kv=S.h3Kvall==null?(new Date().getHours()>=17||new Date().getHours()<7):S.h3Kvall,k=h3bK(),psi=h3bPsi(k),z=S.h3Z||H3Z0;
+const h3bK=()=>((Math.round(((S.h3A==null?H3A0:S.h3A)-H3A0)/H3ST)%H3N)+H3N)%H3N,h3bPsi=k=>H3A0+H3ST*k,h3bPsiNu=()=>S.h3A==null?H3A0:S.h3A;
+function h3bV(bak,mini){const{alla,ut,E,dolda}=h3bEnh(),fl=!mini&&!!S.h3Flytta,kv=S.h3Kvall==null?(new Date().getHours()>=17||new Date().getHours()<7):S.h3Kvall,psi=h3bPsiNu(),z=S.h3Z||H3Z0;
  if(fl&&!E.some(e=>e.id===S.h3Val))S.h3Val=(ut[0]||E[0]||{}).id;const vald=fl&&E.find(e=>e.id===S.h3Val);
  const pos=e=>{const v=h3bQ2V(e.p,psi);return'left:'+(v[0]*100).toFixed(2)+'%;top:'+(v[1]*100).toFixed(2)+'%'};
  const pin=e=>'<button type="button" class="h3b-p'+(e.lamp?' lamp':'')+(vald&&e.id===vald.id?' sel':'')+(e.on?' on':'')+(e.ap?' ap':'')+'" style="'+pos(e)+'" data-q="'+e.p.join(',')+'" data-id="'+esc(e.id)+'"'+(fl?'':' data-act="h3bT" data-a="'+(e.lamp?'haTog':e.act==='haMedOpen'?'haMedTog':e.act)+'" data-o="'+e.act+'"')+' aria-label="'+esc(e.n)+'">'+'<span class="h3b-ring">'+(e.lamp?'':e.ik)+'</span>'+'<span class="h3d-n">'+esc(e.n)+'</span></button>';
  const ljus=new Array(H3LAMP.length).fill(0),ej=[];alla.filter(e=>e.lamp&&e.on).forEach(e=>{let bi=-1,bd=.13;H3LAMP.forEach((q,i)=>{const d=Math.hypot(q[0]-e.p[0],(q[1]-e.p[1])*.92);if(d<bd){bd=d;bi=i}});const o=.85*Math.pow(Math.max(.1,Math.min(100,e.b||100)/100),.8);if(bi<0)ej.push(e);else ljus[bi]=Math.max(ljus[bi],o)});
  const glod=(kv?ej:alla.filter(e=>e.lamp&&e.on)).map(e=>'<i class="h3b-g" data-q="'+e.p.join(',')+'" style="'+pos(e)+'"></i>').join('');
  let h=mini?'':bak+head('Hemmet i 3D',{sub:'Tryck på en enhet för att styra den'});
- h+='<div class="h3b'+(fl?' fl':'')+(kv?' kv':'')+(mini?' mini':'')+'" style="--z:'+z+'"'+(mini?'':RF('H5'))+'><div class="h3b-w" data-kv="'+(kv?1:0)+'" data-lj="'+ljus.map(o=>o.toFixed(2)).join(',')+'" style="transform:translate('+(S.h3X||0)+'px,'+(S.h3Y||0)+'px) scale('+z+')"><div class="h3b-lag">'+glod+alla.map(pin).join('')+'</div></div><div class="h3b-ct"><button type="button" data-act="h3bRot" data-id="v" aria-label="Vrid åt vänster"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button><button type="button" data-act="h3bRot" data-id="h" aria-label="Vrid åt höger"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></button><button type="button" data-act="h3bZm" data-id="ut" aria-label="Zooma ut"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" data-act="h3bZm" data-id="in" aria-label="Zooma in"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button></div></div>'+(fl?h3bVal(E,vald,alla,dolda):'')+(mini?'':'<div class="h3b-kn"><button type="button" class="pill'+(kv?' on':'')+'" data-act="h3bKvall" aria-pressed="'+kv+'">'+(kv?'Dag':'Kväll')+'</button>'+(mini?'<button type="button" class="pill" data-act="nav" data-id="hem3d">Större karta</button>':'<button type="button" class="pill'+(fl?' on':'')+'" data-act="h3dFlytta" aria-pressed="'+fl+'">'+(fl?'Klar':'Flytta enheter')+'</button>')+'<button type="button" class="pill" data-act="h3bNoll">Återställ vy</button></div>');
+ h+='<div class="h3b'+(fl?' fl':'')+(kv?' kv':'')+(mini?' mini':'')+'" style="--z:'+z+'"'+(mini?'':RF('H5'))+'><div class="h3b-w" data-kv="'+(kv?1:0)+'" data-lj="'+ljus.map(o=>o.toFixed(2)).join(',')+'" style="transform:translate('+(S.h3X||0)+'px,'+(S.h3Y||0)+'px) scale('+z+')"><div class="h3b-lag">'+glod+alla.map(pin).join('')+'</div></div></div>'+(fl?h3bVal(E,vald,alla,dolda):'')+(mini?'':'<div class="h3b-kn"><button type="button" class="pill'+(kv?' on':'')+'" data-act="h3bKvall" aria-pressed="'+kv+'">'+(kv?'Dag':'Kväll')+'</button>'+(mini?'<button type="button" class="pill" data-act="nav" data-id="hem3d">Större karta</button>':'<button type="button" class="pill'+(fl?' on':'')+'" data-act="h3dFlytta" aria-pressed="'+fl+'">'+(fl?'Klar':'Flytta enheter')+'</button>')+'<button type="button" class="pill" data-act="h3bNoll">Återställ vy</button></div>');
  if(mini)return h;
  h+='<p class="h3d-tips">'+(fl?'Platsen sparas för hela hushållet.':'Dra för att vrida, dubbeltryck eller nyp för att zooma. Tryck på en enhet för att slå på eller av, håll in för alla reglage.')+'</p>';
  if(ut.length&&!fl)h+=sh('Inte utplacerade')+group(ut.map(e=>'<button type="button" class="cell link" data-act="'+e.act+'" data-id="'+esc(e.id)+'"><span class="ha-i sm">'+e.ik+'</span><span class="grow">'+esc(e.n)+'<span class="meta">Inte utplacerad</span></span>'+chevron+'</button>').join(''));
@@ -3157,14 +3157,21 @@ function h3bV(bak,mini){const{alla,ut,E,dolda}=h3bEnh(),fl=!mini&&!!S.h3Flytta,k
 function h3bStack(kv){const m=kv?'n':'d',st=H3B.st||(H3B.st={});if(st[m])return st[m];const d=document.createElement('div');d.className='h3b-st';
  for(let k=0;k<H3N;k++){const v=document.createElement('div');v.className='h3b-vw';v.dataset.k=k;v.innerHTML='<img class="h3b-b" alt="" draggable="false" width="1600" height="1200">'+(kv?H3LAMP.map(()=>'<img class="h3b-l" alt="" draggable="false" width="1600" height="1200">').join(''):'');v.dataset.l=0;d.appendChild(v)}
  st[m]=d;return d}
-function h3bLaddaVy(v,kv){if(v.dataset.l==='1')return;v.dataset.l='1';const k=v.dataset.k;v.querySelector('.h3b-b').src='bilder/hem3d/y'+k+(kv?'-natt':'-dag')+'.webp?v=2';if(kv)v.querySelectorAll('.h3b-l').forEach((im,i)=>{im.src='bilder/hem3d/y'+k+'-l'+i+'.webp?v=2'})}
+function h3bLaddaVy(v,kv){if(v.dataset.l==='1')return;v.dataset.l='1';const k=v.dataset.k;v.querySelector('.h3b-b').src='bilder/hem3d/y'+k+(kv?'-natt':'-dag')+'.webp?v=3';if(kv)v.querySelectorAll('.h3b-l').forEach((im,i)=>{im.src='bilder/hem3d/y'+k+'-l'+i+'.webp?v=3'})}
+// bildens plan (höjd H3HA, där knapparna sitter) flyttas exakt till nya vinkeln: en vy vrids till vilken vinkel som helst nära sin egen
+function h3bAfin(p0,p1,W,H){const Y=H3HA,f=(p,X,Z)=>h3bF(p,X,Y,Z),a=f(p0,0,0),b=f(p0,1,0),c=f(p0,0,1),a1=f(p1,0,0),b1=f(p1,1,0),c1=f(p1,0,1),
+ m=[b[0]-a[0],c[0]-a[0],b[1]-a[1],c[1]-a[1]],n=[b1[0]-a1[0],c1[0]-a1[0],b1[1]-a1[1],c1[1]-a1[1]],d=m[0]*m[3]-m[1]*m[2],iv=[m[3]/d,-m[1]/d,-m[2]/d,m[0]/d],
+ A=[n[0]*iv[0]+n[1]*iv[2],n[0]*iv[1]+n[1]*iv[3],n[2]*iv[0]+n[3]*iv[2],n[2]*iv[1]+n[3]*iv[3]],t0=a1[0]-(A[0]*a[0]+A[1]*a[1]),t1=a1[1]-(A[2]*a[0]+A[3]*a[1]);
+ return'matrix('+[A[0],A[2]*H/W,A[1]*W/H,A[3],t0*W,t1*H].map(x=>x.toFixed(5)).join(',')+')'}
 function h3bVisa(){const w=document.querySelector('.h3b-w');if(!w)return;const kv=w.dataset.kv==='1',st=h3bStack(kv),k=h3bK();if(st.parentNode!==w)w.insertBefore(st,w.firstChild);
- const lj=(w.dataset.lj||'').split(',').map(Number);
- st.querySelectorAll('.h3b-vw').forEach(v=>{const on=+v.dataset.k===k;if(on||H3B.fyll)h3bLaddaVy(v,kv);v.classList.toggle('on',on);v.querySelectorAll('.h3b-l').forEach((im,i)=>{im.style.opacity=on?(lj[i]||0):0})});
- if(!H3B.fyll){H3B.fyll=1;setTimeout(()=>{if(document.querySelector('.h3b'))h3bVisa()},900)}}
-function h3bPinnar(){const k=h3bK(),psi=h3bPsi(k);document.querySelectorAll('.h3b-p[data-q],.h3b-g[data-q]').forEach(p=>{const v=h3bQ2V(p.dataset.q.split(',').map(Number),psi);p.style.left=(v[0]*100).toFixed(2)+'%';p.style.top=(v[1]*100).toFixed(2)+'%'});h3bKl()}
+ const lj=(w.dataset.lj||'').split(',').map(Number),f=((h3bPsiNu()-H3A0)/H3ST%H3N+H3N)%H3N,k0=Math.floor(f)%H3N,t=f-Math.floor(f),k1=(k0+1)%H3N,V=[...st.querySelectorAll('.h3b-vw')],W=w.clientWidth,H=w.clientHeight,x=Math.max(0,Math.min(1,(t-.38)/.24)),a1=x*x*(3-2*x);
+ // varje vy vrids till rätt vinkel och de två närmaste tonas över i en kort zon vid halvvägs, så rotationen är jämn utan hack
+ V.forEach(v=>{const i=+v.dataset.k,n=((i-k0)%H3N+H3N)%H3N;if(n<=3||n>=H3N-2||H3B.fyll)h3bLaddaVy(v,kv);const a=i===k0?1:i===k1?(a1<.01?0:a1):0;v.style.opacity=a;v.style.zIndex=i===k1?2:i===k0?1:0;v.classList.toggle('on',i===k);v.querySelectorAll('.h3b-l').forEach((im,j)=>{im.style.opacity=a>0?(lj[j]||0):0});
+  v.style.transform=a>0&&W?h3bAfin(h3bPsi(i),h3bPsiNu(),W,H):''});
+ if(!H3B.fyll){H3B.fyll=1;V.forEach((v,j)=>setTimeout(()=>{if(document.querySelector('.h3b'))h3bLaddaVy(v,kv)},900+j*140))}}
+function h3bPinnar(){const psi=h3bPsiNu();document.querySelectorAll('.h3b-p[data-q],.h3b-g[data-q]').forEach(p=>{const v=h3bQ2V(p.dataset.q.split(',').map(Number),psi);p.style.left=(v[0]*100).toFixed(2)+'%';p.style.top=(v[1]*100).toFixed(2)+'%'});h3bKl()}
 // klungor: lampor som hamnar för nära varandra på skärmen slås ihop till en knapp med siffra, som öppnas till en ring; zoomar man in löses klungan upp av sig själv
-function h3bKl(){const w=document.querySelector('.h3b-w'),lag=w&&w.querySelector('.h3b-lag');if(!lag)return;lag.querySelectorAll('.h3b-k').forEach(e=>e.remove());const P=[...lag.querySelectorAll('.h3b-p')];const psi=h3bPsi(h3bK());P.forEach(p=>{p.classList.remove('kl-h','kl-o');p.style.transform='';if(p.dataset.q){const v=h3bQ2V(p.dataset.q.split(',').map(Number),psi);p.style.left=(v[0]*100).toFixed(2)+'%';p.style.top=(v[1]*100).toFixed(2)+'%'}});if(S.h3Flytta||!P.length)return;
+function h3bKl(){const w=document.querySelector('.h3b-w'),lag=w&&w.querySelector('.h3b-lag');if(!lag)return;lag.querySelectorAll('.h3b-k').forEach(e=>e.remove());const P=[...lag.querySelectorAll('.h3b-p')];const psi=h3bPsiNu();P.forEach(p=>{p.classList.remove('kl-h','kl-o');p.style.transform='';if(p.dataset.q){const v=h3bQ2V(p.dataset.q.split(',').map(Number),psi);p.style.left=(v[0]*100).toFixed(2)+'%';p.style.top=(v[1]*100).toFixed(2)+'%'}});if(S.h3Flytta||!P.length)return;
  const z=S.h3Z||H3Z0,W=w.clientWidth,H=w.clientHeight,T=38,xy=P.map(p=>[parseFloat(p.style.left)/100*W*z,parseFloat(p.style.top)/100*H*z]),g=P.map((p,i)=>i);const f=i=>g[i]===i?i:(g[i]=f(g[i]));
  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++)if(Math.hypot(xy[i][0]-xy[j][0],xy[i][1]-xy[j][1])<T)g[f(j)]=f(i);
  const G={};P.forEach((p,i)=>{(G[f(i)]=G[f(i)]||[]).push(i)});let open=null;
@@ -3179,7 +3186,7 @@ function h3bXf(){const c=document.querySelector('.h3b'),w=document.querySelector
  const fr=(e,w)=>{const r=w.getBoundingClientRect();return[Math.max(.01,Math.min(.99,(e.clientX-r.left)/r.width)),Math.max(.01,Math.min(.99,(e.clientY-r.top)/r.height))]};
  document.addEventListener('pointerdown',e=>{const p=S.h3Flytta&&e.target.closest('.h3b-p');if(!p||e.button>0)return;e.preventDefault();e.stopPropagation();S.h3Val=p.dataset.id;document.querySelectorAll('.h3b-p.sel').forEach(x=>x.classList.remove('sel'));p.classList.add('sel');d={p,id:e.pointerId,w:p.closest('.h3b-w')};try{p.setPointerCapture(e.pointerId)}catch(err){}},true);
  document.addEventListener('pointermove',e=>{if(!d||d.id!==e.pointerId)return;const f=fr(e,d.w);d.f=f;d.p.style.left=f[0]*100+'%';d.p.style.top=f[1]*100+'%'});
- const slut=e=>{if(!d||d.id!==e.pointerId)return;const o=d;d=null;if(!o.f)return;const q=Object.assign({},h3dGet().q||{});q[o.p.dataset.id]=h3bV2Q(o.f,h3bPsi(h3bK()));h3dSet({q})};
+ const slut=e=>{if(!d||d.id!==e.pointerId)return;const o=d;d=null;if(!o.f)return;const q=Object.assign({},h3dGet().q||{});q[o.p.dataset.id]=h3bV2Q(o.f,h3bPsiNu());h3dSet({q})};
  document.addEventListener('pointerup',slut);document.addEventListener('pointercancel',slut);
  // vrida, zooma och panorera
  const P=new Map();let g=null;
@@ -3190,16 +3197,16 @@ function h3bXf(){const c=document.querySelector('.h3b'),w=document.querySelector
   g.moved=Math.max(g.moved,Math.hypot(e.clientX-g.x,e.clientY-g.y));if(g.moved<6)return;
   if(g.pin&&!g.cap){g.cap=1;try{g.c.setPointerCapture(e.pointerId)}catch(er){}}
   if((S.h3Z||H3Z0)>1.6){S.h3X=(S.h3X||0)+e.clientX-f[0];S.h3Y=(S.h3Y||0)+e.clientY-f[1];h3bXf();return}
-  const a=g.a0-(e.clientX-g.x)*.4,k0=h3bK(),nu=performance.now();if(g.lt&&nu>g.lt)g.v=.6*g.v+.4*((a-g.la)/(nu-g.lt));g.lt=nu;g.la=a;g.rot=1;S.h3A=a;if(h3bK()!==k0){h3bVisa();h3bPinnar()}});
+  const a=g.a0-(e.clientX-g.x)*.4,nu=performance.now();if(g.lt&&nu>g.lt)g.v=.6*g.v+.4*((a-g.la)/(nu-g.lt));g.lt=nu;g.la=a;g.rot=1;S.h3A=a;h3bVisa();h3bPinnar()});
  // släpper man efter en snabb dragning fortsätter bilden snurra och mattas av (som iOS)
- const tr=v=>{cancelAnimationFrame(H3B.raf);let t0=performance.now();const f=t=>{const dt=Math.min(32,t-t0);t0=t;const k0=h3bK();S.h3A=(S.h3A==null?H3A0:S.h3A)+v*dt;v*=Math.pow(.99,dt);if(h3bK()!==k0){h3bVisa();h3bPinnar()}if(Math.abs(v)>.012)H3B.raf=requestAnimationFrame(f)};H3B.raf=requestAnimationFrame(f)};
+ const tr=v=>{cancelAnimationFrame(H3B.raf);let t0=performance.now();const f=t=>{const dt=Math.min(32,t-t0);t0=t;S.h3A=(S.h3A==null?H3A0:S.h3A)+v*dt;v*=Math.pow(.99,dt);h3bVisa();h3bPinnar();if(Math.abs(v)>.012)H3B.raf=requestAnimationFrame(f)};H3B.raf=requestAnimationFrame(f)};
  const slut2=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);const o=g;if(!P.size)g=null;if(!o||P.size)return;
   if(o.moved>=6){if(o.pin)H3B.drag=Date.now();if(o.rot&&Math.abs(o.v)>.02&&performance.now()-o.lt<90)tr(Math.max(-.6,Math.min(.6,o.v)));return}
   if(S.h3Kl&&!o.pin){S.h3Kl=null;h3bKl()}
-  if(S.h3Flytta&&S.h3Val&&!o.pin){const w=o.c.querySelector('.h3b-w'),f=fr(e,w),q=Object.assign({},h3dGet().q||{}),E=h3bEnh(),fler=E.ut.filter(x=>x.id!==S.h3Val);q[S.h3Val]=h3bV2Q(f,h3bPsi(h3bK()));if(fler.length&&E.ut.some(x=>x.id===S.h3Val))S.h3Val=fler[0].id;h3dSet({q});return}
+  if(S.h3Flytta&&S.h3Val&&!o.pin){const w=o.c.querySelector('.h3b-w'),f=fr(e,w),q=Object.assign({},h3dGet().q||{}),E=h3bEnh(),fler=E.ut.filter(x=>x.id!==S.h3Val);q[S.h3Val]=h3bV2Q(f,h3bPsiNu());if(fler.length&&E.ut.some(x=>x.id===S.h3Val))S.h3Val=fler[0].id;h3dSet({q});return}
   // snabbt dubbeltryck zoomar, även om det tredje träffar en knapp (knappens första tryck ångras då)
   const nu=Date.now();
-  if(!S.h3Flytta&&H3B.tp&&nu-H3B.tp<320&&Math.hypot(e.clientX-H3B.tx,e.clientY-H3B.ty)<30){H3B.tp=0;H3B.dz=nu;const l=H3B.lt;H3B.lt=null;if(l&&nu-l.t<500&&ACT[l.a])ACT[l.a](l.id,{dataset:{a:l.aa}});const z0=S.h3Z||H3Z0,z1=z0>1.8?H3Z0:2.5;if(z1===H3Z0){S.h3X=0;S.h3Y=0}else anker(o.c,e.clientX,e.clientY,z0,z1);S.h3Z=z1;h3bXf();return}
+  if(!S.h3Flytta&&H3B.tp&&nu-H3B.tp<320&&Math.hypot(e.clientX-H3B.tx,e.clientY-H3B.ty)<30){H3B.tp=0;H3B.dz=nu;const l=H3B.lt;H3B.lt=null;if(l&&nu-l.t<500&&ACT[l.a])ACT[l.a](l.id,{dataset:{a:l.aa}});const z0=S.h3Z||H3Z0,z1=z0>1.5?H3Z0:1.9;if(z1===H3Z0){S.h3X=0;S.h3Y=0}else anker(o.c,e.clientX,e.clientY,z0,z1);S.h3Z=z1;h3bXf();return}
   H3B.tp=nu;H3B.tx=e.clientX;H3B.ty=e.clientY;H3B.lt=null;
   if(o.pin){const el=e.target.closest&&e.target.closest('.h3b-p,.h3b-k');if(el&&el.dataset.act)H3B.lt={a:el.dataset.act,id:el.dataset.id,aa:el.dataset.a,t:nu}}};
  document.addEventListener('pointerup',slut2);document.addEventListener('pointercancel',e=>{P.delete(e.pointerId);if(!P.size)g=null});
@@ -5990,7 +5997,7 @@ function wxArtVars(W){if(WXART==='original')return'';const sc=wxScene(W),geo=WXA
  return' style="--art-bg:'+bg+';--art-end:'+end+';--art-ink:'+(sc.dark?'#F5F5FC':'#172D3E')+';--art-sub:'+(sc.dark?'#B9C8E2':'#344A59')+';--art-line:'+(sc.dark?'#536181':'#A6BDC5')+';--art-stars:'+Math.max(0,1-(W.now.cf!=null?W.now.cf/100:sc.sky==='cloudy'?1:sc.sky==='partly'?.5:sc.sky==='fair'?.18:0)).toFixed(2)+';--art-star:'+(sc.dark?'#FFFFFF':'#D9A33C')+';--art-moon:'+(sc.dark?'#F3F5FF':'#D9A33C')+'"'}
 /* Riktiga bildlager från den valda illustrationen. Himlen/nederbörden är fortfarande fristående.
    Dag/natt och årstider blandas mellan registrerade motiv; hundarnas atlas är ett separat lager. */
-const geoAsset=name=>'bilder/vader/'+name+'.webp?v=2';
+const geoAsset=name=>'bilder/vader/'+name+'.webp?v=3';
 function geoSeasonBlend(t){const T=treeStage(t),K=[[1,'winter'],[70,'winter'],[120,'spring'],[170,'summer'],[245,'summer'],[282,'autumn'],[309,'autumn'],[335,'winter'],[366,'winter']];
  let i=1;while(i<K.length-1&&K[i][0]<T.doy)i++;const A=K[i-1],B=K[i];if(A[1]===B[1])return[[A[1],1]];let k=Math.max(0,Math.min(1,(T.doy-A[0])/(B[0]-A[0])));
  if(A[1]==='winter'&&B[1]==='spring')k=Math.min(k,T.d*1.6);return[[A[1],1-k],[B[1],k]].filter(([,w])=>w>.001)}
@@ -7963,8 +7970,6 @@ const ACT={
  h3dVagg(){lsSet('h3dVagg',lsGet('h3dVagg')==='hel'?null:'hel');render()},
  h3dFlytta(){S.h3Flytta=!S.h3Flytta;render()},
  h3dOppna(){closeSheets();S.haRum=null;ACT.nav('hem3d')},
- h3bRot(id){cancelAnimationFrame(H3B.raf);const k=h3bK();S.h3A=H3A0+45*(k+(id==='v'?-1:1));h3bVisa();h3bPinnar()},
- h3bZm(id){const z0=S.h3Z||H3Z0,z1=Math.max(1,Math.min(3.5,id==='ut'?z0/1.4:z0*1.4));S.h3Z=z1;if(z1<=1.05){S.h3X=0;S.h3Y=0}else{S.h3X=(S.h3X||0)*z1/z0;S.h3Y=(S.h3Y||0)*z1/z0}h3bXf()},
  hemVy(id){lsSet('hemVy',id==='karta'?'karta':null);render()},
  h3bKl(id){S.h3Kl=S.h3Kl===id?null:id;h3bKl()},
  h3bT(id,el){if(Date.now()-H3B.hold<900)return;const a=el&&el.dataset.a;if(a&&ACT[a])ACT[a](id)},
