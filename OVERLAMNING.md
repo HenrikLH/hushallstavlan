@@ -2,6 +2,9 @@
 
 Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.claude/skills/`). Detaljer om publicerat arbete finns i git-loggen och PR:erna; denna fil har bara aktuell status.
 
+## Väggens vita rand överst borta (publicerad ht-v515, ångra-gren `version-fore-vagg-vit-rand`)
+- Henrik 13/12: ljus rand ovanför bakgrundsscenen på väggen. Orsak: `.sat-kant` (statusradsskydd för telefon) fick 26 px höjd i Skog även på väggen; nu dold med `body.wall .sat-kant`. Telefonen orörd.
+- Nedre croppen kunde inte återskapas i emulatorn (innehållet slutar 21 px före kanten i 1368x912): trolig orsak i fönster/skärmupplösning på väggdatorn, ej bekräftad. Test: alla-flikar vägg mörkt, skärmbild ljust. Nästa: Henriks intryck.
 ## Dammsugarkartan utjämnad (publicerad ht-v514, ångra-gren `version-fore-dammsugarkarta`)
 - Henrik 12/12: kartan ska se professionell ut; utgå från originalet men mindre grynig, harmoniska färger, valde Skog och lite klarare. haKartaO/haKartaORit i app.js: fält per kartpunkt tröskelvärdade i full upplösning, mattans rutmönster jämn ton, svagt spår, no-go randigt, robot/docka-ikoner, palett HA_OPAL.
 - Test: verktyg/emu/robot-karta.js (KARTA=/mnt/project-files/hem3d/robotkarta-original.png), apparater.js, alla-flikar telefon + vägg. Nästa: Henriks intryck med riktiga kartan.
