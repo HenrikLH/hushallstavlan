@@ -1057,7 +1057,7 @@ function planPortions(){const ids=new Set();D().menu.forEach(m=>{if(m.recipe)ids
 
 /* ---------- render ---------- */
 /* ---------- render ---------- */
-let rq=0,pendingRender=false,bladDrag=null,haDragT=0;// haDragT: ett lampreglage dras just nu (omritning väntar, annars byts reglaget ut under fingret och hoppar tillbaka)
+let rq=0,pendingRender=false,bladDrag=null,haDragT=0,OTSC_T=0;// haDragT: ett lampreglage dras just nu (omritning väntar, annars byts reglaget ut under fingret och hoppar tillbaka)
 function render(){if(rq)return;rq=setTimeout(()=>{rq=0;doRender()},0)}
 function busyTyping(){const a=document.activeElement;return a&&a.closest&&a.closest('#main,#overlay')&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&!/^(checkbox|radio|range)$/.test(a.type)}
 function renderStatus(){const el=document.getElementById('sync');if(el)el.outerHTML=statusHtml()}
@@ -1099,7 +1099,7 @@ function morf(live,a,b){const lk=[...live.childNodes].filter(x=>!(x.nodeType===1
   for(const o of x.attributes)if(!y.attributes.getNamedItemNS(o.namespaceURI,o.localName))l.removeAttributeNS(o.namespaceURI,o.localName);
   if(y.localName==='template'||y.localName==='textarea'){if(l.innerHTML!==y.innerHTML)l.innerHTML=y.innerHTML;continue}
   morf(l,x,y)}}
-function doRender(){if(motionDrag||sheetDrag||bladDrag||haDragT&&Date.now()-haDragT<15e3){pendingRender=true;return}applyPersonColors();applyAccent();
+function doRender(){if(motionDrag||sheetDrag||bladDrag||haDragT&&Date.now()-haDragT<15e3||OTSC_T&&Date.now()-OTSC_T<15e3){pendingRender=true;return}applyPersonColors();applyAccent();
  if(!S.key||!S.data)document.getElementById('create-dock')?.remove();
  document.body.classList.toggle('wall',S.wall);document.body.classList.toggle('t3',ovNy()==='h'||document.documentElement.classList.contains('skog'));document.body.classList.toggle('sido',sidoOn());document.body.classList.toggle('sido-ut',sidoOn()&&VSIDO);document.body.classList.toggle('sido-over',VSIDOL==='over');document.body.classList.toggle('is-night',S.view==='oversikt'&&nightOn());document.body.dataset.view=S.view;document.documentElement.classList.toggle('rv',MOTION&&!S.wall&&(['mat','kalender','uppgifter','stad','vader','fod','ekonomi','familj'].includes(S.view)&&!(S.view==='mat'&&S.matTab==='inkop'&&!S.recipe)));
  document.body.classList.toggle('cook-open',!!S.cook);
@@ -1129,6 +1129,7 @@ function doRender(){if(motionDrag||sheetDrag||bladDrag||haDragT&&Date.now()-haDr
  m.__fresh=ny;m.__src=src;m.__vy=vy;addLayout(m);navxRita(m);if(U5)u5More(m);if(rmo){const d=m.querySelector('.rcp-meny');if(d)d.open=true}
  {const w=m.querySelector('.wk-sw');if(w&&S.wkX){w.scrollLeft=S.wkX;wkMonth(w)}}
  {const w=m.querySelector('.ha-kortr');if(w&&S.haSwX&&Math.round(w.scrollLeft/(w.clientWidth+12))!==S.haSwX)w.scrollLeft=S.haSwX*(w.clientWidth+12)}
+ {const w=S.wall&&m.querySelector('.ot-hus .ot-sc');if(w&&S.otScX)w.scrollLeft=S.otScX}
  {const w=m.querySelector('.wxC-sc');if(w)w.scrollLeft=S.wxX!=null?S.wxX:(WXC_X[WXC_NP]!=null?WXC_X[WXC_NP]:WXC_NP*WXC_SW)}
  placeSky();skyFit();fitBoard();gpuLager();loopSync();
  watchTitle();plPin();wsPin();vvFix();h3dMount();
@@ -8561,8 +8562,14 @@ document.addEventListener('touchcancel',()=>{if(SWP.el){swpSet(SWP.el,0,true);SW
 document.addEventListener('click',e=>{const el=e.target.closest('.dr-slide');if(!el)return;
  if(SWP.moved){SWP.moved=false;e.stopPropagation();e.preventDefault();return}
  if(el.classList.contains('open')||el.classList.contains('openl')){e.stopPropagation();e.preventDefault();swpSet(el,0,true)}},true);
+/* väggens scenrad (Henrik 13/12): tavlan ritas inte om medan fingret drar i raden, och raden behåller sin plats när den ritas om */
+{const syn=e=>S.wall&&e.target.closest&&e.target.closest('.ot-hus .ot-sc'),bor=e=>{if(syn(e))OTSC_T=Date.now()},
+  // touch: pointercancel kommer när raden börjar rulla, så fingret följs med touch-händelser; ett rull håller spärren en sekund till
+  slut=()=>{if(!OTSC_T)return;OTSC_T=Date.now()-14e3;clearTimeout(slut.t);slut.t=setTimeout(()=>{if(OTSC_T&&Date.now()-OTSC_T>=15e3){OTSC_T=0;if(pendingRender)render()}},1100)};
+ addEventListener('touchstart',bor,{capture:true,passive:true});addEventListener('mousedown',bor,true);addEventListener('touchend',slut,true);addEventListener('touchcancel',slut,true);addEventListener('mouseup',slut,true);
+ document.addEventListener('scroll',e=>{const t=e.target;if(OTSC_T&&t&&t.classList&&t.classList.contains('ot-sc')&&Date.now()-OTSC_T>=13e3)slut()},true)}
 // Dagraden i kalenderrutan minns var man svepte, så att den inte hoppar tillbaka när sidan ritas om
-document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('wk-sw')){S.wkX=t.scrollLeft;wkMonth(t)}if(t&&t.classList&&t.classList.contains('wxC-sc'))S.wxX=t.scrollLeft;if(t&&t.classList&&t.classList.contains('ha-kortr')){const n=Math.round(t.scrollLeft/(t.clientWidth+12));if(n!==S.haSwX){S.haSwX=n;t.parentNode.querySelectorAll('.ha-kseg button').forEach((d,i)=>d.setAttribute('aria-selected',i===n))}}},true);
+document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('ot-sc')&&S.wall&&t.closest('.ot-hus'))S.otScX=t.scrollLeft;if(t&&t.classList&&t.classList.contains('wk-sw')){S.wkX=t.scrollLeft;wkMonth(t)}if(t&&t.classList&&t.classList.contains('wxC-sc'))S.wxX=t.scrollLeft;if(t&&t.classList&&t.classList.contains('ha-kortr')){const n=Math.round(t.scrollLeft/(t.clientWidth+12));if(n!==S.haSwX){S.haSwX=n;t.parentNode.querySelectorAll('.ha-kseg button').forEach((d,i)=>d.setAttribute('aria-selected',i===n))}}},true);
 // Månaden bredvid Schema följer de dagar som syns i raden
 function wkMonth(w){const ds=w.querySelectorAll('.wk-d'),mo=w.closest('.calw')&&w.closest('.calw').querySelector('.wk-mo');if(!ds.length||!mo)return;
  const i=Math.min(ds.length-1,Math.round(w.scrollLeft/ds[0].offsetWidth)+3),k=ds[i].dataset.id;if(isDate(k))mo.textContent=MON[parse(k).getMonth()]}

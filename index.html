@@ -6098,6 +6098,18 @@ html.navx-d.navx-o.ny.ui5 .rob-vy .ha-bar::before{background:linear-gradient(col
 /* Telefonen: inga tillbaka-knappar överst (svep från vänsterkanten eller ön går tillbaka; knappen finns kvar i sidan för svepet) */
 body:not(.wall) .rcp-top .back,body:not(.wall) .rc-top .back,body:not(.wall) #navbar .back{display:none}
 body:not(.wall) .rcp-top:not(.rcp5):not(:has(*:not(.back))){display:none}
+
+/* Väggens Enheter-ruta (Henrik 13/12): tre scener i bredd som snäpper när raden dras, rubriken Scener närmare raden,
+   och rutornas text får utrymme under raden så att g, p och å inte klipps (väggdatorns Ubuntu-typsnitt) */
+html.ny.ui5 body.wall .ot-hus .ot-scl{margin-bottom:6px}
+html.ny.ui5 body.wall .ot-hus .ot-sc{gap:8px;margin-inline:0;padding:0 0 2px;scroll-snap-type:x mandatory;overscroll-behavior-x:contain}
+html.ny.ui5.skog body.wall .ot-hus .ot-sc{-webkit-mask-image:none;mask-image:none}
+html.ny.ui5 body.wall .ot-hus .ot-sc .ha-st{flex:0 0 calc((100% - 16px)/3);min-width:0;gap:5px;padding:0 8px;justify-content:center;scroll-snap-align:start}
+html.ny.ui5 body.wall .ot-hus .ot-sc .ha-i,html.ny.ui5 body.wall .ot-hus .ot-sc .ha-i svg{width:20px;height:20px}
+html.ny.ui5 body.wall .ot-hus .ot-sc .ha-i{flex:none}
+html.ny.ui5 body.wall .ot-hus .ot-sc .ha-n{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:14px;line-height:20px;padding-block:3px;margin-block:-3px}
+html.ny.ui5 body.wall .ot-r6b>b,html.ny.ui5 body.wall .ot-r6b>small{padding-block:3px;margin-block:-3px}
+html.ny.ui5 body.wall .ot-r6b{overflow:visible}html.ny.ui5 body.wall .ot-r6.fit-mellan .ot-r6b{height:auto;min-height:72px}
 </style>
 </head>
 <body>
