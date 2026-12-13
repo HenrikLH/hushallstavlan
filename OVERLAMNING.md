@@ -2,7 +2,7 @@
 
 Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.claude/skills/`). Detaljer om publicerat arbete finns i git-loggen och PR:erna; denna fil har bara aktuell status.
 
-Hemmet i 3D: glödlampsknappar, klungor som öppnas eller löses upp vid zoom (ht-v522, rollback version-fore-hemmet-3d-klungor)
+Hemmet i 3D: glödlampsknappar, klungor som öppnas eller löses upp vid zoom (ht-v523, rollback version-fore-hemmet-3d-klungor)
 ## Väggens scenrad och hela texter (publicerad ht-v521, ångra-gren `version-fore-vagg-scener-rad`)
 - Henrik 13/12: scenraden hoppade tillbaka när den drogs (tavlan ritade om rutan och nollställde rullningen). Nu spärras omritning medan fingret ligger på raden (OTSC_T, touch/mus + 1 s efter sista rullning) och S.otScX återställs efter omritning. Tre scener i bredd med snäpp, rubriken Scener närmare raden, text i Enheter-rutorna får utrymme för g/p/å (padding-block i CSS-blocket sist i index.html). Bara väggen.
 - Test: verktyg/emu/vagg-scener-rad.js (FONT=Ubuntu, ljust/mörkt), alla-flikar telefon + vägg gröna. Klippningen gick inte att återskapa i emulatorn: Henrik bekräftar på väggen.
