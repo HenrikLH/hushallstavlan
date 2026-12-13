@@ -3195,13 +3195,15 @@ function h3bXf(){const c=document.querySelector('.h3b'),w=document.querySelector
  const tr=v=>{cancelAnimationFrame(H3B.raf);let t0=performance.now();const f=t=>{const dt=Math.min(32,t-t0);t0=t;const k0=h3bK();S.h3A=(S.h3A==null?H3A0:S.h3A)+v*dt;v*=Math.pow(.99,dt);if(h3bK()!==k0){h3bVisa();h3bPinnar()}if(Math.abs(v)>.012)H3B.raf=requestAnimationFrame(f)};H3B.raf=requestAnimationFrame(f)};
  const slut2=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);const o=g;if(!P.size)g=null;if(!o||P.size)return;
   if(o.moved>=6){if(o.pin)H3B.drag=Date.now();if(o.rot&&Math.abs(o.v)>.02&&performance.now()-o.lt<90)tr(Math.max(-.6,Math.min(.6,o.v)));return}
-  if(S.h3Kl){S.h3Kl=null;h3bKl()}
-  if(o.pin)return;
-  if(S.h3Flytta&&S.h3Val){const w=o.c.querySelector('.h3b-w'),f=fr(e,w),q=Object.assign({},h3dGet().q||{}),E=h3bEnh(),fler=E.ut.filter(x=>x.id!==S.h3Val);q[S.h3Val]=h3bV2Q(f,h3bPsi(h3bK()));if(fler.length&&E.ut.some(x=>x.id===S.h3Val))S.h3Val=fler[0].id;h3dSet({q});return}
-  const nu=Date.now();if(H3B.tp&&nu-H3B.tp<320&&Math.hypot(e.clientX-H3B.tx,e.clientY-H3B.ty)<28){H3B.tp=0;const z0=S.h3Z||H3Z0,z1=z0>1.8?H3Z0:2.5;if(z1===H3Z0){S.h3X=0;S.h3Y=0}else anker(o.c,e.clientX,e.clientY,z0,z1);S.h3Z=z1;h3bXf();return}
-  H3B.tp=nu;H3B.tx=e.clientX;H3B.ty=e.clientY};
+  if(S.h3Kl&&!o.pin){S.h3Kl=null;h3bKl()}
+  if(S.h3Flytta&&S.h3Val&&!o.pin){const w=o.c.querySelector('.h3b-w'),f=fr(e,w),q=Object.assign({},h3dGet().q||{}),E=h3bEnh(),fler=E.ut.filter(x=>x.id!==S.h3Val);q[S.h3Val]=h3bV2Q(f,h3bPsi(h3bK()));if(fler.length&&E.ut.some(x=>x.id===S.h3Val))S.h3Val=fler[0].id;h3dSet({q});return}
+  // snabbt dubbeltryck zoomar, även om det tredje träffar en knapp (knappens första tryck ångras då)
+  const nu=Date.now();
+  if(!S.h3Flytta&&H3B.tp&&nu-H3B.tp<320&&Math.hypot(e.clientX-H3B.tx,e.clientY-H3B.ty)<30){H3B.tp=0;H3B.dz=nu;const l=H3B.lt;H3B.lt=null;if(l&&nu-l.t<500&&ACT[l.a])ACT[l.a](l.id,{dataset:{a:l.aa}});const z0=S.h3Z||H3Z0,z1=z0>1.8?H3Z0:2.5;if(z1===H3Z0){S.h3X=0;S.h3Y=0}else anker(o.c,e.clientX,e.clientY,z0,z1);S.h3Z=z1;h3bXf();return}
+  H3B.tp=nu;H3B.tx=e.clientX;H3B.ty=e.clientY;H3B.lt=null;
+  if(o.pin){const el=e.target.closest&&e.target.closest('.h3b-p,.h3b-k');if(el&&el.dataset.act)H3B.lt={a:el.dataset.act,id:el.dataset.id,aa:el.dataset.a,t:nu}}};
  document.addEventListener('pointerup',slut2);document.addEventListener('pointercancel',e=>{P.delete(e.pointerId);if(!P.size)g=null});
- document.addEventListener('click',e=>{if(Date.now()-(H3B.drag||0)<400&&e.target.closest('.h3b-p,.h3b-k')){e.stopPropagation();e.preventDefault()}},true);
+ document.addEventListener('click',e=>{if((Date.now()-(H3B.drag||0)<400||Date.now()-(H3B.dz||0)<400)&&e.target.closest('.h3b-p,.h3b-k')){e.stopPropagation();e.preventDefault()}},true);
  document.addEventListener('wheel',e=>{const c=e.target.closest('.h3b');if(!c)return;e.preventDefault();const z0=S.h3Z||H3Z0,z1=Math.max(1,Math.min(3.5,z0*Math.exp(-e.deltaY*.0015)));anker(c,e.clientX,e.clientY,z0,z1);S.h3Z=z1;h3bXf()},{passive:false})})();
 V.hem3d=function(){const bak='<div class="rcp-top"><button class="back" data-act="nav" data-id="hemmet">'+I.back+'Hemmet</button></div>';
  if(!lsGet('h3dGammal')&&(haUrl()||haDemo()))return h3bV(bak);
