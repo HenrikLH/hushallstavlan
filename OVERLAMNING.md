@@ -3,6 +3,10 @@
 Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.claude/skills/`). Detaljer om publicerat arbete finns i git-loggen och PR:erna; denna fil har bara aktuell status.
 
 klar
+## Dammsugarens tider per läge (förslag, ej publicerat, gren `claude/project-thread-xo4x1q`)
+- Henrik 13/12: Deep och Standard (och andra lägen) får aldrig blanda inlärda tider. Nycklarna har alltid läget: `rum|v|x|sug`, `rum|m|x|rutt`, `resa|t|läge`, `dock|t|läge` (app.js haRumSek/haRobEst, ljussensor.py ha_tid_*). Gamla `rum|v|x`/`resa|v` = Max; gamla `resa|m`/`dock|m` (blandade) används inte.
+- Tjänsten lär inte in en omgång där roboten körde med annat läge/sug/rutt/vatten än planen (`ha_tid_kolla`, loggas). Kräver ny ljussensor.py på väggdatorn (RC) + Pusha för appen.
+- Test: robot-tid.js (nya kontroller), alla-flikar telefon gröna.
 ## Enheter som inte svarar i HA döljs (publicerad ht-v516, ångra-gren `version-fore-ha-dolj-otillgangliga`)
 - Henrik 13/12: lampor/uttag och högtalare med state unavailable filtreras bort i haLoop (app.js) och visas igen när de svarar. Apparater (robot, diskmaskin) rörs inte. Test: alla-flikar telefon. Nästa: Henriks intryck.
 

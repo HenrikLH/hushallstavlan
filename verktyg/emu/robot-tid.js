@@ -31,4 +31,16 @@ module.exports=async(pg,h)=>{
  await pg.evaluate(a=>window.__d('(()=>{const x=haAppX();x.st="charging";x.plan=Object.assign(x.plan,{i:1,klar:true,klara:[['+a.K+','+a.B+','+a.V+']],klarT:'+a.nu+',start:'+(a.nu-1980)+'});S.haFlUt=false;render()})()'),{K,B,V,nu});await h.idle(500);
  assert.match(await pg.locator('main .ha-fk .ha-fkh').innerText(),/3 rum · 33 min/,'Sammanfattningen visar tiden');
  assert.doesNotMatch(await pg.locator('main').innerHTML(),/undefined|NaN/,'Inget odefinierat');
+ // Henrik 13/12: lägena blandas aldrig. Deep-tider påverkar inte Standard (och tvärtom), sugkraft hålls isär, gamla resa|m (blandad) används inte
+ const D={[H+'|m|1|deep']:[900,3],[K+'|m|1|deep']:[600,3],[V+'|v|1']:[540,4],[V+'|v|1|quiet']:[300,2],'resa|m':[999,3],'resa|m|deep':[400,2],'dock|v':[45,3]};
+ const q=x=>pg.evaluate(a=>JSON.parse(window.__d('(()=>{const x=haAppX();x.tider='+JSON.stringify(a.D)+';return JSON.stringify('+a.x+')})()')),{D,x});
+ const hs=await q('haRumSek(x,'+H+',"mopp",1,"standard")'),hd=await q('haRumSek(x,'+H+',"mopp",1,"deep")'),ks=await q('haRumSek(x,'+K+',"mopp",1,"standard")');
+ assert.deepEqual(hd,{s:900,n:3},'Deep använder Deep-tiden');
+ assert.ok(hs.n===0&&hs.s!==900&&ks.s!==600,'Standard gissas utan Deep-tider: '+JSON.stringify([hs,ks]));
+ const m2=R.find(r=>r.id===H).m2||10;assert.equal(hs.s,Math.round(m2*75),'Standard får förvalet för Standard, inte Deep-takten');
+ assert.deepEqual(await q('haRumSek(x,'+V+',"damm",1,"max")'),{s:540,n:4},'Gammal tid utan sugkraft gäller Max');
+ assert.deepEqual(await q('haRumSek(x,'+V+',"damm",1,"quiet")'),{s:300,n:2},'Quiet har sin egen tid');
+ const Es=await q('haRobEst(x,{steg:[{typ:"mopp",rum:['+H+']}],i:-1,ru:"standard"})'),Ed=await q('haRobEst(x,{steg:[{typ:"mopp",rum:['+H+']}],i:-1,ru:"deep"})');
+ assert.equal(Es.tot-Es.steg[0].rum[H],60,'Standard: gamla blandade resa|m används inte');
+ assert.equal(Ed.tot-Ed.steg[0].rum[H],400,'Deep: resan för Deep');
 };
