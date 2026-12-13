@@ -3149,9 +3149,9 @@ function h3bV(bak,mini){const{alla,ut,E,dolda}=h3bEnh(),fl=!mini&&!!S.h3Flytta,k
  const ljus=new Array(H3LAMP.length).fill(0),ej=[];alla.filter(e=>e.lamp&&e.on).forEach(e=>{let bi=-1,bd=.13;H3LAMP.forEach((q,i)=>{const d=Math.hypot(q[0]-e.p[0],(q[1]-e.p[1])*.92);if(d<bd){bd=d;bi=i}});const o=.85*Math.pow(Math.max(.1,Math.min(100,e.b||100)/100),.8);if(bi<0)ej.push(e);else ljus[bi]=Math.max(ljus[bi],o)});
  const glod=(kv?ej:alla.filter(e=>e.lamp&&e.on)).map(e=>'<i class="h3b-g" data-q="'+e.p.join(',')+'" style="'+pos(e)+'"></i>').join('');
  let h=mini?'':bak+head('Hemmet i 3D',{sub:'Tryck på en enhet för att styra den'});
- h+='<div class="h3b'+(fl?' fl':'')+(kv?' kv':'')+(mini?' mini':'')+'" style="--z:'+z+'"'+(mini?'':RF('H5'))+'><div class="h3b-w" data-kv="'+(kv?1:0)+'" data-lj="'+ljus.map(o=>o.toFixed(2)).join(',')+'" style="transform:translate('+(S.h3X||0)+'px,'+(S.h3Y||0)+'px) scale('+z+')"><div class="h3b-lag">'+glod+alla.map(pin).join('')+'</div></div></div>'+(fl?h3bVal(E,vald,alla,dolda):'')+(mini?'':'<div class="h3b-kn"><button type="button" class="pill'+(kv?' on':'')+'" data-act="h3bKvall" aria-pressed="'+kv+'">'+(kv?'Dag':'Kväll')+'</button>'+(mini?'<button type="button" class="pill" data-act="nav" data-id="hem3d">Större karta</button>':'<button type="button" class="pill'+(fl?' on':'')+'" data-act="h3dFlytta" aria-pressed="'+fl+'">'+(fl?'Klar':'Flytta enheter')+'</button>')+'<button type="button" class="pill" data-act="h3bNoll">Återställ vy</button></div>');
+ h+='<div class="h3b'+(fl?' fl':'')+(kv?' kv':'')+(mini?' mini':'')+'" style="--z:'+z+'"'+(mini?'':RF('H5'))+'><div class="h3b-w" data-kv="'+(kv?1:0)+'" data-lj="'+ljus.map(o=>o.toFixed(2)).join(',')+'" style="transform:translate('+(S.h3X||0)+'px,'+(S.h3Y||0)+'px) scale('+z+')"><div class="h3b-lag">'+glod+alla.map(pin).join('')+'</div></div><div class="h3b-ct"><button type="button" data-act="h3bRot" data-id="v" aria-label="Vrid åt vänster"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button><button type="button" data-act="h3bRot" data-id="h" aria-label="Vrid åt höger"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></button><button type="button" data-act="h3bZm" data-id="ut" aria-label="Zooma ut"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" data-act="h3bZm" data-id="in" aria-label="Zooma in"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button></div></div>'+(fl?h3bVal(E,vald,alla,dolda):'')+(mini?'':'<div class="h3b-kn"><button type="button" class="pill'+(kv?' on':'')+'" data-act="h3bKvall" aria-pressed="'+kv+'">'+(kv?'Dag':'Kväll')+'</button>'+(mini?'<button type="button" class="pill" data-act="nav" data-id="hem3d">Större karta</button>':'<button type="button" class="pill'+(fl?' on':'')+'" data-act="h3dFlytta" aria-pressed="'+fl+'">'+(fl?'Klar':'Flytta enheter')+'</button>')+'<button type="button" class="pill" data-act="h3bNoll">Återställ vy</button></div>');
  if(mini)return h;
- h+='<p class="h3d-tips">'+(fl?'Platsen sparas för hela hushållet.':'Dra för att vrida, nyp för att zooma. Tryck på en lampa för att tända eller släcka, håll in för alla reglage.')+'</p>';
+ h+='<p class="h3d-tips">'+(fl?'Platsen sparas för hela hushållet.':'Dra för att vrida, dubbeltryck eller nyp för att zooma. Tryck på en enhet för att slå på eller av, håll in för alla reglage.')+'</p>';
  if(ut.length&&!fl)h+=sh('Inte utplacerade')+group(ut.map(e=>'<button type="button" class="cell link" data-act="'+e.act+'" data-id="'+esc(e.id)+'"><span class="ha-i sm">'+e.ik+'</span><span class="grow">'+esc(e.n)+'<span class="meta">Inte utplacerad</span></span>'+chevron+'</button>').join(''));
  return h}
 function h3bStack(kv){const m=kv?'n':'d',st=H3B.st||(H3B.st={});if(st[m])return st[m];const d=document.createElement('div');d.className='h3b-st';
@@ -3172,7 +3172,7 @@ function h3bKl(){const w=document.querySelector('.h3b-w'),lag=w&&w.querySelector
   const b=document.createElement('button');b.type='button';b.className='h3b-k'+(ons?' on':'')+(op?' op':'');b.dataset.act='h3bKl';b.dataset.id=key;b.style.left=cx+'%';b.style.top=cy+'%';b.setAttribute('aria-label',m.length+' enheter, tryck för att visa');b.innerHTML=op?'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>':'<b>'+m.length+'</b>';lag.appendChild(b);
   const R=58+Math.max(0,m.length-6)*8;m.forEach((i,n)=>{const p=P[i];if(op){const a=-Math.PI/2+n*2*Math.PI/m.length;p.classList.add('kl-o');p.style.left=cx+'%';p.style.top=cy+'%';p.style.transform='translate('+(Math.cos(a)*R).toFixed(1)+'px,'+(Math.sin(a)*R).toFixed(1)+'px)'}else p.classList.add('kl-h')});if(op)open=key});
  if(S.h3Kl&&!open)S.h3Kl=null}
-function h3bXf(){const c=document.querySelector('.h3b'),w=document.querySelector('.h3b-w');if(!c||!w)return;const z=Math.max(1,Math.min(3.5,S.h3Z||H3Z0)),mx=(z-1)*c.clientWidth/2,my=(z-1)*c.clientHeight/2;S.h3Z=z;S.h3X=Math.max(-mx,Math.min(mx,S.h3X||0));S.h3Y=Math.max(-my,Math.min(my,S.h3Y||0));c.style.setProperty('--z',z);w.style.transform='translate('+S.h3X+'px,'+S.h3Y+'px) scale('+z+')';h3bKl()}
+function h3bXf(){const c=document.querySelector('.h3b'),w=document.querySelector('.h3b-w');if(!c||!w)return;const z=Math.max(1,Math.min(3.5,S.h3Z||H3Z0)),mx=(z-1)*c.clientWidth/2,my=(z-1)*c.clientHeight/2;S.h3Z=z;S.h3X=Math.max(-mx,Math.min(mx,S.h3X||0));S.h3Y=Math.max(-my,Math.min(my,S.h3Y||0));c.style.setProperty('--z',z);c.classList.toggle('zm',z>1.6);w.style.transform='translate('+S.h3X+'px,'+S.h3Y+'px) scale('+z+')';h3bKl()}
 (function(){let d=null,tm=0,x0=0,y0=0;
  document.addEventListener('pointerdown',e=>{const q=!S.h3Flytta&&e.target.closest('.h3b-p');if(!q||e.button>0)return;x0=e.clientX;y0=e.clientY;clearTimeout(tm);q.classList.add('hold');tm=setTimeout(()=>{tm=0;H3B.hold=Date.now();try{navigator.vibrate&&navigator.vibrate(12)}catch(er){}ACT[q.dataset.o]&&ACT[q.dataset.o](q.dataset.id)},480)});
  const ut=()=>{clearTimeout(tm);tm=0;document.querySelectorAll('.h3b-p.hold').forEach(p=>p.classList.remove('hold'))};document.addEventListener('pointerup',ut);document.addEventListener('pointercancel',ut);document.addEventListener('pointermove',e=>{if(tm&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)ut()});
@@ -3183,16 +3183,26 @@ function h3bXf(){const c=document.querySelector('.h3b'),w=document.querySelector
  document.addEventListener('pointerup',slut);document.addEventListener('pointercancel',slut);
  // vrida, zooma och panorera
  const P=new Map();let g=null;
- document.addEventListener('pointerdown',e=>{const c=e.target.closest('.h3b');if(!c||e.button>0||e.target.closest('.h3b-p,.h3b-k'))return;P.set(e.pointerId,[e.clientX,e.clientY]);g={c,x:e.clientX,y:e.clientY,moved:0,d0:0,z0:S.h3Z||H3Z0,a0:S.h3A==null?H3A0:S.h3A};try{c.setPointerCapture(e.pointerId)}catch(er){}});
+ document.addEventListener('pointerdown',e=>{const c=e.target.closest('.h3b');if(!c||e.button>0||e.target.closest('.h3b-ct'))return;const pin=!!e.target.closest('.h3b-p,.h3b-k');if(pin&&S.h3Flytta)return;cancelAnimationFrame(H3B.raf);P.set(e.pointerId,[e.clientX,e.clientY]);g={c,x:e.clientX,y:e.clientY,moved:0,d0:0,z0:S.h3Z||H3Z0,a0:S.h3A==null?H3A0:S.h3A,pin,v:0,lt:0,la:0,rot:0};if(!pin)try{c.setPointerCapture(e.pointerId)}catch(er){}});
+ const anker=(c,mx,my,z0,z1)=>{const r=c.getBoundingClientRect(),px=mx-r.left-r.width/2,py=my-r.top-r.height/2;S.h3X=px-(px-(S.h3X||0))*z1/z0;S.h3Y=py-(py-(S.h3Y||0))*z1/z0};
  document.addEventListener('pointermove',e=>{if(!P.has(e.pointerId)||!g)return;const f=P.get(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);const L=[...P.values()];
-  if(L.length>=2){const dd=Math.hypot(L[0][0]-L[1][0],L[0][1]-L[1][1]);if(!g.d0)g.d0=dd;g.moved=99;S.h3Z=Math.max(1,Math.min(3.5,g.z0*dd/g.d0));S.h3X=(S.h3X||0)+(e.clientX-f[0])/2;S.h3Y=(S.h3Y||0)+(e.clientY-f[1])/2;h3bXf();return}
+  if(L.length>=2){const dd=Math.hypot(L[0][0]-L[1][0],L[0][1]-L[1][1]);if(!g.d0){g.d0=dd;g.z0=S.h3Z||H3Z0}g.moved=99;const z0=S.h3Z||H3Z0,z1=Math.max(1,Math.min(3.5,g.z0*dd/g.d0));anker(g.c,(L[0][0]+L[1][0])/2,(L[0][1]+L[1][1])/2,z0,z1);S.h3Z=z1;S.h3X=(S.h3X||0)+(e.clientX-f[0])/2;S.h3Y=(S.h3Y||0)+(e.clientY-f[1])/2;h3bXf();return}
   g.moved=Math.max(g.moved,Math.hypot(e.clientX-g.x,e.clientY-g.y));if(g.moved<6)return;
+  if(g.pin&&!g.cap){g.cap=1;try{g.c.setPointerCapture(e.pointerId)}catch(er){}}
   if((S.h3Z||H3Z0)>1.6){S.h3X=(S.h3X||0)+e.clientX-f[0];S.h3Y=(S.h3Y||0)+e.clientY-f[1];h3bXf();return}
-  const a=g.a0-(e.clientX-g.x)*.4,k0=h3bK();S.h3A=a;if(h3bK()!==k0){h3bVisa();h3bPinnar()}});
- const slut2=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);const o=g;if(!P.size)g=null;if(!o||o.moved>=6||P.size)return;if(S.h3Kl){S.h3Kl=null;h3bKl()}
-  if(S.h3Flytta&&S.h3Val){const w=o.c.querySelector('.h3b-w'),f=fr(e,w),q=Object.assign({},h3dGet().q||{}),E=h3bEnh(),fler=E.ut.filter(x=>x.id!==S.h3Val);q[S.h3Val]=h3bV2Q(f,h3bPsi(h3bK()));if(fler.length&&E.ut.some(x=>x.id===S.h3Val))S.h3Val=fler[0].id;h3dSet({q})}};
+  const a=g.a0-(e.clientX-g.x)*.4,k0=h3bK(),nu=performance.now();if(g.lt&&nu>g.lt)g.v=.6*g.v+.4*((a-g.la)/(nu-g.lt));g.lt=nu;g.la=a;g.rot=1;S.h3A=a;if(h3bK()!==k0){h3bVisa();h3bPinnar()}});
+ // släpper man efter en snabb dragning fortsätter bilden snurra och mattas av (som iOS)
+ const tr=v=>{cancelAnimationFrame(H3B.raf);let t0=performance.now();const f=t=>{const dt=Math.min(32,t-t0);t0=t;const k0=h3bK();S.h3A=(S.h3A==null?H3A0:S.h3A)+v*dt;v*=Math.pow(.99,dt);if(h3bK()!==k0){h3bVisa();h3bPinnar()}if(Math.abs(v)>.012)H3B.raf=requestAnimationFrame(f)};H3B.raf=requestAnimationFrame(f)};
+ const slut2=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);const o=g;if(!P.size)g=null;if(!o||P.size)return;
+  if(o.moved>=6){if(o.pin)H3B.drag=Date.now();if(o.rot&&Math.abs(o.v)>.02&&performance.now()-o.lt<90)tr(Math.max(-.6,Math.min(.6,o.v)));return}
+  if(S.h3Kl){S.h3Kl=null;h3bKl()}
+  if(o.pin)return;
+  if(S.h3Flytta&&S.h3Val){const w=o.c.querySelector('.h3b-w'),f=fr(e,w),q=Object.assign({},h3dGet().q||{}),E=h3bEnh(),fler=E.ut.filter(x=>x.id!==S.h3Val);q[S.h3Val]=h3bV2Q(f,h3bPsi(h3bK()));if(fler.length&&E.ut.some(x=>x.id===S.h3Val))S.h3Val=fler[0].id;h3dSet({q});return}
+  const nu=Date.now();if(H3B.tp&&nu-H3B.tp<320&&Math.hypot(e.clientX-H3B.tx,e.clientY-H3B.ty)<28){H3B.tp=0;const z0=S.h3Z||H3Z0,z1=z0>1.8?H3Z0:2.5;if(z1===H3Z0){S.h3X=0;S.h3Y=0}else anker(o.c,e.clientX,e.clientY,z0,z1);S.h3Z=z1;h3bXf();return}
+  H3B.tp=nu;H3B.tx=e.clientX;H3B.ty=e.clientY};
  document.addEventListener('pointerup',slut2);document.addEventListener('pointercancel',e=>{P.delete(e.pointerId);if(!P.size)g=null});
- document.addEventListener('wheel',e=>{const c=e.target.closest('.h3b');if(!c)return;e.preventDefault();S.h3Z=Math.max(1,Math.min(3.5,(S.h3Z||H3Z0)*Math.exp(-e.deltaY*.0015)));h3bXf()},{passive:false})})();
+ document.addEventListener('click',e=>{if(Date.now()-(H3B.drag||0)<400&&e.target.closest('.h3b-p,.h3b-k')){e.stopPropagation();e.preventDefault()}},true);
+ document.addEventListener('wheel',e=>{const c=e.target.closest('.h3b');if(!c)return;e.preventDefault();const z0=S.h3Z||H3Z0,z1=Math.max(1,Math.min(3.5,z0*Math.exp(-e.deltaY*.0015)));anker(c,e.clientX,e.clientY,z0,z1);S.h3Z=z1;h3bXf()},{passive:false})})();
 V.hem3d=function(){const bak='<div class="rcp-top"><button class="back" data-act="nav" data-id="hemmet">'+I.back+'Hemmet</button></div>';
  if(!lsGet('h3dGammal')&&(haUrl()||haDemo()))return h3bV(bak);
  const D=(haUrl()||haDemo())?haData():null,a=D&&(D.apparater||[]).find(x=>x.typ==='robot'&&x.karta);
@@ -7742,7 +7752,7 @@ function u5Sida(page,prev){const p=page.split('|'),o=prev.split('|'),push=u5Sub(
 (function(){let g=null,pr=null,fj=null;const main=()=>document.getElementById('main'),backBtn=()=>document.querySelector('#main .back,#navbar .back');
  const ok=()=>U5&&S.data&&!S.sheet&&!S.cook&&!S.arrange&&!wallBoardOn()&&!document.querySelector('#overlay .sheet');
  const hsc=el=>{for(;el&&el!==document.body&&el!==document.documentElement;el=el.parentElement){const cs=getComputedStyle(el);if(/(auto|scroll)/.test(cs.overflowX)&&el.scrollWidth>el.clientWidth+1)return true}return false};
- const fri=el=>!!el.closest&&!!el.closest('main')&&!el.closest('input,textarea,select,[contenteditable],.dr-slide,.dr-wrap,.car,[data-motion-grip],.navbar,.ha-dim,[data-hamvol]')&&!hsc(el);
+ const fri=el=>!!el.closest&&!!el.closest('main')&&!el.closest('input,textarea,select,[contenteditable],.dr-slide,.dr-wrap,.car,[data-motion-grip],.navbar,.ha-dim,[data-hamvol],.h3b')&&!hsc(el);
  // Födelsedagar: svep inne på sidan byter visning, tillbaka går från kanten (och från Årshjul, den första visningen)
  // Raderna med svep lämnar kanten åt tillbaka-svepet
  window.u5Kant=e=>{const t=e.touches&&e.touches[0];return!!t&&t.clientX<=24&&ok()&&!!backBtn()};
@@ -7761,8 +7771,8 @@ function u5Sida(page,prev){const p=page.split('|'),o=prev.split('|'),push=u5Sub(
   if(fj){const s=fj;fj=null;const x=new DOMMatrix(getComputedStyle(s.m).transform).m41;s.anims.forEach(a=>a.cancel());s.anims=null;
    if(!ok()){stada(s);g=null;return}g=Object.assign(s,{x0:t.clientX-x,y0:t.clientY,x,on:true,a:[]});u5Fart.add(g.a,x);satt(g,x);return}
   g=null;if(!ok())return;
-  if(backBtn()&&(t.clientX<=24||fri(e.target)&&!(S.view==='fod'&&S.fodMode!=='hjul')))g={x0:t.clientX,y0:t.clientY,kant:t.clientX<=24,on:false,a:[]};
-  if(scrollY<=0&&!e.target.closest('input,textarea,select,.dr-slide,.car,[data-motion-grip],.ovcal:not(.expanded) .ovcal-week'))pr={y0:t.clientY,x0:t.clientX,d:0,on:false}},{passive:true});
+  if(backBtn()&&!e.target.closest('.h3b')&&(t.clientX<=24||fri(e.target)&&!(S.view==='fod'&&S.fodMode!=='hjul')))g={x0:t.clientX,y0:t.clientY,kant:t.clientX<=24,on:false,a:[]};
+  if(scrollY<=0&&!e.target.closest('input,textarea,select,.h3b,.dr-slide,.car,[data-motion-grip],.ovcal:not(.expanded) .ovcal-week'))pr={y0:t.clientY,x0:t.clientX,d:0,on:false}},{passive:true});
  document.addEventListener('touchmove',e=>{const t=e.touches[0];
   if(g){const dx=t.clientX-g.x0,dy=t.clientY-g.y0;
    if(!g.on){if(g.kant&&e.cancelable&&dx>=Math.abs(dy))e.preventDefault();
@@ -7951,6 +7961,8 @@ const ACT={
  h3dVagg(){lsSet('h3dVagg',lsGet('h3dVagg')==='hel'?null:'hel');render()},
  h3dFlytta(){S.h3Flytta=!S.h3Flytta;render()},
  h3dOppna(){closeSheets();S.haRum=null;ACT.nav('hem3d')},
+ h3bRot(id){cancelAnimationFrame(H3B.raf);const k=h3bK();S.h3A=H3A0+45*(k+(id==='v'?-1:1));h3bVisa();h3bPinnar()},
+ h3bZm(id){const z0=S.h3Z||H3Z0,z1=Math.max(1,Math.min(3.5,id==='ut'?z0/1.4:z0*1.4));S.h3Z=z1;if(z1<=1.05){S.h3X=0;S.h3Y=0}else{S.h3X=(S.h3X||0)*z1/z0;S.h3Y=(S.h3Y||0)*z1/z0}h3bXf()},
  hemVy(id){lsSet('hemVy',id==='karta'?'karta':null);render()},
  h3bKl(id){S.h3Kl=S.h3Kl===id?null:id;h3bKl()},
  h3bT(id,el){if(Date.now()-H3B.hold<900)return;const a=el&&el.dataset.a;if(a&&ACT[a])ACT[a](id)},
