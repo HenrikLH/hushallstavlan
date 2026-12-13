@@ -1820,16 +1820,19 @@ const otKvitt=a=>a.id+'|'+(a.slut||a.st);
 // robotens förlopp för hela körningen: klara omgångar plus den som pågår
 function haRobPct(a){const pl=a.plan,n=pl&&!pl.klar&&(pl.steg||[]).length,q=Math.min(100,Math.max(0,a.pct||0));if(n){const E=haRobEst(a,pl);return Math.min(99,Math.round(E.gjort/E.tot*100))}return a.pct!=null?Math.round(q):null}
 // tidsestimat (Henrik 27/11): förloppet räknas på tid, inte antal rum. Tid per rum × läge × gånger (× moppläge) lärs in av väggdatorns tjänst
-// ur omgångar som gick klart (a.tider: [median s, antal]); saknas den används samma rum med annat antal gånger, sedan lärd takt per m² i andra rum, sist ett förval
+// ur omgångar som gick klart (a.tider: [median s, antal]); saknas den används samma rum med annat antal gånger, sedan lärd takt per m² i andra rum, sist ett förval.
+// Henrik 13/12: lägena blandas aldrig. Nyckeln rum|v|gånger|sugkraft eller rum|m|gånger|rutt (även resa|t|läge och dock|t|läge); reservvägarna stannar
+// inom samma läge. Äldre nycklar utan sugkraft gäller Max (förvalet); äldre resa|m/dock|m blandade rutterna och används inte.
 const HA_SEK={v:55,fast:50,standard:75,deep:105,deep_plus:140,custom:90};
-function haRumSek(a,id,typ,x,ru){x=x||1;const T=a.tider||{},t=typ==='mopp'?'m':'v';ru=t==='m'?ru||'standard':'';const k=id+'|'+t+'|'+x+(ru?'|'+ru:'');if(T[k])return{s:T[k][0],n:T[k][1]};
- const m2=id=>((a.rum||[]).find(r=>r.id==id)||{}).m2,L=Object.keys(T).map(q=>q.split('|')).filter(q=>q[1]===t&&(q[3]||'')===ru&&q[0]!=='resa'&&q[0]!=='dock'),per=q=>T[q.join('|')][0]/(+q[2]||1);
+const haLg=(t,lg)=>lg||(t==='m'?'standard':'max'),haTid=(T,k,t,lg)=>T[k+'|'+lg]||(t==='v'&&lg==='max'?T[k]:0);
+function haRumSek(a,id,typ,x,lg){x=x||1;const T=a.tider||{},t=typ==='mopp'?'m':'v';lg=haLg(t,lg);const v=haTid(T,id+'|'+t+'|'+x,t,lg);if(v)return{s:v[0],n:v[1]};
+ const m2=id=>((a.rum||[]).find(r=>r.id==id)||{}).m2,L=Object.keys(T).map(q=>q.split('|')).filter(q=>q[1]===t&&q[0]!=='resa'&&q[0]!=='dock'&&(q[3]||(t==='v'?'max':''))===lg),per=q=>T[q.join('|')][0]/(+q[2]||1);
  const egen=L.filter(q=>q[0]==id);if(egen.length)return{s:Math.round(egen.reduce((u,q)=>u+per(q),0)/egen.length*x),n:0};
- let sm=0,sa=0;L.forEach(q=>{const m=m2(q[0]);if(m){sm+=per(q);sa+=m}});return{s:Math.round((m2(id)||10)*(sa?sm/sa:HA_SEK[ru||'v']||75)*x),n:0}}
+ let sm=0,sa=0;L.forEach(q=>{const m=m2(q[0]);if(m){sm+=per(q);sa+=m}});return{s:Math.round((m2(id)||10)*(sa?sm/sa:HA_SEK[t==='m'?lg:'v']||75)*x),n:0}}
 // hela planen: tid per omgång (rummen + resan) och dockan emellan; under körning hur mycket som är gjort
-function haRobEst(a,pl){const T=a.tider||{},Sn=pl.steg||[],sist=Sn.length-1,nu=Date.now()/1e3,kor=pl.i!=null&&pl.i>=0,ru0=pl.ru||haStd(a,'rutt');let tot=0,gjort=0,lart=true;
- const steg=Sn.map((s,j)=>{const t=s.typ==='mopp'?'m':'v',rum={};let r=0,sl=true;s.rum.forEach(id=>{const e=haRumSek(a,id,s.typ,s.x,s.rutt||ru0);rum[id]=e.s;r+=e.s;if(!e.n)lart=sl=false});
-  const resa=(T['resa|'+t]||[60])[0],dock=j<sist?(T['dock|'+t]||[t==='m'?90:60])[0]:0,st=r+resa;let g=0,nuG=0;
+function haRobEst(a,pl){const T=a.tider||{},Sn=pl.steg||[],sist=Sn.length-1,nu=Date.now()/1e3,kor=pl.i!=null&&pl.i>=0,ru0=pl.ru||haStd(a,'rutt'),su0=pl.sug||haStd(a,'sug');let tot=0,gjort=0,lart=true;
+ const steg=Sn.map((s,j)=>{const t=s.typ==='mopp'?'m':'v',rum={};let r=0,sl=true;const lg=haLg(t,t==='m'?s.rutt||ru0:su0);s.rum.forEach(id=>{const e=haRumSek(a,id,s.typ,s.x,lg);rum[id]=e.s;r+=e.s;if(!e.n)lart=sl=false});
+  const resa=(haTid(T,'resa|'+t,t,lg)||[60])[0],dock=j<sist?(haTid(T,'dock|'+t,t,lg)||[t==='m'?90:60])[0]:0,st=r+resa;let g=0,nuG=0;
   if(kor){if(pl.klar||j<pl.i)g=st+dock;else if(j===pl.i){if(pl.hemma)g=st+(pl.hemmaT?Math.min(dock*.95,nu-pl.hemmaT):dock/2);else{const k=(pl.klara||[])[j]||[];let rg=s.rum.filter(id=>k.includes(id)).reduce((u,id)=>u+rum[id],0);
    const e=pl.nu!=null&&!k.includes(pl.nu)&&rum[pl.nu];if(e){nuG=pl.nuT?Math.min(.95*e,Math.max(0,nu-pl.nuT)):s.rum.length===1&&a.pct!=null?Math.min(.95,a.pct/100)*e:e/2;rg+=nuG}else if(pl.nu==null&&pl.tid){const ru=s.rum.filter(id=>!k.includes(id)).reduce((u,id)=>u+rum[id],0);rg+=Math.max(0,Math.min(.95*ru,nu-pl.tid-30))}g=r?rg/r*st:0}}}
   tot+=st+dock;gjort+=g;return{tot:st,dock,rum,g,nuG,lart:sl}});

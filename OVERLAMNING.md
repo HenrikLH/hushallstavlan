@@ -6,6 +6,9 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 - Henrik 13/12: brasvideo på TV:n med egen URL i appen. `kiosk/ha/fireplace.yaml` = `script.fireplace` med fältet `kanal_url` (media_player.tv, play_media type url, volym bara om `vol`>0). Väggdatorns tjänst oförändrad: scen + `var.kanal={n,url}` blir kanal_url.
 - App: `haVidSk`/`haVidLagg` gör skript med fireplace/brasa/video i id till vanlig scen (falt→vfalt). Adressen i onskelista `{havid:1,u:{id:url}}`. Fältet i haEdit och scenbladet. Ny scensymbol `eld` (HAI.eld, röd).
 - Väntar på Henrik: klistra in fireplace.yaml i HA och lägga till Fireplace på tavlan. Test `verktyg/emu/fireplace.js`, alla-flikar telefon + vägg gröna. vader-dag faller även på main.
+## Dammsugarens tider per läge (publicerad ht-v518, ångra-gren `version-fore-dammsugare-lagen`, PR #152)
+- Henrik 13/12: Deep och Standard får aldrig blanda tider. Nycklar `rum|v|x|sug`, `rum|m|x|rutt`, `resa|t|läge`, `dock|t|läge` (haRumSek/haRobEst, ha_tid_* i ljussensor.py). Gamla `rum|v|x`/`resa|v` = Max; gamla `resa|m`/`dock|m` används inte. Tjänsten lär inte in omgångar med annat läge/sug/rutt/vatten än planen.
+- Kvar: ny ljussensor.py på väggdatorn (RC, kräver Henriks Kör). Test: robot-tid.js, alla-flikar telefon + vägg.
 ## Enheter som inte svarar i HA döljs (publicerad ht-v516, ångra-gren `version-fore-ha-dolj-otillgangliga`)
 - Henrik 13/12: lampor/uttag och högtalare med state unavailable filtreras bort i haLoop (app.js) och visas igen när de svarar. Apparater (robot, diskmaskin) rörs inte. Test: alla-flikar telefon. Nästa: Henriks intryck.
 
