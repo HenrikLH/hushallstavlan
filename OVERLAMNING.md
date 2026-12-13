@@ -4,6 +4,9 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 Hemmet i 3D: glödlampsknappar, klungor som öppnas eller löses upp vid zoom (ht-v523, rollback version-fore-hemmet-3d-klungor)
 Hemmet i 3D: ikonknappar för högtalare, TV och apparater (ht-v524, rollback version-fore-hemmet-3d-ikoner)
+## Diskmaskinens programtider före start (publicerad ht-v525, ångra-gren `version-fore-disk-tid`, PR #153)
+- Henrik 13/12 (sa dammsugaren, menade diskkortet): ringen visar längd + klar-tid före start, programlistan tid + VarioSpeed-tid, VarioSpeed-raden "A → B". Tider: maskinens egen beräkning lärs in per program×VarioSpeed (ls ht.diskTid per enhet), annars Bosch-standard DISK_TID med "ca".
+- Test: disk-tid.js vägg ljust/mörkt, alla-flikar. Nästa: Henriks intryck när ett program gått en gång.
 ## Väggens scenrad och hela texter (publicerad ht-v521, ångra-gren `version-fore-vagg-scener-rad`)
 - Henrik 13/12: scenraden hoppade tillbaka när den drogs (tavlan ritade om rutan och nollställde rullningen). Nu spärras omritning medan fingret ligger på raden (OTSC_T, touch/mus + 1 s efter sista rullning) och S.otScX återställs efter omritning. Tre scener i bredd med snäpp, rubriken Scener närmare raden, text i Enheter-rutorna får utrymme för g/p/å (padding-block i CSS-blocket sist i index.html). Bara väggen.
 - Test: verktyg/emu/vagg-scener-rad.js (FONT=Ubuntu, ljust/mörkt), alla-flikar telefon + vägg gröna. Klippningen gick inte att återskapa i emulatorn: Henrik bekräftar på väggen.
