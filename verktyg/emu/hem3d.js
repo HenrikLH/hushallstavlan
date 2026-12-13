@@ -63,5 +63,7 @@ module.exports=async(pg,h)=>{
  await pg.locator('main .h3b-k').click();await h.idle(500);assert.ok(await pg.locator('main .h3b-p.kl-o').count()>=3,'Klungan öppnas till en ring');await h.shot('hem3d-klunga');
  await pg.locator('main .h3b-k').click();await h.idle(300);assert.equal(await pg.locator('main .h3b-p.kl-o').count(),0,'Klungan stängs');
  await pg.evaluate(()=>window.__d('(S.h3Z=3.5,h3bXf(),1)'));await h.idle(400);assert.equal(await pg.locator('main .h3b-k').count(),0,'Zoom löser upp klungan')}
+ {const r=await pg.evaluate(()=>window.__d("(()=>{const q=Object.assign({},h3dGet().q||{});h3bEnh().E.filter(e=>e.lamp).slice(0,3).forEach((e,i)=>q[e.id]=[.02+i*.48,.03+i*.47]);h3dSet({q});S.h3Z=H3Z0;S.h3X=0;S.h3Y=0;render();return 1})()"));await h.idle(700);
+ for(let k=0;k<24;k++){await pg.evaluate(k=>window.__d('(S.h3A=H3A0+'+k*15+',h3bVisa(),h3bPinnar(),1)'),k);const o=await pg.evaluate(()=>{const c=document.querySelector('.h3b').getBoundingClientRect();return [...document.querySelectorAll('.h3b-lag .h3b-p')].filter(p=>!p.classList.contains('kl-h')).map(p=>{const b=p.getBoundingClientRect();return b.left+b.width/2<c.left||b.left+b.width/2>c.right||b.top+b.height/2<c.top||b.top+b.height/2>c.bottom}).filter(Boolean).length});assert.equal(o,0,'Ikoner utanför kartan vid vinkel '+k*15)}}
  assert.doesNotMatch(await pg.locator('main').innerHTML(),/undefined|NaN/,'Inget odefinierat');
 };
