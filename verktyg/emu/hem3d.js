@@ -57,7 +57,7 @@ module.exports=async(pg,h)=>{
   assert.equal(await pg.locator('main .h3b-p[aria-label="Golvlampa"]').evaluate(e=>e.classList.contains('on')),on0,'Dubbeltrycket lämnar lampan som den var');
   await pg.evaluate(()=>window.__d('(S.h3Z=H3Z0,S.h3X=0,S.h3Y=0,h3bXf(),1)'));await h.idle(300)}
  // klunga: fyra lampor på samma plats slås ihop till en siffra, öppnas till en ring, löses upp vid zoom
- await pg.evaluate(()=>window.__d("(()=>{const L=h3bEnh().E.filter(e=>e.lamp).slice(0,4);const q=Object.assign({},h3dGet().q||{});L.forEach((e,i)=>q[e.id]=[.2+i*.03,.4+(i%2)*.03]);h3dSet({q});S.h3Z=H3Z0;S.h3X=0;S.h3Y=0;render();return 1})()"));await h.idle(900);
+ await pg.evaluate(()=>window.__d("(()=>{const L=h3bEnh().E.filter(e=>e.lamp).slice(0,4);const q=Object.assign({},h3dGet().q||{});L.forEach((e,i)=>q[e.id]=[.2+i*.06,.4+(i%2)*.06]);h3dSet({q});S.h3Z=H3Z0;S.h3X=0;S.h3Y=0;render();return 1})()"));await h.idle(900);
  const n=await pg.evaluate(()=>window.__d('h3bEnh().E.filter(e=>e.lamp).length'));
  if(n>=3){assert.equal(await pg.locator('main .h3b-k').count(),1,'En klunga-knapp');
  await pg.locator('main .h3b-k').click();await h.idle(500);assert.ok(await pg.locator('main .h3b-p.kl-o').count()>=3,'Klungan öppnas till en ring');await h.shot('hem3d-klunga');
