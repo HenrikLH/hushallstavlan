@@ -4,6 +4,7 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 
 Hemmet i 3D: glödlampsknappar, klungor som öppnas eller löses upp vid zoom (ht-v523, rollback version-fore-hemmet-3d-klungor)
 Hemmet i 3D: ikonknappar för högtalare, TV och apparater (ht-v524, rollback version-fore-hemmet-3d-ikoner)
+Smart hem: växla kort/karta i Översikt och Enheter, scener på sidan, håll-in-feedback på kartan (ht-v527, rollback version-fore-hemmet-karta)
 ## Högtalarstatus utan TV (publicerad ht-v526, ångra-gren `version-fore-hogtalare-utan-tv`)
 - Henrik 13/12: Högtalare i Översikten visade Spelar när TV:n/Chromecasten spelade. `haHogM()` (media utan `haMedTv`) används nu i Högtalar-rutan, Smart hem-sammanfattningen, rumsrutor, antal aktiva och högtalarbladet. Ön visar fortfarande TV-ikon när TV spelar.
 - Test: verktyg/emu/hogtalare-tv.js (haDemo), o-tv, hogtalare-o, alla-flikar telefon gröna. hogtalare-ruta var röd redan före ändringen. Nästa: Henriks intryck.
