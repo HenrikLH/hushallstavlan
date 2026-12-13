@@ -9,6 +9,7 @@ Kartan: rotera/zooma utan att dra i hela appen, dubbeltryck, vrid- och zoomknapp
 Kartan: fri rotation med 24 vinklar, mindre dubbelzoom, inga vrid-/zoomknappar (ht-v529, rollback version-fore-hemmet-karta-fri-rotation)
 Kartan: ikoner med 3D-position, stabila klungor, ingen omritning mitt i dragning (ht-v530, rollback version-fore-hemmet-karta-pinnar)
 Kartan: stabilare klungor och låst sidrullning (ht-v531, rollback version-fore-hemmet-karta-klungor)
+Kartan: ikoner försvinner inte vid kanten (ht-v532, rollback version-fore-hemmet-karta-kant)
 ## Högtalarstatus utan TV (publicerad ht-v526, ångra-gren `version-fore-hogtalare-utan-tv`)
 - Henrik 13/12: Högtalare i Översikten visade Spelar när TV:n/Chromecasten spelade. `haHogM()` (media utan `haMedTv`) används nu i Högtalar-rutan, Smart hem-sammanfattningen, rumsrutor, antal aktiva och högtalarbladet. Ön visar fortfarande TV-ikon när TV spelar.
 - Test: verktyg/emu/hogtalare-tv.js (haDemo), o-tv, hogtalare-o, alla-flikar telefon gröna. hogtalare-ruta var röd redan före ändringen. Nästa: Henriks intryck.
