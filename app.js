@@ -215,7 +215,7 @@ function navxStatus(){const t=today(),U=upgDag(),cp=cleanPlan(),ST=[...cp.routin
  const om=onMat(t),imo=onMat(addDays(t,1)),ink=D().shop.filter(x=>!x.done&&x.name&&x.name!==PLATS).length;
  const nu=new Date(),hm=String(nu.getHours()).padStart(2,'0')+':'+String(nu.getMinutes()).padStart(2,'0');
  const ev=D().events.filter(e=>e.date===t&&!isBdEv(e)).map(e=>{const tm=String(e.time||''),s0=(tm.match(/\d\d?:\d\d/)||[''])[0],s=s0?s0.padStart(5,'0'):'',en0=(tm.match(/[–-]\s*(\d\d?:\d\d)/)||[])[1],en=en0?en0.padStart(5,'0'):'';return{e,s,en}}).filter(x=>!x.s||(x.en.trim()?x.en:x.s)>=hm).sort((a,b)=>a.s.localeCompare(b.s))[0];
- let ak=0;try{const H=haOn(false)&&haData();if(H)ak=(H.lampor||[]).filter(x=>x.on).length+(H.apparater||[]).filter(haAppAktiv).length+(H.media||[]).filter(m=>!m.grupp&&haMedSpelar(m)).length}catch(e){}
+ let ak=0;try{const H=haOn(false)&&haData();if(H)ak=(H.lampor||[]).filter(x=>x.on).length+(H.apparater||[]).filter(haAppAktiv).length+(H.media||[]).filter(m=>!m.grupp&&!haMedTv(m)&&haMedSpelar(m)).length}catch(e){}
  return[{id:'uppgifter',l:'Att göra',ic:I.list,n:gN,txt:gN?gN+' idag':'Klart',lang:gN?gN+' att göra idag':'Inget att göra idag',sub:forst,hot:gN>0},
   {id:'stad',l:'Städ',ic:I.sparkles,n:sK,txt:sK?sK+' kvar':'Klart',lang:sK?sK+' städ kvar idag':'Städet är klart idag',sub:sK?(ST.find(x=>!doneToday(x))||{}).title||'':'',hot:sK>0},
   {id:'mat',l:'Ikväll',ic:I.fork,txt:om?om.m.title:'Inget planerat',lang:om?'Ikväll: '+om.m.title:'Ingen middag planerad ikväll',sub:imo?'Imorgon: '+imo.m.title:'',hot:false,mat:{om,imo,ink}},
@@ -1796,7 +1796,7 @@ function otSchema(tel,o){o=o||{};const t=today(),n=new Date(),nm=n.getHours()*60
 const OT_ARUM0={disk:'Kök',tvatt:'Badrum',tork:'Badrum'};
 const otRumEl=()=>[...document.querySelectorAll('.ot-ti3[data-rum="'+CSS.escape(S.otRum||'')+'"],.ot-ik[data-id="'+CSS.escape(S.otRum||'')+'"]>span')].find(e=>{const r=e.getBoundingClientRect();return r.width&&r.bottom>0&&r.top<innerHeight});
 const otArum=x=>{const m=(habGet()||{}).arum||{};return m[x.id]!==undefined?m[x.id]:OT_ARUM0[x.typ]||''};
-function otRum(H){const E=H.lampor||[],AP=H.apparater||[],ME=(H.media||[]).filter(m=>!m.grupp),R=[];
+function otRum(H){const E=H.lampor||[],AP=H.apparater||[],ME=(H.media||[]).filter(m=>!m.grupp&&!haMedTv(m)),R=[];
  HA_RUM.concat([...new Set(E.map(x=>x.rum).filter(r=>r&&!HA_RUM.includes(r)))]).forEach(r=>{const L=E.filter(x=>x.rum===r),A=AP.filter(a=>otArum(a)===r),M=ME.filter(m=>otArum(m)===r);if(L.length||A.length||M.length)R.push({r,L,A,M})});
  return R}
 function otHus(tel){const hd=x=>'<div class="ot-h"><span class="ot-hi">'+I.home+'</span><div class="ot-ht"><b>'+(tel?'Smart hem':'Enheter')+'</b>'+x+'</div><button type="button" class="ot-lnk" data-act="nav" data-id="hus" aria-label="Alla enheter">'+I.chev+'</button></div>';
@@ -1804,7 +1804,7 @@ function otHus(tel){const hd=x=>'<div class="ot-h"><span class="ot-hi">'+I.home+
  const H=haData();if(!H)return'';
  const st=x=>{const on=x.L.filter(l=>l.on).length,ak=x.A.filter(haAppAktiv),sp=x.M.filter(haMedSpelar);return{on,ak,sp,ic:ak.length?HAI.fan:sp.length?HAI_SPK:HAI.bulb,txt:[ak.length?(ak[0].typ==='robot'?haStadar(ak[0])?'Städar':'På väg hem':{disk:'Diskar',tvatt:'Tvättar',tork:'Torkar'}[ak[0].typ]||'Igång'):'',sp.length?'Spelar':'',x.L.length?on?on+' av '+x.L.length+' på':'Släckt':''].filter(Boolean)[0]||''}};
  const R=otRum(H);
- const akt=(H.lampor||[]).filter(x=>x.on).length+(H.apparater||[]).filter(haAppAktiv).length+(H.media||[]).filter(m=>!m.grupp&&haMedSpelar(m)).length;
+ const akt=(H.lampor||[]).filter(x=>x.on).length+(H.apparater||[]).filter(haAppAktiv).length+(H.media||[]).filter(m=>!m.grupp&&!haMedTv(m)&&haMedSpelar(m)).length;
  const ak=akt?akt+(akt>1?' enheter aktiva':' enhet aktiv'):'Allt avstängt',sc=husScener(H,1),hog=otHogRuta(H,tel);
  if(HEMKARTA())return'<section class="ot-c ot-hus hus-karta"'+RF('T19')+'>'+hd('<span class="ot-h2">'+esc(ak)+'</span>')+h3bV('',1)+(sc?'<div class="ot-scl">Scener</div><div class="ot-sc">'+sc+'</div>':'')+'<div class="hus-vy">'+hemVyVal()+'</div></section>';
  if(tel&&HUS6())return'<section class="ot-c ot-hus hus6 hus6-'+HUS6()+'"'+RF('T19')+'>'+hd('<span class="ot-h2">'+esc(ak)+'</span>')+otNotis(H,3,0,1,1)+'<div class="ot-r6">'+otRuta6(H)+'</div>'+(sc?'<div class="ot-sc">'+sc+'</div>':'')+'</section>';
@@ -2300,7 +2300,7 @@ const haScener=(D,kort)=>{const n=(D.lampor||[]).some(x=>x.on);return(D.scener||
 const haScT=s=>{const mk=(s.falt||[]).length,ig=mk&&haMedIgang(),on=mk?ig:HA.last===s.id;return'<button type="button" class="ha-st'+(on?' on':'')+haNy('sc:'+s.id,on)+'" data-act="haScen" data-id="'+esc(s.id)+'"'+(s.id!=='av'?' data-hold-lift="haEdit"':'')+'><span class="ha-i">'+(mk?ig?HAI_SPK_AV:HAI_SPK:haScIk(s))+'</span><span class="ha-n">'+esc(mk?haHogNamn(ig):s.n)+'</span></button>'};
 // skript med kanalfält (Ensam hemma) visas som knappen Högtalare: startar via bladet, blir Stäng av högtalare medan något spelar
 const haMedSk=(id,D)=>((D||haData()||{}).scener||[]).some(x=>x.id===id&&(x.falt||[]).length);
-const haMedIgang=()=>haMedia().some(m=>haMedSpelar(m)||m.st==='paused'),haHogNamn=ig=>ig?'Stäng av':'Högtalare';
+const haMedIgang=()=>haHogM().some(m=>haMedSpelar(m)||m.st==='paused'),haHogNamn=ig=>ig?'Stäng av':'Högtalare';
 // Smart hem-rutan i Översikt: fyra scener överst (egna, från Home Assistant eller Släck allt) och favoritenheter under.
 // Valen gäller hela hushållet och sparas i onskelista som {hab:1,sc:[4 platser],fv:[enhets-id]} (ingen Kod.gs). Rutan har fasta platser så att den får plats i rutnätet.
 const HAB_MAX=8,HAB_IK={sun:HAI.sun,moon:HAI.moon,film:HAI.film,eld:HAI.eld,bulb:HAI.bulb,star:I.sparkles,home:I.home,fork:I.fork,heart:I.heart,off:HAI.off};
@@ -2488,6 +2488,7 @@ const HAI_SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
  HAI_SPOT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M7.5 9.3c3.2-1 6.6-.7 9.2.8M8 12.4c2.7-.8 5.4-.5 7.6.7M8.6 15.3c2.1-.5 4.1-.3 5.8.6"/></svg>',
  HAI_VOL=n=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4z"/>'+(n?'<path d="M15 9a4 4 0 0 1 0 6M17.8 6.5a7.5 7.5 0 0 1 0 11"/>':'')+'</svg>';
 const haMedia=()=>{const D=haData();return D&&D.media||[]};
+const haHogM=()=>haMedia().filter(m=>!haMedTv(m));
 const hamGet=()=>parseJ(settings().onskelista,[]).find(x=>x&&x.ham)||{};
 function hamSet(ch){A.user=Date.now();updJSON('onskelista',[],a=>{const o=a.find(x=>x&&x.ham)||{};return a.filter(x=>!(x&&x.ham)).concat([Object.assign({},o,ch,{ham:1})])})}
 // alla val: tjänstens kanaler (id) och hushållets egna ({id,n,typ,rb|url|sp}); dolda inbyggda tas bort
@@ -2501,11 +2502,11 @@ const haMedTile=m=>'<div class="ha-t ha-med'+(haMedSpelar(m)?' on':'')+(m.nas?' 
 function hamUtkast(ch){const o=hamGet(),M=haMedia(),K=haKanaler(),k=K.find(x=>x.id===o.k)||K[0]||{},hog=(o.hog||[]).filter(id=>M.some(m=>m.id===id));
  return Object.assign({k:k.id,typ:k.typ||'Radio',vol:o.vol!=null?o.vol:35,hog:[hamEnHog(hog)],skript:null},ch||{})}
 // en högtalare åt gången: Stor, Liten eller Alla högtalare (gruppen). Flera sparade = gruppen.
-function hamEnHog(L){const M=haMedia().filter(m=>!m.nas),g=M.find(m=>m.grupp);L=(L||[]).filter(id=>M.some(m=>m.id===id));return(L.length===1?L[0]:L.length>1&&g?g.id:(g||M[0]||{}).id)||''}
+function hamEnHog(L){const M=haHogM().filter(m=>!m.nas),g=M.find(m=>m.grupp);L=(L||[]).filter(id=>M.some(m=>m.id===id));return(L.length===1?L[0]:L.length>1&&g?g.id:(g||M[0]||{}).id)||''}
 const hamHogNamn=m=>m.grupp?'Alla':m.n;
 function haMedSheet(enter){const F=S.haMed,D=haData();if(!F||!D){S.sheet=null;return''}
  if(F.ny)return hamNySheet(enter);
- const M=haMedia(),K=haKanaler(),T=hamTyper(),Kt=K.filter(k=>k.typ===F.typ),sc=F.skript&&(D.scener||[]).find(s=>s.id===F.skript),wall=wallBoardOn();
+ const M=haHogM(),K=haKanaler(),T=hamTyper(),Kt=K.filter(k=>k.typ===F.typ),sc=F.skript&&(D.scener||[]).find(s=>s.id===F.skript),wall=wallBoardOn();
  const ck=on=>'<span class="ham-ck">'+(on?I.tick:'')+'</span>',spelar=M.filter(m=>haMedSpelar(m)||m.st==='paused');
  let body=(sc?'<div class="foot ham-in">Startar '+esc(sc.n)+' i Home Assistant med valen nedan. Samma knapp stänger av högtalarna.</div>':'')+
   (T.length>1?segc('Mediatyp','haMedTyp',T.map(t=>[t,esc(t)]),F.typ):'')+
@@ -2594,7 +2595,7 @@ function hamMedSend(body,lok){const M=haMedia(),was=JSON.stringify(M);lok&&lok(M
 let hamVolT=0;function hamVolLive(){const F=S.haMed;if(!F||F.skript)return;const L=haMedia().filter(m=>F.hog.includes(m.id)&&haMedSpelar(m));if(!L.length)return;L.forEach(m=>m.vol=F.vol);clearTimeout(hamVolT);hamVolT=setTimeout(()=>{if(!haDemo())hamPost({media:L.map(m=>m.id),gor:'vol',vol:F.vol}).catch(e=>toast(e.message))},350)}
 // Smart hem-rutan är adaptiv: när något spelar ersätter ett gemensamt volymreglage de nedersta favoriterna (fyra platser).
 // Spelar en högtalargrupp och dess högtalare samtidigt styrs högtalarna; gruppen bara när den spelar ensam.
-const habSpelar=()=>{const M=haMedia().filter(m=>!m.nas&&(haMedSpelar(m)||m.st==='paused')),E=M.filter(m=>!m.grupp);return E.length?E:M};
+const habSpelar=()=>{const M=haHogM().filter(m=>!m.nas&&(haMedSpelar(m)||m.st==='paused')),E=M.filter(m=>!m.grupp);return E.length?E:M};
 const habVolNu=P=>{const v=P.map(m=>m.vol).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length/5)*5:35};
 const habOch=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' och '+L[L.length-1];
 const HAB_PP=sp=>'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'+(sp?'<rect x="6" y="4.5" width="4" height="15" rx="1.3"/><rect x="14" y="4.5" width="4" height="15" rx="1.3"/>':'<path d="M8 5.3v13.4a1 1 0 0 0 1.5.86l11-6.7a1 1 0 0 0 0-1.72l-11-6.7A1 1 0 0 0 8 5.3z"/>')+'</svg>';
@@ -2725,7 +2726,7 @@ setInterval(()=>{document.querySelectorAll('[data-omt]').forEach(e=>{const t=omT
  document.querySelectorAll('[data-omr]').forEach(e=>{const n=+e.dataset.omn,O=+e.getAttribute('stroke-dasharray');if(n)e.setAttribute('stroke-dashoffset',(O*(1-Math.max(0,Math.min(1,(+e.dataset.omr-Date.now()/1e3)/n)))).toFixed(1))})},1000);
 const HAI_APP={robot:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M7 9.2a6 6 0 0 1 10 0"/><circle cx="12" cy="13.6" r="1.8"/></svg>',disk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3" width="15" height="18" rx="2.5"/><path d="M4.5 8h15"/><circle cx="8" cy="5.5" r=".4" fill="currentColor"/><circle cx="11" cy="5.5" r=".4" fill="currentColor"/><path d="M9 13.5c1-1 2-1 3 0s2 1 3 0M9 16.5c1-1 2-1 3 0s2 1 3 0"/></svg>',
  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>',paus:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="5.5" width="3.6" height="13" rx="1"/><rect x="13.4" y="5.5" width="3.6" height="13" rx="1"/></svg>',stopp:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></svg>',hem:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7M6.5 9.5V20h11V9.5"/></svg>'};
-const haApps=()=>{const D=haData();return D&&D.apparater||[]};
+const haApps=()=>{const D=haData(),L=D&&D.apparater||[];L.forEach(a=>a.typ==='disk'&&diskTidLar(a));return L};
 const haAppX=()=>haApps().find(a=>a.id===S.haAppId);
 const haStadar=a=>/clean|mopping|going_to_target/.test(a.st||'');
 const haRobSt=a=>haStadar(a)?'Städar':({returning_home:'Åker hem',docking:'Åker hem',paused:'Pausad',charging:'Laddar',charging_complete:'Laddad',idle:'Väntar',error:'Behöver hjälp',device_offline:'Svarar inte',emptying_the_bin:'Tömmer',washing_the_mop:'Tvättar moppen',washing_the_mop_2:'Tvättar moppen',going_to_wash_the_mop:'Tvättar moppen',air_drying_stopping:'Torkar moppen',docked:'Laddar'}[a.st]||'Vid laddstationen');
@@ -2733,6 +2734,12 @@ const HA_DISK_ST={inactive:'Av',ready:'Redo',delayedstart:'Startar senare',run:'
 // minuter som text: 206 → 3 h 26 min (Henrik 29/11)
 const minTxt=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'');
 const haKvar=a=>a.slut?Math.max(0,Math.round((Date.parse(a.slut)-Date.now())/60000)):null;
+// diskprogrammens längd före start (Henrik 13/12): maskinens egen beräkning när programmet har gått en gång (ht.diskTid, per program och VarioSpeed), annars Boschs vanliga tider [min, min med VarioSpeed]
+const DISK_TID=[['auto_1',115,65],['auto_3',170,95],['auto',155,85],['eco',235,120],['intensiv',160,95],['quick_45',29],['quick_65',60],['snabb',60],['glas',110,60],['kurz',90,50],['express',60],['night',210],['natt',210],['pre_rinse',15],['machine_care',140]];
+const diskTidL=()=>{try{return JSON.parse(lsGet('diskTid')||'{}')}catch(e){return{}}};
+const diskTid=(o,v)=>{const L=diskTidL()[o+'|'+(v?1:0)];if(L)return{m:L,lart:1};const k=String(o||'').replace('dishcare_dishwasher_program_',''),r=DISK_TID.find(([n])=>k.includes(n));if(!r)return null;const m=v?r[2]:r[1];return m?{m}:null};
+const diskTidLar=a=>{if(a.st!=='run'||!a.slut||!a.progId)return;const p=a.pct||0;if(p>=15)return;const m=Math.round((Date.parse(a.slut)-Date.now())/60000/(1-p/100));if(!(m>5&&m<600))return;const L=diskTidL(),k=a.progId+'|'+(a.vario?1:0);if(L[k]===m)return;L[k]=m;lsSet('diskTid',JSON.stringify(L))};
+const diskTidTx=t=>(t.lart?'':'ca ')+(t.m<60?t.m+' min':Math.floor(t.m/60)+' h'+(t.m%60?' '+t.m%60+' min':''));
 const haKl=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
 const haNar=t=>{if(!t)return'';const d=new Date(t),n=new Date(),dag=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);return(dag===0?'I dag':dag===1?'I går':d.getDate()+' '+['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'][d.getMonth()])+' '+haKl(t)};
 const haAppAktiv=a=>a.typ==='robot'?haStadar(a)||/returning|docking/.test(a.st||''):/run|delayedstart|pause/.test(a.st||'');
@@ -3025,12 +3032,13 @@ function haAppKropp(a,sida){
    (omKan?'<button type="button" class="ha-bh ha-om" data-act="haRobOm" aria-label="Fördröjd start">'+HAI_KLOCKA+'</button>':'')+
    '<button type="button" class="ha-bh" data-act="haRob" data-id="hem" aria-label="Åk hem"'+(hemma?' disabled':'')+'>'+HAI_APP.hem+'</button>'+NX_IRAD()+'</div>'}}
  else{const kor=/run|pause|delayedstart/.test(a.st||''),k=haKvar(a),R=54,O=2*Math.PI*R,p=kor?(a.pct||0):a.st==='finished'?100:0,kan=a.fjarr&&a.dorr!=='open';
-  b+='<div class="ha-ring"><svg viewBox="0 0 128 128"><circle cx="64" cy="64" r="'+R+'"/><circle class="p" cx="64" cy="64" r="'+R+'" stroke-dasharray="'+O+'" stroke-dashoffset="'+(O*(1-p/100))+'"/></svg><div><b>'+(kor&&k!=null?(k>=60?Math.floor(k/60)+'<small> h </small>'+(k%60?k%60+'<small> min</small>':''):k+'<small> min</small>'):a.st==='finished'?'Klar':esc(a.prog||'–'))+'</b><span>'+(kor&&a.slut?'klar '+haKl(a.slut):kor?'':esc(HA_DISK_ST[a.st]||''))+'</span></div></div>';
+  const tv=!kor&&a.st!=='finished'&&diskTid(a.progId,a.vario),hm=m=>m>=60?Math.floor(m/60)+'<small> h </small>'+(m%60?m%60+'<small> min</small>':''):m+'<small> min</small>';
+  b+='<div class="ha-ring'+(tv?' fore':'')+'"><svg viewBox="0 0 128 128"><circle cx="64" cy="64" r="'+R+'"/><circle class="p" cx="64" cy="64" r="'+R+'" stroke-dasharray="'+O+'" stroke-dashoffset="'+(O*(1-p/100))+'"/></svg><div>'+(tv?'<em>'+esc(a.prog||'–')+'</em>':'')+'<b>'+(kor&&k!=null?hm(k):a.st==='finished'?'Klar':tv?(tv.lart?'':'<small>ca </small>')+hm(tv.m):esc(a.prog||'–'))+'</b><span>'+(kor&&a.slut?'klar '+haKl(a.slut):kor?'':tv?'klar '+(tv.lart?'':'ca ')+haKl(Date.now()+tv.m*60000):esc(HA_DISK_ST[a.st]||''))+'</span></div></div>';
   b+='<div class="ha-rks">'+(kor?(a.kanStoppa?rund(HAI_APP.stopp,'Håll för att stoppa','haDiskStopp',a.id,true,false,true):''):rund(HAI_APP.play,'Starta','haDisk','start',true,!kan))+'</div>'+(!kor&&!kan?'<div class="ha-ap-info">'+(a.dorr==='open'?'Stäng luckan för att starta.':'Tryck på fjärrstart på diskmaskinen för att starta härifrån.')+'</div>':'');
   const varn=[a.salt&&'Salt',a.spol&&'Spolglans'].filter(Boolean);
-  b+='<div class="ha-gl">'+(kor?'<div class="ha-gr"><span>Program</span><b>'+esc(a.prog||'–')+'</b></div>':rad('prog','Program',esc(a.prog||'–'),(a.progAlt||[]).map(([o,n])=>'<button type="button" class="ha-gv" data-act="haDiskProg" data-id="'+esc(o)+'" aria-pressed="'+(o===a.progId)+'"><span>'+esc(n)+'</span>'+(o===a.progId?'<i>'+I.tick+'</i>':'')+'</button>').join('')))+
+  b+='<div class="ha-gl">'+(kor?'<div class="ha-gr"><span>Program</span><b>'+esc(a.prog||'–')+'</b></div>':rad('prog','Program',esc(a.prog||'–'),(a.progAlt||[]).map(([o,n])=>'<button type="button" class="ha-gv" data-act="haDiskProg" data-id="'+esc(o)+'" aria-pressed="'+(o===a.progId)+'"><span>'+esc(n)+'</span>'+(()=>{const t0=diskTid(o,false),t1=a.vario!==undefined&&diskTid(o,true);return t0?'<small class="ha-dt">'+diskTidTx(t0)+(t1&&t1.m!==t0.m?'<span>VarioSpeed '+diskTidTx(t1).replace('ca ','')+'</span>':'')+'</small>':''})()+(o===a.progId?'<i>'+I.tick+'</i>':'')+'</button>').join('')))+
    // VarioSpeed+ (Henrik 19/11): kortare program; går bara att ändra före start, tjänsten slår på maskinen först
-   (a.vario===undefined?'':kor?'<div class="ha-gr"><span>VarioSpeed</span><b>'+(a.vario?'På':'Av')+'</b></div>':'<div class="ha-gr"><span>VarioSpeed</span><input type="checkbox" '+SWA()+'role="switch" class="switch" data-act="haDiskVario" aria-label="VarioSpeed '+(a.vario?'är på':'är av')+'"'+(a.vario?' checked':'')+'></div>')+
+   (a.vario===undefined?'':kor?'<div class="ha-gr"><span>VarioSpeed</span><b>'+(a.vario?'På':'Av')+'</b></div>':'<div class="ha-gr"><span>VarioSpeed'+(()=>{const t0=diskTid(a.progId,false),t1=diskTid(a.progId,true);return t0&&t1&&t1.m<t0.m?'<small class="ha-dv">'+diskTidTx(t0).replace('ca ','')+' → '+diskTidTx(t1).replace('ca ','')+'</small>':''})()+'</span><input type="checkbox" '+SWA()+'role="switch" class="switch" data-act="haDiskVario" aria-label="VarioSpeed '+(a.vario?'är på':'är av')+'"'+(a.vario?' checked':'')+'></div>')+
    '<div class="ha-gr"><span>Lucka</span><b>'+({closed:'Stängd',locked:'Låst',open:'Öppen'}[a.dorr]||'–')+'</b></div>'+
    (varn.length?'<div class="ha-gr"><span>Fyll på</span><b class="fyll">'+varn.join(' och ')+'</b></div>':(a.salt!=null||a.spol!=null)?'<div class="ha-gr"><span>Salt och spolglans</span><b>Räcker</b></div>':'')+'</div>'}
  return b}
@@ -8099,7 +8107,7 @@ const ACT={
   if(F.skript)hamSet({sk:Object.assign({},hamGet().sk,{[F.skript]:{k:F.k,vol:F.vol,hog:F.hog}})});else hamSet({k:F.k,vol:F.vol,hog:F.hog});const lok=M=>M.forEach(m=>{if(F.hog.includes(m.id)){m.st='playing';m.kanal=haMedKId(k);m.vol=F.vol}});
   if(F.skript){HA.last=F.skript;hamMedSend({scen:F.skript,var:{kanal:hamSkicka(k),volym:F.vol,hogtalare:F.hog}},lok)}
   else hamMedSend({media:F.hog,gor:'spela',kanal:hamSkicka(k),vol:F.vol},lok);S.haMed=null;closeSheets()},
- haMedStopp(){const L=haMedia().filter(m=>haMedSpelar(m)||m.st==='paused');if(!L.length)return;hamMedSend({media:L.map(m=>m.id),gor:'stopp'},M=>L.forEach(m=>{m.st='idle';m.kanal=null}));S.haMed=null;closeSheets()},
+ haMedStopp(){const L=haHogM().filter(m=>haMedSpelar(m)||m.st==='paused');if(!L.length)return;hamMedSend({media:L.map(m=>m.id),gor:'stopp'},M=>L.forEach(m=>{m.st='idle';m.kanal=null}));S.haMed=null;closeSheets()},
  hamNy(id){const F=S.haMed||(S.haMed=hamUtkast());const k=id&&(hamGet().egna||[]).find(x=>x.id===id);
   F.ny=k?{id:k.id,n:k.n,n0:k.n,typ:k.typ,kalla:k.sp?'sp':k.url?'url':'rb',q:k.sp?'https://open.spotify.com/'+k.sp.split(':').slice(1).join('/'):k.url||k.rb||''}:{typ:F.typ,kalla:'rb',q:'',n:''};S.sheet='haMedia';render()},
  hamNyTyp(v){hamNyLas();S.haMed.ny.typ=v;if(v==='Spotify')S.haMed.ny.kalla='sp';render()},
