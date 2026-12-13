@@ -2,6 +2,9 @@
 
 Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.claude/skills/`). Detaljer om publicerat arbete finns i git-loggen och PR:erna; denna fil har bara aktuell status.
 
+## Väggens scenrad och hela texter (publicerad ht-v521, ångra-gren `version-fore-vagg-scener-rad`)
+- Henrik 13/12: scenraden hoppade tillbaka när den drogs (tavlan ritade om rutan och nollställde rullningen). Nu spärras omritning medan fingret ligger på raden (OTSC_T, touch/mus + 1 s efter sista rullning) och S.otScX återställs efter omritning. Tre scener i bredd med snäpp, rubriken Scener närmare raden, text i Enheter-rutorna får utrymme för g/p/å (padding-block i CSS-blocket sist i index.html). Bara väggen.
+- Test: verktyg/emu/vagg-scener-rad.js (FONT=Ubuntu, ljust/mörkt), alla-flikar telefon + vägg gröna. Klippningen gick inte att återskapa i emulatorn: Henrik bekräftar på väggen.
 ## Fireplace: egen video på TV:n (publiceras 13/12, ångra-gren `version-fore-fireplace-video`)
 - Henrik 13/12: brasvideo på TV:n med egen URL i appen. `kiosk/ha/fireplace.yaml` = `script.fireplace` med fältet `kanal_url` (media_player.tv, play_media type url, volym bara om `vol`>0). Väggdatorns tjänst oförändrad: scen + `var.kanal={n,url}` blir kanal_url.
 - App: `haVidSk`/`haVidLagg` gör skript med fireplace/brasa/video i id till vanlig scen (falt→vfalt). Adressen i onskelista `{havid:1,u:{id:url}}`. Fältet i haEdit och scenbladet. Ny scensymbol `eld` (HAI.eld, röd).
