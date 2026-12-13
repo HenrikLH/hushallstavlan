@@ -2,6 +2,10 @@
 
 Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.claude/skills/`). Detaljer om publicerat arbete finns i git-loggen och PR:erna; denna fil har bara aktuell status.
 
+## Fireplace: egen video på TV:n (förslag, gren `claude/project-thread-gk6w7a`)
+- Ägare Claude. Henrik 13/12: starta brasvideo på TV:n med en URL han själv skriver in i appen. `kiosk/ha/fireplace.yaml` = `script.fireplace` med fältet `kanal_url` (slår på media_player.tv, play_media type url, volym bara om `vol`>0). Väggdatorns tjänst oförändrad: scen + `var.kanal={n,url}` blir kanal_url.
+- App: `haVidSk`/`haVidLagg` flyttar `falt`→`vfalt` för skript med fireplace/brasa/video i id, så det blir en vanlig scen (inte Högtalare-rutan). Adressen i onskelista `{havid:1,u:{id:url}}`, youtu.be/live/shorts → watch-länk. Fältet i haEdit och scenbladet (habSc); tryck utan adress öppnar bladet.
+- Väntar på Henrik: ok på bilden, klistra in fireplace.yaml i HA (dator) och lägga till Fireplace på tavlan. Test `verktyg/emu/fireplace.js`, alla-flikar telefon + vägg gröna.
 ## Väggens vita rand överst borta (publicerad ht-v515, ångra-gren `version-fore-vagg-vit-rand`)
 - Henrik 13/12: ljus rand ovanför bakgrundsscenen på väggen. Orsak: `.sat-kant` (statusradsskydd för telefon) fick 26 px höjd i Skog även på väggen; nu dold med `body.wall .sat-kant`. Telefonen orörd.
 - Nedre croppen kunde inte återskapas i emulatorn (innehållet slutar 21 px före kanten i 1368x912): trolig orsak i fönster/skärmupplösning på väggdatorn, ej bekräftad. Test: alla-flikar vägg mörkt, skärmbild ljust. Nästa: Henriks intryck.
