@@ -13,5 +13,11 @@ module.exports=async(pg,h)=>{
  assert.equal(await pg.locator('main .h3b').count(),0,'Enheter visar kort');
  await pg.locator('main .hem-vy button[data-id="karta"]').click();await h.idle(1200);
  assert.equal(await pg.locator('main .h3b.mini').count(),1,'Enheter visar kartan');
+ assert.equal(await pg.locator('main .h3b-kn').count(),0,'Ingen knapprad under kartan');
+ assert.ok(await pg.locator('main .hus-sc').count()>0,'Scener är en del av sidan');
+ assert.equal(await pg.locator('main .hem-kort').count(),0,'Inga födelsedags-/ekonomikort i kartläget');
+ assert.equal(await pg.locator('main [data-act="nav"][data-id="hem3d"]').count(),0,'Hemmet i 3D ligger inte i vyn');
  await h.shot('hemkarta-enheter');
+ await pg.evaluate(()=>window.__d('(ACT.settings(),1)'));await h.idle(900);
+ assert.ok(await pg.locator('[data-act="h3dOppna"]').count()>0,'Hemmet i 3D finns i inställningarna');
 };

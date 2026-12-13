@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 module.exports=async(pg,h)=>{
  await h.idle(1500);for(let i=0;i<3&&await pg.evaluate(()=>document.body.dataset.view)!=='hemmet';i++){await h.act('#nav [data-act="nav"][data-id="hemmet"]');await h.idle(900)}
- await h.act('main [data-act="nav"][data-id="hem3d"]');await h.idle(1500);
+ await pg.evaluate(()=>window.__d('(ACT.nav("hem3d"),1)'));await h.idle(1500);
  const im=pg.locator('main .h3b-vw.on .h3b-b');assert.equal(await im.count(),1,'Bilden finns');
  await h.idle(800);assert.ok(await im.evaluate(e=>e.complete&&e.naturalWidth>500),'Bilden laddad');
  await pg.evaluate(()=>{window.__im=document.querySelector('.h3b-st');window.__d('(render(),1)')});await h.idle(400);
