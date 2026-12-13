@@ -5,10 +5,9 @@ Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.c
 ## Väggens scenrad och hela texter (publicerad ht-v521, ångra-gren `version-fore-vagg-scener-rad`)
 - Henrik 13/12: scenraden hoppade tillbaka när den drogs (tavlan ritade om rutan och nollställde rullningen). Nu spärras omritning medan fingret ligger på raden (OTSC_T, touch/mus + 1 s efter sista rullning) och S.otScX återställs efter omritning. Tre scener i bredd med snäpp, rubriken Scener närmare raden, text i Enheter-rutorna får utrymme för g/p/å (padding-block i CSS-blocket sist i index.html). Bara väggen.
 - Test: verktyg/emu/vagg-scener-rad.js (FONT=Ubuntu, ljust/mörkt), alla-flikar telefon + vägg gröna. Klippningen gick inte att återskapa i emulatorn: Henrik bekräftar på väggen.
-## Fireplace: egen video på TV:n (publiceras 13/12, ångra-gren `version-fore-fireplace-video`)
-- Henrik 13/12: brasvideo på TV:n med egen URL i appen. `kiosk/ha/fireplace.yaml` = `script.fireplace` med fältet `kanal_url` (media_player.tv, play_media type url, volym bara om `vol`>0). Väggdatorns tjänst oförändrad: scen + `var.kanal={n,url}` blir kanal_url.
-- App: `haVidSk`/`haVidLagg` gör skript med fireplace/brasa/video i id till vanlig scen (falt→vfalt). Adressen i onskelista `{havid:1,u:{id:url}}`. Fältet i haEdit och scenbladet. Ny scensymbol `eld` (HAI.eld, röd).
-- Väntar på Henrik: klistra in fireplace.yaml i HA och lägga till Fireplace på tavlan. Test `verktyg/emu/fireplace.js`, alla-flikar telefon + vägg gröna. vader-dag faller även på main.
+## Fireplace via Cast + TV-ikon i ön (publicerad {V}, ångra-gren `{A}`)
+- Henrik 13/12: Fireplace fungerar. `kiosk/ha/fireplace.yaml` går via Cast `media_player.chromecast_hd` (turn_on väcker TV:n via CEC, YouTube via app_name youtube). Android TV Remote `media_player.tv` är otillgänglig sedan 24/11 (behöver paras om), används inte. Appen: skript med fireplace/brasa/video i id = vanlig scen, adress i onskelista `{havid:1,u:{id:url}}`, scensymbol `eld`.
+- Ön: `NX_TV` (TV med högtalare och vågor) när `haMedTv(m)` (tv/chromecast i id/namn), annars `NX_SPK`. Test `verktyg/emu/o-tv.js` vägg + telefon.
 ## Dammsugarens tider per läge (publicerad ht-v518, ångra-gren `version-fore-dammsugare-lagen`, PR #152)
 - Henrik 13/12: Deep och Standard får aldrig blanda tider. Nycklar `rum|v|x|sug`, `rum|m|x|rutt`, `resa|t|läge`, `dock|t|läge` (haRumSek/haRobEst, ha_tid_* i ljussensor.py). Gamla `rum|v|x`/`resa|v` = Max; gamla `resa|m`/`dock|m` används inte. Tjänsten lär inte in omgångar med annat läge/sug/rutt/vatten än planen.
 - Kvar: ny ljussensor.py på väggdatorn (RC, kräver Henriks Kör). Test: robot-tid.js, alla-flikar telefon + vägg.

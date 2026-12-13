@@ -1,4 +1,4 @@
-// Ön visar en TV med musiknot när TV:n (Chromecast) spelar och en högtalare när en högtalare spelar (Henrik 13/12).
+// Ön visar en TV med ljudsymbol när TV:n (Chromecast) spelar och en högtalare när en högtalare spelar (Henrik 13/12).
 // LS='{"wall":"1","me":"Henrik","vaggmeny":"o","ovny":"h","haDemo":"1"}' VP=1368x912 node verktyg/emu/run.js verktyg/emu/o-tv.js
 // LS='{"navx":"o","haDemo":"1"}' node verktyg/emu/run.js verktyg/emu/o-tv.js
 const assert=require('node:assert/strict');
