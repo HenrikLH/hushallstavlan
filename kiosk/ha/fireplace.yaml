@@ -1,11 +1,12 @@
 # Fireplace: slår på TVn och spelar videon som du skrivit in i Hushållstavlan (YouTube-länk eller annan videoadress).
-# Klistra in i Home Assistant: Inställningar → Automationer och scener → Skript → + Skapa skript (eller öppna Fireplace)
+# Klistra in i Home Assistant: Inställningar → Automationer och scener → Skript → Fireplace
 # → ⋮ uppe till höger → Redigera i YAML → ersätt allt med den här filen → Spara. Skriptet ska heta script.fireplace.
 # Lägg sedan till det på tavlan (Smart hem → + → Lägg till enhet → Fireplace). Det blir en vanlig scen; adressen
-# skrivs in i appen (håll på scenen → Video på TV:n). Tavlan känner igen skriptet på namnet (fireplace/brasa/video)
-# och fältet kanal_url, så det hamnar inte i Högtalare-rutan.
-# TVn är en Google TV i HA:s Android TV Remote-koppling (media_player.tv). Den tar emot länkar (media_content_type url),
-# men ingen exakt volym, bara volym upp/ned, så skriptet stegar fram till vol om du sätter den över 0.
+# skrivs in i appen (håll på scenen). Tavlan känner igen skriptet på namnet (fireplace/brasa/video) och fältet kanal_url,
+# så det hamnar inte i Högtalare-rutan.
+# TVn styrs via Cast (media_player.chromecast_hd), samma koppling som visar vad TVn spelar på tavlan. Cast väcker TVn
+# via HDMI-CEC och öppnar YouTube-länkar i TVns YouTube-app. Android TV Remote (media_player.tv) behövs inte; den
+# används bara för volymen om den är tillgänglig och vol är satt över 0.
 alias: Fireplace
 description: Brasan på TVn. Startar TVn och spelar videon som är inskriven i Hushållstavlan.
 icon: mdi:fireplace
@@ -23,44 +24,49 @@ fields:
     selector:
       text:
 variables:
-  tv: media_player.tv
+  cast: media_player.chromecast_hd
+  fjarr: media_player.tv
   # Volymen i procent när brasan startar. 0 = låt TVns volym vara som den är.
   vol: 0
+  yt: >-
+    {% set m = kanal_url | regex_findall('(?:[?&]v=|youtu\.be/|/live/|/shorts/|/embed/)([A-Za-z0-9_-]{11})') %}
+    {{ m[0] if m else '' }}
 sequence:
+  # Väck TVn: Cast startar sin startbild och TVn slår på sig via HDMI-CEC
   - if:
       - condition: template
-        value_template: "{{ not is_state(tv, 'on') }}"
+        value_template: "{{ states(cast) in ['off', 'idle', 'standby', 'unknown'] }}"
     then:
       - action: media_player.turn_on
         target:
-          entity_id: "{{ tv }}"
-      - wait_template: "{{ is_state(tv, 'on') }}"
-        timeout: "00:00:20"
-      - delay: "00:00:03"
-  - action: media_player.play_media
-    target:
-      entity_id: "{{ tv }}"
-    data:
-      media_content_type: url
-      media_content_id: "{{ kanal_url }}"
+          entity_id: "{{ cast }}"
+        continue_on_error: true
+      - delay: "00:00:04"
+  - if:
+      - condition: template
+        value_template: "{{ yt != '' }}"
+    then:
+      - action: media_player.play_media
+        target:
+          entity_id: "{{ cast }}"
+        data:
+          media_content_type: cast
+          media_content_id: '{"app_name": "youtube", "media_id": "{{ yt }}"}'
+    else:
+      - action: media_player.play_media
+        target:
+          entity_id: "{{ cast }}"
+        data:
+          media_content_type: video
+          media_content_id: "{{ kanal_url }}"
   - if:
       - condition: template
         value_template: "{{ vol | int(0) > 0 }}"
     then:
       - delay: "00:00:02"
-      # Stega volymen upp eller ned tills den når målet (högst 60 steg)
-      - variables:
-          mal: "{{ vol / 100 }}"
-          upp: "{{ (state_attr(tv, 'volume_level') or 0) < mal }}"
-      - repeat:
-          while:
-            - condition: template
-              value_template: >-
-                {% set v = state_attr(tv, 'volume_level') %}
-                {{ v is number and repeat.index <= 60 and ((v < mal - 0.005) if upp else (v > mal + 0.005)) }}
-          sequence:
-            - action: "media_player.volume_{{ 'up' if upp else 'down' }}"
-              target:
-                entity_id: "{{ tv }}"
-            - delay:
-                milliseconds: 400
+      - action: media_player.volume_set
+        target:
+          entity_id: "{{ cast }}"
+        data:
+          volume_level: "{{ vol / 100 }}"
+        continue_on_error: true
