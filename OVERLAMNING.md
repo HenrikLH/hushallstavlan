@@ -2,6 +2,7 @@
 
 Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.claude/skills/`). Detaljer om publicerat arbete finns i git-loggen och PR:erna; denna fil har bara aktuell status.
 
+klar
 ## Enheter som inte svarar i HA döljs (publicerad ht-v516, ångra-gren `version-fore-ha-dolj-otillgangliga`)
 - Henrik 13/12: lampor/uttag och högtalare med state unavailable filtreras bort i haLoop (app.js) och visas igen när de svarar. Apparater (robot, diskmaskin) rörs inte. Test: alla-flikar telefon. Nästa: Henriks intryck.
 
