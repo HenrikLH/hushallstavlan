@@ -44,5 +44,12 @@ module.exports=async(pg,h)=>{
  assert.notEqual(q,'null','Platsen sparad');
  await pg.locator('main [data-act="h3dFlytta"]').click();await h.idle(400);
  await h.shot('hem3d-2');
+ // klunga: fyra lampor på samma plats slås ihop till en siffra, öppnas till en ring, löses upp vid zoom
+ await pg.evaluate(()=>window.__d("(()=>{const L=h3bEnh().E.filter(e=>e.lamp).slice(0,4);const q=Object.assign({},h3dGet().q||{});L.forEach((e,i)=>q[e.id]=[.2+i*.03,.4+(i%2)*.03]);h3dSet({q});S.h3Z=H3Z0;S.h3X=0;S.h3Y=0;render();return 1})()"));await h.idle(900);
+ const n=await pg.evaluate(()=>window.__d('h3bEnh().E.filter(e=>e.lamp).length'));
+ if(n>=3){assert.equal(await pg.locator('main .h3b-k').count(),1,'En klunga-knapp');
+ await pg.locator('main .h3b-k').click();await h.idle(500);assert.ok(await pg.locator('main .h3b-p.kl-o').count()>=3,'Klungan öppnas till en ring');await h.shot('hem3d-klunga');
+ await pg.locator('main .h3b-k').click();await h.idle(300);assert.equal(await pg.locator('main .h3b-p.kl-o').count(),0,'Klungan stängs');
+ await pg.evaluate(()=>window.__d('(S.h3Z=3.5,h3bXf(),1)'));await h.idle(400);assert.equal(await pg.locator('main .h3b-k').count(),0,'Zoom löser upp klungan')}
  assert.doesNotMatch(await pg.locator('main').innerHTML(),/undefined|NaN/,'Inget odefinierat');
 };
