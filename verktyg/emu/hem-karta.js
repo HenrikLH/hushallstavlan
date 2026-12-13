@@ -17,6 +17,7 @@ module.exports=async(pg,h)=>{
  assert.ok(await pg.locator('main .hus-sc').count()>0,'Scener är en del av sidan');
  assert.equal(await pg.locator('main .hem-kort').count(),0,'Inga födelsedags-/ekonomikort i kartläget');
  assert.equal(await pg.locator('main [data-act="nav"][data-id="hem3d"]').count(),0,'Hemmet i 3D ligger inte i vyn');
+ assert.equal(await pg.locator('main .hem-r[data-act="settings"]').count(),0,'Ingen inställningsrad i vyn');
  await h.shot('hemkarta-enheter');
  await pg.evaluate(()=>window.__d('(ACT.settings(),1)'));await h.idle(900);
  assert.ok(await pg.locator('[data-act="h3dOppna"]').count()>0,'Hemmet i 3D finns i inställningarna');
