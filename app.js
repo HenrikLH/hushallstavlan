@@ -1057,7 +1057,7 @@ function planPortions(){const ids=new Set();D().menu.forEach(m=>{if(m.recipe)ids
 
 /* ---------- render ---------- */
 /* ---------- render ---------- */
-let rq=0,pendingRender=false,bladDrag=null,haDragT=0;// haDragT: ett lampreglage dras just nu (omritning väntar, annars byts reglaget ut under fingret och hoppar tillbaka)
+let rq=0,pendingRender=false,bladDrag=null,haDragT=0,OTSC_T=0;// haDragT: ett lampreglage dras just nu (omritning väntar, annars byts reglaget ut under fingret och hoppar tillbaka)
 function render(){if(rq)return;rq=setTimeout(()=>{rq=0;doRender()},0)}
 function busyTyping(){const a=document.activeElement;return a&&a.closest&&a.closest('#main,#overlay')&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&!/^(checkbox|radio|range)$/.test(a.type)}
 function renderStatus(){const el=document.getElementById('sync');if(el)el.outerHTML=statusHtml()}
@@ -1099,7 +1099,7 @@ function morf(live,a,b){const lk=[...live.childNodes].filter(x=>!(x.nodeType===1
   for(const o of x.attributes)if(!y.attributes.getNamedItemNS(o.namespaceURI,o.localName))l.removeAttributeNS(o.namespaceURI,o.localName);
   if(y.localName==='template'||y.localName==='textarea'){if(l.innerHTML!==y.innerHTML)l.innerHTML=y.innerHTML;continue}
   morf(l,x,y)}}
-function doRender(){if(motionDrag||sheetDrag||bladDrag||haDragT&&Date.now()-haDragT<15e3){pendingRender=true;return}applyPersonColors();applyAccent();
+function doRender(){if(motionDrag||sheetDrag||bladDrag||haDragT&&Date.now()-haDragT<15e3||OTSC_T&&Date.now()-OTSC_T<15e3){pendingRender=true;return}applyPersonColors();applyAccent();
  if(!S.key||!S.data)document.getElementById('create-dock')?.remove();
  document.body.classList.toggle('wall',S.wall);document.body.classList.toggle('t3',ovNy()==='h'||document.documentElement.classList.contains('skog'));document.body.classList.toggle('sido',sidoOn());document.body.classList.toggle('sido-ut',sidoOn()&&VSIDO);document.body.classList.toggle('sido-over',VSIDOL==='over');document.body.classList.toggle('is-night',S.view==='oversikt'&&nightOn());document.body.dataset.view=S.view;document.documentElement.classList.toggle('rv',MOTION&&!S.wall&&(['mat','kalender','uppgifter','stad','vader','fod','ekonomi','familj'].includes(S.view)&&!(S.view==='mat'&&S.matTab==='inkop'&&!S.recipe)));
  document.body.classList.toggle('cook-open',!!S.cook);
@@ -1129,6 +1129,7 @@ function doRender(){if(motionDrag||sheetDrag||bladDrag||haDragT&&Date.now()-haDr
  m.__fresh=ny;m.__src=src;m.__vy=vy;addLayout(m);navxRita(m);if(U5)u5More(m);if(rmo){const d=m.querySelector('.rcp-meny');if(d)d.open=true}
  {const w=m.querySelector('.wk-sw');if(w&&S.wkX){w.scrollLeft=S.wkX;wkMonth(w)}}
  {const w=m.querySelector('.ha-kortr');if(w&&S.haSwX&&Math.round(w.scrollLeft/(w.clientWidth+12))!==S.haSwX)w.scrollLeft=S.haSwX*(w.clientWidth+12)}
+ {const w=S.wall&&m.querySelector('.ot-hus .ot-sc');if(w&&S.otScX)w.scrollLeft=S.otScX}
  {const w=m.querySelector('.wxC-sc');if(w)w.scrollLeft=S.wxX!=null?S.wxX:(WXC_X[WXC_NP]!=null?WXC_X[WXC_NP]:WXC_NP*WXC_SW)}
  placeSky();skyFit();fitBoard();gpuLager();loopSync();
  watchTitle();plPin();wsPin();vvFix();h3dMount();
@@ -1820,16 +1821,19 @@ const otKvitt=a=>a.id+'|'+(a.slut||a.st);
 // robotens förlopp för hela körningen: klara omgångar plus den som pågår
 function haRobPct(a){const pl=a.plan,n=pl&&!pl.klar&&(pl.steg||[]).length,q=Math.min(100,Math.max(0,a.pct||0));if(n){const E=haRobEst(a,pl);return Math.min(99,Math.round(E.gjort/E.tot*100))}return a.pct!=null?Math.round(q):null}
 // tidsestimat (Henrik 27/11): förloppet räknas på tid, inte antal rum. Tid per rum × läge × gånger (× moppläge) lärs in av väggdatorns tjänst
-// ur omgångar som gick klart (a.tider: [median s, antal]); saknas den används samma rum med annat antal gånger, sedan lärd takt per m² i andra rum, sist ett förval
+// ur omgångar som gick klart (a.tider: [median s, antal]); saknas den används samma rum med annat antal gånger, sedan lärd takt per m² i andra rum, sist ett förval.
+// Henrik 13/12: lägena blandas aldrig. Nyckeln rum|v|gånger|sugkraft eller rum|m|gånger|rutt (även resa|t|läge och dock|t|läge); reservvägarna stannar
+// inom samma läge. Äldre nycklar utan sugkraft gäller Max (förvalet); äldre resa|m/dock|m blandade rutterna och används inte.
 const HA_SEK={v:55,fast:50,standard:75,deep:105,deep_plus:140,custom:90};
-function haRumSek(a,id,typ,x,ru){x=x||1;const T=a.tider||{},t=typ==='mopp'?'m':'v';ru=t==='m'?ru||'standard':'';const k=id+'|'+t+'|'+x+(ru?'|'+ru:'');if(T[k])return{s:T[k][0],n:T[k][1]};
- const m2=id=>((a.rum||[]).find(r=>r.id==id)||{}).m2,L=Object.keys(T).map(q=>q.split('|')).filter(q=>q[1]===t&&(q[3]||'')===ru&&q[0]!=='resa'&&q[0]!=='dock'),per=q=>T[q.join('|')][0]/(+q[2]||1);
+const haLg=(t,lg)=>lg||(t==='m'?'standard':'max'),haTid=(T,k,t,lg)=>T[k+'|'+lg]||(t==='v'&&lg==='max'?T[k]:0);
+function haRumSek(a,id,typ,x,lg){x=x||1;const T=a.tider||{},t=typ==='mopp'?'m':'v';lg=haLg(t,lg);const v=haTid(T,id+'|'+t+'|'+x,t,lg);if(v)return{s:v[0],n:v[1]};
+ const m2=id=>((a.rum||[]).find(r=>r.id==id)||{}).m2,L=Object.keys(T).map(q=>q.split('|')).filter(q=>q[1]===t&&q[0]!=='resa'&&q[0]!=='dock'&&(q[3]||(t==='v'?'max':''))===lg),per=q=>T[q.join('|')][0]/(+q[2]||1);
  const egen=L.filter(q=>q[0]==id);if(egen.length)return{s:Math.round(egen.reduce((u,q)=>u+per(q),0)/egen.length*x),n:0};
- let sm=0,sa=0;L.forEach(q=>{const m=m2(q[0]);if(m){sm+=per(q);sa+=m}});return{s:Math.round((m2(id)||10)*(sa?sm/sa:HA_SEK[ru||'v']||75)*x),n:0}}
+ let sm=0,sa=0;L.forEach(q=>{const m=m2(q[0]);if(m){sm+=per(q);sa+=m}});return{s:Math.round((m2(id)||10)*(sa?sm/sa:HA_SEK[t==='m'?lg:'v']||75)*x),n:0}}
 // hela planen: tid per omgång (rummen + resan) och dockan emellan; under körning hur mycket som är gjort
-function haRobEst(a,pl){const T=a.tider||{},Sn=pl.steg||[],sist=Sn.length-1,nu=Date.now()/1e3,kor=pl.i!=null&&pl.i>=0,ru0=pl.ru||haStd(a,'rutt');let tot=0,gjort=0,lart=true;
- const steg=Sn.map((s,j)=>{const t=s.typ==='mopp'?'m':'v',rum={};let r=0,sl=true;s.rum.forEach(id=>{const e=haRumSek(a,id,s.typ,s.x,s.rutt||ru0);rum[id]=e.s;r+=e.s;if(!e.n)lart=sl=false});
-  const resa=(T['resa|'+t]||[60])[0],dock=j<sist?(T['dock|'+t]||[t==='m'?90:60])[0]:0,st=r+resa;let g=0,nuG=0;
+function haRobEst(a,pl){const T=a.tider||{},Sn=pl.steg||[],sist=Sn.length-1,nu=Date.now()/1e3,kor=pl.i!=null&&pl.i>=0,ru0=pl.ru||haStd(a,'rutt'),su0=pl.sug||haStd(a,'sug');let tot=0,gjort=0,lart=true;
+ const steg=Sn.map((s,j)=>{const t=s.typ==='mopp'?'m':'v',rum={};let r=0,sl=true;const lg=haLg(t,t==='m'?s.rutt||ru0:su0);s.rum.forEach(id=>{const e=haRumSek(a,id,s.typ,s.x,lg);rum[id]=e.s;r+=e.s;if(!e.n)lart=sl=false});
+  const resa=(haTid(T,'resa|'+t,t,lg)||[60])[0],dock=j<sist?(haTid(T,'dock|'+t,t,lg)||[t==='m'?90:60])[0]:0,st=r+resa;let g=0,nuG=0;
   if(kor){if(pl.klar||j<pl.i)g=st+dock;else if(j===pl.i){if(pl.hemma)g=st+(pl.hemmaT?Math.min(dock*.95,nu-pl.hemmaT):dock/2);else{const k=(pl.klara||[])[j]||[];let rg=s.rum.filter(id=>k.includes(id)).reduce((u,id)=>u+rum[id],0);
    const e=pl.nu!=null&&!k.includes(pl.nu)&&rum[pl.nu];if(e){nuG=pl.nuT?Math.min(.95*e,Math.max(0,nu-pl.nuT)):s.rum.length===1&&a.pct!=null?Math.min(.95,a.pct/100)*e:e/2;rg+=nuG}else if(pl.nu==null&&pl.tid){const ru=s.rum.filter(id=>!k.includes(id)).reduce((u,id)=>u+rum[id],0);rg+=Math.max(0,Math.min(.95*ru,nu-pl.tid-30))}g=r?rg/r*st:0}}}
   tot+=st+dock;gjort+=g;return{tot:st,dock,rum,g,nuG,lart:sl}});
@@ -2260,7 +2264,7 @@ function telT3(){if(SMX()==='b'){const g=otGora(false),i=g.indexOf('<section cla
 const HA_LOKAL='http://127.0.0.1:8777/ha',haUrl=()=>wallBoardOn()?HA_LOKAL:lsGet('haUrl')?lsGet('haUrl')+'/ha':'',HA={d:null,v:0,fel:null,busy:false,retry:0,last:null,demo:null};
 const haDemo=()=>lsGet('haDemo')==='1'||!!S.haTest;
 const haDemoSol=()=>{const t=(d,h,m)=>{const x=new Date();x.setDate(x.getDate()+d);x.setHours(h,m,0,0);return x/1e3};return[{id:'upp',pa:true,lampa:'light.kok',off:60,min:60,slut:100,k:4000,kmin:2200,kmax:4000,sol:[t(0,8,12),t(1,8,14)],kor:null,skript:true},{id:'ned',pa:false,lampa:'light.kok',off:-75,min:60,slut:35,k:2200,kmin:2200,kmax:4000,sol:[t(0,15,41),t(1,15,40)],kor:null,skript:true}]};
-const haData=()=>{if(haDemo()){if(!HA.demo)HA.demo={lampor:[{id:'light.kok',n:'Köket',hn:'Köket',rum:'Kök',t:'light',on:true,b:80,lagen:['color_temp'],lage:'color_temp',k:2700,kmin:2200,kmax:4000,vana:{auto:true,k:2700,saker:true,n:9,dagar:12,paus:null,pauslage:'slack'}},{id:'light.vardagsrum',n:'Golvlampa',hn:'Vardagsrum',rum:'Vardagsrum',t:'light',on:true,b:45,lagen:['color_temp','xy'],lage:'xy',hs:[28,70],kmin:2200,kmax:6500,vana:{auto:true,k:2000,saker:false,n:3,dagar:3,paus:null,pauslage:'slack'}},{id:'switch.fonster',n:'Fönsterlampa',hn:'Fönster',rum:'Vardagsrum',t:'switch',on:true},{id:'light.hall',n:'Hallen',hn:'Hallen',rum:'Hall',t:'light',on:false,lagen:['brightness']},{id:'light.sovrum',n:'Sovrumslampa',hn:'Sovrum',rum:'Sovrum',t:'light',on:false,lagen:['brightness']},{id:'light.bad',n:'Badrum',hn:'Badrum',t:'light',on:false}],scener:[{id:'scene.morgon',n:'Morgon'},{id:'scene.kvall',n:'Kväll'},{id:'scene.film',n:'Film'},{id:'script.ensam_hemma',n:'Ensam hemma',falt:['hogtalare','kanal_url','kanal_namn','spotify_uri','volym']}],givare:[{id:'sensor.inne',n:'Inne',v:'21.4',u:'°C'}],apparater:HA_DEMO_APP(),media:[{id:'media_player.stor',n:'Stor',st:'playing',vol:35,app:'Spotify',titel:'Dancing Queen',artist:'ABBA',kan:{f:true,n:true}},{id:'media_player.liten',n:'Liten',st:'idle',vol:50},{id:'media_player.alla_hogtalare',n:'Alla högtalare',st:'off',vol:35,grupp:true}],sol:haDemoSol(),auto:[{id:'automation.morgonljus',n:'Morgonljus i hallen',on:true,senast:new Date(Date.now()-864e5).toISOString()},{id:'automation.robot_tisdag',n:'Robot städar tisdagar',on:false}],kanaler:[{id:'megapol',n:'Mix Megapol',typ:'Radio'},{id:'p3',n:'P3',typ:'Radio'},{id:'nrj',n:'NRJ',typ:'Radio'},{id:'p1',n:'P1',typ:'Radio'},{id:'p4',n:'P4 Jönköping',typ:'Radio'}]};return HA.demo}return HA.d};
+const haData=()=>{if(haDemo()){if(!HA.demo)HA.demo={lampor:[{id:'light.kok',n:'Köket',hn:'Köket',rum:'Kök',t:'light',on:true,b:80,lagen:['color_temp'],lage:'color_temp',k:2700,kmin:2200,kmax:4000,vana:{auto:true,k:2700,saker:true,n:9,dagar:12,paus:null,pauslage:'slack'}},{id:'light.vardagsrum',n:'Golvlampa',hn:'Vardagsrum',rum:'Vardagsrum',t:'light',on:true,b:45,lagen:['color_temp','xy'],lage:'xy',hs:[28,70],kmin:2200,kmax:6500,vana:{auto:true,k:2000,saker:false,n:3,dagar:3,paus:null,pauslage:'slack'}},{id:'switch.fonster',n:'Fönsterlampa',hn:'Fönster',rum:'Vardagsrum',t:'switch',on:true},{id:'light.hall',n:'Hallen',hn:'Hallen',rum:'Hall',t:'light',on:false,lagen:['brightness']},{id:'light.sovrum',n:'Sovrumslampa',hn:'Sovrum',rum:'Sovrum',t:'light',on:false,lagen:['brightness']},{id:'light.bad',n:'Badrum',hn:'Badrum',t:'light',on:false}],scener:[{id:'scene.morgon',n:'Morgon'},{id:'scene.kvall',n:'Kväll'},{id:'scene.film',n:'Film'},{id:'script.ensam_hemma',n:'Ensam hemma',falt:['hogtalare','kanal_url','kanal_namn','spotify_uri','volym']},{id:'script.fireplace',n:'Fireplace',vfalt:['kanal_namn','kanal_url']}],givare:[{id:'sensor.inne',n:'Inne',v:'21.4',u:'°C'}],apparater:HA_DEMO_APP(),media:[{id:'media_player.stor',n:'Stor',st:'playing',vol:35,app:'Spotify',titel:'Dancing Queen',artist:'ABBA',kan:{f:true,n:true}},{id:'media_player.liten',n:'Liten',st:'idle',vol:50},{id:'media_player.alla_hogtalare',n:'Alla högtalare',st:'off',vol:35,grupp:true}],sol:haDemoSol(),auto:[{id:'automation.morgonljus',n:'Morgonljus i hallen',on:true,senast:new Date(Date.now()-864e5).toISOString()},{id:'automation.robot_tisdag',n:'Robot städar tisdagar',on:false}],kanaler:[{id:'megapol',n:'Mix Megapol',typ:'Radio'},{id:'p3',n:'P3',typ:'Radio'},{id:'nrj',n:'NRJ',typ:'Radio'},{id:'p1',n:'P1',typ:'Radio'},{id:'p4',n:'P4 Jönköping',typ:'Radio'}]};return HA.demo}return HA.d};
 const haOn=wall=>haDemo()||!!HA.d&&!!haUrl()&&(!wall||wallBoardOn());
 const HAI={bulb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg>',
  plug:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3v5M15 3v5"/><path d="M6.5 8h11v3a5.5 5.5 0 0 1-11 0z"/><path d="M12 16.5V21"/></svg>',
@@ -2269,6 +2273,7 @@ const HAI={bulb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
  sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M2.5 12h2M19.5 12h2M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>',
  moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a6.6 6.6 0 0 0 9.7 9.7z"/></svg>',
  film:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M7.5 4.5v15M16.5 4.5v15M3.5 9.5h4M3.5 14.5h4M16.5 9.5h4M16.5 14.5h4"/></svg>',
+ eld:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.5a6.5 6.5 0 0 0 6.5-6.5c0-3.2-2-5.6-3.6-7.3-.4 1.9-1.3 3-2.4 3.6.3-3-1-5.6-3.4-7.8.2 2.9-1.3 4.9-2.7 6.7A8 8 0 0 0 5.5 15a6.5 6.5 0 0 0 6.5 6.5z"/><path d="M12 21.5a2.8 2.8 0 0 1-2.8-2.8c0-1.6 1.4-2.7 2.8-4.4 1.4 1.7 2.8 2.8 2.8 4.4a2.8 2.8 0 0 1-2.8 2.8z"/></svg>',
  off:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 3.5v8.5M6.6 6.6a7.5 7.5 0 1 0 10.8 0"/></svg>'};
 const haGiv=g=>{const v=isNaN(+g.v)?g.v:String(Math.round(+g.v*10)/10).replace('.',',');return v+(g.u==='°C'?'°':g.u?' '+g.u:'')+' '+g.n.toLowerCase()};
 // Som Apple Hem: hela brickan tänder/släcker, håll in = styrning (ljusstyrka, färg, namn/rum). Scener som brickor med ikon.
@@ -2286,7 +2291,7 @@ const haNy=(k,on)=>{if(haLugn())return'';const B=HA.byt||(HA.byt={}),Y=HA.syn||(
 // Dimbar lampa: brickan fylls i lampans färg efter ljusstyrkan och går att dra i sidled (haDraTile).
 const haFyll=x=>haRiktigFarg(x)?'hsl('+Math.round(x.hs[0])+' '+Math.max(40,Math.round(x.hs[1]))+'% 80%)':'#FFE28A';
 const haTile=x=>{const sw=!haKan(x).dim,dim=!sw&&!x.nas;return'<div class="ha-t'+(sw?' ha-swt':'')+(dim?' ha-dim':'')+(x.on?' on':'')+(x.nas?' nas':'')+haNy(x.id,!!x.on)+'"'+(dim?' style="--p:'+(x.on?(x.b||100):0)+'%;--hf:'+haFyll(x)+'"':'')+' role="button" tabindex="0" data-act="haLampa" data-id="'+esc(x.id)+'" data-hold-lift="haLampa" data-hold-t="500" aria-label="'+esc(x.n)+', '+haStat(x)+', reglage'+(dim?', dra i sidled för ljusstyrka':'')+'"><button type="button" class="ha-i" data-act="haTog" data-id="'+esc(x.id)+'" aria-pressed="'+!!x.on+'" aria-label="'+(x.on?'Släck ':'Tänd ')+esc(x.n)+'"'+(x.nas?' disabled':'')+haIkSt(x)+'>'+haIk(x)+'</button><span class="ha-tx"><span class="ha-n">'+esc(x.n)+'</span><span class="ha-s">'+haStat(x)+'</span></span>'+(sw?'<span class="ha-sw" aria-hidden="true" data-act="haTog" data-id="'+esc(x.id)+'"></span>':'')+'</div>'};
-const haScIk=s=>s.id==='av'?HAI.off:/morgon|vakna|dag|ljust/i.test(s.n)?HAI.sun:/kväll|natt|sov|mys|lugn/i.test(s.n)?HAI.moon:/film|tv|bio/i.test(s.n)?HAI.film:I.sparkles;
+const haScIk=s=>s.id==='av'?HAI.off:/morgon|vakna|dag|ljust/i.test(s.n)?HAI.sun:/kväll|natt|sov|mys|lugn/i.test(s.n)?HAI.moon:/fireplace|brasa|eld|brasan|öppen spis/i.test(s.n)?HAI.eld:/film|tv|bio/i.test(s.n)?HAI.film:I.sparkles;
 const haScener=(D,kort)=>{const n=(D.lampor||[]).some(x=>x.on);return(D.scener||[]).concat(n||!kort?[{id:'av',n:kort?'Släck':'Släck allt'}]:[])};
 const haScT=s=>{const mk=(s.falt||[]).length,ig=mk&&haMedIgang(),on=mk?ig:HA.last===s.id;return'<button type="button" class="ha-st'+(on?' on':'')+haNy('sc:'+s.id,on)+'" data-act="haScen" data-id="'+esc(s.id)+'"'+(s.id!=='av'?' data-hold-lift="haEdit"':'')+'><span class="ha-i">'+(mk?ig?HAI_SPK_AV:HAI_SPK:haScIk(s))+'</span><span class="ha-n">'+esc(mk?haHogNamn(ig):s.n)+'</span></button>'};
 // skript med kanalfält (Ensam hemma) visas som knappen Högtalare: startar via bladet, blir Stäng av högtalare medan något spelar
@@ -2294,12 +2299,12 @@ const haMedSk=(id,D)=>((D||haData()||{}).scener||[]).some(x=>x.id===id&&(x.falt|
 const haMedIgang=()=>haMedia().some(m=>haMedSpelar(m)||m.st==='paused'),haHogNamn=ig=>ig?'Stäng av':'Högtalare';
 // Smart hem-rutan i Översikt: fyra scener överst (egna, från Home Assistant eller Släck allt) och favoritenheter under.
 // Valen gäller hela hushållet och sparas i onskelista som {hab:1,sc:[4 platser],fv:[enhets-id]} (ingen Kod.gs). Rutan har fasta platser så att den får plats i rutnätet.
-const HAB_MAX=8,HAB_IK={sun:HAI.sun,moon:HAI.moon,film:HAI.film,bulb:HAI.bulb,star:I.sparkles,home:I.home,fork:I.fork,heart:I.heart,off:HAI.off};
-const HAB_FARG={sun:'#FF9F0A',moon:'#5E5CE6',film:'#BF5AF2',bulb:'#FFB800',star:'#30B0C7',home:'#0A84FF',fork:'#34C759',heart:'#FF375F',off:'#8E8E93'},habSt=(ik,f)=>' style="--sc:'+(f||HAB_FARG[ik]||HAB_FARG.star)+'"';
+const HAB_MAX=8,HAB_IK={sun:HAI.sun,moon:HAI.moon,film:HAI.film,eld:HAI.eld,bulb:HAI.bulb,star:I.sparkles,home:I.home,fork:I.fork,heart:I.heart,off:HAI.off};
+const HAB_FARG={sun:'#FF9F0A',moon:'#5E5CE6',film:'#BF5AF2',eld:'#FF3B30',bulb:'#FFB800',star:'#30B0C7',home:'#0A84FF',fork:'#34C759',heart:'#FF375F',off:'#8E8E93'},habSt=(ik,f)=>' style="--sc:'+(f||HAB_FARG[ik]||HAB_FARG.star)+'"';
 // färgerna man kan välja för en scen (Apples systemfärger, som i Påminnelser)
 const HAB_FARGER=['#FF3B30','#FF9F0A','#FFCC00','#34C759','#00C7BE','#30B0C7','#0A84FF','#5E5CE6','#BF5AF2','#FF375F','#A2845E','#8E8E93'];
 const HAB_NAMN=['Morgon','Dag','Kväll','Natt','Middag','Film','Mys','Städa','Borta','Släck allt'];
-const habIkNamn=n=>/släck|av$/i.test(n)?'off':/middag|mat|äta/i.test(n)?'fork':/morgon|vakna|dag|ljust|städ/i.test(n)?'sun':/kväll|natt|sov|lugn/i.test(n)?'moon':/film|tv|bio/i.test(n)?'film':/mys/i.test(n)?'heart':/borta|hem/i.test(n)?'home':'star';
+const habIkNamn=n=>/släck|av$/i.test(n)?'off':/middag|mat|äta/i.test(n)?'fork':/morgon|vakna|dag|ljust|städ/i.test(n)?'sun':/kväll|natt|sov|lugn/i.test(n)?'moon':/fireplace|brasa|eld|öppen spis/i.test(n)?'eld':/film|tv|bio/i.test(n)?'film':/mys/i.test(n)?'heart':/borta|hem/i.test(n)?'home':'star';
 const habGet=()=>parseJ(settings().onskelista,[]).find(x=>x&&x.hab)||null;
 function habSet(ch){A.user=Date.now();if(ch&&ch.sc)setTimeout(()=>habSchemaSkicka(ch.sc),0);updJSON('onskelista',[],a=>{const o=a.find(x=>x&&x.hab)||{};return a.filter(x=>!(x&&x.hab)).concat([Object.assign({},o,ch,{hab:1})])})}
 // Alla egna scener: de fyra första är rutans platser (null = tom plats), fler läggs till från Hemmet
@@ -2360,7 +2365,7 @@ function habScSheet(enter){const D=haData(),F=S.habSc;if(!D||!F){S.sheet=null;re
    (n?habTidslinje(d,E):'')+
    '<div style="height:18px"></div>'+group('<button type="button" class="cell link center" data-act="habScNu">Hämta läget nu</button><button type="button" class="cell link center" data-act="habScProva">Prova scenen</button>')+
    '<div class="foot"><b>Hämta läget nu</b> sparar hur de valda lamporna lyser just nu: på eller av, ljusstyrka och ton. Ställ först lamporna som du vill ha dem, i Smart hem eller med strömbrytarna. <b>Prova scenen</b> tänder lamporna så som scenen är inställd, utan att spara.</div>'}
- else if(d.typ==='ha')body+=sh('Scen i Home Assistant')+group((D.scener||[]).map(s=>'<button type="button" class="cell hab-r" data-act="habScHa" data-id="'+esc(s.id)+'">'+ck(d.ha===s.id)+'<span class="grow">'+esc(s.n)+'</span></button>').join('')||emptyCell('Inga scener på tavlan. Lägg till dem med plus i Smart hem.'));
+ else if(d.typ==='ha')body+=sh('Scen i Home Assistant')+group((D.scener||[]).map(s=>'<button type="button" class="cell hab-r" data-act="habScHa" data-id="'+esc(s.id)+'">'+ck(d.ha===s.id)+'<span class="grow">'+esc(s.n)+'</span></button>').join('')||emptyCell('Inga scener på tavlan. Lägg till dem med plus i Smart hem.'))+(d.ha?haVidDel(d.ha):'');
  else body+='<div class="foot">Släcker alla lampor och uttag på tavlan.</div>';
  if(F.fanns&&!(F.ord&&!F.haId))body+='<div style="height:22px"></div>'+group('<button type="button" class="cell link center red" data-act="habScDel">'+(F.haId?'Ta bort från tavlan':'Ta bort scenen')+'</button>')+(F.haId?'<div class="foot">Scenen finns kvar i Home Assistant och kan läggas till igen.</div>':'');
  return sheetHtml('habSc',F.fanns?'Ändra scen':'Ny scen','<button type="submit" class="tb strong">Klar</button>',body,enter,'<button type="button" class="tb" data-act="habScTill">Avbryt</button>')}
@@ -2749,13 +2754,73 @@ function haKartaTolka(k,img,a){const W=img.naturalWidth||img.width,H=img.natural
   if(bj>=0){const[bx0,by0,bx1,by1]=rum[bj].b,X=x+x0,Y=y+y0;if(X<bx0-30||X>bx1+30||Y<by0-30||Y>by1+30)continue;kl[y*cw+x]=bj;sx[bj]+=X;sy[bj]+=Y;sn[bj]++}}
  rum.forEach((r,j)=>{r.cx=sn[j]?sx[j]/sn[j]:(r.b[0]+r.b[2])/2;r.cy=sn[j]?sy[j]/sn[j]:(r.b[1]+r.b[3])/2});
  Object.assign(k,{W,H,crop:[x0,y0,cw,ch],rum,kl,bas:g.getImageData(x0,y0,cw,ch)})}
-function haKartaUrl(k,a,V){const key=V.join(',')+'|'+(a.rum||[]).map(r=>haRumN(a,r)).join(',');if(k.url[key])return k.url[key];
- const[x0,y0,cw,ch]=k.crop,s=Math.min(1,900/Math.max(cw,ch)),c=document.createElement('canvas');c.width=cw;c.height=ch;const g=c.getContext('2d'),B=new ImageData(new Uint8ClampedArray(k.bas.data),cw,ch),P=B.data;
- if(V.length){const val=k.rum.map(r=>V.includes(r.id));for(let i=0;i<k.kl.length;i++){const j=k.kl[i];if(j<0||val[j])continue;const p=i*4,l=.3*P[p]+.59*P[p+1]+.11*P[p+2];P[p]=P[p+1]=P[p+2]=l*.45+70;P[p+3]=P[p+3]*.7}}
- g.putImageData(B,0,0);const fs=Math.round(Math.max(cw,ch)/26);g.font='600 '+fs+'px -apple-system,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
- k.rum.forEach(r=>{const R=(a.rum||[]).find(x=>x.id===r.id);if(!R)return;const t=haRumN(a,R),x=r.cx-x0,y=r.cy-y0,on=!V.length||V.includes(r.id);g.lineWidth=fs*.28;g.strokeStyle=on?'rgba(255,255,255,.85)':'rgba(40,38,48,.6)';g.strokeText(t,x,y);g.fillStyle=on?'#1C1C1E':'rgba(255,255,255,.75)';g.fillText(t,x,y)});
- let ut=c;if(s<1){ut=document.createElement('canvas');ut.width=Math.round(cw*s);ut.height=Math.round(ch*s);ut.getContext('2d').drawImage(c,0,0,ut.width,ut.height)}
- const keys=Object.keys(k.url);if(keys.length>12)delete k.url[keys[0]];return k.url[key]=ut.toDataURL('image/png')}
+/* Kartan (Henrik 11–12/12: "professionell", "utgå från originalet men mindre grynig"). haKartaForm tolkar pixelkartan en gång grovt:
+   rummens etikettplats (där rummet är bredast nära tyngdpunkten), roboten och dockan. Själva bilden ritas av haKartaO/haKartaORit nedan. */
+function haKartaForm(k){if(k.fo)return k.fo;const[x0,y0,cw,ch]=k.crop,D=k.bas.data,f=Math.max(1,Math.round(Math.max(cw,ch)/440)),gw=Math.ceil(cw/f),gh=Math.ceil(ch/f),n=k.rum.length,N=gw*gh;
+ const lab=new Int8Array(N).fill(-2),mat=new Float32Array(N),ng=new Float32Array(N),q=new Int32Array(N);let qn=0,rx=0,ry=0,rn=0,tx=0,ty=0,tn=0;
+ for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){const p=(y*cw+x)*4,r=D[p],g=D[p+1],b=D[p+2];if(D[p+3]<200)continue;
+  if(r>235&&g>235&&b>235){rx+=x;ry+=y;rn++}else if(Math.abs(r-97)<14&&Math.abs(g-181)<14&&Math.abs(b-172)<14){tx+=x;ty+=y;tn++}}
+ for(let gy=0;gy<gh;gy++)for(let gx=0;gx<gw;gx++){const i=gy*gw+gx,cn=new Int32Array(n+1);let ok=0,mt=0,nn=0,wl=0;
+  for(let y=gy*f;y<Math.min(ch,gy*f+f);y++)for(let x=gx*f;x<Math.min(cw,gx*f+f);x++){const j=k.kl[y*cw+x],p=(y*cw+x)*4,r=D[p],g=D[p+1],b=D[p+2];if(D[p+3]<200)continue;ok++;
+   if(j>=0)cn[j+1]++;if(j<0&&g>r+50&&g>b+50)mt++;else if(j<0&&(r>g+50&&b>g+15&&r>b+20||r>230&&g<40&&b<40))nn++;else if(j<0&&Math.abs(r-g)<20&&Math.abs(g-b)<34&&r+g+b<450)wl++}
+  mat[i]=ok?mt/ok:0;ng[i]=ok?nn/ok:0;if(!ok)continue;let bj=-1,bc=0;for(let j=0;j<n;j++)if(cn[j+1]>bc){bc=cn[j+1];bj=j}
+  if(bj>=0&&bc*2>=ok-wl){lab[i]=bj;q[qn++]=i}else if(wl*2<ok)lab[i]=-1}
+ // golv utan rum (mattor, spår, no-go, roboten) tar närmaste rums färg
+ for(let h=0;h<qn;h++){const i=q[h],x=i%gw,j=lab[i];for(const d of[x>0?-1:0,x<gw-1?1:0,-gw,gw]){const m=i+d;if(d&&m>=0&&m<N&&lab[m]===-1){lab[m]=j;q[qn++]=m}}}
+ const blur=(A,r,pass)=>{const T=new Float32Array(N);for(let p=0;p<pass;p++){for(let y=0;y<gh;y++){let s=0;const o=y*gw;for(let x=-r;x<=r;x++)s+=A[o+Math.min(gw-1,Math.max(0,x))];for(let x=0;x<gw;x++){T[o+x]=s/(2*r+1);s+=A[o+Math.min(gw-1,x+r+1)]-A[o+Math.max(0,x-r)]}}
+  for(let x=0;x<gw;x++){let s=0;for(let y=-r;y<=r;y++)s+=T[Math.min(gh-1,Math.max(0,y))*gw+x];for(let y=0;y<gh;y++){A[y*gw+x]=s/(2*r+1);s+=T[Math.min(gh-1,y+r+1)*gw+x]-T[Math.max(0,y-r)*gw+x]}}}return A};
+ const R=Math.max(2,Math.round(7/f)),F=k.rum.map((_,j)=>{const A=new Float32Array(N);for(let i=0;i<N;i++)A[i]=lab[i]===j?1:0;return blur(A,R,3)});
+ 
+ // etikettens plats: rummets tyngdpunkt om den ligger väl inne i rummet, annars där rummet är som bredast
+ const lp=F.map((A,j)=>{const r=k.rum[j],cx=(r.cx-x0)/f,cy=(r.cy-y0)/f,B=blur(Float32Array.from(A,v=>v>.5?1:0),R*3,2),dm=Math.max(gw,gh);let bi=0,bs=-9;
+  for(let i=0;i<N;i++){const sc=B[i]-.35*Math.hypot(i%gw-cx,Math.floor(i/gw)-cy)/dm;if(sc>bs){bs=sc;bi=i}}return[(bi%gw+.5)*f,(Math.floor(bi/gw)+.5)*f]});
+ return k.fo={f,gw,gh,F,lp,rob:rn>8?[rx/rn,ry/rn]:null,dock:tn>8?[tx/tn,ty/tn]:null}}
+/* Stil O (Henrik 12/12: "utgå från originalet men mindre grynigt, harmonierande färger"): robotens egen karta med väggar, möbler och spår kvar,
+   men varje kartpunkt blir ett mjukt fält som tröskelvärdas i full upplösning (inga trappsteg eller prickar), mattans rutmönster blir en jämn ton
+   och rummen får färger ur paletten Skog. */
+function haKartaO(k){if(k.fo2)return k.fo2;const[,,cw,ch]=k.crop,D=k.bas.data,f=2,gw=Math.ceil(cw/f),gh=Math.ceil(ch/f),N=gw*gh;
+ const lab=new Int8Array(N).fill(-2),W=new Float32Array(N),mat=new Float32Array(N),sp=new Float32Array(N),ng=new Float32Array(N),q=new Int32Array(N);let qn=0;
+ const bl=(A,r,p)=>{// samma lådoskärpa som haKartaForm men för detta rutnät
+  const T=new Float32Array(N);for(let z=0;z<p;z++){for(let y=0;y<gh;y++){let s=0;const o=y*gw;for(let x=-r;x<=r;x++)s+=A[o+Math.min(gw-1,Math.max(0,x))];for(let x=0;x<gw;x++){T[o+x]=s/(2*r+1);s+=A[o+Math.min(gw-1,x+r+1)]-A[o+Math.max(0,x-r)]}}
+   for(let x=0;x<gw;x++){let s=0;for(let y=-r;y<=r;y++)s+=T[Math.min(gh-1,Math.max(0,y))*gw+x];for(let y=0;y<gh;y++){A[y*gw+x]=s/(2*r+1);s+=T[Math.min(gh-1,y+r+1)*gw+x]-T[Math.max(0,y-r)*gw+x]}}}return A};
+ for(let gy=0;gy<gh;gy++)for(let gx=0;gx<gw;gx++){const i=gy*gw+gx,x=Math.min(cw-1,gx*f+1),y=Math.min(ch-1,gy*f+1),p=(y*cw+x)*4,r=D[p],g=D[p+1],b=D[p+2],j=k.kl[y*cw+x];if(D[p+3]<200)continue;
+  if(Math.abs(r-147)<10&&Math.abs(g-194)<10&&Math.abs(b-238)<10)sp[i]=1;
+  if(j<0&&g>r+50&&g>b+50)mat[i]=1;else if(j<0&&(r>g+50&&b>g+15&&r>b+20||r>230&&g<40&&b<40))ng[i]=1;
+  if(j>=0&&!sp[i]){lab[i]=j;q[qn++]=i}else if(!sp[i]&&j<0&&Math.abs(r-g)<20&&Math.abs(g-b)<34&&r+g+b<450)W[i]=1;else lab[i]=-1}
+ for(let h=0;h<qn;h++){const i=q[h],x=i%gw,j=lab[i];for(const d of[x>0?-1:0,x<gw-1?1:0,-gw,gw]){const m=i+d;if(d&&m>=0&&m<N&&lab[m]===-1&&!W[m]){lab[m]=j;q[qn++]=m}}}
+ const F=k.rum.map((_,j)=>bl(Float32Array.from(lab,v=>v===j?1:0),1,3));bl(W,1,2);bl(mat,3,2);bl(sp,1,1);bl(ng,1,2);
+ return k.fo2={f,gw,gh,F,W,mat,sp,ng}}
+const HA_OPAL=['#A0CF95','#EBCE8C','#83C2B5','#D7B78C','#9FBDD5','#C8D58C','#B5A8CD','#E6AF92'];// paletten Skog (Henrik valde 12/12)
+function haKartaORit(g,k,V,mork,OW,OH,s){const o=haKartaO(k),{f,gw,gh,F}=o,B=g.createImageData(OW,OH),P=B.data,n=F.length,sc=1/(s*f),hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+ const mx=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),bas=HA_OPAL.map(hx),bg=hx(mork?'#1E2421':'#FFFFFF'),val=k.rum.map(r=>!V.length||V.includes(r.id));
+ const RC=k.rum.map((r,j)=>{const c=bas[j%bas.length],gr=hx(mork?'#3B403D':'#DDDFDB');return val[j]?(mork?mx(c,bg,.48):c):gr}),WC=hx(mork?'#38403C':'#68756F'),NG=hx(mork?'#E5706B':'#C9504B'),VIT=[255,255,255];
+ const st=(v,t,q)=>v<=t-q/2?0:v>=t+q/2?1:(v-t)/q+.5;
+ for(let y=0;y<OH;y++){let u0=Math.max(0,Math.min(gh-1.001,(y+.5)*sc-.5));const yi=Math.floor(u0),fy=u0-yi;
+  for(let x=0;x<OW;x++){const u=Math.max(0,Math.min(gw-1.001,(x+.5)*sc-.5)),xi=Math.floor(u),fx=u-xi,i=yi*gw+xi,bl=A=>(A[i]*(1-fx)+A[i+1]*fx)*(1-fy)+(A[i+gw]*(1-fx)+A[i+gw+1]*fx)*fy,gr=A=>Math.max(.02,Math.hypot(A[i+1]-A[i],A[i+gw]-A[i])*sc*1.1);
+   let v1=0,v2=0,j1=-1,j2=-1,U=0;for(let j=0;j<n;j++){const v=bl(F[j]);U+=v;if(v>v1){v2=v1;j2=j1;v1=v;j1=j}else if(v>v2){v2=v;j2=j}}const w=bl(o.W);U+=w;if(U<.15)continue;
+   const al=st(U,.5,gr(o.W)+.03);if(al<=0)continue;let col=j1<0?WC:RC[j1];if(j2>=0&&v2>0){const t=st(v1-v2,0,.12);col=mx(RC[j2],col,t)}
+   const m=bl(o.mat);if(m>.15)col=mx(col,mork?VIT:[40,50,40],st(m,.45,.12)*(mork?.08:.1));
+   const p=bl(o.sp);if(p>.1)col=mx(col,VIT,st(p,.3,.25)*(mork?.1:.28));
+   const z=bl(o.ng);if(z>.15){const kz=st(z,.5,.15),ra=st(z,.3,.15)-kz;col=mx(col,NG,Math.max(ra*.85,kz*((x-y+999)%12<4?.4:.15)))}
+   col=mx(col,WC,st(w,.5,gr(o.W)));const q=(y*OW+x)*4;P[q]=col[0];P[q+1]=col[1];P[q+2]=col[2];P[q+3]=al*255}}
+ g.putImageData(B,0,0);return RC}
+function haKartaUrl(k,a,V){const mork=isDark(),acc=(getComputedStyle(document.documentElement).getPropertyValue('--accent')||'').trim()||'#2F6B4F',key=V.join(',')+'|'+(a.rum||[]).map(r=>haRumN(a,r)).join(',')+'|'+mork+acc+'|'+(a.dockPx||'');if(k.url[key])return k.url[key];
+ const[x0,y0,cw,ch]=k.crop,fo=haKartaForm(k),s=Math.min(1.2,1000/Math.max(cw,ch)),OW=Math.round(cw*s),OH=Math.round(ch*s),M=Math.max(OW,OH),c=document.createElement('canvas');c.width=OW;c.height=OH;const g=c.getContext('2d');
+ const val=k.rum.map(r=>!V.length||V.includes(r.id)),ink=mork?'#ECEEEB':'#232825',ink2=mork?'rgba(236,238,235,.55)':'rgba(35,40,37,.5)';
+ const RC=haKartaORit(g,k,V,mork,OW,OH,s);
+ // etiketter
+ const fs=Math.round(M/27);g.textAlign='center';g.textBaseline='middle';
+ k.rum.forEach((r,j)=>{const R=(a.rum||[]).find(x=>x.id===r.id);if(!R)return;const t=haRumN(a,R);const[lx,ly]=fo.lp[j];g.font='600 '+fs+'px -apple-system,"SF Pro Text",system-ui,sans-serif';
+  const tw=g.measureText(t).width/2+fs*.3,x=Math.max(tw,Math.min(OW-tw,lx*s)),y=Math.max(fs,Math.min(OH-fs,ly*s));
+  g.lineJoin='round';g.lineWidth=fs*.42;g.strokeStyle='rgba('+RC[j].join(',')+',.9)';g.strokeText(t,x,y);g.fillStyle=val[j]?ink:ink2;g.fillText(t,x,y)});
+ // dockan och roboten
+ const RR=M*.03,dk=a.dockPx?[a.dockPx[0]-x0,a.dockPx[1]-y0]:fo.dock,rb=fo.rob,blixt=(x,y,r)=>{g.beginPath();g.moveTo(x+r*.15,y-r*.62);g.lineTo(x-r*.38,y+r*.1);g.lineTo(x-r*.02,y+r*.1);g.lineTo(x-r*.15,y+r*.62);g.lineTo(x+r*.38,y-r*.1);g.lineTo(x+r*.02,y-r*.1);g.closePath();g.fill()};
+ const vid=dk&&rb&&Math.hypot(dk[0]-rb[0],dk[1]-rb[1])*s<RR*2.6;
+ if(dk&&!vid){const x=dk[0]*s,y=dk[1]*s,r=RR*.78;g.save();g.shadowColor='rgba(0,0,0,.25)';g.shadowBlur=RR*.5;g.shadowOffsetY=RR*.12;g.fillStyle=mork?'#E9ECEA':'#26302B';g.beginPath();g.roundRect(x-r,y-r,2*r,2*r,r*.45);g.fill();g.restore();g.fillStyle=mork?'#26302B':'#fff';blixt(x,y,r)}
+ if(rb){const x=rb[0]*s,y=rb[1]*s;g.save();g.shadowColor='rgba(0,0,0,.3)';g.shadowBlur=RR*.6;g.shadowOffsetY=RR*.15;g.fillStyle='#fff';g.beginPath();g.arc(x,y,RR,0,7);g.fill();g.restore();
+  g.lineWidth=RR*.16;g.strokeStyle=acc;g.beginPath();g.arc(x,y,RR*.86,0,7);g.stroke();g.fillStyle=acc;g.beginPath();g.arc(x,y-RR*.22,RR*.3,0,7);g.fill();
+  if(vid){const bx=x+RR*.78,by=y-RR*.78,br=RR*.46;g.fillStyle='#34A853';g.beginPath();g.arc(bx,by,br,0,7);g.fill();g.lineWidth=RR*.12;g.strokeStyle=mork?'#1C211E':'#fff';g.stroke();g.fillStyle='#fff';blixt(bx,by,br*1.05)}}
+ const keys=Object.keys(k.url);if(keys.length>12)delete k.url[keys[0]];return k.url[key]=c.toDataURL('image/png')}
 const HAI_K={damm:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M8 10a5 5 0 0 1 8 0"/><circle cx="12" cy="13.5" r="1.6"/></svg>',mopp:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c3 3.6 5.5 6.6 5.5 9.9a5.5 5.5 0 0 1-11 0c0-3.3 2.5-6.3 5.5-9.9z"/></svg>',rot:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4.5h-4.5"/></svg>',zon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="3.2 2.6"><rect x="4" y="5" width="16" height="14" rx="2"/></svg>'};
 const haZonStil=(k,z)=>{const[x0,y0,cw,ch]=k.crop,p=v=>(v*100).toFixed(2)+'%';return'left:'+p((Math.min(z[0],z[2])-x0)/cw)+';top:'+p((Math.min(z[1],z[3])-y0)/ch)+';width:'+p(Math.abs(z[2]-z[0])/cw)+';height:'+p(Math.abs(z[3]-z[1])/ch)};
 function haKarta(a){const V0=S.haRobRum||[],V=S.haZon?[]:V0.length?V0:a.plan&&!a.plan.klar?[...new Set(a.plan.steg.flatMap(x=>x.rum))]:[],k=haKartaLas(a);
@@ -3186,11 +3251,23 @@ function haFavSpara(n){const x=haLamp(),F=S.haFav;if(!x||!F)return;n=String(n||'
  if(F.i<0){const K=haTonK(x,haVarm(x));haFavSet(l=>l.concat([{n:n||'Favorit '+(l.length+1),K}]));toast('Sparad som '+(n||'favorit'))}
  else if(n)haFavSet(l=>{if(l[F.i])l[F.i]=Object.assign({},l[F.i],{n});return l});
  S.sheet=F.fr||'haLampa';render()}
+// Video på TV:n (Fireplace): ett skript med fältet kanal_url och fireplace/brasa/video i namnet är en vanlig scen, inte Högtalare-rutan.
+// Videons adress gäller hela hushållet och sparas i onskelista som {havid:1,u:{skript:adress}} (ingen ny Kod.gs). Väggdatorns tjänst skickar den som kanal_url.
+const haVidSk=s=>!!s&&/^script\./.test(s.id)&&/fireplace|brasa|video/i.test(s.id)&&(s.falt||[]).includes('kanal_url');
+function haVidLagg(j){(j.scener||[]).forEach(s=>{if(haVidSk(s)){s.vfalt=s.falt;delete s.falt}})}
+const haVidUrl=id=>{const o=parseJ(settings().onskelista,[]).find(x=>x&&x.havid);return o&&o.u&&o.u[id]||''};
+// youtu.be, /live/ och /shorts/ blir vanliga watch-länkar, som TVns YouTube-app öppnar direkt
+function haVidNorm(u){u=String(u||'').trim();if(!u)return'';if(!/^https?:\/\//i.test(u))u='https://'+u;const m=u.match(/^https?:\/\/(?:www\.|m\.)?(?:youtu\.be\/|youtube\.com\/(?:live|shorts|embed)\/)([\w-]{6,20})/i);return m?'https://www.youtube.com/watch?v='+m[1]:u}
+function haVidSet(id,u){A.user=Date.now();updJSON('onskelista',[],a=>{const o=a.find(x=>x&&x.havid)||{},m=Object.assign({},o.u||{});if(u)m[id]=u;else delete m[id];return a.filter(x=>!(x&&x.havid)).concat([{havid:1,u:m}])})}
+function haVidSpara(v,id){id=id||S.haId;const u=haVidNorm(v);if(u===haVidUrl(id))return;if(u&&!/^https?:\/\/[^\s.]+\.\S{2,400}$/.test(u)){toast('Det ser inte ut som en webbadress');return}haVidSet(id,u);toast(u?'Videon sparad':'Videon borttagen');render()}
+const haVidId=id=>((haData()||{}).scener||[]).some(s=>s.id===id&&s.vfalt);
+function haVidDel(id){if(!haVidId(id))return'';const u=haVidUrl(id);return sh('Video på TV:n')+(wallBoardOn()?group('<div class="cell"><span class="grow ha-vid-u">'+esc(u||'Ingen video vald')+'</span></div>')+'<div class="foot">Skriv in videons adress i telefonen.</div>':'<div class="group"><label class="cell"><input class="field ha-vidf" name="havid" type="url" inputmode="url" value="'+esc(u)+'" maxlength="400" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Videons adress" placeholder="https://www.youtube.com/watch?v=…"><button type="button" class="pill" data-act="haVidSpara" data-id="'+esc(id)+'">Spara</button></label></div><div class="foot">Klistra in länken till videon, till exempel från YouTube. Scenen slår på TV:n och spelar den. Gäller alla i hushållet.</div>')}
 function haEditSheet(enter){const x=haAllaEnh().find(e=>e.id===S.haId);if(!x){S.sheet=null;return''}const dom=x.id.split('.')[0],ar=dom==='scene'||dom==='script';
  const chip=(act,v,on,lab)=>'<button type="button" class="pill ha-c'+(on?' on':'')+'" data-act="'+act+'" data-id="'+esc(v)+'" aria-pressed="'+!!on+'">'+esc(lab||v)+'</button>';
  const namn=[x.hn||x.n].concat(HA_NAMN[dom]||[]).filter((v,i,a)=>v&&a.indexOf(v)===i);
  const body='<div class="ha-ed-top"><span class="ha-i">'+(dom==='light'?HAI.bulb:dom==='fan'?HAI.fan:ar?I.sparkles:dom==='sensor'?HAI.temp:HAI.plug)+'</span><div><div class="hl">'+esc(x.n)+'</div><div class="meta">'+esc(x.rum||'Inget rum')+' · '+esc(x.id)+'</div></div></div>'+
   sh('Namn')+(wallBoardOn()?'':'<div class="group"><label class="cell"><input class="field ha-namnf" name="hanamn" value="'+esc(x.n)+'" maxlength="40" autocomplete="off" enterkeyhint="done" aria-label="Eget namn" placeholder="'+esc(x.hn||x.n)+'"><button type="button" class="pill" data-act="haNamnSpara">Spara</button></label></div>')+'<div class="group"><div class="cell ha-chips">'+namn.map((v,i)=>chip('haNamn',i?v:'',x.n===v||!i&&x.n===x.hn,i?v:v+' (HA)')).join('')+'</div></div>'+
+  (ar?haVidDel(x.id):'')+
   (ar?'':sh('Rum')+'<div class="group"><div class="cell ha-chips">'+HA_RUM.map(v=>chip('haRum',v,x.rum===v)).join('')+chip('haRum','',!x.rum,'Inget rum')+'</div></div>')+
   (dom==='light'&&haVarm(x).ok?sh('Favorittoner')+group(haFavs().map((f,i)=>'<button type="button" class="cell link ha-fvr" data-act="haFavRed" data-id="'+i+'"><b style="background:'+haKFarg(f.K)+'"></b><span class="grow">'+esc(f.n)+'</span><span class="meta">'+haKTxt(f.K)+'</span><span class="chev">'+I.chev+'</span></button>').join(''))+'<div class="foot">Från kall till varm. Tryck för att byta namn'+(wallBoardOn()?' (i telefonen)':'')+', spara om eller ta bort. Gäller alla lampor.</div>':'')+
   '<div style="height:22px"></div>'+group('<button type="button" class="cell link center red hold" data-hold="haDelHold" data-id="'+esc(x.id)+'"><i class="sh-fill"></i><span>Ta bort från tavlan</span></button>')+'<div class="foot">Håll in för att ta bort. Enheten finns kvar i Home Assistant och kan läggas till igen.</div>';
@@ -3402,7 +3479,8 @@ async function haLoop(){if(HA.busy||haDemo()||!haUrl()||Date.now()<HA.retry)retu
  try{while(haUrl()===bas&&(wallBoardOn()||document.visibilityState==='visible')){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),40000);
    const r=await fetch(bas+'?v='+HA.v,{cache:'no-store',signal:ac.signal});clearTimeout(t);const j=await r.json();
    if(!j.lampor){HA.d=null;HA.retry=Date.now()+300000;render();break}// inte inställt: fråga igen om fem minuter
-   haMalLagg(j);haSolLagg(j);
+   j.lampor=j.lampor.filter(x=>!x.nas);if(j.media)j.media=j.media.filter(x=>!x.nas);// enheter som inte svarar i HA döljs; de kommer tillbaka när de svarar
+   haMalLagg(j);haSolLagg(j);haVidLagg(j);
    const ch=JSON.stringify([j.lampor,j.scener,j.givare,j.apparater,j.media,j.kanaler,j.sol,j.auto,j.fel])!==JSON.stringify(HA.d&&[HA.d.lampor,HA.d.scener,HA.d.givare,HA.d.apparater,HA.d.media,HA.d.kanaler,HA.d.sol,HA.d.auto,HA.fel]);
    HA.d=j;HA.v=j.v;HA.fel=j.fel;HA.nf=0;if(ch)haRitaSnart()}}
  catch(e){// ett enstaka avbrott (t.ex. när iPhone lägger appen i bakgrunden) är inget fel: försök igen strax
@@ -7920,6 +7998,7 @@ const ACT={
  haDiskStopp(){const a=haAppX();if(!a)return;const was=a.st;a.st='ready';render();haSend({app:a.id,gor:'stopp'},()=>{a.st=was})},
  haDiskProg(p){const a=haAppX();if(!a||/run|pause/.test(a.st||''))return;const was=[a.progId,a.prog];a.progId=p;a.prog=((a.progAlt||[]).find(x=>x[0]===p)||[0,p])[1];S.haAppDel=null;render();haSend({app:a.id,prog:p},()=>{[a.progId,a.prog]=was})},
  haLampa(id){S.haId=id;S.sheet='haLampa';S.haSub=null;HA.subPrev=null;HA.vsId=null;try{u5Tick()}catch(e){}render()},
+ haVidSpara(id,el){const f=el&&el.closest&&el.closest('form'),i=f&&f.querySelector('[name=havid]');if(i){haVidSpara(i.value,id);i.value=haVidUrl(id)}},
  haEdit(id){if(!haAllaEnh().some(e=>e.id===id))return;S.haId=id;S.sheet='haEdit';render()},
  haNamn(v){const x=haAllaEnh().find(e=>e.id===S.haId);if(!x)return;haValj({id:x.id,namn:v},()=>{x.n=v||x.hn||x.n})},
  haNamnSpara(){const f=document.querySelector('#overlay [name="hanamn"]');haNamnSatt(f&&f.value)},
@@ -7943,7 +8022,7 @@ const ACT={
  haVarmV(v){const x=haLamp();if(x)haLampSkicka(x,haVarmCmd(+v,haVarm(x)))},
  haFarg(v){const D=haData(),x=D&&D.lampor.find(l=>l.id===S.haId),[h,m]=String(v).split(',').map(Number);haLampSkicka(x,{hs:[h,m]})},
  habScen(i){const D=haData(),s=D&&habScAlla(D)[+i];if(s&&!(s.ha&&haMedSk(s.ha,D)))haAngraSpara('hab:'+i);habKor(i)},
- husScen(id){if(!haMedSk(id))haAngraSpara('sc:'+id);ACT.haScen(id)},
+ husScen(id){if(!haMedSk(id)&&!haVidId(id))haAngraSpara('sc:'+id);ACT.haScen(id)},
  haAngra(){const a=HA.angra;if(!a)return;HA.angra=null;habSenare(null);clearTimeout(HA.angraT);try{u5Tick()}catch(e){}habKor(null,{l:a.l});toast('Återställt som innan scenen')},
  habOrdOpen(){document.querySelectorAll('.create-menu[open]').forEach(x=>x.open=false);const D=haData();if(!D)return;S.habOrd={ids:habScLista(D).map(habOrdId)};S.sheet='habOrd';render()},
  habOrdKlar(){const D=haData(),F=S.habOrd;if(!D||!F)return;const m=new Map(habScLista(D).map(e=>[habOrdId(e),e.s])),sc=F.ids.map(id=>m.get(id)).filter(Boolean);habSet({sc});S.habOrd=null;closeSheets();render()},
@@ -8024,7 +8103,7 @@ const ACT={
  hamNyDel(){const F=S.haMed.ny;hamSet({egna:(hamGet().egna||[]).filter(x=>x.id!==F.id)});S.haMed.ny=null;const K=haKanaler().filter(k=>k.typ===S.haMed.typ);if(!K.some(k=>k.id===S.haMed.k)){S.haMed.k=(K[0]||haKanaler()[0]||{}).id;S.haMed.typ=(K[0]||haKanaler()[0]||{}).typ||'Radio'}render()},
  habScDel(){const D=haData(),F=S.habSc;if(!D||!F)return;if(F.ord){const h=F.haId;habScTill();if(h)ACT.haDelHold(h);return}const sc=habScAlla(D);sc[F.i]=null;while(sc.length>4&&sc[sc.length-1]==null)sc.pop();habSet({sc});habScTill()},
  habScTill(){habScTill()},
- haScen(id){const D=haData();if(!D)return;const sc0=(D.scener||[]).find(s=>s.id===id);if(sc0&&(sc0.falt||[]).length){try{u5Tick()}catch(e){}return haMedIgang()?ACT.haMedStopp():ACT.haMedSkript(id)}HA.last=id;
+ haScen(id){const D=haData();if(!D)return;const sc0=(D.scener||[]).find(s=>s.id===id);if(sc0&&sc0.vfalt){const u=haVidUrl(id);if(!u){if(wallBoardOn())toast('Skriv in videons adress i telefonen först (håll på scenen)');else{toast('Skriv in videons adress först');ACT.haEdit(id)}return}HA.last=id;render();toast('Startar videon på TV:n');return haSend({scen:id,var:{kanal:{n:sc0.n,url:u}}},()=>{})}if(sc0&&(sc0.falt||[]).length){try{u5Tick()}catch(e){}return haMedIgang()?ACT.haMedStopp():ACT.haMedSkript(id)}HA.last=id;
   if(id==='av'){const was=D.lampor.map(x=>x.on);D.lampor.forEach(x=>{if(!x.nas&&x.on){x.on=false;haMalSatt(x,{on:false})}});render();return haSend({alla:'av'},()=>D.lampor.forEach((x,i)=>{x.on=was[i];if(HA.mal)delete HA.mal[x.id]}))}
   if(haDemo()){const m={'scene.morgon':{'light.kok':100,'light.hall':60},'scene.kvall':{'light.vardagsrum':45,'switch.fonster':1,'light.kok':30},'scene.film':{'light.vardagsrum':10}}[id]||{};D.lampor.forEach(x=>{const v=m[x.id];x.on=!!v;if(v>1)x.b=v})}
   render();haSend({scen:id},()=>{})},
@@ -8493,8 +8572,14 @@ document.addEventListener('touchcancel',()=>{if(SWP.el){swpSet(SWP.el,0,true);SW
 document.addEventListener('click',e=>{const el=e.target.closest('.dr-slide');if(!el)return;
  if(SWP.moved){SWP.moved=false;e.stopPropagation();e.preventDefault();return}
  if(el.classList.contains('open')||el.classList.contains('openl')){e.stopPropagation();e.preventDefault();swpSet(el,0,true)}},true);
+/* väggens scenrad (Henrik 13/12): tavlan ritas inte om medan fingret drar i raden, och raden behåller sin plats när den ritas om */
+{const syn=e=>S.wall&&e.target.closest&&e.target.closest('.ot-hus .ot-sc'),bor=e=>{if(syn(e))OTSC_T=Date.now()},
+  // touch: pointercancel kommer när raden börjar rulla, så fingret följs med touch-händelser; ett rull håller spärren en sekund till
+  slut=()=>{if(!OTSC_T)return;OTSC_T=Date.now()-14e3;clearTimeout(slut.t);slut.t=setTimeout(()=>{if(OTSC_T&&Date.now()-OTSC_T>=15e3){OTSC_T=0;if(pendingRender)render()}},1100)};
+ addEventListener('touchstart',bor,{capture:true,passive:true});addEventListener('mousedown',bor,true);addEventListener('touchend',slut,true);addEventListener('touchcancel',slut,true);addEventListener('mouseup',slut,true);
+ document.addEventListener('scroll',e=>{const t=e.target;if(OTSC_T&&t&&t.classList&&t.classList.contains('ot-sc')&&Date.now()-OTSC_T>=13e3)slut()},true)}
 // Dagraden i kalenderrutan minns var man svepte, så att den inte hoppar tillbaka när sidan ritas om
-document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('wk-sw')){S.wkX=t.scrollLeft;wkMonth(t)}if(t&&t.classList&&t.classList.contains('wxC-sc'))S.wxX=t.scrollLeft;if(t&&t.classList&&t.classList.contains('ha-kortr')){const n=Math.round(t.scrollLeft/(t.clientWidth+12));if(n!==S.haSwX){S.haSwX=n;t.parentNode.querySelectorAll('.ha-kseg button').forEach((d,i)=>d.setAttribute('aria-selected',i===n))}}},true);
+document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('ot-sc')&&S.wall&&t.closest('.ot-hus'))S.otScX=t.scrollLeft;if(t&&t.classList&&t.classList.contains('wk-sw')){S.wkX=t.scrollLeft;wkMonth(t)}if(t&&t.classList&&t.classList.contains('wxC-sc'))S.wxX=t.scrollLeft;if(t&&t.classList&&t.classList.contains('ha-kortr')){const n=Math.round(t.scrollLeft/(t.clientWidth+12));if(n!==S.haSwX){S.haSwX=n;t.parentNode.querySelectorAll('.ha-kseg button').forEach((d,i)=>d.setAttribute('aria-selected',i===n))}}},true);
 // Månaden bredvid Schema följer de dagar som syns i raden
 function wkMonth(w){const ds=w.querySelectorAll('.wk-d'),mo=w.closest('.calw')&&w.closest('.calw').querySelector('.wk-mo');if(!ds.length||!mo)return;
  const i=Math.min(ds.length-1,Math.round(w.scrollLeft/ds[0].offsetWidth)+3),k=ds[i].dataset.id;if(isDate(k))mo.textContent=MON[parse(k).getMonth()]}
@@ -8526,7 +8611,7 @@ document.addEventListener('change',e=>{const el=e.target.closest('[data-change]'
   if(el.dataset.change==='eko'){const v=Math.max(0,Number(String(el.value).replace(',','.'))||0);updJSON('ekonomi',{},o=>{o[id]=v;return o});return}
  const f=el.dataset.change==='freq'?{freq:Number(el.value)}:el.dataset.change==='min'?{min:Number(el.value)}:{who:el.value};mutate('clean',id,f);apiPost({action:'cleanSet',id,fields:f})});
 document.addEventListener('submit',async e=>{const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();const d=Object.fromEntries(new FormData(f));
- if(f.dataset.form==='haFav'){haFavSpara(d.hafn);return}if(f.dataset.form==='haEdit'){haNamnSatt(d.hanamn);return}if(f.dataset.form==='robRum'){const v=String(d.rrnamn||'').trim().slice(0,30);const ra=haAppX(),rr=ra&&(ra.rum||[]).find(y=>y.id===S.robRumId);if(v&&rr&&v!==rr.n)ACT.haRumNamnV(S.robRumId+':'+v);document.activeElement&&document.activeElement.blur&&document.activeElement.blur();return}if(f.dataset.form==='habSc'){habScSpara(d.habn);return}if(f.dataset.form==='haMedia'){if(S.haMed&&S.haMed.ny)ACT.hamNySpara();return}
+ if(f.dataset.form==='haFav'){haFavSpara(d.hafn);return}if(f.dataset.form==='haEdit'){if('havid' in d)haVidSpara(d.havid);haNamnSatt(d.hanamn);return}if(f.dataset.form==='robRum'){const v=String(d.rrnamn||'').trim().slice(0,30);const ra=haAppX(),rr=ra&&(ra.rum||[]).find(y=>y.id===S.robRumId);if(v&&rr&&v!==rr.n)ACT.haRumNamnV(S.robRumId+':'+v);document.activeElement&&document.activeElement.blur&&document.activeElement.blur();return}if(f.dataset.form==='habSc'){if('havid' in d&&S.habSc)haVidSpara(d.havid,S.habSc.d.ha);habScSpara(d.habn);return}if(f.dataset.form==='haMedia'){if(S.haMed&&S.haMed.ny)ACT.hamNySpara();return}
  if(U3&&f.dataset.form==='recipeSearch'){S.u3Query=String(d.q||'').trim();document.activeElement?.blur();render();return}
  if(f.dataset.form==='setup'){S.key=String(d.key||'').trim().toLowerCase();S.error='';S.sync='busy';render();
   try{const data=await apiGet();lsSet('key',S.key);setData(data);S.sync='idle';if(!S.me)S.sheet='settings'}catch(err){S.error=err.message;S.key=''}render();return}

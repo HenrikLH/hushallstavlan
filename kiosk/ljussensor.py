@@ -346,7 +346,7 @@ def ha_robot(c, alla, e):
     if e in PLAN:
         q = PLAN[e]; r['plan'] = {'steg': q['steg'], 'i': q['i'], 'klara': q['klara'], 'nu': q['nu'], 'hemma': not q.get('avbr') and (bool(q['hemma']) or (q['sett'] and v.get('state') == 'docked')), 'klar': bool(q['klar']), 'avbr': bool(q.get('avbr')),
                      # tider för appens förlopp och tidsestimat: när planen och steget startade, när roboten kom in i rummet, när den kom hem/blev klar
-                     'start': q.get('start'), 'tid': q.get('tid'), 'nuT': q.get('nuT'), 'hemmaT': q.get('hemma') or None, 'klarT': q.get('klar') or None, 'ru': (q.get('val') or {}).get('rutt')}
+                     'start': q.get('start'), 'tid': q.get('tid'), 'nuT': q.get('nuT'), 'hemmaT': q.get('hemma') or None, 'klarT': q.get('klar') or None, 'ru': (q.get('val') or {}).get('rutt'), 'sug': (q.get('val') or {}).get('sug')}
     T = c.get('tider') or {}
     if T: r['tider'] = {k: [sorted(L)[len(L) // 2], len(L)] for k, L in T.items() if L}   # inlärd tid per rum × läge × gånger (× moppläge): median, antal
     k = ha_karta_info(alla, p)
@@ -810,7 +810,7 @@ def ha_plan():
             p['sett'], p['hemma'], p['paus'] = True, None, False
             if a.get('pct') is not None and re.search('progress|forlopp|framsteg', a.get('pctK') or ''): p['pct'] = a['pct']   # bara ett riktigt förloppsvärde, inte filter/borstar
             rid = ha_plan_rum(a, a.get('rumNr'))
-            if rid in steg['rum']: p['sedda'] = (p.get('sedda') or []) + [rid] * (rid not in (p.get('sedda') or []))
+            if rid in steg['rum']: p['sedda'] = (p.get('sedda') or []) + [rid] * (rid not in (p.get('sedda') or [])); ha_tid_kolla(p, steg, a)
             if rid != p['nu'] and rid is not None:   # roboten har bytt rum: förra rummet är klart (på väg hem räknas inte)
                 ha_tid_stang(p, nu)
                 if p['nu'] in steg['rum'] and p['nu'] not in k: k.append(p['nu']); ha_stadat(c, [p['nu']], steg['typ'])
@@ -843,8 +843,8 @@ def ha_plan():
             if p['i'] + 1 < len(p['steg']):
                 p['i'] += 1; n = p['steg'][p['i']]
                 logg('ha: steg %d klart, %s %s' % (p['i'], n['typ'], n['rum']))
-                if p['hemma'] and not p.get('avbr'): ha_tid_spara({'dock|' + ('m' if p['steg'][p['i'] - 1]['typ'] == 'mopp' else 'v'): nu - p['hemma']})   # tömning/tvätt mellan omgångarna
-                ha_plan_kor(c, a, 'mop' if n['typ'] == 'mopp' else 'vacuum', n['rum'], p.get('val'), n.get('x', 1), n.get('rutt') or (p.get('val') or {}).get('rutt') if n['typ'] == 'mopp' else None); p.update(sett=False, tid=nu, hemma=None, sedda=[], pct=None, paus=False, nuT=None, nuFel=False, mat={})
+                if p['hemma'] and not p.get('avbr') and not p.get('annat'): ha_tid_spara({'dock|%s|%s' % ha_tid_lage(p, p['steg'][p['i'] - 1]): nu - p['hemma']})   # tömning/tvätt mellan omgångarna
+                ha_plan_kor(c, a, 'mop' if n['typ'] == 'mopp' else 'vacuum', n['rum'], p.get('val'), n.get('x', 1), n.get('rutt') or (p.get('val') or {}).get('rutt') if n['typ'] == 'mopp' else None); p.update(sett=False, tid=nu, hemma=None, sedda=[], pct=None, paus=False, nuT=None, nuFel=False, mat={}, annat=False)
             else:
                 p['i'] += 1; p['klar'] = nu
                 if a.get('lage') != 'vacuum': ha_anrop(c, '/api/services/select/select_option', {'entity_id': a['lageId'], 'option': 'vacuum'})
@@ -852,8 +852,23 @@ def ha_plan():
     ha_uppdatera()
 
 # tidsestimat (Henrik 27/11): tiden i varje rum mäts från att roboten kör in tills den lämnar rummet (tvätt av moppen däremellan räknas inte).
-# Bara omgångar som gick klart lärs in; ett rum där någon pausade räknas inte. De fem senaste per rum × läge × gånger (× moppläge) sparas.
+# Bara omgångar som gick klart lärs in; ett rum där någon pausade räknas inte. De fem senaste per rum × läge × gånger × sugkraft/moppläge sparas.
+# Henrik 13/12: lägena får aldrig blandas (Deep tar mycket längre tid än Standard). Nyckeln har alltid sugkraften (dammsugning) eller
+# rutten (moppning), även resan och dockan, och en omgång där roboten körde med annat läge, annan sugkraft, rutt eller vattenmängd än planen
+# (någon ändrade i Roborock-appen) lärs inte in alls.
 TID_N = 5
+def ha_tid_lage(p, steg):
+    v = p.get('val') or {}
+    if steg['typ'] == 'mopp': return 'm', steg.get('rutt') or v.get('rutt') or 'standard'
+    return 'v', v.get('sug') or 'max'
+
+def ha_tid_kolla(p, steg, a):
+    if p.get('annat'): return
+    t, lg = ha_tid_lage(p, steg); v = p.get('val') or {}
+    fel = [k for k, ska in (('lage', 'mop' if t == 'm' else 'vacuum'), ('rutt' if t == 'm' else 'sug', lg), ('vatten', v.get('vatten') if t == 'm' else None))
+           if ska and a.get(k) not in (None, '', 'unknown', 'unavailable') and a.get(k) != ska]
+    if fel: p['annat'] = True; logg('ha: tider lärs inte, roboten kör med annat %s' % ', '.join('%s %s' % (k, a.get(k)) for k in fel))
+
 def ha_tid_stang(p, nu):
     r, t = p.get('nu'), p.get('nuT')
     if r is not None and t:
@@ -863,12 +878,11 @@ def ha_tid_stang(p, nu):
     p['nuT'] = None
 
 def ha_tid_nyckel(p, steg, r):
-    t = 'm' if steg['typ'] == 'mopp' else 'v'
-    ru = (steg.get('rutt') or (p.get('val') or {}).get('rutt') or 'standard') if t == 'm' else ''
-    return '%s|%s|%s%s' % (r, t, steg.get('x', 1), '|' + ru if ru else '')
+    t, lg = ha_tid_lage(p, steg)
+    return '%s|%s|%s|%s' % (r, t, steg.get('x', 1), lg)
 
 def ha_tid_lar(p, steg, nu):
-    if p.get('avbr'): return
+    if p.get('avbr') or p.get('annat'): return
     m, ny = p.get('mat') or {}, {}
     for r in steg['rum']:
         s = m.get(str(r))
@@ -876,7 +890,7 @@ def ha_tid_lar(p, steg, nu):
     # resan till och från dockan och mellan rummen: hela omgången minus tiden i rummen (bara när alla rum mättes)
     if len(ny) == len(steg['rum']):
         resa = nu - p['tid'] - sum(m[str(r)] for r in steg['rum'])
-        if resa > 0: ny['resa|' + ('m' if steg['typ'] == 'mopp' else 'v')] = resa
+        if resa > 0: ny['resa|%s|%s' % ha_tid_lage(p, steg)] = resa
     ha_tid_spara(ny)
 
 def ha_tid_spara(ny):

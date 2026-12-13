@@ -2,6 +2,27 @@
 
 Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.claude/skills/`). Detaljer om publicerat arbete finns i git-loggen och PR:erna; denna fil har bara aktuell status.
 
+## Väggens scenrad och hela texter (publicerad ht-v521, ångra-gren `version-fore-vagg-scener-rad`)
+- Henrik 13/12: scenraden hoppade tillbaka när den drogs (tavlan ritade om rutan och nollställde rullningen). Nu spärras omritning medan fingret ligger på raden (OTSC_T, touch/mus + 1 s efter sista rullning) och S.otScX återställs efter omritning. Tre scener i bredd med snäpp, rubriken Scener närmare raden, text i Enheter-rutorna får utrymme för g/p/å (padding-block i CSS-blocket sist i index.html). Bara väggen.
+- Test: verktyg/emu/vagg-scener-rad.js (FONT=Ubuntu, ljust/mörkt), alla-flikar telefon + vägg gröna. Klippningen gick inte att återskapa i emulatorn: Henrik bekräftar på väggen.
+## Fireplace: egen video på TV:n (publiceras 13/12, ångra-gren `version-fore-fireplace-video`)
+- Henrik 13/12: brasvideo på TV:n med egen URL i appen. `kiosk/ha/fireplace.yaml` = `script.fireplace` med fältet `kanal_url` (media_player.tv, play_media type url, volym bara om `vol`>0). Väggdatorns tjänst oförändrad: scen + `var.kanal={n,url}` blir kanal_url.
+- App: `haVidSk`/`haVidLagg` gör skript med fireplace/brasa/video i id till vanlig scen (falt→vfalt). Adressen i onskelista `{havid:1,u:{id:url}}`. Fältet i haEdit och scenbladet. Ny scensymbol `eld` (HAI.eld, röd).
+- Väntar på Henrik: klistra in fireplace.yaml i HA och lägga till Fireplace på tavlan. Test `verktyg/emu/fireplace.js`, alla-flikar telefon + vägg gröna. vader-dag faller även på main.
+## Dammsugarens tider per läge (publicerad ht-v518, ångra-gren `version-fore-dammsugare-lagen`, PR #152)
+- Henrik 13/12: Deep och Standard får aldrig blanda tider. Nycklar `rum|v|x|sug`, `rum|m|x|rutt`, `resa|t|läge`, `dock|t|läge` (haRumSek/haRobEst, ha_tid_* i ljussensor.py). Gamla `rum|v|x`/`resa|v` = Max; gamla `resa|m`/`dock|m` används inte. Tjänsten lär inte in omgångar med annat läge/sug/rutt/vatten än planen.
+- Kvar: ny ljussensor.py på väggdatorn (RC, kräver Henriks Kör). Test: robot-tid.js, alla-flikar telefon + vägg.
+## Enheter som inte svarar i HA döljs (publicerad ht-v516, ångra-gren `version-fore-ha-dolj-otillgangliga`)
+- Henrik 13/12: lampor/uttag och högtalare med state unavailable filtreras bort i haLoop (app.js) och visas igen när de svarar. Apparater (robot, diskmaskin) rörs inte. Test: alla-flikar telefon. Nästa: Henriks intryck.
+
+## Väggens vita rand överst borta (publicerad ht-v515, ångra-gren `version-fore-vagg-vit-rand`)
+- Henrik 13/12: ljus rand ovanför bakgrundsscenen på väggen. Orsak: `.sat-kant` (statusradsskydd för telefon) fick 26 px höjd i Skog även på väggen; nu dold med `body.wall .sat-kant`. Telefonen orörd.
+- Nedre croppen kunde inte återskapas i emulatorn (innehållet slutar 21 px före kanten i 1368x912): trolig orsak i fönster/skärmupplösning på väggdatorn, ej bekräftad. Test: alla-flikar vägg mörkt, skärmbild ljust. Nästa: Henriks intryck.
+## Dammsugarkartan utjämnad (publicerad ht-v514, ångra-gren `version-fore-dammsugarkarta`)
+- Henrik 12/12: kartan ska se professionell ut; utgå från originalet men mindre grynig, harmoniska färger, valde Skog och lite klarare. haKartaO/haKartaORit i app.js: fält per kartpunkt tröskelvärdade i full upplösning, mattans rutmönster jämn ton, svagt spår, no-go randigt, robot/docka-ikoner, palett HA_OPAL.
+- Test: verktyg/emu/robot-karta.js (KARTA=/mnt/project-files/hem3d/robotkarta-original.png), apparater.js, alla-flikar telefon + vägg. Nästa: Henriks intryck med riktiga kartan.
+## Dammsugarrutan i Städ fick tillbaka kanten (12/12)
+- Henrik 12/12: S12 (`.stad-rob-g`) saknade kant/bakgrund i Skog. Lagd till i Skogs och Glas kortlistor i index.html. Test `verktyg/emu/stad-robot-kant.js` (ljust/mörkt gröna). `robot-ringar.js` är inaktuellt (letar efter `data-id="hus"`), faller även på main.
 Hemmet i 3D: lampor som armaturer, diskmaskin och docka, rotera/zooma (ht-v512, rollback version-fore-hemmet-3d-lampor)
 ## Telefonens Väder som väggens dashboard (publicerad 12/12 bakom Utvecklarläge, ångra-gren `version-fore-vader-telefon`)
 - Henrik 11/12: telefonvariant av väggens vädervy. `ndWx()` med `TEL=!S.wall`: ingen himmelpanel (Henrik 12/12: ta bort översta kortet), Kommande timmar (6 steg syns, rullar), 9 dagar som ljust kort, rutor 2×3. Bakom Utvecklarläge → Väder som väggen (`WXTEL()`, ls `ht.wxtel=1`), ruta W18. CSS "Telefonens Väder som väggens dashboard" före Schemadashboarden i index.html.

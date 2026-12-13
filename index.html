@@ -3369,7 +3369,7 @@ form[data-form="haLampa"] .ha-ctl{flex:1;justify-content:center;padding-top:24px
 .ha-ap{grid-column:1/-1;position:relative;overflow:hidden}.ha-ap .ha-i{background:rgba(120,120,128,.16);color:var(--ink-2)}.ha-ap.on.ha-ap-robot .ha-i{background:#0A84FF;color:#fff}.ha-ap.on.ha-ap-disk .ha-i{background:#30B0C7;color:#fff}
 .ha-ap .ha-tx{flex:1}.ha-ap-p{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(120,120,128,.18)}.ha-ap-p::after{content:'';position:absolute;inset:0 auto 0 0;width:var(--p);background:#0A84FF;border-radius:0 2px 2px 0}.ha-ap-disk .ha-ap-p::after{background:#30B0C7}
 .ha-g .ha-t.ha-ap.on{background:var(--fill);box-shadow:none}.ha-g-v .ha-t.ha-ap.on{background:var(--surface)}
-/* Smart hem-rutan: fyra scener överst och favoriter under, blad för att anpassa (ht-v512) */
+/* Smart hem-rutan: fyra scener överst och favoriter under, blad för att anpassa (ht-v521) */
 .hab-h{display:flex;align-items:center;gap:8px}.hab-h .wh{flex:1;min-width:0}
 .hab-mer{flex:none;display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:var(--fill);color:var(--ink-2);cursor:pointer;-webkit-tap-highlight-color:transparent}.hab-mer svg{width:18px;height:18px}
 /* Designskillen (hushallstavlan-apple-design): rutan har hörn 26 och kant 16, därför hörn 16 innanför (inte kapslar), 8-avstånd, text 15/13 */
@@ -4591,8 +4591,9 @@ html.ny.ui5.skog body{background:var(--bg)}
 html.ny.ui5.skog body::before{content:"";position:fixed;inset:0 0 auto;height:340px;z-index:-1;pointer-events:none;background:linear-gradient(180deg,var(--sk-h1),var(--sk-h2))}
 /* Statusfältet (iPhone): remsan tar sidans toning i stället för platt --bg, annars syns en hård kant under klockan */
 html.ny.ui5.skog .sat-kant{height:calc(var(--sat) + 26px);background:var(--sk-h1) linear-gradient(180deg,var(--sk-h1),var(--sk-h2)) top/100% 340px no-repeat;-webkit-mask-image:linear-gradient(#000 var(--sat),transparent);mask-image:linear-gradient(#000 var(--sat),transparent)}
+body.wall .sat-kant{display:none}/* Väggen har ingen statusrad: ingen ljus rand överst (Henrik 13/12) */
 /* Kort: ljusa, 1 px ljus kant, mjuk skugga, hörn 20 (väggen 24) */
-html.ny.ui5.skog :is(.group,.add-row,.wcard,.ws-card,.widget),html.ny.ui5.skog body:not(.wall) .ov>.hero{background:var(--surface);border:1px solid var(--sk-kb);box-shadow:var(--sk-skugga)}
+html.ny.ui5.skog :is(.group,.add-row,.wcard,.ws-card,.widget,.stad-rob-g),html.ny.ui5.skog body:not(.wall) .ov>.hero{background:var(--surface);border:1px solid var(--sk-kb);box-shadow:var(--sk-skugga)}
 html.ny.ui5.skog :is(.group,.add-row,.wcard,.ws-card,.widget){border-radius:var(--r5)}
 html.ny.ui5.skog body.wall{--r5:24px}
 /* Rubriker: kortrubriker i fet text, inte versaler */
@@ -5099,7 +5100,7 @@ html.ny.ui5.skog.glas[data-theme="dark"]{--lg-bg:#121715;--lg-dis:#1C2622}
 html.ny.ui5.skog.glas body{background:var(--lg-bg)}
 html.ny.ui5.skog.glas body::before{inset:0;height:auto;background:linear-gradient(180deg,var(--lg-dis) 0,var(--lg-bg) 340px,var(--lg-bg))}
 /* Glaset: kort och listor */
-html.ny.ui5.skog.glas :is(.group,.add-row,.wcard,.ws-card,.widget,.wsum,.bcard,.wx2,.mswitch,.pin-k,.sx-hero,.sx-ringar,.sx-mer),html.ny.ui5.skog.glas body:not(.wall) .ov>.hero{background:var(--lg-glans),var(--lg-kort);border:0;box-shadow:var(--lg-kant),var(--lg-kontur),var(--lg-skugga);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur)}
+html.ny.ui5.skog.glas :is(.group,.add-row,.wcard,.ws-card,.widget,.wsum,.bcard,.wx2,.mswitch,.pin-k,.sx-hero,.stad-rob-g,.sx-ringar,.sx-mer),html.ny.ui5.skog.glas body:not(.wall) .ov>.hero{background:var(--lg-glans),var(--lg-kort);border:0;box-shadow:var(--lg-kant),var(--lg-kontur),var(--lg-skugga);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur)}
 html.ny.ui5.skog.glas .ot{--ot-band:var(--sk-band);--ot-idag:var(--sk-idag);--ot-glas:var(--lg-kort);--ot-kb:transparent;--ot-ruta:var(--lg-ruta);--ot-skugga:var(--lg-kant),var(--lg-kontur),var(--lg-skugga);--ot-i2:var(--ink-2)}
 html.ny.ui5.skog.glas :is(.ot-c,.ot-t .ot-wxk,.nx-chips button){background:var(--lg-glans),var(--ot-glas);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur)}
 html.ny.ui5.skog.glas .pref-body .group{box-shadow:var(--lg-kant),var(--lg-kontur)}
@@ -6065,7 +6066,7 @@ html.ny.ui5 .nht-tom.sm{font-size:15px;line-height:20px;margin:4px 0 8px}
 #navx .nx-pr i.pa{width:12px;background:rgba(255,255,255,.9)}
 #navx .nx-o.larm .nx-pr i{background:rgba(255,255,255,.45)}#navx .nx-o.larm .nx-pr i.pa{background:#fff}
 @media (prefers-reduced-motion:reduce){#navx .nx-ot .rull>span{animation:none}}
-/* Ön följer ljust/mörkt läge (Henrik 11/12): ljus ö i ljust läge, svart i mörkt. Färgerna som variabler; mörkt = samma som ht-v512. */
+/* Ön följer ljust/mörkt läge (Henrik 11/12): ljus ö i ljust läge, svart i mörkt. Färgerna som variabler; mörkt = samma som ht-v521. */
 #navx{--o-bg:#FFFFFF;--o-kant:rgba(20,30,25,.08);--o-skugga:0 10px 30px rgba(20,30,25,.16);--o-ink:#17201C;--o-ink2:rgba(23,32,28,.6);--o-ink3:rgba(23,32,28,.42);--o-num:#2E6B3E;--o-yta:rgba(23,32,28,.055);--o-ytav:rgba(47,93,58,.1);--o-ytavk:rgba(47,93,58,.55);--o-ik:#2F5D3A;--o-ring:#4E9A45;--o-spar:rgba(23,32,28,.12);--o-pr:rgba(23,32,28,.2);--o-pra:rgba(23,32,28,.75);--o-hot:#C2501C}
 @media (prefers-color-scheme:dark){html:not([data-theme="light"]) #navx{--o-bg:#000;--o-kant:rgba(255,255,255,.07);--o-skugga:0 10px 28px rgba(0,0,0,.32);--o-ink:#F0F5F0;--o-ink2:rgba(255,255,255,.62);--o-ink3:rgba(240,245,240,.5);--o-num:#B9E3AE;--o-yta:rgba(255,255,255,.08);--o-ytav:rgba(220,232,210,.14);--o-ytavk:rgba(220,232,210,.7);--o-ik:#DCE8D2;--o-ring:#9AD58F;--o-spar:rgba(255,255,255,.16);--o-pr:rgba(255,255,255,.32);--o-pra:rgba(255,255,255,.9);--o-hot:#F6A877}}
 html[data-theme="dark"] #navx{--o-bg:#000;--o-kant:rgba(255,255,255,.07);--o-skugga:0 10px 28px rgba(0,0,0,.32);--o-ink:#F0F5F0;--o-ink2:rgba(255,255,255,.62);--o-ink3:rgba(240,245,240,.5);--o-num:#B9E3AE;--o-yta:rgba(255,255,255,.08);--o-ytav:rgba(220,232,210,.14);--o-ytavk:rgba(220,232,210,.7);--o-ik:#DCE8D2;--o-ring:#9AD58F;--o-spar:rgba(255,255,255,.16);--o-pr:rgba(255,255,255,.32);--o-pra:rgba(255,255,255,.9);--o-hot:#F6A877}
@@ -6100,6 +6101,18 @@ html.navx-d.navx-o.ny.ui5 .rob-vy .ha-bar::before{background:linear-gradient(col
 /* Telefonen: inga tillbaka-knappar överst (svep från vänsterkanten eller ön går tillbaka; knappen finns kvar i sidan för svepet) */
 body:not(.wall) .rcp-top .back,body:not(.wall) .rc-top .back,body:not(.wall) #navbar .back{display:none}
 body:not(.wall) .rcp-top:not(.rcp5):not(:has(*:not(.back))){display:none}
+
+/* Väggens Enheter-ruta (Henrik 13/12): tre scener i bredd som snäpper när raden dras, rubriken Scener närmare raden,
+   och rutornas text får utrymme under raden så att g, p och å inte klipps (väggdatorns Ubuntu-typsnitt) */
+html.ny.ui5 body.wall .ot-hus .ot-scl{margin-bottom:6px}
+html.ny.ui5 body.wall .ot-hus .ot-sc{gap:8px;margin-inline:0;padding:0 0 2px;scroll-snap-type:x mandatory;overscroll-behavior-x:contain}
+html.ny.ui5.skog body.wall .ot-hus .ot-sc{-webkit-mask-image:none;mask-image:none}
+html.ny.ui5 body.wall .ot-hus .ot-sc .ha-st{flex:0 0 calc((100% - 16px)/3);min-width:0;gap:5px;padding:0 8px;justify-content:center;scroll-snap-align:start}
+html.ny.ui5 body.wall .ot-hus .ot-sc .ha-i,html.ny.ui5 body.wall .ot-hus .ot-sc .ha-i svg{width:20px;height:20px}
+html.ny.ui5 body.wall .ot-hus .ot-sc .ha-i{flex:none}
+html.ny.ui5 body.wall .ot-hus .ot-sc .ha-n{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:14px;line-height:20px;padding-block:3px;margin-block:-3px}
+html.ny.ui5 body.wall .ot-r6b>b,html.ny.ui5 body.wall .ot-r6b>small{padding-block:3px;margin-block:-3px}
+html.ny.ui5 body.wall .ot-r6b{overflow:visible}html.ny.ui5 body.wall .ot-r6.fit-mellan .ot-r6b{height:auto;min-height:72px}
 </style>
 </head>
 <body>
@@ -6114,7 +6127,7 @@ body:not(.wall) .rcp-top:not(.rcp5):not(:has(*:not(.back))){display:none}
 <script src="matpoang.js?v=1"></script>
 <script src="restpoang.js?v=1"></script>
 <script src="kottveg.js?v=2"></script>
-<script src="app.js?v=512"></script>
+<script src="app.js?v=521"></script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 </body>
 </html>
