@@ -3532,8 +3532,8 @@ function haRitaNu(){clearTimeout(HA.rt);HA.r0=0;if(!HA.pend&&!HA.drag)render()}
 // Det appen själv ändrat (scen, Släck allt) visas direkt och står kvar tills lamporna hunnit rapportera (HA.mal, samma som tonen).
 const haMalSatt=(x,m)=>{const M=HA.mal||(HA.mal={});M[x.id]={t:Date.now(),f:1,m:Object.assign({},m)}};// f: släpps så fort lampan rapporterat på/av, så att en ändring utifrån syns
 async function haSend(body,undo){if(haDemo())return;HA.pend=(HA.pend||0)+1;
- try{const r=await fetch(haUrl(),{method:'POST',body:JSON.stringify(body)});if(!r.ok)throw 0}
- catch(e){undo();toast('Kunde inte nå Home Assistant');render()}
+ try{const r=await fetch(haUrl(),{method:'POST',body:JSON.stringify(body)});if(!r.ok){let f='';try{f=(await r.json()).fel||''}catch(_){}throw{fel:f}}}
+ catch(e){undo();toast(e&&e.fel?e.fel.charAt(0).toUpperCase()+e.fel.slice(1):'Kunde inte nå Home Assistant');render()}
  if(!--HA.pend)haRitaNu()}
 V.oversikt=function(){
  if(wallBoardOn())return wallBoard();
