@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict');
 module.exports=async(pg,h)=>{
  await pg.locator('#nav [data-id="oversikt"]').click();await h.idle(900)
- await pg.evaluate(()=>window.__d(`const d=haData().apparater.find(a=>a.typ==='disk');d.st='ready';d.fjarr=true;d.dorr='closed';d.pct=null;d.slut=null;render()`));await h.idle(500);
+ await pg.evaluate(()=>window.__d(`const d=haData().apparater.find(a=>a.typ==='disk');d.st='inactive';d.fjarr=true;d.dorr='open';d.pct=null;d.slut=null;render()`));await h.idle(500);
  await pg.locator('[data-id="diskmaskin"]').first().click();await h.idle(900);
  const ov=pg.locator('#overlay');
  const b=ov.locator('[data-act="haDisk"]');await h.shot('disk-fore');
@@ -11,6 +11,7 @@ module.exports=async(pg,h)=>{
  console.log('AFTER',await pg.evaluate(()=>window.__d(`JSON.stringify({id:S.haAppId,st:haData().apparater.find(a=>a.typ==='disk').st})`)));
  await h.shot('disk-efter');
  assert.equal(await pg.evaluate(()=>window.__d(`haData().apparater.find(a=>a.typ==='disk').st`)),'run','Disken startade');
+ // luckan står kvar som öppen i HA när maskinen är av (Henrik 17/12): ska inte spärra
  // fjärrstart av: knappen är dämpad men säger varför när man trycker
  await pg.evaluate(()=>window.__d(`const d=haData().apparater.find(a=>a.typ==='disk');d.st='ready';d.fjarr=false;render()`));await h.idle(500);
  await ov.locator(`[data-act="haDisk"]`).click({force:true});await h.idle(400);

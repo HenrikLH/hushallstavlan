@@ -565,7 +565,7 @@ def ha_app_styr(c, d):
             prog = d.get('prog') or a['progId']
             if prog not in [o for o, n in a['progAlt']]: return 400, {'fel': 'okänt program'}
             if a['fjarr'] is False: return 409, {'fel': 'Tryck på fjärrstart på diskmaskinen först'}   # None = ingen fjärrstartsgivare: låt maskinen avgöra
-            if a.get('dorr') == 'open': return 409, {'fel': 'Stäng luckan först'}
+            # luckans värde går inte att lita på när maskinen är av (HA behåller senaste), så maskinen själv får neka en öppen lucka
             if 'vario' in d and 'vario' in a: disk_satt_vario(c, G, a['id'], bool(d['vario']))   # valet följer med starten
             else: disk_sla_pa(c, G)
             fel = disk_starta(c, G, prog)
