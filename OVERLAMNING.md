@@ -12,6 +12,9 @@ Kartan: stabilare klungor och låst sidrullning (ht-v531, rollback version-fore-
 Kartan: ikoner försvinner inte vid kanten (ht-v532, rollback version-fore-hemmet-karta-kant)
 Kartan: kantfärg (ht-v533, rollback version-fore-hemmet-karta-bakgrund)
 Kartan: ikoner blinkar inte (ht-v534, rollback version-fore-hemmet-karta-blink)
+## Diskmaskinen: HA fastnar på Redo (publicerad ht-v538, ångra-gren `version-fore-disk-eco-tid`)
+- Henrik 17/12: disken startade från tavlan (Home Connect-appen: Eco 50°, 5 h kvar) men HA visade Redo, öppen lucka och Auto 45–65°. Orsak: HA:s Home Connect slutade få uppdateringar, därför ingen ö/tid. Henrik ombedd ladda om Home Connect i HA. Eco standardtid 300/150 min.
+- ljussensor.py (ej installerad, ändringar från ht-v535–v538): slår på maskinen före start, okänd fjärrstart spärrar inte, HA:s felorsak, disk_frska = update_entity 20 s + 90 s efter start/stopp. Kräver RC + Henriks Kör.
 ## Diskmaskinen: luckan spärrar inte (publicerad ht-v537, ångra-gren `version-fore-disk-lucka`)
 - Henrik 17/12: Starta sa 'Stäng luckan först' fast luckan var stängd och maskinen av. HA behåller senaste luckvärdet när maskinen är av. Appen spärrar inte längre på luckan (maskinen nekar själv), Lucka visar – när maskinen är av. Spärr bara när fjarr===false (toast). Test verktyg/emu/disk-start.js.
 - Kvar: ny ljussensor.py på väggdatorn (slår på maskinen före start, okänd fjärrstart spärrar inte, HA:s felorsak); kräver RC + Henriks Kör.
