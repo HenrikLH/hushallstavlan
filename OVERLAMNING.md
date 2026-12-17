@@ -12,6 +12,9 @@ Kartan: stabilare klungor och låst sidrullning (ht-v531, rollback version-fore-
 Kartan: ikoner försvinner inte vid kanten (ht-v532, rollback version-fore-hemmet-karta-kant)
 Kartan: kantfärg (ht-v533, rollback version-fore-hemmet-karta-bakgrund)
 Kartan: ikoner blinkar inte (ht-v534, rollback version-fore-hemmet-karta-blink)
+## Diskmaskinen startar från tavlan (publicerad ht-v535, ångra-gren `version-fore-disk-start`)
+- Henrik 17/12: kunde inte starta disken från tavlan. Väggdatorn gick inte att läsa (RC-kortet gick inte att godkänna), så orsaken är inte bekräftad. Rättat: fjarr är None när fjärrstartsgivaren saknas/är unavailable och blockerar inte längre (app + ljussensor.py), Av/På slås på före start, start via select Aktivt program eller home_connect.set_program_and_options, HA:s felmeddelande visas i appen (haSend visar svarets fel).
+- Kvar: ny ljussensor.py på väggdatorn (RC, kräver Henriks Kör). Appdelen fungerar med gamla tjänsten men då blockerar den fortfarande när fjarr är okänd. Test: alla-flikar telefon + vägg, disk-tid, disk-vario, Python-test med låtsas-HA.
 ## Högtalarstatus utan TV (publicerad ht-v526, ångra-gren `version-fore-hogtalare-utan-tv`)
 - Henrik 13/12: Högtalare i Översikten visade Spelar när TV:n/Chromecasten spelade. `haHogM()` (media utan `haMedTv`) används nu i Högtalar-rutan, Smart hem-sammanfattningen, rumsrutor, antal aktiva och högtalarbladet. Ön visar fortfarande TV-ikon när TV spelar.
 - Test: verktyg/emu/hogtalare-tv.js (haDemo), o-tv, hogtalare-o, alla-flikar telefon gröna. hogtalare-ruta var röd redan före ändringen. Nästa: Henriks intryck.
