@@ -12,6 +12,9 @@ Kartan: stabilare klungor och låst sidrullning (ht-v531, rollback version-fore-
 Kartan: ikoner försvinner inte vid kanten (ht-v532, rollback version-fore-hemmet-karta-kant)
 Kartan: kantfärg (ht-v533, rollback version-fore-hemmet-karta-bakgrund)
 Kartan: ikoner blinkar inte (ht-v534, rollback version-fore-hemmet-karta-blink)
+## Diskmaskinen: luckan spärrar inte (publicerad ht-v537, ångra-gren `version-fore-disk-lucka`)
+- Henrik 17/12: Starta sa 'Stäng luckan först' fast luckan var stängd och maskinen av. HA behåller senaste luckvärdet när maskinen är av. Appen spärrar inte längre på luckan (maskinen nekar själv), Lucka visar – när maskinen är av. Spärr bara när fjarr===false (toast). Test verktyg/emu/disk-start.js.
+- Kvar: ny ljussensor.py på väggdatorn (slår på maskinen före start, okänd fjärrstart spärrar inte, HA:s felorsak); kräver RC + Henriks Kör.
 ## Diskmaskinen: Starta säger varför (publicerad ht-v536, ångra-gren `version-fore-disk-start-orsak`)
 - Henrik 17/12 efter ht-v535: inget hände vid Starta. Trolig orsak: knappen var spärrad (disabled) eftersom tjänsten rapporterar fjarr=false, och ett spärrat tryck ger ingen återkoppling. Nu är knappen dämpad (aria-disabled) men ett tryck visar 'Fjärrstart är av…' eller 'Stäng luckan först'. Test verktyg/emu/disk-start.js (haDemo, vägg).
 - Kvar: ny ljussensor.py på väggdatorn (från ht-v535) så att okänd fjärrstart inte spärrar; kräver RC + Henriks Kör.
