@@ -439,6 +439,17 @@ def disk_starta(c, G, prog):
         except Exception: pass
         return 'Diskmaskinen startade inte' + (': ' + t if t else '')
 
+def disk_frska(c, G):
+    # Home Connects händelseström i HA kan tappa uppdateringar (Henrik 17/12: maskinen körde Eco men HA visade Redo och öppen lucka).
+    # Efter start/stopp ber vi HA hämta maskinens värden igen (update_entity, går med vanlig användare), efter 20 s och 90 s.
+    ent = [k for k in sorted(G) if k.split('.')[0] in ('sensor', 'select', 'binary_sensor')]
+    def kor():
+        for v in (20, 70):
+            time.sleep(v)
+            try: ha_anrop(c, '/api/services/homeassistant/update_entity', {'entity_id': ent}, 15); ha_uppdatera()
+            except Exception as x: logg('disk uppdatera: ' + repr(x)[:120])
+    if ent: threading.Thread(target=kor, daemon=True).start()
+
 def disk_satt_vario(c, G, p, pa):
     # Home Connect tar bara emot optioner när maskinen är på: slå på den först (Av/På) och vänta tills optionen går att ändra
     tj = lambda dom, s, data: ha_anrop(c, '/api/services/%s/%s' % (dom, s), data)
@@ -570,10 +581,11 @@ def ha_app_styr(c, d):
             else: disk_sla_pa(c, G)
             fel = disk_starta(c, G, prog)
             if fel: return 502, {'fel': fel}
+            disk_frska(c, G)
         elif g == 'stopp':
             b = next((k for k in sorted(G) if k.startswith('button.') and ('stopp' in k or 'stop' in k)), None)
             if not b: return 400, {'fel': 'kan inte stoppas'}
-            tj('button', 'press', {'entity_id': b})
+            tj('button', 'press', {'entity_id': b}); disk_frska(c, G)
         elif d.get('prog') in [o for o, n in a['progAlt']]:
             tj('select', 'select_option', {'entity_id': sel(('valt', 'selected')), 'option': d['prog']})
         elif 'vario' in d and 'vario' in a:

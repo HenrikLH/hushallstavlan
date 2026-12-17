@@ -2736,7 +2736,7 @@ const HA_DISK_ST={inactive:'Av',ready:'Redo',delayedstart:'Startar senare',run:'
 const minTxt=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'');
 const haKvar=a=>a.slut?Math.max(0,Math.round((Date.parse(a.slut)-Date.now())/60000)):null;
 // diskprogrammens längd före start (Henrik 13/12): maskinens egen beräkning när programmet har gått en gång (ht.diskTid, per program och VarioSpeed), annars Boschs vanliga tider [min, min med VarioSpeed]
-const DISK_TID=[['auto_1',115,65],['auto_3',170,95],['auto',155,85],['eco',235,120],['intensiv',160,95],['quick_45',29],['quick_65',60],['snabb',60],['glas',110,60],['kurz',90,50],['express',60],['night',210],['natt',210],['pre_rinse',15],['machine_care',140]];
+const DISK_TID=[['auto_1',115,65],['auto_3',170,95],['auto',155,85],['eco',300,150],['intensiv',160,95],['quick_45',29],['quick_65',60],['snabb',60],['glas',110,60],['kurz',90,50],['express',60],['night',210],['natt',210],['pre_rinse',15],['machine_care',140]];
 const diskTidL=()=>{try{return JSON.parse(lsGet('diskTid')||'{}')}catch(e){return{}}};
 const diskTid=(o,v)=>{const L=diskTidL()[o+'|'+(v?1:0)];if(L)return{m:L,lart:1};const k=String(o||'').replace('dishcare_dishwasher_program_',''),r=DISK_TID.find(([n])=>k.includes(n));if(!r)return null;const m=v?r[2]:r[1];return m?{m}:null};
 const diskTidLar=a=>{if(a.st!=='run'||!a.slut||!a.progId)return;const p=a.pct||0;if(p>=15)return;const m=Math.round((Date.parse(a.slut)-Date.now())/60000/(1-p/100));if(!(m>5&&m<600))return;const L=diskTidL(),k=a.progId+'|'+(a.vario?1:0);if(L[k]===m)return;L[k]=m;lsSet('diskTid',JSON.stringify(L))};
