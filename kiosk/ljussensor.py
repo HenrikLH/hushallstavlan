@@ -391,6 +391,7 @@ def ha_disk(c, alla, p):
     spol = hitta('sensor', lambda k, a: 'present' in (a.get('options') or []) and 'salt' not in k)
     fjarr = hitta('binary_sensor', lambda k, a: 'fjarrstart' in k or 'remote_start' in k)
     stopp = hitta('button', lambda k, a: 'stopp' in k or 'stop' in k)
+    strom = hitta('switch', lambda k, a: 'av_pa' in k or 'power' in k or 'strom' in k)
     vario = hitta('switch', lambda k, a: 'vario' in k)   # VarioSpeed+ (Home Connect-option, går bara att ändra när maskinen är på och inte kör)
     kort = lambda o: DISK_PROG.get(str(o).replace('dishcare_dishwasher_program_', ''), str(o).replace('dishcare_dishwasher_program_', '').replace('_', ' ').capitalize())
     s = lambda x: x.get('state') if x and x.get('state') not in ('unknown', 'unavailable') else None
@@ -398,7 +399,7 @@ def ha_disk(c, alla, p):
     return {'id': p, 'typ': 'disk', 'n': c['namn'].get(p) or 'Diskmaskinen', 'st': s(drift), 'prog': kort(pv) if pv else None, 'progId': pv,
             'progAlt': [[o, kort(o)] for o in A(valt).get('options') or []] if valt else [], 'pct': ha_tal(s(fram)), 'slut': s(slut),
             'dorr': s(dorr), 'salt': s(salt) in ('present', 'confirmed') if salt else None, 'spol': s(spol) in ('present', 'confirmed') if spol else None,
-            'fjarr': {'on': True, 'off': False}.get(fjarr.get('state')) if fjarr else None, 'kanStoppa': bool(stopp),   # fjarr None = okänt
+            'fjarr': {'on': True, 'off': False}.get(fjarr.get('state')) if fjarr else None, 'kanStoppa': bool(stopp), 'pa': {'on': True, 'off': False}.get(strom.get('state')) if strom else None,   # fjarr/pa None = okänt
             **({'vario': disk_vario(p, s(vario))} if vario else {})}
 
 DISK_VARIO = {}   # senast kända VarioSpeed per diskmaskin: optionen är "unavailable" medan programmet kör och när maskinen är av
@@ -572,7 +573,9 @@ def ha_app_styr(c, d):
     else:
         G = ha_grupp(alla, a['id'])
         sel = lambda ord_: next((k for k in sorted(G) if k.startswith('select.') and any(o in k for o in ord_)), None)
-        if g == 'start':
+        if g == 'pa':   # bara slå på maskinen (Henrik 18/12)
+            disk_sla_pa(c, G); disk_frska(c, G)
+        elif g == 'start':
             prog = d.get('prog') or a['progId']
             if prog not in [o for o, n in a['progAlt']]: return 400, {'fel': 'okänt program'}
             if a['fjarr'] is False: return 409, {'fel': 'Tryck på fjärrstart på diskmaskinen först'}   # None = ingen fjärrstartsgivare: låt maskinen avgöra

@@ -6,6 +6,12 @@ module.exports=async(pg,h)=>{
  await pg.evaluate(()=>window.__d(`const d=haData().apparater.find(a=>a.typ==='disk');d.st='inactive';d.fjarr=true;d.dorr='open';d.pct=null;d.slut=null;render()`));await h.idle(500);
  await pg.locator('[data-id="diskmaskin"]').first().click();await h.idle(900);
  const ov=pg.locator('#overlay');
+ // ikonen överst slår bara på maskinen (Henrik 18/12)
+ await ov.locator('[data-act="haDiskPa"]').click();await h.idle(400);
+ assert.match(await pg.locator('#toast').innerText(),/Slår på diskmaskinen/,'Ikonen slår på');
+ assert.equal(await pg.evaluate(()=>window.__d(`haData().apparater.find(a=>a.typ==='disk').st`)),'inactive','Ikonen startar inget program');
+ assert.ok(await ov.locator('[data-act="haDiskPa"].on').count(),'Ikonen lyser när maskinen är på');
+ await h.shot('disk-pa');
  const b=ov.locator('[data-act="haDisk"]');await h.shot('disk-fore');
  await b.first().click();await h.idle(900);
  console.log('AFTER',await pg.evaluate(()=>window.__d(`JSON.stringify({id:S.haAppId,st:haData().apparater.find(a=>a.typ==='disk').st})`)));

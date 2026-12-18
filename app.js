@@ -3044,7 +3044,7 @@ function haAppKropp(a,sida){
    (varn.length?'<div class="ha-gr"><span>Fyll på</span><b class="fyll">'+varn.join(' och ')+'</b></div>':(a.salt!=null||a.spol!=null)?'<div class="ha-gr"><span>Salt och spolglans</span><b>Räcker</b></div>':'')+'</div>'}
  return b}
 function haAppSheet(enter){const a=haAppX();if(!a){S.sheet=null;return''}
- const top='<div class="ha-top"><span class="ha-i ha-ap-'+a.typ+(haAppAktiv(a)?' on':'')+'">'+HAI_APP[a.typ]+'</span><div class="ha-tx"><div class="ha-n">'+esc(a.n)+'</div><div class="ha-s">'+esc(haAppStat(a))+'</div></div><button type="button" class="ha-x" data-act="sheetClose" aria-label="Stäng">'+I.x+'</button></div>';
+ const ik=a.typ==='disk'?'<button type="button" class="ha-i ha-ap-disk'+(haAppAktiv(a)||a.pa?' on':'')+'" data-act="haDiskPa" aria-label="'+(a.pa?'Diskmaskinen är på':'Slå på diskmaskinen')+'"'+(haAppAktiv(a)?' disabled':'')+'>'+HAI_APP.disk+'</button>':'<span class="ha-i ha-ap-'+a.typ+(haAppAktiv(a)?' on':'')+'">'+HAI_APP[a.typ]+'</span>',top='<div class="ha-top">'+ik+'<div class="ha-tx"><div class="ha-n">'+esc(a.n)+'</div><div class="ha-s">'+esc(haAppStat(a))+'</div></div><button type="button" class="ha-x" data-act="sheetClose" aria-label="Stäng">'+I.x+'</button></div>';
  return sheetHtml('haApp',esc(a.n),'<span class="tb"></span>',top+'<div class="ha-ap-in">'+haAppKropp(a)+'</div>',enter,'<span class="tb"></span>')}
 // dammsugaren har en egen sida (ingen lampa: kartan behöver plats); på väggen kartan till vänster och allt annat till höger
 const haRobot=()=>haApps().find(x=>x.typ==='robot'&&x.id===S.haAppId)||haApps().find(x=>x.typ==='robot');
@@ -8036,6 +8036,8 @@ const ACT={
  haRutin(id){const a=haAppX();if(!a)return;const r=(a.rutiner||[]).find(x=>x.id===id);toast('Startar '+(r?r.n:'rutinen'));if(haDemo()){a.st='cleaning';render();return}haSend({app:a.id,rutin:id})},
  haDisk(g){const a=haAppX();if(!a)return;if(a.fjarr===false){toast('Fjärrstart är av: tryck på fjärrstartsknappen på diskmaskinen');return}const was=a.st;a.st='run';if(haDemo()){a.slut=new Date(Date.now()+180*60000).toISOString();a.pct=0}render();haSend(Object.assign({app:a.id,gor:'start',prog:a.progId},a.vario!=null?{vario:a.vario}:{}),()=>{a.st=was})},
  haDiskVario(){const a=haAppX();if(!a||/run|pause/.test(a.st||''))return render();const was=a.vario;a.vario=!was;render();haSend({app:a.id,vario:a.vario},()=>{a.vario=was})},
+ // ikonen överst i diskkortet slår bara på maskinen (Henrik 18/12). Gamla tjänsten känner inte gor:'pa' men slår på maskinen när VarioSpeed skickas med
+ haDiskPa(){const a=haAppX();if(!a||haAppAktiv(a))return;if(a.pa){toast('Diskmaskinen är redan på');return}a.pa=true;toast('Slår på diskmaskinen');render();if(haDemo())return;haSend(Object.assign({app:a.id,gor:'pa'},a.vario!=null?{vario:a.vario}:{}),()=>{a.pa=false})},
  haDiskStopp(){const a=haAppX();if(!a)return;const was=a.st;a.st='ready';render();haSend({app:a.id,gor:'stopp'},()=>{a.st=was})},
  haDiskProg(p){const a=haAppX();if(!a||/run|pause/.test(a.st||''))return;const was=[a.progId,a.prog];a.progId=p;a.prog=((a.progAlt||[]).find(x=>x[0]===p)||[0,p])[1];S.haAppDel=null;render();haSend({app:a.id,prog:p},()=>{[a.progId,a.prog]=was})},
  haLampa(id){S.haId=id;S.sheet='haLampa';S.haSub=null;HA.subPrev=null;HA.vsId=null;try{u5Tick()}catch(e){}render()},
