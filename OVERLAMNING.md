@@ -12,6 +12,9 @@ Kartan: stabilare klungor och låst sidrullning (ht-v531, rollback version-fore-
 Kartan: ikoner försvinner inte vid kanten (ht-v532, rollback version-fore-hemmet-karta-kant)
 Kartan: kantfärg (ht-v533, rollback version-fore-hemmet-karta-bakgrund)
 Kartan: ikoner blinkar inte (ht-v534, rollback version-fore-hemmet-karta-blink)
+## Diskmaskinen: ikonen slår på (publicerad ht-v540, ångra-gren `version-fore-disk-pa`)
+- Henrik 18/12: ikonen uppe till vänster i diskkortet ska bara slå på maskinen. ACT.haDiskPa skickar {gor:'pa'} (+vario så att gamla tjänsten också slår på via disk_satt_vario). Tjänsten: g=='pa' → disk_sla_pa + disk_frska, ha_disk ger 'pa' (Av/På-brytaren). Ikonen lyser när pa/aktiv. Test disk-start.js.
+- Kvar: ny ljussensor.py på väggdatorn (alla diskändringar ht-v535–v539), kräver RC + Henriks Kör.
 ## Dubbletter av uppgifter (publicerad ht-v539, ångra-gren `version-fore-dubbletter-sand`)
 - Henrik 2026-12-18: 'Skriv till Katarina!' blev dubbel. Orsak: tillägg som skickats när appen stängdes/pausades (iPhone) kontrollerades inte mot arket, bara vid fångat nätfel. Nu markeras tillägget som skickat före POST (`sand`).
 - Test: uppgift-dubblett.js (även NOCACHE=1), alla-flikar telefon. Kod.gs oförändrad; gamla rader i arket kvar.
