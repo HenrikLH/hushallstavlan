@@ -743,6 +743,7 @@ Hemmet i 3D: lampor som armaturer, diskmaskin och docka, rotera/zooma (ht-v512, 
 ## Väntar på Henrik (Kod.gs)
 
 - Henrik klistrade in Kod.gs från main 2026-11-06 20:06 (med `eventAdd` och `rid`-skyddet). Prisdelen (PR #32, ht-v282) är publicerad men inte inklistrad: klistra in [Kod.gs](https://github.com/HenrikLH/hushallstavlan/blob/main/apps-script/Kod.gs) och kör `startaPrisSynk`.
+- Vädret till arket (gren `claude/project-thread-g6kb9e`, 2026-12-18): `vaderSynk_` körs av `kalenderSynk` var 30:e minut och skriver inställningen `vader` (Open-Meteo Värnamo, celsius) åt Claude-widgeten Dagen, som läser arket men inte får hämta från nätet. Kräver bara inklistring + ny distribution, ingen `setup`.
 - Namn/rum på sysslor kan inte ändras utan ny Kod.gs (`cleanSet` tillåter bara freq/min/who/plannedFor/snoozeUntil).
 
 ## Beslut som ska bevaras (inte självklara i koden)

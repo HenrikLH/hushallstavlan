@@ -616,7 +616,23 @@ function kalenderSynk() {
     kalenderSynk_();
     const td = today_();
     if (props_().getProperty('BDAY_SYNC') !== td) { fodelsedagarSynk_(); props_().setProperty('BDAY_SYNC', td); }
+    try { vaderSynk_(); } catch (e) { Logger.log('Vädret: ' + e); }
   } finally { lock.releaseLock(); }
+}
+/* Vädret i Värnamo till inställningen "vader" var 30:e minut (körs av kalenderSynk), för Claude-widgeten Dagen
+   som läser arket men inte får hämta från nätet. h: [tid (unix), grader, vädertyp, dag 1/0] per timme, d: [datum, typ, max, min] per dag. */
+function vaderSynk_() {
+  const p = props_(), nu = Date.now();
+  if (nu - Number(p.getProperty('VADER_SYNC') || 0) < 25 * 60000) return;
+  const r = UrlFetchApp.fetch('https://api.open-meteo.com/v1/forecast?latitude=57.19&longitude=14.04&current=temperature_2m,weather_code,is_day'
+    + '&hourly=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=5&timezone=Europe%2FStockholm&timeformat=unixtime', { muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) throw new Error('HTTP ' + r.getResponseCode());
+  const d = JSON.parse(r.getContentText()), c = d.current, h = d.hourly, y = d.daily, fran = nu / 1000 - 3600, rund = function (v) { return Math.round(v * 10) / 10; };
+  const tim = [];
+  h.time.forEach(function (t, i) { if (t >= fran && tim.length < 40) tim.push([t, rund(h.temperature_2m[i]), h.weather_code[i], h.is_day[i]]); });
+  writeSetting_('vader', JSON.stringify({ at: Math.round(nu / 1000), t: rund(c.temperature_2m), c: c.weather_code, dag: c.is_day, h: tim,
+    d: y.time.map(function (t, i) { return [Utilities.formatDate(new Date(t * 1000), TZ, 'yyyy-MM-dd'), y.weather_code[i], rund(y.temperature_2m_max[i]), rund(y.temperature_2m_min[i])]; }) }));
+  p.setProperty('VADER_SYNC', String(nu));
 }
 // Skriver om fliken Händelser från kalendrarna. Rader som inte kommer från kalendern behålls.
 function kalenderSynk_() {
