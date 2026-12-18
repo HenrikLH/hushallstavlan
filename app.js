@@ -883,11 +883,11 @@ async function flush(){
    if(!OUTBOX[0].rid){OUTBOX[0].rid=Date.now().toString(36)+Math.random().toString(36).slice(2,8);saveOutbox()}
    // Kom svaret aldrig fram (appen stängdes, nätet föll) kan tillägget ändå ha sparats i arket. Kontrollera innan det skickas igen,
    // annars blir det dubbletter. Behövs med äldre Kod.gs som inte känner till rid
-   if(OUTBOX[0].osaker&&/^(task|shop|clean)Add$/.test(OUTBOX[0].action)){let nu;try{nu=await apiGet()}catch(e){S.sync='offline';S.pending=OUTBOX.length;render();return}
+   if((OUTBOX[0].osaker||OUTBOX[0].sand)&&/^(task|shop|clean)Add$/.test(OUTBOX[0].action)){let nu;try{nu=await apiGet()}catch(e){S.sync='offline';S.pending=OUTBOX.length;render();return}
     if(redanSparad(OUTBOX[0],nu)){OUTBOX.shift();S.pending=OUTBOX.length;saveOutbox();if(!OUTBOX.length){S.sync='idle';flushing=false;refresh(true);return}continue}}
-   const b=Object.assign({},OUTBOX[0]);b.id=realId(b);delete b.tmpName;delete b.nm;delete b.n0;delete b.osaker;
+   const b=Object.assign({},OUTBOX[0]);b.id=realId(b);delete b.tmpName;delete b.nm;delete b.n0;delete b.osaker;delete b.sand;
    if(b.id===null){OUTBOX.shift();S.pending=OUTBOX.length;saveOutbox();if(!OUTBOX.length){S.sync='idle';flushing=false;refresh(true);return}continue}
-   let j;
+   let j;if(!OUTBOX[0].sand){OUTBOX[0].sand=1;saveOutbox()}   // markera som skickad: stängs appen innan svaret kommer kontrolleras arket före nästa försök
    try{const r=await fetch(CFG.api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign(b,{key:S.key,by:b.by!=null?b.by:S.me}))});j=await r.json()}
    catch(e){OUTBOX[0].osaker=1;saveOutbox();S.sync='offline';S.pending=OUTBOX.length;render();return}   // inget nät eller inget svar: försök igen senare
    // Kalkylarket tar en ändring i taget. Är det upptaget (låst av en annan ändring eller kalendersynken) har inget sparats,
