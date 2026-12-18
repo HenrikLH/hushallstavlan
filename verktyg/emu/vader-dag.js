@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 module.exports=async(pg,h)=>{
  await pg.locator('[data-act="nav"][data-id="oversikt"]').first().click();await h.idle(800);
  await pg.locator('[data-act="nav"][data-id="vader"]').first().click();await h.idle(800);
- const rows=pg.locator('button.day-row[data-act="wxDay"]');assert((await rows.count())>=7);
+ const rows=pg.locator('#main button[data-act="wxDay"]');assert((await rows.count())>=7);
  await rows.nth(0).scrollIntoViewIfNeeded();await rows.nth(0).click();await h.idle(1500);
  assert.equal(await pg.evaluate(()=>window.__d('S.sheet')),'wxDay');
  assert(await pg.locator('.wd-dot').count(),'nu-pricken saknas idag');assert(await pg.locator('.wd-mk.h').count());
