@@ -12,6 +12,12 @@ Kartan: stabilare klungor och låst sidrullning (ht-v531, rollback version-fore-
 Kartan: ikoner försvinner inte vid kanten (ht-v532, rollback version-fore-hemmet-karta-kant)
 Kartan: kantfärg (ht-v533, rollback version-fore-hemmet-karta-bakgrund)
 Kartan: ikoner blinkar inte (ht-v534, rollback version-fore-hemmet-karta-blink)
+## Röda tester rättade (PR, bara testfiler, ingen appversion)
+- Henrik 18/12 valde att rätta testerna efter analysen (doc https://claude.ai/artifact/2noHLuyrqcdvf349ogJ6GC). CI var rött sedan ht-v507: tester klickade på telefonens dolda tillbaka-knappar. `h.tryck(sel)` i run.js trycker dolda `.back` via JS; används i ui5-navigering, recept-ui/-reliability/-timeout, plus-alternativ, familj-dev. vader-dag letar efter `#main button[data-act="wxDay"]` (väggens vädersida är dashboarden).
+- Borttagna tester för designer som inte går att välja: apple-forslag, aura, aura-val, ui4, ui4-installningar, jamfor-ui2, ui2-rymlig, tavla-designval.
+- Kvar röda utanför ci.sh (ca 80, inaktuella): de flesta behöver LS/miljö från testets första rad (t.ex. haDemo); övriga letar efter borttagna element (dolda tillbaka-knappar i robot-/stad-tester, gamla Smart hem). Ägare Claude, gren claude/project-thread-jatcgd.
+- Test: ci.sh telefon/vägg × ljust/mörkt gröna lokalt.
+
 ## Diskmaskinen: ikonen slår på (publicerad ht-v540, ångra-gren `version-fore-disk-pa`)
 - Henrik 18/12: ikonen uppe till vänster i diskkortet ska bara slå på maskinen. ACT.haDiskPa skickar {gor:'pa'} (+vario så att gamla tjänsten också slår på via disk_satt_vario). Tjänsten: g=='pa' → disk_sla_pa + disk_frska, ha_disk ger 'pa' (Av/På-brytaren). Ikonen lyser när pa/aktiv. Test disk-start.js.
 - Kvar: ny ljussensor.py på väggdatorn (alla diskändringar ht-v535–v539), kräver RC + Henriks Kör.
