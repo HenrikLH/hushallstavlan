@@ -69,5 +69,6 @@ module.exports=async(pg,h)=>{
  await pg.evaluate(()=>window.__d('(S.h3A=H3A0+40,S.h3Z=undefined,delete S.h3X,delete S.h3Y,render(),1)'));await h.idle(600);const s0=await sig();
  for(let i=0;i<5;i++){await pg.evaluate(()=>window.__d('(render(),1)'));await h.idle(400);assert.equal(await sig(),s0,'Ikonerna ändras vid omritning')}}
  {const n0=await pg.locator('main .h3b-p').count();await pg.evaluate(()=>window.__d('(HA.demo.lampor.shift(),render(),1)'));await h.idle(500);assert.equal(await pg.locator('main .h3b-p').count(),n0,'Lampa som tillfälligt saknas ligger kvar på kartan')}
+ {await pg.evaluate(()=>window.__d('(S.h3Z=H3Z0,S.h3X=0,S.h3Y=0,render(),1)'));await h.idle(600);let ant=0,sist=null;for(let a=0;a<=360;a+=1){const k=await pg.evaluate(a=>window.__d('(S.h3A=H3A0+'+a+',h3bVisa(),h3bPinnar(),[...document.querySelectorAll(\'.h3b-lag .h3b-p\')].map(p=>p.classList.contains(\'kl-h\')?1:0).join(\'\'))'),a);if(sist!==null&&k!==sist)ant++;sist=k}assert.ok(ant<=24,'Ikonerna växlar för ofta vid vridning: '+ant)}
  assert.doesNotMatch(await pg.locator('main').innerHTML(),/undefined|NaN/,'Inget odefinierat');
 };
