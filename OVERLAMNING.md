@@ -12,6 +12,9 @@ Kartan: stabilare klungor och låst sidrullning (ht-v531, rollback version-fore-
 Kartan: ikoner försvinner inte vid kanten (ht-v532, rollback version-fore-hemmet-karta-kant)
 Kartan: kantfärg (ht-v533, rollback version-fore-hemmet-karta-bakgrund)
 Kartan: ikoner blinkar inte (ht-v534, rollback version-fore-hemmet-karta-blink)
+## Dubbletter av uppgifter (publicerad ht-v539, ångra-gren `version-fore-dubbletter-sand`)
+- Henrik 2026-12-18: 'Skriv till Katarina!' blev dubbel. Orsak: tillägg som skickats när appen stängdes/pausades (iPhone) kontrollerades inte mot arket, bara vid fångat nätfel. Nu markeras tillägget som skickat före POST (`sand`).
+- Test: uppgift-dubblett.js (även NOCACHE=1), alla-flikar telefon. Kod.gs oförändrad; gamla rader i arket kvar.
 ## Diskmaskinen: HA fastnar på Redo (publicerad ht-v538, ångra-gren `version-fore-disk-eco-tid`)
 - Henrik 17/12: disken startade från tavlan (Home Connect-appen: Eco 50°, 5 h kvar) men HA visade Redo, öppen lucka och Auto 45–65°. Orsak: HA:s Home Connect slutade få uppdateringar, därför ingen ö/tid. Henrik ombedd ladda om Home Connect i HA. Eco standardtid 300/150 min.
 - ljussensor.py (ej installerad, ändringar från ht-v535–v538): slår på maskinen före start, okänd fjärrstart spärrar inte, HA:s felorsak, disk_frska = update_entity 20 s + 90 s efter start/stopp. Kräver RC + Henriks Kör.
