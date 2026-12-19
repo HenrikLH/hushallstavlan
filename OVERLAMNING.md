@@ -12,6 +12,7 @@ Kartan: stabilare klungor och låst sidrullning (ht-v531, rollback version-fore-
 Kartan: ikoner försvinner inte vid kanten (ht-v532, rollback version-fore-hemmet-karta-kant)
 Kartan: kantfärg (ht-v533, rollback version-fore-hemmet-karta-bakgrund)
 Kartan: ikoner blinkar inte (ht-v534, rollback version-fore-hemmet-karta-blink)
+Kartan: ikoner försvinner inte vid vridning (ht-v541, rollback version-fore-hemmet-karta-lager)
 ## Röda tester rättade (PR, bara testfiler, ingen appversion)
 - Henrik 18/12 valde att rätta testerna efter analysen (doc https://claude.ai/artifact/2noHLuyrqcdvf349ogJ6GC). CI var rött sedan ht-v507: tester klickade på telefonens dolda tillbaka-knappar. `h.tryck(sel)` i run.js trycker dolda `.back` via JS; används i ui5-navigering, recept-ui/-reliability/-timeout, plus-alternativ, familj-dev. vader-dag letar efter `#main button[data-act="wxDay"]` (väggens vädersida är dashboarden).
 - Borttagna tester för designer som inte går att välja: apple-forslag, aura, aura-val, ui4, ui4-installningar, jamfor-ui2, ui2-rymlig, tavla-designval.
