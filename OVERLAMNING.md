@@ -12,6 +12,30 @@ Kartan: stabilare klungor och låst sidrullning (ht-v531, rollback version-fore-
 Kartan: ikoner försvinner inte vid kanten (ht-v532, rollback version-fore-hemmet-karta-kant)
 Kartan: kantfärg (ht-v533, rollback version-fore-hemmet-karta-bakgrund)
 Kartan: ikoner blinkar inte (ht-v534, rollback version-fore-hemmet-karta-blink)
+## Röda tester rättade (PR, bara testfiler, ingen appversion)
+- Henrik 18/12 valde att rätta testerna efter analysen (doc https://claude.ai/artifact/2noHLuyrqcdvf349ogJ6GC). CI var rött sedan ht-v507: tester klickade på telefonens dolda tillbaka-knappar. `h.tryck(sel)` i run.js trycker dolda `.back` via JS; används i ui5-navigering, recept-ui/-reliability/-timeout, plus-alternativ, familj-dev. vader-dag letar efter `#main button[data-act="wxDay"]` (väggens vädersida är dashboarden).
+- Borttagna tester för designer som inte går att välja: apple-forslag, aura, aura-val, ui4, ui4-installningar, jamfor-ui2, ui2-rymlig, tavla-designval.
+- Kvar röda utanför ci.sh (ca 80, inaktuella): de flesta behöver LS/miljö från testets första rad (t.ex. haDemo); övriga letar efter borttagna element (dolda tillbaka-knappar i robot-/stad-tester, gamla Smart hem). Ägare Claude, gren claude/project-thread-jatcgd.
+- Test: ci.sh telefon/vägg × ljust/mörkt gröna lokalt.
+
+## Diskmaskinen: ikonen slår på (publicerad ht-v540, ångra-gren `version-fore-disk-pa`)
+- Henrik 18/12: ikonen uppe till vänster i diskkortet ska bara slå på maskinen. ACT.haDiskPa skickar {gor:'pa'} (+vario så att gamla tjänsten också slår på via disk_satt_vario). Tjänsten: g=='pa' → disk_sla_pa + disk_frska, ha_disk ger 'pa' (Av/På-brytaren). Ikonen lyser när pa/aktiv. Test disk-start.js.
+- Kvar: ny ljussensor.py på väggdatorn (alla diskändringar ht-v535–v539), kräver RC + Henriks Kör.
+## Dubbletter av uppgifter (publicerad ht-v539, ångra-gren `version-fore-dubbletter-sand`)
+- Henrik 2026-12-18: 'Skriv till Katarina!' blev dubbel. Orsak: tillägg som skickats när appen stängdes/pausades (iPhone) kontrollerades inte mot arket, bara vid fångat nätfel. Nu markeras tillägget som skickat före POST (`sand`).
+- Test: uppgift-dubblett.js (även NOCACHE=1), alla-flikar telefon. Kod.gs oförändrad; gamla rader i arket kvar.
+## Diskmaskinen: HA fastnar på Redo (publicerad ht-v538, ångra-gren `version-fore-disk-eco-tid`)
+- Henrik 17/12: disken startade från tavlan (Home Connect-appen: Eco 50°, 5 h kvar) men HA visade Redo, öppen lucka och Auto 45–65°. Orsak: HA:s Home Connect slutade få uppdateringar, därför ingen ö/tid. Henrik ombedd ladda om Home Connect i HA. Eco standardtid 300/150 min.
+- ljussensor.py (ej installerad, ändringar från ht-v535–v538): slår på maskinen före start, okänd fjärrstart spärrar inte, HA:s felorsak, disk_frska = update_entity 20 s + 90 s efter start/stopp. Kräver RC + Henriks Kör.
+## Diskmaskinen: luckan spärrar inte (publicerad ht-v537, ångra-gren `version-fore-disk-lucka`)
+- Henrik 17/12: Starta sa 'Stäng luckan först' fast luckan var stängd och maskinen av. HA behåller senaste luckvärdet när maskinen är av. Appen spärrar inte längre på luckan (maskinen nekar själv), Lucka visar – när maskinen är av. Spärr bara när fjarr===false (toast). Test verktyg/emu/disk-start.js.
+- Kvar: ny ljussensor.py på väggdatorn (slår på maskinen före start, okänd fjärrstart spärrar inte, HA:s felorsak); kräver RC + Henriks Kör.
+## Diskmaskinen: Starta säger varför (publicerad ht-v536, ångra-gren `version-fore-disk-start-orsak`)
+- Henrik 17/12 efter ht-v535: inget hände vid Starta. Trolig orsak: knappen var spärrad (disabled) eftersom tjänsten rapporterar fjarr=false, och ett spärrat tryck ger ingen återkoppling. Nu är knappen dämpad (aria-disabled) men ett tryck visar 'Fjärrstart är av…' eller 'Stäng luckan först'. Test verktyg/emu/disk-start.js (haDemo, vägg).
+- Kvar: ny ljussensor.py på väggdatorn (från ht-v535) så att okänd fjärrstart inte spärrar; kräver RC + Henriks Kör.
+## Diskmaskinen startar från tavlan (publicerad ht-v535, ångra-gren `version-fore-disk-start`)
+- Henrik 17/12: kunde inte starta disken från tavlan. Väggdatorn gick inte att läsa (RC-kortet gick inte att godkänna), så orsaken är inte bekräftad. Rättat: fjarr är None när fjärrstartsgivaren saknas/är unavailable och blockerar inte längre (app + ljussensor.py), Av/På slås på före start, start via select Aktivt program eller home_connect.set_program_and_options, HA:s felmeddelande visas i appen (haSend visar svarets fel).
+- Kvar: ny ljussensor.py på väggdatorn (RC, kräver Henriks Kör). Appdelen fungerar med gamla tjänsten men då blockerar den fortfarande när fjarr är okänd. Test: alla-flikar telefon + vägg, disk-tid, disk-vario, Python-test med låtsas-HA.
 ## Högtalarstatus utan TV (publicerad ht-v526, ångra-gren `version-fore-hogtalare-utan-tv`)
 - Henrik 13/12: Högtalare i Översikten visade Spelar när TV:n/Chromecasten spelade. `haHogM()` (media utan `haMedTv`) används nu i Högtalar-rutan, Smart hem-sammanfattningen, rumsrutor, antal aktiva och högtalarbladet. Ön visar fortfarande TV-ikon när TV spelar.
 - Test: verktyg/emu/hogtalare-tv.js (haDemo), o-tv, hogtalare-o, alla-flikar telefon gröna. hogtalare-ruta var röd redan före ändringen. Nästa: Henriks intryck.

@@ -391,6 +391,7 @@ def ha_disk(c, alla, p):
     spol = hitta('sensor', lambda k, a: 'present' in (a.get('options') or []) and 'salt' not in k)
     fjarr = hitta('binary_sensor', lambda k, a: 'fjarrstart' in k or 'remote_start' in k)
     stopp = hitta('button', lambda k, a: 'stopp' in k or 'stop' in k)
+    strom = hitta('switch', lambda k, a: 'av_pa' in k or 'power' in k or 'strom' in k)
     vario = hitta('switch', lambda k, a: 'vario' in k)   # VarioSpeed+ (Home Connect-option, går bara att ändra när maskinen är på och inte kör)
     kort = lambda o: DISK_PROG.get(str(o).replace('dishcare_dishwasher_program_', ''), str(o).replace('dishcare_dishwasher_program_', '').replace('_', ' ').capitalize())
     s = lambda x: x.get('state') if x and x.get('state') not in ('unknown', 'unavailable') else None
@@ -398,7 +399,7 @@ def ha_disk(c, alla, p):
     return {'id': p, 'typ': 'disk', 'n': c['namn'].get(p) or 'Diskmaskinen', 'st': s(drift), 'prog': kort(pv) if pv else None, 'progId': pv,
             'progAlt': [[o, kort(o)] for o in A(valt).get('options') or []] if valt else [], 'pct': ha_tal(s(fram)), 'slut': s(slut),
             'dorr': s(dorr), 'salt': s(salt) in ('present', 'confirmed') if salt else None, 'spol': s(spol) in ('present', 'confirmed') if spol else None,
-            'fjarr': (fjarr or {}).get('state') == 'on' if fjarr else None, 'kanStoppa': bool(stopp),
+            'fjarr': {'on': True, 'off': False}.get(fjarr.get('state')) if fjarr else None, 'kanStoppa': bool(stopp), 'pa': {'on': True, 'off': False}.get(strom.get('state')) if strom else None,   # fjarr/pa None = okänt
             **({'vario': disk_vario(p, s(vario))} if vario else {})}
 
 DISK_VARIO = {}   # senast kända VarioSpeed per diskmaskin: optionen är "unavailable" medan programmet kör och när maskinen är av
@@ -407,18 +408,55 @@ def disk_vario(p, v):
     if v in ('on', 'off'): DISK_VARIO[p] = v == 'on'
     return DISK_VARIO.get(p)
 
+def disk_sla_pa(c, G, klar=None):
+    # Home Connect tar bara emot optioner och programstart när maskinen är på: slå på den (Av/På) och vänta tills klar() är sann
+    strom = next((k for k in sorted(G) if k.startswith('switch.') and ('av_pa' in k or 'power' in k or 'strom' in k)), None)
+    las = lambda e: (ha_anrop(c, '/api/states/' + e) or {}).get('state')
+    if not strom or las(strom) == 'on': return
+    ha_anrop(c, '/api/services/switch/turn_on', {'entity_id': strom})
+    klar = klar or (lambda las: las(strom) == 'on')
+    for _ in range(16):
+        time.sleep(.5)
+        if klar(las): break
+
+def disk_starta(c, G, prog):
+    # starta programmet via "Aktivt program"; saknas den (annat namn i HA) tas enheten fram och home_connect-tjänsten används
+    akt = next((k for k in sorted(G) if k.startswith('select.') and ('aktiv' in k or 'active' in k)), None)
+    try:
+        if akt: ha_anrop(c, '/api/services/select/select_option', {'entity_id': akt, 'option': prog}, 15); return None
+        e0 = next((k for k in sorted(G) if k.startswith('select.')), None)
+        r = urllib.request.Request(c['url'].rstrip('/') + '/api/template', method='POST', data=json.dumps({'template': "{{ device_id('%s') }}" % e0}).encode(),
+                                   headers={'Authorization': 'Bearer ' + c['token'], 'Content-Type': 'application/json'})
+        with urllib.request.urlopen(r, timeout=5) as svar: dev = svar.read().decode().strip()
+        if not dev or dev == 'None': return 'hittar inte diskmaskinen i Home Assistant'
+        ha_anrop(c, '/api/services/home_connect/set_program_and_options', {'device_id': dev, 'affects_to': 'active_program', 'program': prog}, 15)
+        return None
+    except urllib.error.HTTPError as x:
+        t = ''
+        try: t = x.read().decode('utf-8', 'replace')[:300]
+        except Exception: pass
+        logg('disk start: %s %s' % (x.code, t))
+        try: t = json.loads(t).get('message') or t
+        except Exception: pass
+        return 'Diskmaskinen startade inte' + (': ' + t if t else '')
+
+def disk_frska(c, G):
+    # Home Connects händelseström i HA kan tappa uppdateringar (Henrik 17/12: maskinen körde Eco men HA visade Redo och öppen lucka).
+    # Efter start/stopp ber vi HA hämta maskinens värden igen (update_entity, går med vanlig användare), efter 20 s och 90 s.
+    ent = [k for k in sorted(G) if k.split('.')[0] in ('sensor', 'select', 'binary_sensor')]
+    def kor():
+        for v in (20, 70):
+            time.sleep(v)
+            try: ha_anrop(c, '/api/services/homeassistant/update_entity', {'entity_id': ent}, 15); ha_uppdatera()
+            except Exception as x: logg('disk uppdatera: ' + repr(x)[:120])
+    if ent: threading.Thread(target=kor, daemon=True).start()
+
 def disk_satt_vario(c, G, p, pa):
     # Home Connect tar bara emot optioner när maskinen är på: slå på den först (Av/På) och vänta tills optionen går att ändra
     tj = lambda dom, s, data: ha_anrop(c, '/api/services/%s/%s' % (dom, s), data)
     v = next((k for k in sorted(G) if k.startswith('switch.') and 'vario' in k), None)
     if not v: return False
-    strom = next((k for k in sorted(G) if k.startswith('switch.') and ('av_pa' in k or 'power' in k or 'strom' in k)), None)
-    las = lambda e: (ha_anrop(c, '/api/states/' + e) or {}).get('state')
-    if strom and las(strom) != 'on':
-        tj('switch', 'turn_on', {'entity_id': strom})
-        for _ in range(16):
-            time.sleep(.5)
-            if las(v) in ('on', 'off'): break
+    disk_sla_pa(c, G, lambda las: las(v) in ('on', 'off'))
     tj('switch', 'turn_on' if pa else 'turn_off', {'entity_id': v})
     DISK_VARIO[p] = bool(pa)
     return True
@@ -535,16 +573,22 @@ def ha_app_styr(c, d):
     else:
         G = ha_grupp(alla, a['id'])
         sel = lambda ord_: next((k for k in sorted(G) if k.startswith('select.') and any(o in k for o in ord_)), None)
-        if g == 'start':
+        if g == 'pa':   # bara slå på maskinen (Henrik 18/12)
+            disk_sla_pa(c, G); disk_frska(c, G)
+        elif g == 'start':
             prog = d.get('prog') or a['progId']
             if prog not in [o for o, n in a['progAlt']]: return 400, {'fel': 'okänt program'}
-            if not a['fjarr']: return 409, {'fel': 'Tryck på fjärrstart på diskmaskinen först'}
+            if a['fjarr'] is False: return 409, {'fel': 'Tryck på fjärrstart på diskmaskinen först'}   # None = ingen fjärrstartsgivare: låt maskinen avgöra
+            # luckans värde går inte att lita på när maskinen är av (HA behåller senaste), så maskinen själv får neka en öppen lucka
             if 'vario' in d and 'vario' in a: disk_satt_vario(c, G, a['id'], bool(d['vario']))   # valet följer med starten
-            tj('select', 'select_option', {'entity_id': sel(('aktiv', 'active')), 'option': prog})
+            else: disk_sla_pa(c, G)
+            fel = disk_starta(c, G, prog)
+            if fel: return 502, {'fel': fel}
+            disk_frska(c, G)
         elif g == 'stopp':
             b = next((k for k in sorted(G) if k.startswith('button.') and ('stopp' in k or 'stop' in k)), None)
             if not b: return 400, {'fel': 'kan inte stoppas'}
-            tj('button', 'press', {'entity_id': b})
+            tj('button', 'press', {'entity_id': b}); disk_frska(c, G)
         elif d.get('prog') in [o for o, n in a['progAlt']]:
             tj('select', 'select_option', {'entity_id': sel(('valt', 'selected')), 'option': d['prog']})
         elif 'vario' in d and 'vario' in a:

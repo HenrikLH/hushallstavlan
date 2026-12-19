@@ -18,7 +18,7 @@ module.exports=async(pg,h)=>{const read=s=>pg.evaluate(s=>window.__d(s),s);let c
  // kort svep: stannar kvar
  await pg.locator('[data-act="nav"][data-id="vader"]').first().click();await h.idle(700);
  await touch(steg(6,400,60,402,5));assert.equal(await read('S.view'),'vader','kort svep ska inte gå tillbaka');
- await pg.locator('#main .back').first().click();await h.idle(600);
+ await h.tryck('#main .back');await h.idle(600);
  // dra ned överst: uppdatera
  let gets=0;pg.on('request',r=>{if(r.url().includes('script.google.com')&&r.method()==='GET')gets++});
  await pg.evaluate(()=>scrollTo(0,0));await touch(steg(195,200,195,420,16));await h.idle(800);

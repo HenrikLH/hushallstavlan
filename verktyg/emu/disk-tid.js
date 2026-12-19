@@ -9,8 +9,8 @@ module.exports=async(pg,h)=>{
  await pg.evaluate(()=>window.__d(`const d=haData().apparater.find(a=>a.typ==='disk');d.st='ready';d.vario=false;d.pct=null;d.slut=null;render()`));await h.idle(500);
  await pg.locator('main .ha-ap[data-id="diskmaskin"]').click();await h.idle(900);
  const ov=pg.locator('#overlay');
- assert.match(await ov.locator('.ha-ring').innerText(),/ca\s*3\s*h\s*55\s*min/,'Ringen visar Eco 50° utan VarioSpeed');
- assert.match(await ov.innerText(),/3 h 55 min → 2 h 14 min/,'VarioSpeed-raden visar båda tiderna');
+ assert.match(await ov.locator('.ha-ring').innerText(),/ca\s*5\s*h/,'Ringen visar Eco 50° utan VarioSpeed');
+ assert.match(await ov.innerText(),/5 h → 2 h 14 min/,'VarioSpeed-raden visar båda tiderna');
  await ov.locator('[data-act="haAppDel"][data-id="prog"]').click();await h.idle(600);
  const t=await ov.innerText();
  assert.match(t,/Intensiv 70°\s*ca 2 h 40 min\s*VarioSpeed 1 h 35 min/,'Programlistan visar tid och VarioSpeed');

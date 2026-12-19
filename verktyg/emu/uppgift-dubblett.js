@@ -23,4 +23,8 @@ module.exports=async(pg,h)=>{
  tappa=2;await pg.evaluate(()=>window.__d('apiPost({action:"shopAdd",name:"Testvara",qty:"",cat:"Övrigt",price:""})'));
  for(let i=0;i<2;i++){await pg.waitForTimeout(500);await pg.evaluate(()=>window.__d('flush()'))}
  await wait();ok(await antal('shop','name','Testvara')===1,'varan finns en gång');
+ // Appen stängs medan tillägget skickas (inget fel hinner fångas): arket har det, utkorgen har det kvar. Ska inte bli två
+ tappa=0;
+ await pg.evaluate(()=>window.__d('(async()=>{const b={action:"taskAdd",title:"Skriv till Katarina!",due:"",who:"",repeat:"",rid:"kill1abc",key:S.key,by:S.me};await fetch(CFG.api,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(b)});D().tasks.push({id:"tmp9",done:false,title:"Skriv till Katarina!",due:"",who:"",note:"",source:"egen",repeat:""});const it={action:"taskAdd",title:"Skriv till Katarina!",due:"",who:"",repeat:"",by:S.me,n0:0,sand:1};OUTBOX.push(it);saveOutbox();flush()})()'));
+ await pg.waitForTimeout(1500);await wait();ok(await antal('tasks','title','Skriv till Katarina!')===1,'uppgift som skickades när appen stängdes blir inte dubblett');
 };

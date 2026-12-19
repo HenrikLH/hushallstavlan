@@ -883,11 +883,11 @@ async function flush(){
    if(!OUTBOX[0].rid){OUTBOX[0].rid=Date.now().toString(36)+Math.random().toString(36).slice(2,8);saveOutbox()}
    // Kom svaret aldrig fram (appen stängdes, nätet föll) kan tillägget ändå ha sparats i arket. Kontrollera innan det skickas igen,
    // annars blir det dubbletter. Behövs med äldre Kod.gs som inte känner till rid
-   if(OUTBOX[0].osaker&&/^(task|shop|clean)Add$/.test(OUTBOX[0].action)){let nu;try{nu=await apiGet()}catch(e){S.sync='offline';S.pending=OUTBOX.length;render();return}
+   if((OUTBOX[0].osaker||OUTBOX[0].sand)&&/^(task|shop|clean)Add$/.test(OUTBOX[0].action)){let nu;try{nu=await apiGet()}catch(e){S.sync='offline';S.pending=OUTBOX.length;render();return}
     if(redanSparad(OUTBOX[0],nu)){OUTBOX.shift();S.pending=OUTBOX.length;saveOutbox();if(!OUTBOX.length){S.sync='idle';flushing=false;refresh(true);return}continue}}
-   const b=Object.assign({},OUTBOX[0]);b.id=realId(b);delete b.tmpName;delete b.nm;delete b.n0;delete b.osaker;
+   const b=Object.assign({},OUTBOX[0]);b.id=realId(b);delete b.tmpName;delete b.nm;delete b.n0;delete b.osaker;delete b.sand;
    if(b.id===null){OUTBOX.shift();S.pending=OUTBOX.length;saveOutbox();if(!OUTBOX.length){S.sync='idle';flushing=false;refresh(true);return}continue}
-   let j;
+   let j;if(!OUTBOX[0].sand){OUTBOX[0].sand=1;saveOutbox()}   // markera som skickad: stängs appen innan svaret kommer kontrolleras arket före nästa försök
    try{const r=await fetch(CFG.api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign(b,{key:S.key,by:b.by!=null?b.by:S.me}))});j=await r.json()}
    catch(e){OUTBOX[0].osaker=1;saveOutbox();S.sync='offline';S.pending=OUTBOX.length;render();return}   // inget nät eller inget svar: försök igen senare
    // Kalkylarket tar en ändring i taget. Är det upptaget (låst av en annan ändring eller kalendersynken) har inget sparats,
@@ -2736,7 +2736,7 @@ const HA_DISK_ST={inactive:'Av',ready:'Redo',delayedstart:'Startar senare',run:'
 const minTxt=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'');
 const haKvar=a=>a.slut?Math.max(0,Math.round((Date.parse(a.slut)-Date.now())/60000)):null;
 // diskprogrammens längd före start (Henrik 13/12): maskinens egen beräkning när programmet har gått en gång (ht.diskTid, per program och VarioSpeed), annars Boschs vanliga tider [min, min med VarioSpeed]
-const DISK_TID=[['auto_1',115,65],['auto_3',170,95],['auto',155,85],['eco',235,120],['intensiv',160,95],['quick_45',29],['quick_65',60],['snabb',60],['glas',110,60],['kurz',90,50],['express',60],['night',210],['natt',210],['pre_rinse',15],['machine_care',140]];
+const DISK_TID=[['auto_1',115,65],['auto_3',170,95],['auto',155,85],['eco',300,150],['intensiv',160,95],['quick_45',29],['quick_65',60],['snabb',60],['glas',110,60],['kurz',90,50],['express',60],['night',210],['natt',210],['pre_rinse',15],['machine_care',140]];
 const diskTidL=()=>{try{return JSON.parse(lsGet('diskTid')||'{}')}catch(e){return{}}};
 const diskTid=(o,v)=>{const L=diskTidL()[o+'|'+(v?1:0)];if(L)return{m:L,lart:1};const k=String(o||'').replace('dishcare_dishwasher_program_',''),r=DISK_TID.find(([n])=>k.includes(n));if(!r)return null;const m=v?r[2]:r[1];return m?{m}:null};
 const diskTidLar=a=>{if(a.st!=='run'||!a.slut||!a.progId)return;const p=a.pct||0;if(p>=15)return;const m=Math.round((Date.parse(a.slut)-Date.now())/60000/(1-p/100));if(!(m>5&&m<600))return;const L=diskTidL(),k=a.progId+'|'+(a.vario?1:0);if(L[k]===m)return;L[k]=m;lsSet('diskTid',JSON.stringify(L))};
@@ -3032,19 +3032,19 @@ function haAppKropp(a,sida){
   b+='<div class="ha-bar">'+(S.haZon?(st?stor(HAI_APP.paus,'Pausa','haRob','paus'):stor(HAI_APP.play,'Städa zon','haZonStada','',!S.haZonR)):st?stor(HAI_APP.paus,'Pausa','haRob','paus'):V.length&&oD.length?hall():stor(HAI_APP.play,V.length?(P.damm.length?'Starta':'Moppa'):a.st==='paused'?'Fortsätt':'Städa allt','haRob','start',false,sub))+
    (omKan?'<button type="button" class="ha-bh ha-om" data-act="haRobOm" aria-label="Fördröjd start">'+HAI_KLOCKA+'</button>':'')+
    '<button type="button" class="ha-bh" data-act="haRob" data-id="hem" aria-label="Åk hem"'+(hemma?' disabled':'')+'>'+HAI_APP.hem+'</button>'+NX_IRAD()+'</div>'}}
- else{const kor=/run|pause|delayedstart/.test(a.st||''),k=haKvar(a),R=54,O=2*Math.PI*R,p=kor?(a.pct||0):a.st==='finished'?100:0,kan=a.fjarr&&a.dorr!=='open';
+ else{const kor=/run|pause|delayedstart/.test(a.st||''),k=haKvar(a),R=54,O=2*Math.PI*R,p=kor?(a.pct||0):a.st==='finished'?100:0,kan=a.fjarr!==false;
   const tv=!kor&&a.st!=='finished'&&diskTid(a.progId,a.vario),hm=m=>m>=60?Math.floor(m/60)+'<small> h </small>'+(m%60?m%60+'<small> min</small>':''):m+'<small> min</small>';
   b+='<div class="ha-ring'+(tv?' fore':'')+'"><svg viewBox="0 0 128 128"><circle cx="64" cy="64" r="'+R+'"/><circle class="p" cx="64" cy="64" r="'+R+'" stroke-dasharray="'+O+'" stroke-dashoffset="'+(O*(1-p/100))+'"/></svg><div>'+(tv?'<em>'+esc(a.prog||'–')+'</em>':'')+'<b>'+(kor&&k!=null?hm(k):a.st==='finished'?'Klar':tv?(tv.lart?'':'<small>ca </small>')+hm(tv.m):esc(a.prog||'–'))+'</b><span>'+(kor&&a.slut?'klar '+haKl(a.slut):kor?'':tv?'klar '+(tv.lart?'':'ca ')+haKl(Date.now()+tv.m*60000):esc(HA_DISK_ST[a.st]||''))+'</span></div></div>';
-  b+='<div class="ha-rks">'+(kor?(a.kanStoppa?rund(HAI_APP.stopp,'Håll för att stoppa','haDiskStopp',a.id,true,false,true):''):rund(HAI_APP.play,'Starta','haDisk','start',true,!kan))+'</div>'+(!kor&&!kan?'<div class="ha-ap-info">'+(a.dorr==='open'?'Stäng luckan för att starta.':'Tryck på fjärrstart på diskmaskinen för att starta härifrån.')+'</div>':'');
+  b+='<div class="ha-rks">'+(kor?(a.kanStoppa?rund(HAI_APP.stopp,'Håll för att stoppa','haDiskStopp',a.id,true,false,true):''):rund(HAI_APP.play,'Starta','haDisk','start',true,false).replace(kan?'\0':'<button ','<button aria-disabled="true" '))+'</div>'+(!kor&&!kan?'<div class="ha-ap-info">'+('Tryck på fjärrstart på diskmaskinen för att starta härifrån.')+'</div>':'');
   const varn=[a.salt&&'Salt',a.spol&&'Spolglans'].filter(Boolean);
   b+='<div class="ha-gl">'+(kor?'<div class="ha-gr"><span>Program</span><b>'+esc(a.prog||'–')+'</b></div>':rad('prog','Program',esc(a.prog||'–'),(a.progAlt||[]).map(([o,n])=>'<button type="button" class="ha-gv" data-act="haDiskProg" data-id="'+esc(o)+'" aria-pressed="'+(o===a.progId)+'"><span>'+esc(n)+'</span>'+(()=>{const t0=diskTid(o,false),t1=a.vario!==undefined&&diskTid(o,true);return t0?'<small class="ha-dt">'+diskTidTx(t0)+(t1&&t1.m!==t0.m?'<span>VarioSpeed '+diskTidTx(t1).replace('ca ','')+'</span>':'')+'</small>':''})()+(o===a.progId?'<i>'+I.tick+'</i>':'')+'</button>').join('')))+
    // VarioSpeed+ (Henrik 19/11): kortare program; går bara att ändra före start, tjänsten slår på maskinen först
    (a.vario===undefined?'':kor?'<div class="ha-gr"><span>VarioSpeed</span><b>'+(a.vario?'På':'Av')+'</b></div>':'<div class="ha-gr"><span>VarioSpeed'+(()=>{const t0=diskTid(a.progId,false),t1=diskTid(a.progId,true);return t0&&t1&&t1.m<t0.m?'<small class="ha-dv">'+diskTidTx(t0).replace('ca ','')+' → '+diskTidTx(t1).replace('ca ','')+'</small>':''})()+'</span><input type="checkbox" '+SWA()+'role="switch" class="switch" data-act="haDiskVario" aria-label="VarioSpeed '+(a.vario?'är på':'är av')+'"'+(a.vario?' checked':'')+'></div>')+
-   '<div class="ha-gr"><span>Lucka</span><b>'+({closed:'Stängd',locked:'Låst',open:'Öppen'}[a.dorr]||'–')+'</b></div>'+
+   '<div class="ha-gr"><span>Lucka</span><b>'+(a.st&&a.st!=='inactive'&&{closed:'Stängd',locked:'Låst',open:'Öppen'}[a.dorr]||'–')+'</b></div>'+
    (varn.length?'<div class="ha-gr"><span>Fyll på</span><b class="fyll">'+varn.join(' och ')+'</b></div>':(a.salt!=null||a.spol!=null)?'<div class="ha-gr"><span>Salt och spolglans</span><b>Räcker</b></div>':'')+'</div>'}
  return b}
 function haAppSheet(enter){const a=haAppX();if(!a){S.sheet=null;return''}
- const top='<div class="ha-top"><span class="ha-i ha-ap-'+a.typ+(haAppAktiv(a)?' on':'')+'">'+HAI_APP[a.typ]+'</span><div class="ha-tx"><div class="ha-n">'+esc(a.n)+'</div><div class="ha-s">'+esc(haAppStat(a))+'</div></div><button type="button" class="ha-x" data-act="sheetClose" aria-label="Stäng">'+I.x+'</button></div>';
+ const ik=a.typ==='disk'?'<button type="button" class="ha-i ha-ap-disk'+(haAppAktiv(a)||a.pa?' on':'')+'" data-act="haDiskPa" aria-label="'+(a.pa?'Diskmaskinen är på':'Slå på diskmaskinen')+'"'+(haAppAktiv(a)?' disabled':'')+'>'+HAI_APP.disk+'</button>':'<span class="ha-i ha-ap-'+a.typ+(haAppAktiv(a)?' on':'')+'">'+HAI_APP[a.typ]+'</span>',top='<div class="ha-top">'+ik+'<div class="ha-tx"><div class="ha-n">'+esc(a.n)+'</div><div class="ha-s">'+esc(haAppStat(a))+'</div></div><button type="button" class="ha-x" data-act="sheetClose" aria-label="Stäng">'+I.x+'</button></div>';
  return sheetHtml('haApp',esc(a.n),'<span class="tb"></span>',top+'<div class="ha-ap-in">'+haAppKropp(a)+'</div>',enter,'<span class="tb"></span>')}
 // dammsugaren har en egen sida (ingen lampa: kartan behöver plats); på väggen kartan till vänster och allt annat till höger
 const haRobot=()=>haApps().find(x=>x.typ==='robot'&&x.id===S.haAppId)||haApps().find(x=>x.typ==='robot');
@@ -3533,8 +3533,8 @@ function haRitaNu(){clearTimeout(HA.rt);HA.r0=0;if(!HA.pend&&!HA.drag)render()}
 // Det appen själv ändrat (scen, Släck allt) visas direkt och står kvar tills lamporna hunnit rapportera (HA.mal, samma som tonen).
 const haMalSatt=(x,m)=>{const M=HA.mal||(HA.mal={});M[x.id]={t:Date.now(),f:1,m:Object.assign({},m)}};// f: släpps så fort lampan rapporterat på/av, så att en ändring utifrån syns
 async function haSend(body,undo){if(haDemo())return;HA.pend=(HA.pend||0)+1;
- try{const r=await fetch(haUrl(),{method:'POST',body:JSON.stringify(body)});if(!r.ok)throw 0}
- catch(e){undo();toast('Kunde inte nå Home Assistant');render()}
+ try{const r=await fetch(haUrl(),{method:'POST',body:JSON.stringify(body)});if(!r.ok){let f='';try{f=(await r.json()).fel||''}catch(_){}throw{fel:f}}}
+ catch(e){undo();toast(e&&e.fel?e.fel.charAt(0).toUpperCase()+e.fel.slice(1):'Kunde inte nå Home Assistant');render()}
  if(!--HA.pend)haRitaNu()}
 V.oversikt=function(){
  if(wallBoardOn())return wallBoard();
@@ -8034,8 +8034,10 @@ const ACT={
  haPlanStopp(){const a=haAppX();if(!a||!a.plan)return;const was=a.plan;a.plan=Object.assign({},was,{steg:was.steg.slice(0,was.i+1)});render();haSend({app:a.id,gor:'planstopp'},()=>{a.plan=was})},
  haRobSet(v){const a=haAppX();if(!a)return;const i=v.indexOf(':'),k=v.slice(0,i),o=v.slice(i+1),was=a[k];a[k]=o;S.haAppDel=null;render();haSend({app:a.id,[k]:o},()=>{a[k]=was})},
  haRutin(id){const a=haAppX();if(!a)return;const r=(a.rutiner||[]).find(x=>x.id===id);toast('Startar '+(r?r.n:'rutinen'));if(haDemo()){a.st='cleaning';render();return}haSend({app:a.id,rutin:id})},
- haDisk(g){const a=haAppX();if(!a)return;const was=a.st;a.st='run';if(haDemo()){a.slut=new Date(Date.now()+180*60000).toISOString();a.pct=0}render();haSend(Object.assign({app:a.id,gor:'start',prog:a.progId},a.vario!=null?{vario:a.vario}:{}),()=>{a.st=was})},
+ haDisk(g){const a=haAppX();if(!a)return;if(a.fjarr===false){toast('Fjärrstart är av: tryck på fjärrstartsknappen på diskmaskinen');return}const was=a.st;a.st='run';if(haDemo()){a.slut=new Date(Date.now()+180*60000).toISOString();a.pct=0}render();haSend(Object.assign({app:a.id,gor:'start',prog:a.progId},a.vario!=null?{vario:a.vario}:{}),()=>{a.st=was})},
  haDiskVario(){const a=haAppX();if(!a||/run|pause/.test(a.st||''))return render();const was=a.vario;a.vario=!was;render();haSend({app:a.id,vario:a.vario},()=>{a.vario=was})},
+ // ikonen överst i diskkortet slår bara på maskinen (Henrik 18/12). Gamla tjänsten känner inte gor:'pa' men slår på maskinen när VarioSpeed skickas med
+ haDiskPa(){const a=haAppX();if(!a||haAppAktiv(a))return;if(a.pa){toast('Diskmaskinen är redan på');return}a.pa=true;toast('Slår på diskmaskinen');render();if(haDemo())return;haSend(Object.assign({app:a.id,gor:'pa'},a.vario!=null?{vario:a.vario}:{}),()=>{a.pa=false})},
  haDiskStopp(){const a=haAppX();if(!a)return;const was=a.st;a.st='ready';render();haSend({app:a.id,gor:'stopp'},()=>{a.st=was})},
  haDiskProg(p){const a=haAppX();if(!a||/run|pause/.test(a.st||''))return;const was=[a.progId,a.prog];a.progId=p;a.prog=((a.progAlt||[]).find(x=>x[0]===p)||[0,p])[1];S.haAppDel=null;render();haSend({app:a.id,prog:p},()=>{[a.progId,a.prog]=was})},
  haLampa(id){S.haId=id;S.sheet='haLampa';S.haSub=null;HA.subPrev=null;HA.vsId=null;try{u5Tick()}catch(e){}render()},

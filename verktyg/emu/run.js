@@ -51,6 +51,8 @@ let PORT;
  const h={
   OUT,gas,
   async shot(n,full){await pg.waitForTimeout(350);await pg.screenshot({path:path.join(OUT,n+'.png'),fullPage:!!full,animations:process.env.REDUCED==='1'?'disabled':'allow'});console.log('shot',n)},
+  // Klickar på sel. Telefonens tillbaka-knappar är dolda (ht-v507, tillbaka = svep) men finns kvar: de trycks via JS.
+  async tryck(sel){const l=pg.locator(sel).first();if(!await l.isVisible().catch(()=>false)&&await l.evaluate(e=>e.classList.contains('back')).catch(()=>false))return l.evaluate(e=>e.click());return l.click()},
   async act(sel){const el=await pg.$(sel);if(!el){console.log('MISSING',sel);return false}await el.click();await pg.waitForTimeout(400);return true},
   async idle(ms){await pg.waitForTimeout(ms||1200)},
   // Öppnar Inställningar och den del (.pref-section) som innehåller sel, var den än ligger just nu.
