@@ -5190,7 +5190,7 @@ body.wall .h3b{max-width:calc((100vh - 300px)*1.333);margin-left:auto;margin-rig
 .h3b-w{position:absolute;inset:0;transform-origin:50% 50%;will-change:transform}
 .h3b.kv{background:#181d29}
 .h3b-st,.h3b-vw{position:absolute;inset:0;pointer-events:none}
-.h3b-lag{transform:translateZ(0);isolation:isolate}
+.h3b-st{z-index:0;isolation:isolate}.h3b-lag{z-index:1;transform:translateZ(0);isolation:isolate}
 .h3b-vw{opacity:0;isolation:isolate;transform-origin:0 0}.h3b-vw.on{opacity:1}
 .h3b-vw img{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none;user-select:none;-webkit-user-select:none}
 .h3b-l{opacity:0;mix-blend-mode:screen;transition:opacity .45s ease}@supports (mix-blend-mode:plus-lighter){.h3b-l{mix-blend-mode:plus-lighter}}
