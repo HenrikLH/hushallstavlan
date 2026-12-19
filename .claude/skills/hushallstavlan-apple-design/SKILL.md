@@ -9,6 +9,8 @@ Målet är att appen ska se ut som om Apple gjort den. Det som gör att något s
 
 Reglerna bygger på Apples Human Interface Guidelines i sammanfattningen från [ehmo/platform-design-skills](https://github.com/ehmo/platform-design-skills) (MIT-licens, `skills/ios/SKILL.md`), översatta från SwiftUI till vår CSS. Läs originalet bara om en fråga inte besvaras här.
 
+Avsnitt 5 och punkt 11–12 i granskningslistan är hämtade ur Anthropics skill [frontend-design](https://github.com/anthropics/skills/tree/main/skills/frontend-design) (prövad 2026-12-09). Själva skillen är **inte installerad**: den är gjord för nya sidor med en egen, djärv stil ("ta estetisk risk") och skulle dra mot omgjord design. Här gäller de fasta valen: Skog/Glas, `design/tavla3.md` och måtten nedan. Små grå versaler i `.sh`/`.ot-h` och "Nu · 14.30" är medvetna val, inte fel.
+
 ## 1. Fasta mått
 
 CSS för UI 5.0 ligger under `html.ny.ui5` sist i `index.html` (variablerna står i `html.ny.ui5{…}`). Hitta dem med `grep -n 'html.ny.ui5{' index.html`.
@@ -75,6 +77,8 @@ Gå igenom varje punkt och rätta innan bilderna visas för Henrik:
 8. Tryckytor ≥ 44px; väggen ≥ 48px och utan textfält.
 9. Ny CSS ligger under rätt UI (`html.ny.ui5` eller rutans egen klass) och UI 2.0 ser oförändrat ut.
 10. Jämför med motsvarande Apple-app (Hem, Påminnelser, Kalender, Väder, Inställningar) och skriv i svaret vilken du utgick från.
+11. Texten följer avsnitt 5: knappen och bekräftelsen använder samma verb, tomt läge säger vad man kan göra.
+12. Ta bort en sak: titta på skärmbilden och stryk den pryl, etikett eller rörelse som inte hjälper (en sak får synas mest, resten är lugnt).
 
 ## 4. Tecken på "vibe codat" (undvik)
 
@@ -87,7 +91,15 @@ Gå igenom varje punkt och rätta innan bilderna visas för Henrik:
 - Skuggor på brickor inne i kort (Apple använder fyllnad, inte skugga, i kort).
 - Ikoner från olika stilar eller med olika linjetjocklek.
 
-## 5. Arbetsgång
+## 5. Text och rörelse
+
+- Skriv vad det är för den som använder appen, inte hur det är byggt ("Hämta om", inte "synka cache"). Vardaglig svenska, versal bara först, inga utfyllnadsord.
+- Knappar säger exakt vad som händer, med verb: "Spara", "Lägg till i Inköp", inte "OK"/"Skicka". Samma ord hela vägen: knappen "Lägg till" ger "Tillagd".
+- Fel säger vad som hände och vad man gör, utan ursäkt ("Inte sparat, ingen anslutning. Försöker igen."). Tomt läge är en uppmaning ("Inget planerat. Lägg till middag"), inte en stämning.
+- Rörelse ska svara på något användaren gjorde (öppna, fälla ut, bekräfta) och visa vad som ändrades. Ingen in-tonande glid-upp på varje kort vid laddning; rörelse utan tryck bara där den redan betyder något (vädret, klockan, förlopp).
+- CSS: se upp med specificitet när en klass och en elementväljare båda sätter `padding`/`margin`; kontrollera i skärmbilden att avståndet blev det i avsnitt 1.
+
+## 6. Arbetsgång
 
 1. Läs relevant del av den här filen och jämför med motsvarande Apple-app.
 2. Bygg med befintliga komponenter (avsnitt 2) och mått (avsnitt 1).
