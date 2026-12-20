@@ -2,6 +2,7 @@
 
 Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.claude/skills/`). Detaljer om publicerat arbete finns i git-loggen och PR:erna; denna fil har bara aktuell status.
 
+
 Hemmet i 3D: glödlampsknappar, klungor som öppnas eller löses upp vid zoom (ht-v523, rollback version-fore-hemmet-3d-klungor)
 Hemmet i 3D: ikonknappar för högtalare, TV och apparater (ht-v524, rollback version-fore-hemmet-3d-ikoner)
 Smart hem: växla kort/karta i Översikt och Enheter, scener på sidan, håll-in-feedback på kartan (ht-v527, rollback version-fore-hemmet-karta)
@@ -21,6 +22,20 @@ Kartan: ikoner försvinner inte vid vridning (ht-v541, rollback version-fore-hem
 - Förslag 4 (v=G, Henrik 20/12 "inga rutor men tydlig uppdelning"): som 3 men Att göra/Städ/Hemmet utan glasrutor, åtskilda av en tunn linje ovanför och tunna lodräta linjer, mörkare botten.
 - Förslag 5 (v=H): som 4 men texten som förslag 1:s högerkant (20 px, inga radstreck, färgprickar, "Kök · torka bänkar"), bara en linje ovanför; bergen ca 1 cm högre (horisont 47 % i st.f. 58 %) så att de inte följer kalenderlinjen. Inget byggt i appen; väntar på hans ok.
 
+## Ekonomi: utfällbara poster med ikoner (publicerad ht-v545, ångra-gren `version-fore-ekonomi-utfallt`)
+- Henrik 20/12 kväll: A:s undersidor ersatte utfällningen, det ville han inte. De fem posterna (Fasta, Mat och husgeråd, Spar, Lekpeng, Kvar i potten) fälls ut och visar vad de består av, med ikonplattor. Stora talet och Förslag kvar. Fasta listorna med överföringsbekräftelser ligger under Överföringar (S.ekoSida over).
+- Test: eko-budget (telefon ljust/mörkt, PROC=1, vägg), eko-pott, eko-spara, matbudget, eko-meny, animationer gröna.
+## Ekonomi A (publicerad ht-v544, ångra-gren `version-fore-ekonomi-a`)
+- Henrik 20/12: Ekonomi kändes spretig; valde förslag A (Monarch/Copilot-stil) med mindre text. Huvudsidan: månad, Inkomst (E2, tryck öppnar bladet), Kvar i potten (E13, stort tal + stapel), Förslag (B30), Låst och Rörligt som rader med ikonplattor, Överföringar och Inkomst per månad.
+- Undersidor via S.ekoSida (fasta, spar, over, hist), nollställs i nav. Spar-sidan: segment per person, sektion per typ.
+- Test: eko-budget (telefon ljust/mörkt, PROC=1, vägg), eko-pott, eko-spara, matbudget, eko-meny, animationer, alla-flikar telefon+vägg gröna. Nästa: Henriks intryck.
+## Budgetförslagets fördelning med belopp (publicerad ht-v543, ångra-gren `version-fore-fordelning-belopp`)
+- Henrik 20/12: rutan Så fördelas … visar kronor under Spar, Lekpeng (och per person) och Kvar i potten; räknas om vid varje −/+ (bladet `budf`, `steg` i app.js, CSS .bf-steg/.bf-kr).
+- Test: eko-budget.js (kollar att beloppet räknas om), alla-flikar. Nästa: Henriks intryck.
+## Ekonomi som adaptiv budget (publicerad ht-v542, ångra-gren `version-fore-ekonomi-budget`, PR #155)
+- Henrik 20/12: Ekonomi = månad → Inkomst (E2) → Sammanfattning (E13) med Fasta utgifter, Mat och husgeråd, Spar, Lekpeng, Kvar i potten; pil till höger bara när en post har underposter (`khNod`, `S.ekoX`). Spar: person → Pension/Avanza/Lysa/Buffert → konton (`sparTyp`). Beloppen får storlek/vikt efter nivå (17 halvfet → 15 → 15 grå → 13). E14 borttagen, E10 bara procentuell.
+- Budgetförslag (blad `budf`, B30, `budForslag`): låser fasta, Fast belopp (`x.fast`), mat+husgeråd (`hgM`); resten efter `ekonomi.bud`. Lekpeng-bladet anger lekpeng. Ingen Kod.gs-ändring.
+- Test: eko-budget.js (PROC=1, dark, vägg), eko-pott, eko-spara, matbudget, alla-flikar. Nästa: Henriks intryck med riktiga siffror.
 ## Röda tester rättade (PR, bara testfiler, ingen appversion)
 - Henrik 18/12 valde att rätta testerna efter analysen (doc https://claude.ai/artifact/2noHLuyrqcdvf349ogJ6GC). CI var rött sedan ht-v507: tester klickade på telefonens dolda tillbaka-knappar. `h.tryck(sel)` i run.js trycker dolda `.back` via JS; används i ui5-navigering, recept-ui/-reliability/-timeout, plus-alternativ, familj-dev. vader-dag letar efter `#main button[data-act="wxDay"]` (väggens vädersida är dashboarden).
 - Borttagna tester för designer som inte går att välja: apple-forslag, aura, aura-val, ui4, ui4-installningar, jamfor-ui2, ui2-rymlig, tavla-designval.

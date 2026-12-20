@@ -1146,14 +1146,58 @@ button.day-row{width:100%;background:none;border:0;border-top:.5px solid var(--l
 .pott-tot{font-weight:600}.pott-tot b{font-size:20px;color:var(--ink)}.pott-tot b.red{color:var(--red)}
 .eko-rows .fn{display:flex;justify-content:space-between;gap:8px}
 .eko-dold svg{width:12px;height:12px;vertical-align:-1px;opacity:.6}
-/* E13 Månaden i korthet */
-.kh-status{gap:12px}.kh-status b{font-size:17px}
-.kh-ic{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--green);color:#fff;font-weight:700}
-.kh-ic svg{width:16px;height:16px}
-.korthet.bad .kh-ic{background:var(--red)}.korthet.bad .kh-status b{color:var(--red)}
-.kh-r .sw{flex:none}.kh-p{color:var(--ink-3,var(--ink-2));font-size:13px;min-width:44px;text-align:right;margin-right:12px}
+/* Ekonomi A (Henrik 20/12, efter Monarch/Copilot): huvudsidan visar inkomst, ett stort tal och posterna som rader med
+   ikonplatta; varje post öppnar en egen sida eller ett blad. Mått: tal 34, rader 17, ikonplatta 30 med radie 8 */
+.mswitch+[data-ref="E2"]{margin-top:16px}
+.ek-eye{display:block;font-size:15px;line-height:20px;font-weight:500;color:var(--ink-2)}
+.ek-hero .cell{display:block;padding-top:16px;padding-bottom:16px}
+.ek-tal{display:block;font-size:34px;line-height:41px;font-weight:700;letter-spacing:-.6px;color:var(--ink)}.ek-tal.red{color:var(--red)}
+.ek-fel{display:block;font-size:15px;line-height:20px;color:var(--red);margin-top:4px}
+.ek-bar{display:flex;gap:2px;overflow:hidden;margin-top:12px;background:none}.ek-bar i{display:block;height:100%;border-radius:0}
+.ek-ink{display:block!important;padding-top:14px!important;padding-bottom:14px!important;text-align:left}
+.ek-ink-t{display:flex;align-items:center;gap:4px}.ek-ink-t .ek-eye{flex:1}.ek-ink-t b{font-size:17px;line-height:22px;font-weight:600;color:var(--ink)}
+.ek-ink .splitbar{display:flex;height:6px;margin:10px 0 8px}
+.ek-leg{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;font-size:13px;line-height:18px;color:var(--ink-2)}
+.ek-leg>span{display:flex;align-items:center;gap:6px;white-space:nowrap}.ek-leg .pdot{margin:0}.ek-leg b{margin-left:auto;font-weight:500;color:var(--ink)}
+/* E13 Sammanfattning: poster som fälls ut med pilen till höger. Underposter dras in under namnet (förbi färgrutan) och
+   har underrubrikens storlek; beloppen står i en rak kolumn (rader utan pil får pilens plats som marginal) */
+.korthet .kh-r{gap:8px}.korthet .kh-d0{gap:12px}.kh-r .grow{min-width:0}.kh-r .val.red{color:var(--red)}
+.kh-r .val{min-width:0}.kh-d0>.grow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kh-fold .eko-chev{flex:none;width:12px;justify-content:center}
+.kh-fold.open>.eko-chev{transform:rotate(90deg)}
+.kh-r:not(.kh-fold) .val,.kh-r:not(.kh-fold)>.kh-ny{margin-right:20px}
+.korthet .cell.kh-r.kh-d1,.korthet .cell.kh-r.kh-d2,.korthet .cell.kh-r.kh-d3{font-size:15px;line-height:20px;min-height:44px;padding-top:12px;padding-bottom:12px}
+.korthet .cell.kh-d1{padding-left:62px!important}.korthet .cell.kh-d2{padding-left:76px!important}.korthet .cell.kh-d3{padding-left:90px!important}
+/* Beloppens hierarki (Henrik 20/12): storlek och vikt sjunker en nivå i taget, som rubrikerna till vänster.
+   Post 17 halvfet → person/grupp 15 medium → typ 15 sekundär → konto 13 sekundär */
+.korthet .kh-d0 .val{font-size:17px;line-height:22px;font-weight:600;color:var(--ink)}
+.korthet .kh-d1 .val{font-size:15px;line-height:20px;font-weight:500;color:var(--ink)}
+.korthet .kh-d2 .val{font-size:15px;line-height:20px;font-weight:400;color:var(--ink-2)}
+.korthet .kh-d3 .val{font-size:13px;line-height:18px;font-weight:400;color:var(--ink-2)}
+.korthet .kh-d3>.grow{font-size:13px;line-height:18px}
+.kh-d1 .meta,.kh-d2 .meta,.kh-d3 .meta{color:var(--ink-2)}
+.korthet .kh-tot .val{font-weight:600}
+.kh-r .meta{font-size:13px;line-height:18px}
+.kh-ny{color:var(--accent);font-weight:500}
+.korthet .kh-sub>.cell:first-child::before,.korthet .kh-sub+.cell::before{content:"";position:absolute;top:0;left:20px;right:0;border-top:.5px solid var(--line)}
+.korthet .cell.kh-d1::before{left:62px!important}.korthet .cell.kh-d2::before{left:76px!important}.korthet .cell.kh-d3::before{left:90px!important}
+.korthet .kh-d0 .val{min-width:80px;text-align:right}
+.kh-r .pdot{margin-right:8px}
+.korthet .kh-d0+.kh-d0::before,.korthet .kh-sub+.kh-d0::before{left:62px}
+.ek-r{gap:12px}.ek-r .val{font-size:17px;font-weight:500;color:var(--ink)}.ek-r .val.red{color:var(--red)}
+html.ny.ui5 .ek-r+.ek-r::before{left:62px}
+.ek-ic{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center}.ek-ic svg{width:18px;height:18px}
+.ek-miss{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:8px;border-radius:10px;background:var(--orange);color:#fff;font-size:13px;font-weight:600;vertical-align:1px}
+.ek-seg{margin-top:4px;margin-bottom:12px}
 .kh-tot{font-weight:600}
-.kh-r .val{min-width:92px;text-align:right}.kh-brist .grow,.kh-brist .val{color:var(--red)!important;font-weight:600}
+.pdot.kh-g{background:transparent;box-shadow:inset 0 0 0 1.5px var(--ink-2)}
+.kh-forslag{gap:12px}.kh-forslag .title{font-weight:600}.kh-forslag .meta{display:block}
+.kh-fi{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--accent);color:#fff}.ek-hero+.group .kh-forslag{background:var(--accent-soft)}
+.kh-fi svg{width:17px;height:17px}
+.bf-red .val{color:var(--red)}.bf-varn{color:var(--red)}
+.bf-del{padding:0 16px}
+.bf-steg .grow{display:flex;flex-direction:column}.bf-kr{font-size:17px;line-height:22px;font-weight:600;color:var(--ink)}
+.bf-pct{font-size:15px;font-weight:600;color:var(--ink-2);padding-right:12px}
 /* Egen utgift som betalas ur potten: eget band i personens lista */
 /* Vem betalar i Gemensam: rund bokstav före beloppet (G = gemensamma pengar, ofylld ring) */
 .ovs.bet{position:relative;width:26px;height:26px;font-size:12px;font-weight:700;color:#fff;letter-spacing:0;align-self:flex-start;text-box:trim-both cap alphabetic}
@@ -3369,7 +3413,7 @@ form[data-form="haLampa"] .ha-ctl{flex:1;justify-content:center;padding-top:24px
 .ha-ap{grid-column:1/-1;position:relative;overflow:hidden}.ha-ap .ha-i{background:rgba(120,120,128,.16);color:var(--ink-2)}.ha-ap.on.ha-ap-robot .ha-i{background:#0A84FF;color:#fff}.ha-ap.on.ha-ap-disk .ha-i{background:#30B0C7;color:#fff}
 .ha-ap .ha-tx{flex:1}.ha-ap-p{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(120,120,128,.18)}.ha-ap-p::after{content:'';position:absolute;inset:0 auto 0 0;width:var(--p);background:#0A84FF;border-radius:0 2px 2px 0}.ha-ap-disk .ha-ap-p::after{background:#30B0C7}
 .ha-g .ha-t.ha-ap.on{background:var(--fill);box-shadow:none}.ha-g-v .ha-t.ha-ap.on{background:var(--surface)}
-/* Smart hem-rutan: fyra scener överst och favoriter under, blad för att anpassa (ht-v541) */
+/* Smart hem-rutan: fyra scener överst och favoriter under, blad för att anpassa (ht-v545) */
 .hab-h{display:flex;align-items:center;gap:8px}.hab-h .wh{flex:1;min-width:0}
 .hab-mer{flex:none;display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:var(--fill);color:var(--ink-2);cursor:pointer;-webkit-tap-highlight-color:transparent}.hab-mer svg{width:18px;height:18px}
 /* Designskillen (hushallstavlan-apple-design): rutan har hörn 26 och kant 16, därför hörn 16 innanför (inte kapslar), 8-avstånd, text 15/13 */
@@ -6072,7 +6116,7 @@ html.ny.ui5 .nht-tom.sm{font-size:15px;line-height:20px;margin:4px 0 8px}
 #navx .nx-pr i.pa{width:12px;background:rgba(255,255,255,.9)}
 #navx .nx-o.larm .nx-pr i{background:rgba(255,255,255,.45)}#navx .nx-o.larm .nx-pr i.pa{background:#fff}
 @media (prefers-reduced-motion:reduce){#navx .nx-ot .rull>span{animation:none}}
-/* Ön följer ljust/mörkt läge (Henrik 11/12): ljus ö i ljust läge, svart i mörkt. Färgerna som variabler; mörkt = samma som ht-v541. */
+/* Ön följer ljust/mörkt läge (Henrik 11/12): ljus ö i ljust läge, svart i mörkt. Färgerna som variabler; mörkt = samma som ht-v545. */
 #navx{--o-bg:#FFFFFF;--o-kant:rgba(20,30,25,.08);--o-skugga:0 10px 30px rgba(20,30,25,.16);--o-ink:#17201C;--o-ink2:rgba(23,32,28,.6);--o-ink3:rgba(23,32,28,.42);--o-num:#2E6B3E;--o-yta:rgba(23,32,28,.055);--o-ytav:rgba(47,93,58,.1);--o-ytavk:rgba(47,93,58,.55);--o-ik:#2F5D3A;--o-ring:#4E9A45;--o-spar:rgba(23,32,28,.12);--o-pr:rgba(23,32,28,.2);--o-pra:rgba(23,32,28,.75);--o-hot:#C2501C}
 @media (prefers-color-scheme:dark){html:not([data-theme="light"]) #navx{--o-bg:#000;--o-kant:rgba(255,255,255,.07);--o-skugga:0 10px 28px rgba(0,0,0,.32);--o-ink:#F0F5F0;--o-ink2:rgba(255,255,255,.62);--o-ink3:rgba(240,245,240,.5);--o-num:#B9E3AE;--o-yta:rgba(255,255,255,.08);--o-ytav:rgba(220,232,210,.14);--o-ytavk:rgba(220,232,210,.7);--o-ik:#DCE8D2;--o-ring:#9AD58F;--o-spar:rgba(255,255,255,.16);--o-pr:rgba(255,255,255,.32);--o-pra:rgba(255,255,255,.9);--o-hot:#F6A877}}
 html[data-theme="dark"] #navx{--o-bg:#000;--o-kant:rgba(255,255,255,.07);--o-skugga:0 10px 28px rgba(0,0,0,.32);--o-ink:#F0F5F0;--o-ink2:rgba(255,255,255,.62);--o-ink3:rgba(240,245,240,.5);--o-num:#B9E3AE;--o-yta:rgba(255,255,255,.08);--o-ytav:rgba(220,232,210,.14);--o-ytavk:rgba(220,232,210,.7);--o-ik:#DCE8D2;--o-ring:#9AD58F;--o-spar:rgba(255,255,255,.16);--o-pr:rgba(255,255,255,.32);--o-pra:rgba(255,255,255,.9);--o-hot:#F6A877}
@@ -6137,7 +6181,7 @@ html.ny.ui5 body.wall .ot-r6b{overflow:visible}html.ny.ui5 body.wall .ot-r6.fit-
 <script src="matpoang.js?v=1"></script>
 <script src="restpoang.js?v=1"></script>
 <script src="kottveg.js?v=2"></script>
-<script src="app.js?v=541"></script>
+<script src="app.js?v=545"></script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 </body>
 </html>
