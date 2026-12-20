@@ -14,12 +14,6 @@ Kartan: ikoner försvinner inte vid kanten (ht-v532, rollback version-fore-hemme
 Kartan: kantfärg (ht-v533, rollback version-fore-hemmet-karta-bakgrund)
 Kartan: ikoner blinkar inte (ht-v534, rollback version-fore-hemmet-karta-blink)
 Kartan: ikoner försvinner inte vid vridning (ht-v541, rollback version-fore-hemmet-karta-lager)
-## Aerial på väggen (byggt, väntar på "Pusha"; ägare Claude, gren claude/project-thread-57hklo)
-- Henrik 20/12 valde förslag 5 ur skissen `design/aerial-skiss.html` (?v=H) och "Bygg den som designval Aerial". Inställningar → Utseende → Design: Skog | Glas | Aerial (Aerial bara på väggen) = Skog + ls `ht.aerial=1`, klass `html.aerial`.
-- Kod: `aerBoard()` (app.js, före wallT3) anropas först i `wallBoard()`; `aerMala(fas)` målar landskapet per `otFas()` (gry/dag/kvall/natt, horisont 47 %) en gång och lägger det i `--aer-img`; långsam drift bara med MOTION. Återanvänder `otSchema` (pärlbandet), `onWx`, `upgDag`, `cleanPlan`, `haData`. `sidoOn()` tvingar vänstermenyn. CSS-blocket "Aerial" sist i index.html. Ruta T28 = vädret.
-- Test: `verktyg/emu/aerial.js` (vägg, även med aerial=1 vid start; telefon erbjuder inte Aerial), alla-flikar telefon, vägg och vägg+Aerial utan PAGEERROR. Ön (Dynamic Island) inte kontrollerad med media i emulatorn.
-- Skisser och tidigare förslag 1–5: /mnt/project-files/aerial/. Riktiga flygbilder/film i stället för målat landskap = möjligt nästa steg.
-
 ## Ekonomi: tillbaka med glidning (publicerad ht-v546, ångra-gren `version-fore-ekonomi-tillbaka`)
 - Henrik 20/12: tillbaka från Ekonomis undersidor gick till Hemmet/Översikt. Orsak: hemTop:s tillbaka-knapp låg först och kantsvepet klickar första .back. Nu en knapp; sidnyckeln har ett fjärde fält (S.ekoSida) och u5Dj ger djup 2, sidorna under ligger i stapeln U5ST, så push/pop glider som i iOS.
 - Test: eko-tillbaka (knapp + kantsvep), eko-budget, eko-pott, ui5-navigering gröna. ui5-gester var rött redan före ändringen.
