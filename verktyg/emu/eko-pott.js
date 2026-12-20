@@ -35,6 +35,7 @@ module.exports=async(pg,h)=>{const c=async s=>{await pg.locator(s).first().click
  // CSN ligger kvar i Henriks lista och dras från hans konto; potten fyller på (raden Till Henriks fasta utgifter)
  const csn=await J(`ekoList('${ps[0]}').find(x=>x.id==='c0')`);assert.equal(csn.gem,1);assert.ok(csn.ov,'procentuella bekräftelsen försvann');
  assert.equal(await rd(`ovState(ekoList('${ps[0]}').find(x=>x.id==='c0'),'${ps[0]}')`),'ok','samma konto: bekräftelsen gäller i båda');
+ await rd("(ACT.ekoSida('fasta'),1)");await h.idle(400);
  // bokstäverna: G för gemensamma pengar, personens initial annars
  const B=await pg.evaluate(()=>[...document.querySelectorAll('.ovs.bet')].map(b=>b.textContent));
  assert.ok(B.includes('G')&&B.includes('H')&&B.includes('C'),'bokstäver saknas: '+B.join(','));
@@ -53,9 +54,10 @@ module.exports=async(pg,h)=>{const c=async s=>{await pg.locator(s).first().click
  await rd(`(S.me='${ps[0]}',render(),1)`);await h.idle(500);
  await pg.waitForTimeout(3000);
  const top=async(sel,n)=>{await pg.evaluate(s=>{const e=document.querySelector(s);e&&e.scrollIntoView({block:'start'});scrollBy(0,-56)},sel);await h.idle(400);await h.shot(n)};
- await top('[data-ref="E1"],.mswitch','eko-1-korthet');
- await top('.pott','eko-2-pott');
+ await rd("(ACT.ekoSida(''),1)");await h.idle(400);await top('[data-ref="E1"],.mswitch','eko-1-korthet');
+ await rd("(ACT.ekoSida('over'),1)");await h.idle(400);await top('.pott','eko-2-pott');
  assert.ok(/Till .*s fasta utgifter/.test(await pg.locator('.pott').innerText()),'påfyllningsraden saknas');
+ await rd("(ACT.ekoSida('fasta'),1)");await h.idle(400);
  // ett märke per rad: tryck på märket bekräftar överföringen (pricken försvinner); låt en stå kvar
  for(let i=0;i<6;i++){const n=await pg.evaluate(()=>{const b=[...document.querySelectorAll('[data-ref="E5"] .ovs.bet.tap')];if(b.length<2)return 0;b[0].click();return b.length});if(!n)break;await h.idle(400)}
  assert.equal(await pg.locator('[data-ref="E5"] .ovs.bet.tap').count(),1,'trycket på märket bekräftade inte');
@@ -65,12 +67,11 @@ module.exports=async(pg,h)=>{const c=async s=>{await pg.locator(s).first().click
  console.log('MARKE '+JSON.stringify(MM));
  for(const m of MM)assert.ok(Math.abs(m.dy)<=1&&Math.abs(m.bx)<=1&&Math.abs(m.by)<=1,'märket är inte centrerat: '+JSON.stringify(m));
  await top('[data-ref="E5"]','eko-6-henriks-fasta');
- await top('[data-ref="E12"]','eko-3-manadspeng');
- await top('[data-ref="E13"]','eko-4-sammanfattning');
- await h.shot('eko-hel',true);
+ await rd("(ACT.ekoSida('over'),1)");await h.idle(400);await top('[data-ref="E12"]','eko-3-manadspeng');
+ await rd("(ACT.ekoSida(''),1)");await h.idle(400);await top('[data-ref="E13"]','eko-4-sammanfattning');
  // går inte ihop: höj månadspengen
  await rd(`updJSON('ekonomi',{},o=>{o.mpM[Object.keys(o.mpM)[0]]={'${ps[0]}':30000,'${ps[1]}':4000};return o})`);await h.idle(600);
- assert.ok(await pg.locator('.korthet.bad').count(),'varningen syns inte');
+ assert.ok(await pg.locator('[data-ref="E13"] .ek-fel').count(),'varningen syns inte');
  await top('[data-ref="E1"],.mswitch','eko-5-gar-inte-ihop');
  console.log('PASS eko-pott');
 };

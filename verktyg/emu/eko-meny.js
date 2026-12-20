@@ -4,6 +4,7 @@ module.exports=async(pg,h)=>{const c=async s=>{await pg.locator(s).first().click
  await pg.evaluate(()=>window.__d("settings().ekonomi=JSON.stringify({shared:[{id:'hyra',name:'Hyra',amount:9800,period:'månad',day:'28',pay:'Autogiro'},{id:'el',name:'El',amount:900,period:'månad',day:'25'}],personal:{}})"));
  await c('[data-act="nav"][data-id="hemmet"]');await c('.hem-kort button[data-id="ekonomi"]');
  if(await pg.locator('.pin').count())for(const k of '1912')await c('[data-act="pin"][data-id="'+k+'"]');
+ await c('.ek-r[data-id="fasta"]');
  const row=pg.locator('.cell[data-act="ekoCost"][data-hold-lift]').first();const id=await row.getAttribute('data-id'),name=await row.locator('.title').textContent();
  await row.evaluate(el=>el.scrollIntoView({block:'center'}));await h.hold('.cell[data-act="ekoCost"][data-id="'+id+'"]');
  assert.equal(await rd('S.sheet'),'ekoMenu');assert.equal(await pg.locator('.sheet .dm-t').count(),4);
