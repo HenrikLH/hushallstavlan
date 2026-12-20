@@ -7359,7 +7359,7 @@ V.hemmet=function(){if(S.haRum!=null)return V.hus();
 V.ekonomi=function(){if(ekoLocked())return hemTop()+ekoLock();const m=S.ekoMonth||thisMonth(),c=ekoCalc(m),o=c.o,pott=ekoPott(),P=pott?pottCalc(m):null,sida=S.ekoSida;
  const months=Object.keys(ekoInc()).filter(k=>Object.values(ekoInc()[k]||{}).some(Number)).sort().reverse().slice(0,12);
  // Undersidor (A, Henrik 20/12): tillbaka-knappen leder till huvudsidan; flikraden nollställer S.ekoSida i nav
- if(sida){const bak='<div class="rcp-top"><button class="back" data-act="ekoSida" data-id="">'+I.back+'Ekonomi</button></div>';let h=hemTop()+bak;
+ if(sida){let h='<div class="rcp-top"><button class="back" data-act="ekoSida" data-id="">'+I.back+'Ekonomi</button></div>';
   // fasta utgifter med stående överföringar (E4/E5), längst ner på Överföringar
   const fastaL=()=>{let h='';
  const lst=k=>(k==='shared'?(o.shared||[]):((o.personal||{})[k]||[])).map(x=>[x,k]);
@@ -7749,7 +7749,7 @@ const A={page:'',keys:null,rects:null,nums:{},bars:{},segs:{},done:null,user:0,c
  before(m){if(!(this.rects&&Date.now()-this.flipT<200))this.rects=null;if(U5){this.old=[...m.childNodes];this.oldY=this.sy!=null?this.sy:scrollY;this.top=m.getBoundingClientRect().top+scrollY}
   if(this.flip){this.rects={};m.querySelectorAll(':is(.cell,.ur) input.check').forEach(b=>{const r=b.closest('.cell,.ur').getBoundingClientRect();if(r.height)this.rects[rowKey(b)]=r.top});this.flip=false;this.flipT=Date.now()}
   this.widgets=S.view==='oversikt'?[...m.querySelectorAll('.widget')].map(w=>w.innerHTML):null},
- after(m){const page=S.view+'|'+(S.recipe||'')+'|'+(S.view==='mat'?S.matTab:S.view==='uppgifter'?S.taskTab:''),newPage=page!==this.page,prev=this.page;this.page=page;
+ after(m){const page=S.view+'|'+(S.recipe||'')+'|'+(S.view==='mat'?S.matTab:S.view==='uppgifter'?S.taskTab:'')+'|'+(S.view==='ekonomi'&&S.ekoSida||''),newPage=page!==this.page,prev=this.page;this.page=page;
   const keys=new Set([...m.querySelectorAll('.cell input.check')].map(rowKey));
   if(newPage&&prev){if(U5)u5Sida(page,prev);motionPage(m,page,prev,this.dir)}this.old=null;
   if(!calm()){
@@ -7813,7 +7813,7 @@ function motionPage(el,page,prev,dir){if(motionPageAnim)motionPageAnim.cancel();
  // väggens helskärmssidor (vädersidan, rullande tavlan C) har fasta lager: glid inte med #main, tona in sidans egna delar i stället
  if(el.querySelector('.rl-ny')){const v=el.querySelector('.rl-vsida');if(v&&page!==prev){v.classList.add('nw-in');setTimeout(()=>v.classList.remove('nw-in'),1100)}return}
  // UI 5.0 som iOS: undersidor skjuts in från höger och tillbaka åt vänster, flikbyten tonas bara
- if(U5&&motionOn()){if(edgeBack)return;const p=page.split('|'),o=prev.split('|'),push=u5Sub(p)&&!u5Sub(o)?1:u5Sub(o)&&!u5Sub(p)?-1:0;
+ if(U5&&motionOn()){if(edgeBack)return;const p=page.split('|'),o=prev.split('|'),push=u5Push(p,o);
   const a=push>0?el.animate([{transform:'translateX(100%)',boxShadow:'-8px 0 24px rgba(0,0,0,.12)'},{transform:'none',boxShadow:'none'}],{duration:440,easing:'cubic-bezier(.32,.72,0,1)'}):push<0?u5Pop(el):el.animate([{opacity:.25},{opacity:1}],{duration:180,easing:'ease-out'});
   motionPageAnim={animations:[a],direction:push,cancel(){a.cancel()}};return}
  if(!motionOn()){const[pv,pr]=prev.split('|'),cls=dir||(S.recipe&&!pr?'in-right':(!S.recipe&&pr&&pv===S.view)?'in-left':'in-fade');void el.offsetWidth;el.classList.add(cls);return}
@@ -7828,6 +7828,8 @@ function motionPage(el,page,prev,dir){if(motionPageAnim)motionPageAnim.cancel();
 // (WWDC 2018 "Designing Fluid Interfaces") och sidan fjädrar vidare med fingrets fart. Ett nytt grepp under fjädringen fångar sidan.
 var edgeBack=false,U5UNDER=null,u5BackAt=0;
 const u5Sub=x=>!!x[1]||['ekonomi','vader','fod','familj','slakt','slaktPersoner','hus','robot','hem3d'].includes(x[0]);
+// Djup: 0 flik, 1 undersida, 2 undersida i undersidan (Ekonomis Överföringar, Inkomst per månad). Sidorna under ligger i en stapel
+const u5Dj=x=>u5Sub(x)?1+(x[3]?1:0):0,u5Push=(p,o)=>Math.sign(u5Dj(p)-u5Dj(o));let U5ST=[];
 // Fart i px/ms över de senaste 100 ms; står fingret still innan släpp är farten noll
 const u5Fart={add(a,x){const t=performance.now();a.push([t,x]);while(a.length>2&&t-a[0][0]>100)a.shift()},
  v(a){if(!a||a.length<2)return 0;const f=a[0],l=a[a.length-1];if(performance.now()-l[0]>60)return 0;const dt=l[0]-f[0];return dt>0?(l[1]-f[1])/dt:0},
@@ -7846,10 +7848,11 @@ function u5Pop(el){const W=innerWidth,old=A.old;if(!old||!old.length)return el.a
  const a=el.animate([{transform:'translateX('+(-.3*W)+'px)'},{transform:'none'}],o);lag.animate([{transform:'none'},{transform:'translateX('+W+'px)'}],{...o,fill:'forwards'});dim.animate([{opacity:.12},{opacity:0}],{...o,fill:'forwards'});
  a.finished.catch(()=>{}).finally(()=>{lag.remove();dim.remove()});return a}
 // Sidbyte i UI 5.0: kom ihåg sidan under en undersida, och scrolla tillbaka dit man var när man går tillbaka
-function u5Sida(page,prev){const p=page.split('|'),o=prev.split('|'),push=u5Sub(p)&&!u5Sub(o)?1:u5Sub(o)&&!u5Sub(p)?-1:0;
- if(push>0)U5UNDER={nodes:A.old||[],y:A.oldY,top:A.top,page:prev};
- else if(push<0){const u=U5UNDER;U5UNDER=null;if(u&&u.page===page)scrollTo(0,u.y)}
- else if(!u5Sub(p))U5UNDER=null}
+function u5Sida(page,prev){const p=page.split('|'),o=prev.split('|'),push=u5Push(p,o);
+ if(push>0)U5ST.push({nodes:A.old||[],y:A.oldY,top:A.top,page:prev});
+ else if(push<0){const u=U5ST.pop();if(!u5Dj(p))U5ST=[];if(u&&u.page===page)scrollTo(0,u.y)}
+ else if(!u5Sub(p))U5ST=[];
+ U5UNDER=U5ST[U5ST.length-1]||null}
 (function(){let g=null,pr=null,fj=null;const main=()=>document.getElementById('main'),backBtn=()=>document.querySelector('#main .back,#navbar .back');
  const ok=()=>U5&&S.data&&!S.sheet&&!S.cook&&!S.arrange&&!wallBoardOn()&&!document.querySelector('#overlay .sheet');
  const hsc=el=>{for(;el&&el!==document.body&&el!==document.documentElement;el=el.parentElement){const cs=getComputedStyle(el);if(/(auto|scroll)/.test(cs.overflowX)&&el.scrollWidth>el.clientWidth+1)return true}return false};
@@ -8384,7 +8387,7 @@ const ACT={
  ekoSpar(id,el){S.sparEdit=id||null;S.sparNy=id?null:{who:el&&el.dataset&&el.dataset.who,typ:el&&el.dataset&&el.dataset.typ};S.sheet='spar';render()},
  // Sammanfattningens poster fälls ut och ihop; valet gäller tills appen stängs
  budForslag(){S.sheet='budf';render()},
- ekoSida(id){S.ekoSida=id||null;render();scrollTo(0,0)},
+ ekoSida(id){S.ekoSida=id||null;render();if(id)scrollTo(0,0)},
  ekoX(id,el){const open=!(S.ekoX||{})[id];S.ekoX=Object.assign({},S.ekoX,{[id]:open});if(!motionOn()||!el||!el.nextElementSibling){render();return}el.classList.toggle('open',open);el.setAttribute('aria-expanded',String(open));motionPanel(el.nextElementSibling,open)},
  // målet räknas före updJSON: funktionen körs igen på nyhämtad data och ska då ge samma värde
  budSteg(id,el){const d=Number(el.dataset.d)||0,R=budRegler(),n={del:R.del};if(id==='spar'){n.spar=Math.max(0,Math.min(100,R.spar+d));n.lek=Math.min(R.lek,100-n.spar)}else{n.spar=R.spar;n.lek=Math.max(0,Math.min(100-R.spar,R.lek+d))}
