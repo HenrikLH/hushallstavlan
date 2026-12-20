@@ -1184,6 +1184,17 @@ button.day-row{width:100%;background:none;border:0;border-top:.5px solid var(--l
 .korthet .kh-d0 .val{min-width:80px;text-align:right}
 .kh-r .pdot{margin-right:8px}
 .korthet .kh-d0+.kh-d0::before,.korthet .kh-sub+.kh-d0::before{left:62px}
+/* Sparmål (Henrik 20/12): nummer i tur och ordning, mål med stapel, pilar för ordningen */
+.ml-intro{padding-top:0}
+.ml-r{gap:12px}.ml-r .val{font-size:15px;font-weight:500;color:var(--ink)}
+.ml-nr{flex:none;width:24px;height:24px;border-radius:12px;background:var(--fill);display:grid;place-items:center;font-size:13px;font-weight:600;color:var(--ink-2)}
+.ml-las svg{width:13px;height:13px}
+.ml-b{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:none;border:0;padding:6px 0;color:inherit;font:inherit;min-width:0;cursor:pointer}
+.ml-t{display:flex;align-items:center}.ml-t .pdot{margin-right:8px;flex:none}
+.ml-r .meta{display:block;font-size:13px;line-height:18px;color:var(--ink-2)}
+.ml-bar{display:block;width:100%;max-width:160px;height:4px;border-radius:2px;background:var(--fill);margin-top:6px;overflow:hidden}.ml-bar i{display:block;height:100%;background:#5E8FD6;border-radius:2px}
+.ml-flytt{display:flex;gap:2px;margin-right:-8px}.ml-flytt .ib{width:36px;height:36px;min-height:0}.ml-flytt .ib svg{width:14px;height:14px}
+.ml-upp svg{transform:rotate(-90deg)}.ml-ned svg{transform:rotate(90deg)}.ml-flytt .ib:disabled{opacity:.25}
 .ek-r{gap:12px}.ek-r .val{font-size:17px;font-weight:500;color:var(--ink)}.ek-r .val.red{color:var(--red)}
 html.ny.ui5 .ek-r+.ek-r::before{left:62px}
 .ek-ic{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center}.ek-ic svg{width:18px;height:18px}
