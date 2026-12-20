@@ -14,6 +14,9 @@ Kartan: ikoner försvinner inte vid kanten (ht-v532, rollback version-fore-hemme
 Kartan: kantfärg (ht-v533, rollback version-fore-hemmet-karta-bakgrund)
 Kartan: ikoner blinkar inte (ht-v534, rollback version-fore-hemmet-karta-blink)
 Kartan: ikoner försvinner inte vid vridning (ht-v541, rollback version-fore-hemmet-karta-lager)
+## Aerial på väggen (publicerad ht-v547, ångra-gren `version-fore-aerial`, PR #156)
+- Henrik 20/12: förslag 5 som tredje design Aerial (Inställningar → Utseende → Design: Skog | Glas | Aerial, bara väggen, ls ht.aerial=1 på Skog). aerBoard() i app.js, CSS-blocket Aerial sist i index.html, test verktyg/emu/aerial.js.
+- Nästa (pågår, Claude, gren claude/project-thread-57hklo): Aerial-versioner av alla sidor. Skisser /mnt/project-files/aerial/.
 ## Ekonomi: tillbaka med glidning (publicerad ht-v546, ångra-gren `version-fore-ekonomi-tillbaka`)
 - Henrik 20/12: tillbaka från Ekonomis undersidor gick till Hemmet/Översikt. Orsak: hemTop:s tillbaka-knapp låg först och kantsvepet klickar första .back. Nu en knapp; sidnyckeln har ett fjärde fält (S.ekoSida) och u5Dj ger djup 2, sidorna under ligger i stapeln U5ST, så push/pop glider som i iOS.
 - Test: eko-tillbaka (knapp + kantsvep), eko-budget, eko-pott, ui5-navigering gröna. ui5-gester var rött redan före ändringen.
