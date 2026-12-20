@@ -14,6 +14,10 @@ Kartan: ikoner försvinner inte vid kanten (ht-v532, rollback version-fore-hemme
 Kartan: kantfärg (ht-v533, rollback version-fore-hemmet-karta-bakgrund)
 Kartan: ikoner blinkar inte (ht-v534, rollback version-fore-hemmet-karta-blink)
 Kartan: ikoner försvinner inte vid vridning (ht-v541, rollback version-fore-hemmet-karta-lager)
+## Ekonomi A (publicerad ht-v544, ångra-gren `version-fore-ekonomi-a`)
+- Henrik 20/12: Ekonomi kändes spretig; valde förslag A (Monarch/Copilot-stil) med mindre text. Huvudsidan: månad, Inkomst (E2, tryck öppnar bladet), Kvar i potten (E13, stort tal + stapel), Förslag (B30), Låst och Rörligt som rader med ikonplattor, Överföringar och Inkomst per månad.
+- Undersidor via S.ekoSida (fasta, spar, over, hist), nollställs i nav. Spar-sidan: segment per person, sektion per typ.
+- Test: eko-budget (telefon ljust/mörkt, PROC=1, vägg), eko-pott, eko-spara, matbudget, eko-meny, animationer, alla-flikar telefon+vägg gröna. Nästa: Henriks intryck.
 ## Budgetförslagets fördelning med belopp (publicerad ht-v543, ångra-gren `version-fore-fordelning-belopp`)
 - Henrik 20/12: rutan Så fördelas … visar kronor under Spar, Lekpeng (och per person) och Kvar i potten; räknas om vid varje −/+ (bladet `budf`, `steg` i app.js, CSS .bf-steg/.bf-kr).
 - Test: eko-budget.js (kollar att beloppet räknas om), alla-flikar. Nästa: Henriks intryck.
