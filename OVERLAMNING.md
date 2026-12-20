@@ -14,6 +14,10 @@ Kartan: ikoner försvinner inte vid kanten (ht-v532, rollback version-fore-hemme
 Kartan: kantfärg (ht-v533, rollback version-fore-hemmet-karta-bakgrund)
 Kartan: ikoner blinkar inte (ht-v534, rollback version-fore-hemmet-karta-blink)
 Kartan: ikoner försvinner inte vid vridning (ht-v541, rollback version-fore-hemmet-karta-lager)
+## Ekonomi som adaptiv budget (publicerad ht-v542, ångra-gren `version-fore-ekonomi-budget`, PR #155)
+- Henrik 20/12: Ekonomi = månad → Inkomst (E2) → Sammanfattning (E13) med Fasta utgifter, Mat och husgeråd, Spar, Lekpeng, Kvar i potten; pil till höger bara när en post har underposter (`khNod`, `S.ekoX`). Spar: person → Pension/Avanza/Lysa/Buffert → konton (`sparTyp`). Beloppen får storlek/vikt efter nivå (17 halvfet → 15 → 15 grå → 13). E14 borttagen, E10 bara procentuell.
+- Budgetförslag (blad `budf`, B30, `budForslag`): låser fasta, Fast belopp (`x.fast`), mat+husgeråd (`hgM`); resten efter `ekonomi.bud`. Lekpeng-bladet anger lekpeng. Ingen Kod.gs-ändring.
+- Test: eko-budget.js (PROC=1, dark, vägg), eko-pott, eko-spara, matbudget, alla-flikar. Nästa: Henriks intryck med riktiga siffror.
 ## Röda tester rättade (PR, bara testfiler, ingen appversion)
 - Henrik 18/12 valde att rätta testerna efter analysen (doc https://claude.ai/artifact/2noHLuyrqcdvf349ogJ6GC). CI var rött sedan ht-v507: tester klickade på telefonens dolda tillbaka-knappar. `h.tryck(sel)` i run.js trycker dolda `.back` via JS; används i ui5-navigering, recept-ui/-reliability/-timeout, plus-alternativ, familj-dev. vader-dag letar efter `#main button[data-act="wxDay"]` (väggens vädersida är dashboarden).
 - Borttagna tester för designer som inte går att välja: apple-forslag, aura, aura-val, ui4, ui4-installningar, jamfor-ui2, ui2-rymlig, tavla-designval.
