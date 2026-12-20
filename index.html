@@ -1154,6 +1154,28 @@ button.day-row{width:100%;background:none;border:0;border-top:.5px solid var(--l
 .kh-r .sw{flex:none}.kh-p{color:var(--ink-3,var(--ink-2));font-size:13px;min-width:44px;text-align:right;margin-right:12px}
 .kh-tot{font-weight:600}
 .kh-r .val{min-width:92px;text-align:right}.kh-brist .grow,.kh-brist .val{color:var(--red)!important;font-weight:600}
+/* E13 Sammanfattning: poster som fälls ut med pilen till höger. Underposter dras in under namnet (förbi färgrutan) och
+   har underrubrikens storlek; beloppen står i en rak kolumn (rader utan pil får pilens plats som marginal) */
+.korthet .kh-r{gap:8px}.kh-r .grow{min-width:0}.kh-r .val.red{color:var(--red)}
+.kh-r .kh-p{margin-right:0;min-width:36px}.kh-r .val{min-width:0}.kh-r .sw{margin-right:4px}.kh-d0>.grow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kh-fold .eko-chev{flex:none;width:12px;justify-content:center}
+.kh-fold.open>.eko-chev{transform:rotate(90deg)}
+.kh-r:not(.kh-fold) .val,.kh-r:not(.kh-fold)>.kh-ny{margin-right:20px}
+.korthet .cell.kh-r.kh-d1,.korthet .cell.kh-r.kh-d2,.korthet .cell.kh-r.kh-d3{font-size:15px;line-height:20px;min-height:44px;padding-top:12px;padding-bottom:12px}
+.korthet .cell.kh-d1{padding-left:38px!important}.korthet .cell.kh-d2{padding-left:54px!important}.korthet .cell.kh-d3{padding-left:70px!important}
+.kh-d2 .val,.kh-d3 .val,.kh-d1 .meta,.kh-d2 .meta,.kh-d3 .meta{color:var(--ink-2)}
+.kh-r .meta{font-size:13px;line-height:18px}
+.kh-ny{color:var(--accent);font-weight:500}
+.korthet .kh-sub>.cell:first-child::before,.korthet .kh-sub+.cell::before{content:"";position:absolute;top:0;left:20px;right:0;border-top:.5px solid var(--line)}
+.korthet .cell.kh-d1::before{left:38px!important}.korthet .cell.kh-d2::before{left:54px!important}.korthet .cell.kh-d3::before{left:70px!important}
+.korthet .kh-d0 .val{min-width:80px;text-align:right}
+.pdot.kh-g{background:transparent;box-shadow:inset 0 0 0 1.5px var(--ink-2)}
+.kh-r .pdot{margin-right:8px}
+.kh-forslag{gap:12px}.kh-forslag .title{font-weight:600}.kh-forslag .meta{display:block}
+.kh-fi{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.kh-fi svg{width:17px;height:17px}
+.bf-red .val{color:var(--red)}.bf-varn{color:var(--red)}
+.bf-del{padding:0 16px}
 /* Egen utgift som betalas ur potten: eget band i personens lista */
 /* Vem betalar i Gemensam: rund bokstav före beloppet (G = gemensamma pengar, ofylld ring) */
 .ovs.bet{position:relative;width:26px;height:26px;font-size:12px;font-weight:700;color:#fff;letter-spacing:0;align-self:flex-start;text-box:trim-both cap alphabetic}

@@ -23,9 +23,8 @@ module.exports=async(pg,h)=>{const c=async s=>{await pg.locator(s).first().click
  if(await pg.locator('.pin').count())for(const k of '1912')await c('[data-act="pin"][data-id="'+k+'"]');
  assert.equal(await pg.locator('[data-act="ekoPottTgl"]').count(),0,'brytaren ligger kvar i Ekonomi');
  // månadspeng
- await rd("ACT.ekoMp()");await h.idle(400);
- await pg.fill('#overlay input[name="p0"]','4500');await pg.fill('#overlay input[name="p1"]','4000');
- await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(500);
+ // (bladet anger numera lekpeng, se eko-budget.js; här sätts själva månadspengen)
+ await rd(`(updJSON('ekonomi',{},o=>{o.mpM={[thisMonth()]:{'${ps[0]}':4500,'${ps[1]}':4000}};return o}),1)`);await h.idle(500);
  // CSN: betalas ur potten i Gemensam via bladet (Vem betalar → Gemensam); övriga via hållmenyn
  await rd(`ACT.ekoCost('c0',{dataset:{list:'${ps[0]}'}})`);await h.idle(400);
  await pg.evaluate(()=>document.querySelector('#overlay input[name="owner"][value="shared"]').click());
@@ -67,7 +66,7 @@ module.exports=async(pg,h)=>{const c=async s=>{await pg.locator(s).first().click
  for(const m of MM)assert.ok(Math.abs(m.dy)<=1&&Math.abs(m.bx)<=1&&Math.abs(m.by)<=1,'märket är inte centrerat: '+JSON.stringify(m));
  await top('[data-ref="E5"]','eko-6-henriks-fasta');
  await top('[data-ref="E12"]','eko-3-manadspeng');
- await top('[data-ref="E14"]','eko-4-sparande');
+ await top('[data-ref="E13"]','eko-4-sammanfattning');
  await h.shot('eko-hel',true);
  // går inte ihop: höj månadspengen
  await rd(`updJSON('ekonomi',{},o=>{o.mpM[Object.keys(o.mpM)[0]]={'${ps[0]}':30000,'${ps[1]}':4000};return o})`);await h.idle(600);
