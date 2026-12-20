@@ -1100,7 +1100,7 @@ function morf(live,a,b){const lk=[...live.childNodes].filter(x=>!(x.nodeType===1
   if(y.localName==='template'||y.localName==='textarea'){if(l.innerHTML!==y.innerHTML)l.innerHTML=y.innerHTML;continue}
   morf(l,x,y)}}
 var H3ACT=0;
-function doRender(){if(H3ACT&&Date.now()-H3ACT<6e3){pendingRender=true;return}if(motionDrag||sheetDrag||bladDrag||haDragT&&Date.now()-haDragT<15e3||OTSC_T&&Date.now()-OTSC_T<15e3){pendingRender=true;return}applyPersonColors();applyAccent();
+function doRender(){if(aerOn())aerBild();if(H3ACT&&Date.now()-H3ACT<6e3){pendingRender=true;return}if(motionDrag||sheetDrag||bladDrag||haDragT&&Date.now()-haDragT<15e3||OTSC_T&&Date.now()-OTSC_T<15e3){pendingRender=true;return}applyPersonColors();applyAccent();
  if(!S.key||!S.data)document.getElementById('create-dock')?.remove();
  document.body.classList.toggle('wall',S.wall);document.body.classList.toggle('t3',ovNy()==='h'||document.documentElement.classList.contains('skog'));document.body.classList.toggle('sido',sidoOn());document.body.classList.toggle('sido-ut',sidoOn()&&VSIDO);document.body.classList.toggle('sido-over',VSIDOL==='over');document.body.classList.toggle('is-night',S.view==='oversikt'&&nightOn());document.body.dataset.view=S.view;document.documentElement.classList.toggle('rv',MOTION&&!S.wall&&(['mat','kalender','uppgifter','stad','vader','fod','ekonomi','familj'].includes(S.view)&&!(S.view==='mat'&&S.matTab==='inkop'&&!S.recipe)));
  document.body.classList.toggle('cook-open',!!S.cook);
@@ -4498,7 +4498,7 @@ let U6=lsGet('ui')==='6';
 /* Glasets styrka (Henrik 10/12): reglage 0–100 i Utseende, 60 = standard. Under 60 blandas glaset mot Skogs fasta kort (--lga), över 60 klarare glas med starkare glans och kant (--lgx). CSS "Glasets styrka" i index.html */
 const GLAS_STD=60,glasV=()=>{const v=+lsGet('glasS');return lsGet('glasS')!=null&&v>=0&&v<=100?v:GLAS_STD};
 function glasStyrka(v=glasV()){const st=document.documentElement.style;if(v===GLAS_STD){st.removeProperty('--lga');st.removeProperty('--lgx');return}st.setProperty('--lga',Math.min(1,v/GLAS_STD).toFixed(3));st.setProperty('--lgx',Math.max(0,(v-GLAS_STD)/(100-GLAS_STD)).toFixed(3))}
-function applyNy(){document.documentElement.classList.add('ny');document.documentElement.classList.toggle('ui3',U3);document.documentElement.classList.toggle('ui4',U4);document.documentElement.classList.toggle('ui5',U5);const c=document.documentElement.classList;c.toggle('aura',U6);c.toggle('skog',U5&&!U3&&!U6&&lsGet('ovny')==='h');c.toggle('glas',U5&&!U3&&!U6&&lsGet('ovny')==='h'&&lsGet('glas')==='1');c.toggle('aerial',U5&&!U3&&!U6&&lsGet('ovny')==='h'&&lsGet('aerial')==='1'&&lsGet('glas')!=='1');glasStyrka();c.toggle('aura-noir',U6&&lsGet('auraM')==='noir');
+function applyNy(){document.documentElement.classList.add('ny');document.documentElement.classList.toggle('ui3',U3);document.documentElement.classList.toggle('ui4',U4);document.documentElement.classList.toggle('ui5',U5);const c=document.documentElement.classList;c.toggle('aura',U6);c.toggle('skog',U5&&!U3&&!U6&&lsGet('ovny')==='h');const aer=U5&&!U3&&!U6&&lsGet('ovny')==='h'&&lsGet('aerial')==='1'&&lsGet('glas')!=='1'&&!!S.wall;c.toggle('aerial',aer);c.toggle('glas',U5&&!U3&&!U6&&lsGet('ovny')==='h'&&(lsGet('glas')==='1'||aer));glasStyrka();c.toggle('aura-noir',U6&&lsGet('auraM')==='noir');
  if(U6&&!document.getElementById('aura-font')){const l=document.createElement('link');l.id='aura-font';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Manrope:wght@300..800&display=swap';document.head.appendChild(l)}}
 applyNy();
 // Visa rutnummer (utvecklarläget): ett märke i hörnet på varje ruta med data-ref. Tryck på märket kopierar numret och rutans rubrik
@@ -7786,7 +7786,7 @@ V.fod=function(){const ALLA=bdays(),t=parse(today()),mode=S.fodMode||'hjul';if(f
 
 /* ---------- utseende ---------- */
 // På väggskärmen kan tavlan bli mörk av sig själv: under nattläget och, med kameran påslagen, när rummet är mörkt
-const themeNow=()=>wallDark()?'dark':S.theme;
+const themeNow=()=>wallDark()||S.wall&&document.documentElement.classList.contains('aerial')?'dark':S.theme;/* Aerial: väggen alltid mörk, glaset ligger på landskapet */
 const isDark=()=>themeNow()==='dark'||themeNow()==='system'&&matchMedia('(prefers-color-scheme: dark)').matches;
 function applyTheme(fade){const root=document.documentElement;
  if(fade&&!calm()){root.classList.add('theme-fade');clearTimeout(applyTheme.t);applyTheme.t=setTimeout(()=>root.classList.remove('theme-fade'),450)}
@@ -8373,7 +8373,7 @@ const ACT={
  auraMork(id){lsSet('auraM',id==='noir'?'noir':null);applyNy();applyTheme(true);render()},
  recipeSearchClear(){S.u3Query='';render()},
  dev(){motionAbort();if(motionPageAnim)motionPageAnim.cancel();DEV=!DEV;lsSet('dev',DEV?'1':null);applyStil();applyRefs();if(!DEV&&U3){U3=false;U5=true;lsSet('ui',null);applyStil();applyTheme(false)}applyNy();if(!DEV&&S.plan&&S.plan!=='auto')S.plan=null;if(!DEV&&['familj','slakt'].includes(S.view)){S.view='oversikt';lsSet('view','oversikt')}render()},
- wall(){S.wall=!S.wall;lsSet('wall',S.wall?'1':'0');fitScrollbar();hideCursor();wake();autoTheme();applyTheme(true);render();camSample()},
+ wall(){S.wall=!S.wall;lsSet('wall',S.wall?'1':'0');fitScrollbar();hideCursor();wake();autoTheme();applyNy();applyTheme(true);render();camSample()},
  vagg(){kalStop();SMAK=null;S.sheet='vagg';autoTheme();render()},
  natt(){NATT.on=!NATT.on;saveNatt();autoTheme();render()},
  nattStep(id){if(NATT.sol)return;const[k,d]=String(id).split(':');if(!(k in NATT))return;NATT[k]=((Math.round(NATT[k]/15)*15+Number(d))%1440+1440)%1440;saveNatt();autoTheme();applyTheme(true);
