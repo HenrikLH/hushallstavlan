@@ -1,0 +1,22 @@
+// Ekonomis undersidor (Henrik 20/12): tillbaka och kantsvep går till Ekonomi, inte Hemmet; skjuts in från höger och ut åt vänster.
+const assert=require('node:assert/strict');
+module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s);const c=async s=>{await pg.locator(s).first().click();await h.idle(150)};
+ await rd(`(updJSON('ekonomi_inkomst',{},o=>{o[thisMonth()]={[people()[0]]:30000,[people()[1]]:25000};return o}),1)`);await h.waitFlush();
+ await c('[data-act="nav"][data-id="hemmet"]');await h.idle(500);await c('.hem-kort button[data-id="ekonomi"]');await h.idle(600);
+ if(await pg.locator('.pin').count())for(const k of '1912')await c('[data-act="pin"][data-id="'+k+'"]');
+ await h.idle(600);await pg.evaluate(()=>scrollTo(0,9999));await h.idle(300);const y0=await pg.evaluate(()=>scrollY);
+ await pg.locator('.ek-r[data-id="hist"]').click();await h.idle(100);
+ console.log('push dir',await rd('motionPageAnim&&motionPageAnim.direction'));await h.idle(600);
+ assert.equal(await pg.locator('#main .back').count(),1,'fler tillbaka-knappar');
+ await h.shot('nav-hist');
+ await pg.evaluate(()=>{window.__d('A.sy=scrollY');document.querySelector('#main .back').click()});await h.idle(100);
+ console.log('pop dir',await rd('motionPageAnim&&motionPageAnim.direction'));await h.idle(700);
+ assert.equal(await rd('S.view'),'ekonomi');assert.equal(await rd('S.ekoSida'),null);
+ console.log('scroll',y0,await pg.evaluate(()=>scrollY),'stack',await rd('U5ST.length'));
+ const cdp=await pg.context().newCDPSession(pg);const T=(type,q)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:q?[q]:[]});
+ await pg.locator('.ek-r[data-id="over"]').click();await h.idle(800);assert.equal(await rd('S.ekoSida'),'over');
+ await T('touchStart',{x:10,y:400});for(let i=1;i<=12;i++){await T('touchMove',{x:10+i*25,y:400});await pg.waitForTimeout(16);if(i===6)await h.shot('nav-svep-mitt')}await T('touchEnd');await h.idle(900);
+ console.log('svep',await rd('S.view'),await rd('S.ekoSida'));assert.equal(await rd('S.view'),'ekonomi');assert.equal(await rd('S.ekoSida'),null);
+ await pg.evaluate(()=>document.querySelector('#main .back').click());await h.idle(800);
+ console.log('efter andra tillbaka',await rd('S.view'),await rd('U5ST.length'));
+ console.log('PASS nav')};
