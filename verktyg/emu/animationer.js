@@ -94,7 +94,7 @@ module.exports=async(pg,h)=>{
  }
  await nav('ekonomi');
  if(await pg.locator('[data-act="pin"]').count())for(const n of ['1','9','1','2'])await click('[data-act="pin"][data-id="'+n+'"]');
- await click('.ek-r[data-id="fasta"]');
+ await click('.ek-r[data-id="over"]');
  const fold=pg.locator('[data-act="ekoFold"]').first();assert(await fold.count());const total=await fold.textContent();
  await fold.click();await h.idle(550);assert.equal(await fold.getAttribute('aria-expanded'),'false');assert(await fold.evaluate(e=>e.nextElementSibling.hidden&&e.nextElementSibling.inert));
  await fold.click();await h.idle(550);assert.equal(await fold.getAttribute('aria-expanded'),'true');assert.equal(await fold.textContent(),total);assert(await pg.locator('[data-act="ekoCost"]').count()>0);

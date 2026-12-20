@@ -1159,6 +1159,31 @@ button.day-row{width:100%;background:none;border:0;border-top:.5px solid var(--l
 .ek-ink .splitbar{display:flex;height:6px;margin:10px 0 8px}
 .ek-leg{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;font-size:13px;line-height:18px;color:var(--ink-2)}
 .ek-leg>span{display:flex;align-items:center;gap:6px;white-space:nowrap}.ek-leg .pdot{margin:0}.ek-leg b{margin-left:auto;font-weight:500;color:var(--ink)}
+/* E13 Sammanfattning: poster som fälls ut med pilen till höger. Underposter dras in under namnet (förbi färgrutan) och
+   har underrubrikens storlek; beloppen står i en rak kolumn (rader utan pil får pilens plats som marginal) */
+.korthet .kh-r{gap:8px}.korthet .kh-d0{gap:12px}.kh-r .grow{min-width:0}.kh-r .val.red{color:var(--red)}
+.kh-r .val{min-width:0}.kh-d0>.grow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kh-fold .eko-chev{flex:none;width:12px;justify-content:center}
+.kh-fold.open>.eko-chev{transform:rotate(90deg)}
+.kh-r:not(.kh-fold) .val,.kh-r:not(.kh-fold)>.kh-ny{margin-right:20px}
+.korthet .cell.kh-r.kh-d1,.korthet .cell.kh-r.kh-d2,.korthet .cell.kh-r.kh-d3{font-size:15px;line-height:20px;min-height:44px;padding-top:12px;padding-bottom:12px}
+.korthet .cell.kh-d1{padding-left:62px!important}.korthet .cell.kh-d2{padding-left:76px!important}.korthet .cell.kh-d3{padding-left:90px!important}
+/* Beloppens hierarki (Henrik 20/12): storlek och vikt sjunker en nivå i taget, som rubrikerna till vänster.
+   Post 17 halvfet → person/grupp 15 medium → typ 15 sekundär → konto 13 sekundär */
+.korthet .kh-d0 .val{font-size:17px;line-height:22px;font-weight:600;color:var(--ink)}
+.korthet .kh-d1 .val{font-size:15px;line-height:20px;font-weight:500;color:var(--ink)}
+.korthet .kh-d2 .val{font-size:15px;line-height:20px;font-weight:400;color:var(--ink-2)}
+.korthet .kh-d3 .val{font-size:13px;line-height:18px;font-weight:400;color:var(--ink-2)}
+.korthet .kh-d3>.grow{font-size:13px;line-height:18px}
+.kh-d1 .meta,.kh-d2 .meta,.kh-d3 .meta{color:var(--ink-2)}
+.korthet .kh-tot .val{font-weight:600}
+.kh-r .meta{font-size:13px;line-height:18px}
+.kh-ny{color:var(--accent);font-weight:500}
+.korthet .kh-sub>.cell:first-child::before,.korthet .kh-sub+.cell::before{content:"";position:absolute;top:0;left:20px;right:0;border-top:.5px solid var(--line)}
+.korthet .cell.kh-d1::before{left:62px!important}.korthet .cell.kh-d2::before{left:76px!important}.korthet .cell.kh-d3::before{left:90px!important}
+.korthet .kh-d0 .val{min-width:80px;text-align:right}
+.kh-r .pdot{margin-right:8px}
+.korthet .kh-d0+.kh-d0::before,.korthet .kh-sub+.kh-d0::before{left:62px}
 .ek-r{gap:12px}.ek-r .val{font-size:17px;font-weight:500;color:var(--ink)}.ek-r .val.red{color:var(--red)}
 html.ny.ui5 .ek-r+.ek-r::before{left:62px}
 .ek-ic{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center}.ek-ic svg{width:18px;height:18px}
