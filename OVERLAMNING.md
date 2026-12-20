@@ -14,6 +14,9 @@ Kartan: ikoner försvinner inte vid kanten (ht-v532, rollback version-fore-hemme
 Kartan: kantfärg (ht-v533, rollback version-fore-hemmet-karta-bakgrund)
 Kartan: ikoner blinkar inte (ht-v534, rollback version-fore-hemmet-karta-blink)
 Kartan: ikoner försvinner inte vid vridning (ht-v541, rollback version-fore-hemmet-karta-lager)
+## Budgetförslagets fördelning med belopp (publicerad ht-v543, ångra-gren `version-fore-fordelning-belopp`)
+- Henrik 20/12: rutan Så fördelas … visar kronor under Spar, Lekpeng (och per person) och Kvar i potten; räknas om vid varje −/+ (bladet `budf`, `steg` i app.js, CSS .bf-steg/.bf-kr).
+- Test: eko-budget.js (kollar att beloppet räknas om), alla-flikar. Nästa: Henriks intryck.
 ## Ekonomi som adaptiv budget (publicerad ht-v542, ångra-gren `version-fore-ekonomi-budget`, PR #155)
 - Henrik 20/12: Ekonomi = månad → Inkomst (E2) → Sammanfattning (E13) med Fasta utgifter, Mat och husgeråd, Spar, Lekpeng, Kvar i potten; pil till höger bara när en post har underposter (`khNod`, `S.ekoX`). Spar: person → Pension/Avanza/Lysa/Buffert → konton (`sparTyp`). Beloppen får storlek/vikt efter nivå (17 halvfet → 15 → 15 grå → 13). E14 borttagen, E10 bara procentuell.
 - Budgetförslag (blad `budf`, B30, `budForslag`): låser fasta, Fast belopp (`x.fast`), mat+husgeråd (`hgM`); resten efter `ekonomi.bud`. Lekpeng-bladet anger lekpeng. Ingen Kod.gs-ändring.
