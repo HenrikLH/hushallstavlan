@@ -14,6 +14,9 @@ Kartan: ikoner försvinner inte vid kanten (ht-v532, rollback version-fore-hemme
 Kartan: kantfärg (ht-v533, rollback version-fore-hemmet-karta-bakgrund)
 Kartan: ikoner blinkar inte (ht-v534, rollback version-fore-hemmet-karta-blink)
 Kartan: ikoner försvinner inte vid vridning (ht-v541, rollback version-fore-hemmet-karta-lager)
+## Ekonomi: tillbaka med glidning (publicerad ht-v546, ångra-gren `version-fore-ekonomi-tillbaka`)
+- Henrik 20/12: tillbaka från Ekonomis undersidor gick till Hemmet/Översikt. Orsak: hemTop:s tillbaka-knapp låg först och kantsvepet klickar första .back. Nu en knapp; sidnyckeln har ett fjärde fält (S.ekoSida) och u5Dj ger djup 2, sidorna under ligger i stapeln U5ST, så push/pop glider som i iOS.
+- Test: eko-tillbaka (knapp + kantsvep), eko-budget, eko-pott, ui5-navigering gröna. ui5-gester var rött redan före ändringen.
 ## Ekonomi: utfällbara poster med ikoner (publicerad ht-v545, ångra-gren `version-fore-ekonomi-utfallt`)
 - Henrik 20/12 kväll: A:s undersidor ersatte utfällningen, det ville han inte. De fem posterna (Fasta, Mat och husgeråd, Spar, Lekpeng, Kvar i potten) fälls ut och visar vad de består av, med ikonplattor. Stora talet och Förslag kvar. Fasta listorna med överföringsbekräftelser ligger under Överföringar (S.ekoSida over).
 - Test: eko-budget (telefon ljust/mörkt, PROC=1, vägg), eko-pott, eko-spara, matbudget, eko-meny, animationer gröna.
