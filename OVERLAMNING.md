@@ -2,10 +2,6 @@
 
 Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.claude/skills/`). Detaljer om publicerat arbete finns i git-loggen och PR:erna; denna fil har bara aktuell status.
 
-## Ekonomi som adaptiv budget (förslag, väntar på Henriks ok)
-- Henrik 20/12: Ekonomi = månad → Inkomst (E2) → Sammanfattning (E13, tidigare Månaden i korthet) med posterna Fasta utgifter, Mat och husgeråd, Spar, Lekpeng, Kvar i potten. Poster med underposter fälls ut med pilen till höger (`khNod`, `S.ekoX`), utan underposter ingen pil. Spar: person (+ Gemensamt) → Pension/Avanza/Lysa/Buffert → konton (`sparTyp`, `x.typ`, äldre `konto` tolkas). E14 Sparande borttagen, E10 bara i procentuell.
-- Budgetförslag (blad `budf`, B30, `budForslag`): låser fasta utgifter, konton med Fast belopp (`x.fast`) och mat+husgeråd (`hgM`), fördelar resten efter `ekonomi.bud` (spar/lek %, lekpeng lika/efter inkomst). Använd skriver sparbelopp och (Gemensam) `mpM` = lekpeng + egna utgifter + eget sparande. Lekpeng-bladet (mpeng) anger nu lekpeng. Ingen Kod.gs-ändring.
-- Ägare Claude, gren `claude/project-thread-wbwrmf`. Test `verktyg/emu/eko-budget.js` (även PROC=1, THEME=dark, vägg), eko-pott, eko-spara, matbudget, alla-flikar telefon + vägg gröna. Bilder /mnt/project-files/ekonomi-budget/.
 
 Hemmet i 3D: glödlampsknappar, klungor som öppnas eller löses upp vid zoom (ht-v523, rollback version-fore-hemmet-3d-klungor)
 Hemmet i 3D: ikonknappar för högtalare, TV och apparater (ht-v524, rollback version-fore-hemmet-3d-ikoner)
