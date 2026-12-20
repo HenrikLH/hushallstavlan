@@ -195,6 +195,17 @@ svg.i{width:1em;height:1em;vertical-align:-.12em;fill:none;stroke:currentColor;s
 .F .it .sub{margin-left:auto;font-size:14px;opacity:.65;white-space:nowrap}
 .F .chk{width:21px;height:21px;border-radius:50%;border:1.6px solid rgba(255,255,255,.7);flex:none}
 .F .ring{width:22px;height:22px;flex:none}
+
+/* G: förslag 4 = F utan rutor */
+.G .scrim{height:640px;background:linear-gradient(180deg,rgba(8,14,20,0),rgba(8,14,20,.42) 30%,rgba(8,14,20,.62))}
+.G .cols{gap:0;bottom:22px}
+.G .cols:before{content:"";position:absolute;left:0;right:0;top:-16px;height:1px;background:rgba(255,255,255,.22)}
+.G .col{background:none;backdrop-filter:none;-webkit-backdrop-filter:none;border:0;border-left:1px solid rgba(255,255,255,.16);border-radius:0;padding:4px 26px 0}
+.G .col:first-child{border-left:0;padding-left:0}.G .col:last-child{padding-right:0}
+.G .col h3{opacity:.85;margin-bottom:4px}
+.G .col h3 span{opacity:.85}
+.G .it{border-top-color:rgba(255,255,255,.10);padding:11px 0}
+.G .kal{bottom:262px}
 </style></head>
 <body>
 <canvas id="bg"></canvas>
@@ -202,7 +213,7 @@ svg.i{width:1em;height:1em;vertical-align:-.12em;fill:none;stroke:currentColor;s
 <div id="ui"></div>
 <script>
 const P=new URLSearchParams(location.search),V=P.get('v')||'A',T=P.get('t')||'kvall';
-document.body.className=V;
+document.body.className=V==='G'?'F G':V;
 // ---------- bakgrund: lugnt sjölandskap i flygbildsstil ----------
 const cv=document.getElementById('bg'),W=innerWidth,H=V==='C'?520:innerHeight,dpr=devicePixelRatio||1;
 cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
@@ -363,7 +374,7 @@ ui.innerHTML=`
   <div class="row">${ring(.3)}<span>Vardagsrum<span class="sub">Dammsuga · försenad 2 d</span></span></div></div>
 </div>`;}
 
-if(V==='F'){const tid={morgon:'07:18',dag:'12:24',kvall:'17:42',natt:'23:05'}[T],nu=tid.replace(':','.');
+if(V==='F'||V==='G'){const tid={morgon:'07:18',dag:'12:24',kvall:'17:42',natt:'23:05'}[T],nu=tid.replace(':','.');
 const hh=+tid.slice(0,2);const hrs=[...Array(8)].map((_,k)=>{const h=(hh+k)%24;const ic=(h>=16||h<8)?'natt':(h>=11&&h<=13?'sol':'moln');return [k?String(h).padStart(2,'0'):'Nu',k?ic:'moln',['−2°','−2°','−1°','0°','−1°','−2°','−3°','−4°'][k]]});
 const txt={morgon:'Mulet · H 0° L −5° · halt ute, kör försiktigt',dag:'Mulet · H 0° L −5° · snö på tisdag',kvall:'Mulet · H 0° L −5° · varm jacka och mössa',natt:'Mulet · L −6° i natt · frost på bilen'}[T];
 const idag={morgon:[['07.30','Promenad med hundarna'],['15.00','Fika hos Katarina'],['18.00','Purjolökssoppa','mat']],dag:[['15.00','Fika hos Katarina'],['18.00','Purjolökssoppa','mat']],kvall:[['18.00','Purjolökssoppa','mat'],['19.30','Julklappsinpackning']],natt:[]}[T];
