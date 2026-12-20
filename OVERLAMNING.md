@@ -13,6 +13,9 @@ Kartan: ikoner försvinner inte vid kanten (ht-v532, rollback version-fore-hemme
 Kartan: kantfärg (ht-v533, rollback version-fore-hemmet-karta-bakgrund)
 Kartan: ikoner blinkar inte (ht-v534, rollback version-fore-hemmet-karta-blink)
 Kartan: ikoner försvinner inte vid vridning (ht-v541, rollback version-fore-hemmet-karta-lager)
+## Aerial-stil (förslag 20/12, ägare Claude, gren claude/project-thread-57hklo)
+- Henrik bad studera Aerial Views (Chromecast-skärmsläckaren) för en redesign. Skiss `design/aerial-skiss.html` (?v=A|B|C&t=kvall|dag), bilder /mnt/project-files/aerial/.
+- A: väggens vila (bygger på nattläget: helskärmslandskap, text i hörnen, tryck = tavlan). B: hela väggens Översikt på landskap. C: telefonens topp som landskap. Rekommenderat A. Inget byggt i appen; väntar på val.
 ## Röda tester rättade (PR, bara testfiler, ingen appversion)
 - Henrik 18/12 valde att rätta testerna efter analysen (doc https://claude.ai/artifact/2noHLuyrqcdvf349ogJ6GC). CI var rött sedan ht-v507: tester klickade på telefonens dolda tillbaka-knappar. `h.tryck(sel)` i run.js trycker dolda `.back` via JS; används i ui5-navigering, recept-ui/-reliability/-timeout, plus-alternativ, familj-dev. vader-dag letar efter `#main button[data-act="wxDay"]` (väggens vädersida är dashboarden).
 - Borttagna tester för designer som inte går att välja: apple-forslag, aura, aura-val, ui4, ui4-installningar, jamfor-ui2, ui2-rymlig, tavla-designval.
