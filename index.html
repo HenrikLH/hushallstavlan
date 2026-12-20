@@ -1163,7 +1163,15 @@ button.day-row{width:100%;background:none;border:0;border-top:.5px solid var(--l
 .kh-r:not(.kh-fold) .val,.kh-r:not(.kh-fold)>.kh-ny{margin-right:20px}
 .korthet .cell.kh-r.kh-d1,.korthet .cell.kh-r.kh-d2,.korthet .cell.kh-r.kh-d3{font-size:15px;line-height:20px;min-height:44px;padding-top:12px;padding-bottom:12px}
 .korthet .cell.kh-d1{padding-left:38px!important}.korthet .cell.kh-d2{padding-left:54px!important}.korthet .cell.kh-d3{padding-left:70px!important}
-.kh-d2 .val,.kh-d3 .val,.kh-d1 .meta,.kh-d2 .meta,.kh-d3 .meta{color:var(--ink-2)}
+/* Beloppens hierarki (Henrik 20/12): storlek och vikt sjunker en nivå i taget, som rubrikerna till vänster.
+   Post 17 halvfet → person/grupp 15 medium → typ 15 sekundär → konto 13 sekundär */
+.korthet .kh-d0 .val{font-size:17px;line-height:22px;font-weight:600;color:var(--ink)}
+.korthet .kh-d1 .val{font-size:15px;line-height:20px;font-weight:500;color:var(--ink)}
+.korthet .kh-d2 .val{font-size:15px;line-height:20px;font-weight:400;color:var(--ink-2)}
+.korthet .kh-d3 .val{font-size:13px;line-height:18px;font-weight:400;color:var(--ink-2)}
+.korthet .kh-d3>.grow{font-size:13px;line-height:18px}
+.kh-d1 .meta,.kh-d2 .meta,.kh-d3 .meta{color:var(--ink-2)}
+.korthet .kh-tot .val{font-weight:600}
 .kh-r .meta{font-size:13px;line-height:18px}
 .kh-ny{color:var(--accent);font-weight:500}
 .korthet .kh-sub>.cell:first-child::before,.korthet .kh-sub+.cell::before{content:"";position:absolute;top:0;left:20px;right:0;border-top:.5px solid var(--line)}
