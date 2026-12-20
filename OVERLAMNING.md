@@ -19,7 +19,7 @@ Kartan: ikoner försvinner inte vid vridning (ht-v541, rollback version-fore-hem
 - Förslag 2 (v=E): dagens rutor (Kalender, Väder, Smart hem, Att göra, Städ) som genomskinliga mörka glaskort på landskapet, landskapet syns nedtill. Riktig version behöver riktiga foton/filmer.
 - Förslag 3 (v=F, Henrik 20/12): kombination, väder utan ruta uppe till höger (han gillar att det ser ut som en del av bilden), pärlbandet utan ruta ovanför tre glasrutor (Att göra, Städ, Hemmet; Idag ersatt av Städ eftersom kalendern visar idag), vänstermeny, ljuset skiftar morgon/dag/kväll/natt. 
 - Förslag 4 (v=G, Henrik 20/12 "inga rutor men tydlig uppdelning"): som 3 men Att göra/Städ/Hemmet utan glasrutor, åtskilda av en tunn linje ovanför och tunna lodräta linjer, mörkare botten.
-- Förslag 5 (v=H): som 4 men texten som förslag 1:s högerkant (20 px, inga radstreck, färgprickar, "Kök · torka bänkar"), bara en linje ovanför. Inget byggt i appen; väntar på hans ok.
+- Förslag 5 (v=H): som 4 men texten som förslag 1:s högerkant (20 px, inga radstreck, färgprickar, "Kök · torka bänkar"), bara en linje ovanför; bergen ca 1 cm högre (horisont 47 % i st.f. 58 %) så att de inte följer kalenderlinjen. Inget byggt i appen; väntar på hans ok.
 
 ## Röda tester rättade (PR, bara testfiler, ingen appversion)
 - Henrik 18/12 valde att rätta testerna efter analysen (doc https://claude.ai/artifact/2noHLuyrqcdvf349ogJ6GC). CI var rött sedan ht-v507: tester klickade på telefonens dolda tillbaka-knappar. `h.tryck(sel)` i run.js trycker dolda `.back` via JS; används i ui5-navigering, recept-ui/-reliability/-timeout, plus-alternativ, familj-dev. vader-dag letar efter `#main button[data-act="wxDay"]` (väggens vädersida är dashboarden).
