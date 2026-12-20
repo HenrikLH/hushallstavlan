@@ -20,6 +20,11 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  assert.ok(/^Månadspeng 3 000/.test(rader[0])&&rader.some(t=>/CSN −1 450/.test(t))&&rader.some(t=>/Privat pension.*−1 000/.test(t))&&rader.some(t=>/Höj månadspengen/.test(t)),'lekpengens rader');
  await pg.evaluate(k=>document.querySelector('[data-id="'+k+'"]').scrollIntoView({block:'start'}),'lek');await pg.evaluate(()=>scrollBy(0,-80));await h.idle(400);
  await h.shot('sm-1-lekpeng');
+ // gymmet/CSN dras från Henriks konto men betalas ur potten: lekpengen växer med beloppet
+ await klick('[data-act="ekoPottVal"][data-id="'+ps[0]+'"]');assert.equal(await rd('S.sheet'),'pottval');await h.shot('sm-1b-ur-potten');
+ await pg.evaluate(()=>document.querySelector('#overlay input[name="g_c0"]').click());await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(600);await h.waitFlush();
+ assert.equal(await rd(`ekoList('${ps[0]}').find(x=>x.id==='c0').gem`),1);
+ const B2=await J('budNu(thisMonth())');assert.equal(Math.round(B2.lek[ps[0]]-B.lek[ps[0]]),1450,'CSN räknas fortfarande på lekpengen');
  // förslaget: pension låst, mål i ordning
  const F=await J('budForslag(thisMonth())');console.log('F',JSON.stringify({fri:F.fri,pot:F.pot,konto:F.konto,over:F.malOver,las:F.las}));
  assert.equal(F.konto.p0,undefined,'pensionen ändrades');assert.equal(F.las,1000);
