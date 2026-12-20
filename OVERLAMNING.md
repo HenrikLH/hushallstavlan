@@ -14,13 +14,11 @@ Kartan: ikoner försvinner inte vid kanten (ht-v532, rollback version-fore-hemme
 Kartan: kantfärg (ht-v533, rollback version-fore-hemmet-karta-bakgrund)
 Kartan: ikoner blinkar inte (ht-v534, rollback version-fore-hemmet-karta-blink)
 Kartan: ikoner försvinner inte vid vridning (ht-v541, rollback version-fore-hemmet-karta-lager)
-## Aerial-stil (förslag 20/12, ägare Claude, gren claude/project-thread-57hklo)
-- Henrik bad studera Aerial Views (Chromecast-skärmsläckaren) för väggens Översikt. Skiss `design/aerial-skiss.html` (?v=D|E|F|G|H&t=morgon|dag|kvall|natt), bilder /mnt/project-files/aerial/forslag1-*, forslag2-*.
-- Förslag 1 (v=D, sparat, Henrik gillar genomskinligheten): glasmeny vänster, klocka, väder med timmar, Just nu/Att göra som text på bilden, 7 dagars pärlband på mörk botten.
-- Förslag 2 (v=E): dagens rutor (Kalender, Väder, Smart hem, Att göra, Städ) som genomskinliga mörka glaskort på landskapet, landskapet syns nedtill. Riktig version behöver riktiga foton/filmer.
-- Förslag 3 (v=F, Henrik 20/12): kombination, väder utan ruta uppe till höger (han gillar att det ser ut som en del av bilden), pärlbandet utan ruta ovanför tre glasrutor (Att göra, Städ, Hemmet; Idag ersatt av Städ eftersom kalendern visar idag), vänstermeny, ljuset skiftar morgon/dag/kväll/natt. 
-- Förslag 4 (v=G, Henrik 20/12 "inga rutor men tydlig uppdelning"): som 3 men Att göra/Städ/Hemmet utan glasrutor, åtskilda av en tunn linje ovanför och tunna lodräta linjer, mörkare botten.
-- Förslag 5 (v=H): som 4 men texten som förslag 1:s högerkant (20 px, inga radstreck, färgprickar, "Kök · torka bänkar"), bara en linje ovanför; bergen ca 1 cm högre (horisont 47 % i st.f. 58 %) så att de inte följer kalenderlinjen. Inget byggt i appen; väntar på hans ok.
+## Aerial på väggen (byggt, väntar på "Pusha"; ägare Claude, gren claude/project-thread-57hklo)
+- Henrik 20/12 valde förslag 5 ur skissen `design/aerial-skiss.html` (?v=H) och "Bygg den som designval Aerial". Inställningar → Utseende → Design: Skog | Glas | Aerial (Aerial bara på väggen) = Skog + ls `ht.aerial=1`, klass `html.aerial`.
+- Kod: `aerBoard()` (app.js, före wallT3) anropas först i `wallBoard()`; `aerMala(fas)` målar landskapet per `otFas()` (gry/dag/kvall/natt, horisont 47 %) en gång och lägger det i `--aer-img`; långsam drift bara med MOTION. Återanvänder `otSchema` (pärlbandet), `onWx`, `upgDag`, `cleanPlan`, `haData`. `sidoOn()` tvingar vänstermenyn. CSS-blocket "Aerial" sist i index.html. Ruta T28 = vädret.
+- Test: `verktyg/emu/aerial.js` (vägg, även med aerial=1 vid start; telefon erbjuder inte Aerial), alla-flikar telefon, vägg och vägg+Aerial utan PAGEERROR. Ön (Dynamic Island) inte kontrollerad med media i emulatorn.
+- Skisser och tidigare förslag 1–5: /mnt/project-files/aerial/. Riktiga flygbilder/film i stället för målat landskap = möjligt nästa steg.
 
 ## Ekonomi: utfällbara poster med ikoner (publicerad ht-v545, ångra-gren `version-fore-ekonomi-utfallt`)
 - Henrik 20/12 kväll: A:s undersidor ersatte utfällningen, det ville han inte. De fem posterna (Fasta, Mat och husgeråd, Spar, Lekpeng, Kvar i potten) fälls ut och visar vad de består av, med ikonplattor. Stora talet och Förslag kvar. Fasta listorna med överföringsbekräftelser ligger under Överföringar (S.ekoSida over).
