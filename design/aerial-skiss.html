@@ -206,6 +206,19 @@ svg.i{width:1em;height:1em;vertical-align:-.12em;fill:none;stroke:currentColor;s
 .G .col h3 span{opacity:.85}
 .G .it{border-top-color:rgba(255,255,255,.10);padding:11px 0}
 .G .kal{bottom:262px}
+
+/* H: förslag 5 = G med texten från förslag 1:s högerkant */
+.H .cols{gap:56px;bottom:30px}
+.H .e{font-size:17px}.H .e .t{font-size:14px}.H .e:before{top:8px}.H .kal{bottom:250px}
+.H .cols:before{top:-22px;background:rgba(255,255,255,.18)}
+.H .col{border-left:0;padding:0}
+.H .col h3{font-size:13px;letter-spacing:.14em;opacity:.78;margin-bottom:4px;justify-content:flex-start;gap:10px}
+.H .it{border-top:0;padding:0;margin-top:10px;font-size:20px;line-height:1.3;gap:0;align-items:baseline}
+.H .it .sub{margin-left:0;font-size:20px;opacity:.72}
+.H .it .sub:before{content:" · ";white-space:pre}
+.H .it .mk{width:8px;height:8px;border-radius:50%;flex:none;margin-right:12px;transform:translateY(-3px);background:#A6CF92}
+.H .it .mk.o{background:none;border:1.6px solid rgba(255,255,255,.8);width:10px;height:10px}
+.H .it .mk.a{background:#F2B04A}.H .it .mk.r{background:#F26B3A}
 </style></head>
 <body>
 <canvas id="bg"></canvas>
@@ -213,7 +226,7 @@ svg.i{width:1em;height:1em;vertical-align:-.12em;fill:none;stroke:currentColor;s
 <div id="ui"></div>
 <script>
 const P=new URLSearchParams(location.search),V=P.get('v')||'A',T=P.get('t')||'kvall';
-document.body.className=V==='G'?'F G':V;
+document.body.className=V==='G'?'F G':V==='H'?'F G H':V;
 // ---------- bakgrund: lugnt sjölandskap i flygbildsstil ----------
 const cv=document.getElementById('bg'),W=innerWidth,H=V==='C'?520:innerHeight,dpr=devicePixelRatio||1;
 cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
@@ -374,7 +387,7 @@ ui.innerHTML=`
   <div class="row">${ring(.3)}<span>Vardagsrum<span class="sub">Dammsuga · försenad 2 d</span></span></div></div>
 </div>`;}
 
-if(V==='F'||V==='G'){const tid={morgon:'07:18',dag:'12:24',kvall:'17:42',natt:'23:05'}[T],nu=tid.replace(':','.');
+if(V==='F'||V==='G'||V==='H'){const tid={morgon:'07:18',dag:'12:24',kvall:'17:42',natt:'23:05'}[T],nu=tid.replace(':','.');
 const hh=+tid.slice(0,2);const hrs=[...Array(8)].map((_,k)=>{const h=(hh+k)%24;const ic=(h>=16||h<8)?'natt':(h>=11&&h<=13?'sol':'moln');return [k?String(h).padStart(2,'0'):'Nu',k?ic:'moln',['−2°','−2°','−1°','0°','−1°','−2°','−3°','−4°'][k]]});
 const txt={morgon:'Mulet · H 0° L −5° · halt ute, kör försiktigt',dag:'Mulet · H 0° L −5° · snö på tisdag',kvall:'Mulet · H 0° L −5° · varm jacka och mössa',natt:'Mulet · L −6° i natt · frost på bilen'}[T];
 const idag={morgon:[['07.30','Promenad med hundarna'],['15.00','Fika hos Katarina'],['18.00','Purjolökssoppa','mat']],dag:[['15.00','Fika hos Katarina'],['18.00','Purjolökssoppa','mat']],kvall:[['18.00','Purjolökssoppa','mat'],['19.30','Julklappsinpackning']],natt:[]}[T];
@@ -400,4 +413,18 @@ ui.innerHTML=`<div class="scrim"></div>
   <div class="it"><span class="ic">${I.lampa}</span><span>3 lampor tända</span><span class="sub">Kök, Hall</span></div>
   <div class="it"><span class="ic">${I.not}</span><span>Kök spelar</span><span class="sub">P4 Jönköping</span></div></div>
 </div>`;}
+
+if(V==='H'){document.querySelector('.cols').innerHTML=`
+ <div class="col"><h3>Att göra · 4 <span>›</span></h3>
+  <div class="it"><span class="mk o"></span><span>Köp julklappar</span></div>
+  <div class="it"><span class="mk o"></span><span>Skriv till Katarina!</span></div>
+  <div class="it dimrow"><span class="mk o" style="opacity:.6"></span><span style="opacity:.72">Imorgon · Hämta paket</span></div></div>
+ <div class="col"><h3>Städ <span>›</span></h3>
+  <div class="it"><span class="mk"></span><span>Kök</span><span class="sub">torka bänkar</span></div>
+  <div class="it"><span class="mk a"></span><span>Badrum</span><span class="sub">imorgon</span></div>
+  <div class="it"><span class="mk r"></span><span>Vardagsrum</span><span class="sub">försenad 2 d</span></div></div>
+ <div class="col"><h3>Hemmet <span>›</span></h3>
+  <div class="it"><span class="mk"></span><span>Diskmaskinen klar ${T==='kvall'?'18.25':'13.10'}</span></div>
+  <div class="it"><span class="mk a"></span><span>3 lampor tända</span><span class="sub">Kök, Hall</span></div>
+  <div class="it"><span style="margin-right:10px;opacity:.8">${I.not}</span><span style="opacity:.72">P4 Jönköping · Kök</span></div></div>`;}
 </script></body></html>
