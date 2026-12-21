@@ -6299,6 +6299,14 @@ html.ny.ui5.aerial body:not(.wall) .ot-head .ot-dat{font-size:18px}
 html.ny.ui5.aerial body:not(.wall) .ot-wxk .ot-deg{font-size:52px}
 html.ny.ui5.aerial body:not(.wall) .ot-head :is(.ot-land,.ot-frost){display:none}
 html.ny.ui5.aerial body:not(.wall) .ot-head{text-shadow:0 1px 14px rgba(0,0,0,.35)}
+/* Aerial i telefonen: läsbarhet (Henrik 21/12, WCAG AA). Mätt mot skärmbildens pixlar bakom texten: tätare glas och mörkare slöja så att texten når 4,5:1 även mitt på dagen */
+html.ny.ui5.skog.glas.aerial body:not(.wall)::before{background:linear-gradient(180deg,rgba(8,14,20,.50),rgba(8,14,20,.58) 55%,rgba(8,14,20,.66)),#141b24 var(--aer-img) center/cover no-repeat}
+html.ny.ui5.skog.glas.aerial body:not(.wall) :is(.group,.wcard,.ot-c){background:rgba(12,18,24,.50)!important;-webkit-backdrop-filter:blur(20px) saturate(1.2)!important;backdrop-filter:blur(20px) saturate(1.2)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)!important}
+html.ny.ui5.aerial body:not(.wall){--ink-2:rgba(240,242,245,.80);--ink-3:rgba(240,242,245,.62)}
+html.ny.ui5.skog.glas.aerial:is([data-aer-fas="dag"],[data-aer-fas="gry"]) body:not(.wall)::before{background:linear-gradient(180deg,rgba(8,14,20,.66),rgba(8,14,20,.66) 55%,rgba(8,14,20,.70)),#141b24 var(--aer-img) center/cover no-repeat}
+html.ny.ui5.skog.glas.aerial[data-aer-fas="kvall"] body:not(.wall)::before{background:linear-gradient(180deg,rgba(8,14,20,.58),rgba(8,14,20,.62) 55%,rgba(8,14,20,.68)),#141b24 var(--aer-img) center/cover no-repeat}
+html.ny.ui5.aerial body:not(.wall) .ha-tx .ha-s{color:rgba(255,255,255,.92)}
+html.ny.ui5.aerial body:not(.wall) .ha-st.on .ha-n{color:#fff}
 </style>
 </head>
 <body>

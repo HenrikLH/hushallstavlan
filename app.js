@@ -2032,7 +2032,7 @@ function aerMala(fas){const W=Math.round(innerWidth||1368),H=Math.round(S.wall?i
  for(let k=0;k<14;k++){const x=W-rnd()*W*.17;gran(x,H*.83+(W-x)/(W*.2)*H*.14,H*(.08+rnd()*.11),P.r[3+k%2])}
  try{const id=g.getImageData(0,0,cv.width,cv.height),d=id.data;for(let k=0;k<d.length;k+=4){const n=(rnd()-.5)*10;d[k]+=n;d[k+1]+=n;d[k+2]+=n}g.putImageData(id,0,0)}catch(e){}
  try{return cv.toDataURL('image/jpeg',.88)}catch(e){return''}}
-function aerBild(){const f=otFas(),k=f+'|'+innerWidth+'x'+(S.wall?innerHeight:Math.max(innerHeight,screen.height||0));if(A.aerK!==k){const u=aerMala(f);if(u){A.aerK=k;document.documentElement.style.setProperty('--aer-img','url("'+u+'")')}}return f}
+function aerBild(){const f=otFas(),k=f+'|'+innerWidth+'x'+(S.wall?innerHeight:Math.max(innerHeight,screen.height||0));if(A.aerK!==k){const u=aerMala(f);if(u){A.aerK=k;document.documentElement.style.setProperty('--aer-img','url("'+u+'")')}}document.documentElement.dataset.aerFas=f;return f}
 function aerVader(){const X=onWx();if(!X)return'';const hh=new Date().getHours(),P=WX_POS(),vn=varnNu()[0];
  const rad=[cap(X.tx),'H '+deg(X.hi)+' L '+deg(X.lo),vn?VARN_NAMN[vn.lv]+' varning':X.R.wet?X.R.txt.split(' · ')[0]:X.tip||P.name].filter(Boolean).join(' · ');
  return'<button type="button" class="aer-wx" data-act="nav" data-id="vader"'+RF('T28')+'><span class="aer-wn"><span class="aer-wi">'+wxIco(X.W.hours[0]||{s:X.W.now.s})+'</span><span class="aer-deg num">'+deg(X.T)+'</span></span><span class="aer-wt'+(vn||X.R.wet?' varn':'')+'">'+esc(rad)+'</span>'+
