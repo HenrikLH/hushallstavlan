@@ -17,6 +17,9 @@ Kartan: ikoner försvinner inte vid vridning (ht-v541, rollback version-fore-hem
 Ekonomi: utgifter visas en gång (lekpengens fasta gråa under Fasta), utgiftsbladet frågar Dras från och Betalas med, röd varning öppnar månadspengen.
 Ekonomi: lekpeng är det enda namnet (månadspeng borttaget ur texterna).
 Ekonomi: varje utgift på ett ställe; under Fasta leder Betalas med lekpeng till lekpengen.
+## Aerial-kontrast i telefonen (publicerad ht-v557, ångra-gren `version-fore-aerial-kontrast`)
+- Henrik 21/12: telefonens Aerial för genomskinlig, WCAG. Mätt mot pixlar bakom texten: dagtid 146/158 under AA → 3–6 efter (vitt på grön Idag-cirkel är Skog-gemensamt). Slöjan styrs av html[data-aer-fas].
+- Test: aerial.js + alla-flikar telefon gröna.
 ## Ön: ingen kalender bredvid (publicerad ht-v555, ångra-gren `version-fore-o-ingen-kalender`)
 - Henrik 21/12: kalenderbubblan till höger om ön borttagen (app.js navxO5, bubblan får aldrig peka på kalendern; hem-bubblan utanför Översikt kvar).
 - Test: o-telefon, alla-flikar telefon+vägg. Nästa: Henriks intryck.
