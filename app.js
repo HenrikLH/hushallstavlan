@@ -1485,7 +1485,7 @@ function wallBd(){const L=bdays();if(!L.length)return'';const t=parse(today()),m
   (more?'<div class="fn">och '+more+' till</div>':'')+'</div></div>')}
 function wallBoard(){
  if(nightOn())return wallNight();
- if(aerOn()&&!S.arrange)return aerBoard();
+ if(aerOn()&&lsGet('aerOv')==='1'&&!S.arrange)return aerBoard();
  if(ovNy())return wallNyBoard(ovNy());
  if(expOn())return wallX();
  const t=today(),d=D(),cp=cleanPlan(),td=dayOf(t),tm=dayOf(addDays(t,1)),days=planDays();

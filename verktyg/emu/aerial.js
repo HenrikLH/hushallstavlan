@@ -12,19 +12,16 @@ module.exports=async(pg,h)=>{const r=s=>pg.evaluate(s=>window.__d(s),s),wall=awa
  await h.shot('aerial-installningar');
  await pg.locator('.pref-bk').click().catch(()=>{});await h.idle(300);await pg.locator('[data-act="sheetClose"]').first().click().catch(()=>{});await h.idle(600);
  await pg.locator('#nav [data-id="oversikt"]').first().click();await h.idle(1500);
- assert.equal(await pg.locator('.aer').count(),1,'Översikten ritas som Aerial');
+ assert.equal(await pg.locator('.aer').count(),0,'Översikten har Glas-layouten (Henrik 21/12)');assert(await pg.locator('.ov-dh.idag').count(),'Glas-översiktens kalender finns');
  assert(await r(`getComputedStyle(document.documentElement).getPropertyValue('--aer-img').length>1000`),'landskapet är målat');
  assert(await r('sidoOn()'),'menyn ligger till vänster');
- for(const s of ['#clock','.aer-wx','.aer-kal .ov-dh.idag','.aer-delar .aer-del'])assert(await pg.locator(s).count(),'saknas: '+s);
- console.log('rader:',(await pg.locator('.aer-r').allTextContents()).map(x=>x.trim()).join(' | '));
+ assert(await r(`getComputedStyle(document.body,'::before').backgroundImage.includes('url(')`),'landskapet ligger bakom Översikten');
  await h.shot('aerial-oversikt');
- await pg.locator('.aer-wx').click();await h.idle(1000);assert.equal(await r('S.view'),'vader','vädret öppnar Väder');
- await pg.locator('#nav [data-id="oversikt"]').first().click();await h.idle(1000);
- await pg.locator('.aer-h[data-id="stad"]').click();await h.idle(1000);assert.equal(await r('S.view'),'stad','rubriken Städ öppnar Städ');
+ await pg.locator('#nav [data-id="vader"]').first().click();await h.idle(1200);assert(await r(`getComputedStyle(document.querySelector('.nw-r')).borderTopLeftRadius!=='0px'`),'Väder har kvar sin vänstra spalt');await h.shot('aerial-vader');
  // tillbaka till Skog: Översikten blir som förut
  await pg.locator('[data-act="settings"]').first().click();await h.idle(600);await pg.locator('[data-k="pref-utseende"]>summary').click().catch(()=>{});await h.idle(600);
  await pg.locator('[data-act="uiVersion"][data-id="h"]').first().click();await h.idle(800);
  assert.equal(await r(`localStorage.getItem('ht.aerial')`),null);assert.equal(await r(`document.documentElement.classList.contains('aerial')`),false);
  await pg.locator('.pref-bk').click().catch(()=>{});await h.idle(300);await pg.locator('[data-act="sheetClose"]').first().click().catch(()=>{});await h.idle(600);
- await pg.locator('#nav [data-id="oversikt"]').first().click();await h.idle(1200);assert.equal(await pg.locator('.aer').count(),0,'Skog igen');
+ await pg.locator('#nav [data-id="oversikt"]').first().click();await h.idle(1200);assert(!await r(`getComputedStyle(document.body,'::before').backgroundImage.includes('url(')`),'Skog igen');
  console.log('aerial ok')}
