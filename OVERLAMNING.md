@@ -14,6 +14,10 @@ Kartan: ikoner försvinner inte vid kanten (ht-v532, rollback version-fore-hemme
 Kartan: kantfärg (ht-v533, rollback version-fore-hemmet-karta-bakgrund)
 Kartan: ikoner blinkar inte (ht-v534, rollback version-fore-hemmet-karta-blink)
 Kartan: ikoner försvinner inte vid vridning (ht-v541, rollback version-fore-hemmet-karta-lager)
+## Ekonomi: sparmål, prioritet, ur potten (publicerad ht-v550, ångra-gren `version-fore-sparmal`)
+- Henrik 20–21/12: budgetordning fasta → mat och husgeråd → pension (alltid låst) → spar + lekpeng. Konton har x.mal (målsumma/mån) och ekonomi.sparOrd (prioritet); förslaget fyller konton med mål i ordning, konton utan mål delar resten. Sidan Sparmål (S.ekoSida mal): ring i ägarens färg med nummer/lås, överföring till höger, målet under. Henrik vill minimal text, designen ska förklara.
+- Lekpeng → person fälls ut (månadspeng − egna utgifter − spar). Bladet Ur potten (B31) väljer per egen utgift c.gem (dras från eget konto men betalas ur potten, t.ex. gym).
+- Test: eko-sparmal (ljust/mörkt), eko-budget, eko-pott, eko-spara, matbudget, eko-tillbaka, eko-meny, alla-flikar gröna.
 ## Aerial på alla sidor (publicerad ht-v548, ångra-gren `version-fore-aerial-sidor`)
 - Henrik 20–21/12: Aerial = Glas i mörkt läge med målat landskap bakom alla väggens sidor; Översikt har Glas-layouten med tunna genomskinliga rutor, tunn klocka och väder utan ruta; Väder har glasblad till höger. Gamla Aerial-översikten (aerBoard) finns bakom ls ht.aerOv=1.
 - Test: aerial.js + alla-flikar vägg/telefon gröna. Nästa: Henriks intryck på väggen.
