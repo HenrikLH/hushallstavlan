@@ -7328,9 +7328,9 @@ const ekRad=(ic,f,n,v,act,x)=>'<button type="button" class="cell link ek-r"'+act
 // Postträdet: {k nyckel för utfällning, n namn, v kr/mån, meta, act attribut, kids, ny = rad som lägger till}
 function budTrad(B){const ps=people(),pc=v=>B.c.tot?Math.round(Math.max(0,v)/B.c.tot*100)+' %':'';
  const ny=(t,act)=>({ny:1,n:t,act});
- const fasta=['shared'].concat(ps).map(l=>{const L=B.kost[l]||[],kids=L.map(c=>({n:esc(c.name),v:perMonth(c),meta:[c.period&&c.period!=='månad'?kr(c.amount)+' per '+esc(c.period):''].filter(Boolean).join(' · '),act:' data-act="ekoCost" data-id="'+esc(c.id)+'" data-list="'+esc(l)+'"'}));
+ // Fasta (Henrik 21/12): det potten betalar räknas; fasta utgifter som lekpengen betalar står gråa med lekpengens prick, utanför summan
+ const fasta=['shared'].concat(ps).map(l=>{const L=B.kost[l]||[],G=B.pott?ekoList(l).filter(c=>!L.some(y=>y.id===c.id)):[],rad=(c,gra)=>({n:esc(c.name),v:perMonth(c),gra,meta:[c.period&&c.period!=='månad'?kr(c.amount)+' per '+esc(c.period):''].filter(Boolean).join(' · '),act:' data-act="ekoCost" data-id="'+esc(c.id)+'" data-list="'+esc(l)+'"'}),kids=L.map(c=>rad(c,0)).concat(G.map(c=>rad(c,1)));
   if(l==='shared'&&bdays().length)kids.push({n:'Presenter',v:B.c.pres,meta:'Räknas från födelsedagarna',act:' data-act="presBud"'});
-  if(B.pott&&l!=='shared'&&L.length)kids.push(ny('Välj vad som betalas ur potten',' data-act="ekoPottVal" data-id="'+esc(l)+'"'));
   kids.push(ny('Lägg till fast utgift',' data-act="ekoCost" data-list="'+esc(l)+'"'));
   return{k:'fasta|'+l,n:l==='shared'?'<span class="pdot kh-g"></span>Gemensamma':khPd(l)+esc(personLabel(l)),v:sumMonth(L)+(l==='shared'?B.c.pres:0),kids}});
  const mat=[{n:'Mat',v:B.mat,act:' data-act="ekoMat"'},{n:'Husgeråd',v:B.hus,meta:'Städ, tvätt och papper',act:' data-act="ekoMat"'}];
@@ -7342,7 +7342,7 @@ function budTrad(B){const ps=people(),pc=v=>B.c.tot?Math.round(Math.max(0,v)/B.c
  const ms=x=>Math.ceil(B.mh*x.share/10-1e-9)*10,mn=(n,v,act,meta)=>({n,v,act,meta});
  const lek=ps.map(p=>{let kids;
   if(B.pott){const x=B.P.per.find(y=>y.p===p)||{peng:0,sp:[]},L=(B.P.L[p]||[]);
-   kids=L.map(([c,l])=>mn(esc(c.name),-perMonth(c),' data-act="ekoCost" data-id="'+esc(c.id)+'" data-list="'+esc(l)+'"')).concat([Object.assign(mn('Kvar att spendera',B.lek[p],' data-act="ekoMp"'),{red:B.lek[p]<0,tot:1})],[ny('Välj vad som betalas ur potten',' data-act="ekoPottVal" data-id="'+esc(p)+'"'),ny(B.lek[p]<0?'Höj månadspengen':'Ändra lekpengen',' data-act="ekoMp"')])}
+   kids=L.map(([c,l])=>mn(esc(c.name),-perMonth(c),' data-act="ekoCost" data-id="'+esc(c.id)+'" data-list="'+esc(l)+'"')).concat([Object.assign(mn('Kvar',B.lek[p],' data-act="ekoMp"'),{red:B.lek[p]<0,tot:1,pill:B.lek[p]<0?'Höj':''})])}
   else{const x=B.c.per.find(y=>y.p===p);kids=x?[mn('Inkomst',x.inc),mn('Till gemensamma kontot',-x.dep),mn('Egna fasta utgifter',-x.pdep),mn('Spar',-x.sp),mn('Till Matkontot',-ms(x))].filter((y,i)=>i<2||y.v):[]}
   return{k:'lek|'+p,n:khPd(p)+esc(personLabel(p)),v:B.pott?B.lekB[p]:B.lek[p],red:!B.pott&&B.lek[p]<0,kids}});
  return[{k:'fasta',ic:'hus',f:EK_F.fasta,sw:'k-fasta',n:'Fasta utgifter',v:B.fasta,pct:pc(B.fasta),kids:fasta},
@@ -7353,9 +7353,9 @@ function budTrad(B){const ps=people(),pc=v=>B.c.tot?Math.round(Math.max(0,v)/B.c
 // En rad i trädet. En post vars enda underrad är Lägg till blir en vanlig rad som lägger till (ingen pil)
 function khNod(x,d){let kids=x.kids||[];if(kids.length&&kids.every(y=>y.ny)){x=Object.assign({},x,{act:kids[0].act,tom:1});kids=[]}
  const har=kids.length>0,open=har&&!!(S.ekoX||{})[x.k],id='kh-'+String(x.k||'').replace(/[^\w-]/g,c=>'_'+c.charCodeAt(0)),btn=har||!!x.act;
- const val=x.ny?'':x.tom&&!x.v?'<span class="kh-ny">Lägg till</span>':'<span class="val num'+(x.red?' red':'')+'">'+(x.v<0?'−'+kr(-x.v):kr(x.v||0))+'</span>';
+ const val=x.ny?'':x.tom&&!x.v?'<span class="kh-ny">Lägg till</span>':(x.pill?'<span class="kh-pill">'+x.pill+'</span>':'')+'<span class="val num'+(x.red?' red':'')+(x.gra?' gra':'')+'">'+(x.gra?'<i class="kh-lp" style="background:'+EK_F.lek+'" aria-label="Lekpengen"></i>':'')+(x.v<0?'−'+kr(-x.v):kr(x.v||0))+'</span>';
  const attr=har?' data-act="ekoX" data-id="'+esc(x.k)+'" aria-expanded="'+open+'"'+(motionOn()?' aria-controls="'+id+'"':''):(x.act||'');
- const row='<'+(btn?'button type="button"':'div')+' class="cell kh-r kh-d'+d+(btn?' link':'')+(har?' kh-fold'+(open?' open':''):'')+(x.ny?' kh-nyr':'')+(x.tot?' kh-tot':'')+'"'+attr+'>'+(d===0?ekIc(x.ic,x.f):'')+
+ const row='<'+(btn?'button type="button"':'div')+' class="cell kh-r kh-d'+d+(btn?' link':'')+(har?' kh-fold'+(open?' open':''):'')+(x.ny?' kh-nyr':'')+(x.tot?' kh-tot':'')+(x.gra?' kh-gra':'')+'"'+attr+'>'+(d===0?ekIc(x.ic,x.f):'')+
   '<span class="grow">'+(x.ny?'<span class="kh-ny">'+x.n+'</span>':x.n)+(x.meta?'<span class="meta">'+x.meta+'</span>':'')+'</span>'+val+
   (har?'<span class="eko-chev" aria-hidden="true">'+I.chev+'</span>':'')+'</'+(btn?'button':'div')+'>';
  const ut=!har?row:row+(motionOn()?'<div class="kh-sub motion-panel" id="'+id+'"'+(open?'':' hidden inert')+'>'+kids.map(y=>khNod(y,d+1)).join('')+'</div>':open?'<div class="kh-sub">'+kids.map(y=>khNod(y,d+1)).join('')+'</div>':'');
