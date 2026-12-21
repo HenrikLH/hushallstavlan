@@ -3426,7 +3426,7 @@ form[data-form="haLampa"] .ha-ctl{flex:1;justify-content:center;padding-top:24px
 .ha-ap{grid-column:1/-1;position:relative;overflow:hidden}.ha-ap .ha-i{background:rgba(120,120,128,.16);color:var(--ink-2)}.ha-ap.on.ha-ap-robot .ha-i{background:#0A84FF;color:#fff}.ha-ap.on.ha-ap-disk .ha-i{background:#30B0C7;color:#fff}
 .ha-ap .ha-tx{flex:1}.ha-ap-p{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(120,120,128,.18)}.ha-ap-p::after{content:'';position:absolute;inset:0 auto 0 0;width:var(--p);background:#0A84FF;border-radius:0 2px 2px 0}.ha-ap-disk .ha-ap-p::after{background:#30B0C7}
 .ha-g .ha-t.ha-ap.on{background:var(--fill);box-shadow:none}.ha-g-v .ha-t.ha-ap.on{background:var(--surface)}
-/* Smart hem-rutan: fyra scener överst och favoriter under, blad för att anpassa (ht-v546) */
+/* Smart hem-rutan: fyra scener överst och favoriter under, blad för att anpassa (ht-v549) */
 .hab-h{display:flex;align-items:center;gap:8px}.hab-h .wh{flex:1;min-width:0}
 .hab-mer{flex:none;display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:var(--fill);color:var(--ink-2);cursor:pointer;-webkit-tap-highlight-color:transparent}.hab-mer svg{width:18px;height:18px}
 /* Designskillen (hushallstavlan-apple-design): rutan har hörn 26 och kant 16, därför hörn 16 innanför (inte kapslar), 8-avstånd, text 15/13 */
@@ -6129,7 +6129,7 @@ html.ny.ui5 .nht-tom.sm{font-size:15px;line-height:20px;margin:4px 0 8px}
 #navx .nx-pr i.pa{width:12px;background:rgba(255,255,255,.9)}
 #navx .nx-o.larm .nx-pr i{background:rgba(255,255,255,.45)}#navx .nx-o.larm .nx-pr i.pa{background:#fff}
 @media (prefers-reduced-motion:reduce){#navx .nx-ot .rull>span{animation:none}}
-/* Ön följer ljust/mörkt läge (Henrik 11/12): ljus ö i ljust läge, svart i mörkt. Färgerna som variabler; mörkt = samma som ht-v546. */
+/* Ön följer ljust/mörkt läge (Henrik 11/12): ljus ö i ljust läge, svart i mörkt. Färgerna som variabler; mörkt = samma som ht-v549. */
 #navx{--o-bg:#FFFFFF;--o-kant:rgba(20,30,25,.08);--o-skugga:0 10px 30px rgba(20,30,25,.16);--o-ink:#17201C;--o-ink2:rgba(23,32,28,.6);--o-ink3:rgba(23,32,28,.42);--o-num:#2E6B3E;--o-yta:rgba(23,32,28,.055);--o-ytav:rgba(47,93,58,.1);--o-ytavk:rgba(47,93,58,.55);--o-ik:#2F5D3A;--o-ring:#4E9A45;--o-spar:rgba(23,32,28,.12);--o-pr:rgba(23,32,28,.2);--o-pra:rgba(23,32,28,.75);--o-hot:#C2501C}
 @media (prefers-color-scheme:dark){html:not([data-theme="light"]) #navx{--o-bg:#000;--o-kant:rgba(255,255,255,.07);--o-skugga:0 10px 28px rgba(0,0,0,.32);--o-ink:#F0F5F0;--o-ink2:rgba(255,255,255,.62);--o-ink3:rgba(240,245,240,.5);--o-num:#B9E3AE;--o-yta:rgba(255,255,255,.08);--o-ytav:rgba(220,232,210,.14);--o-ytavk:rgba(220,232,210,.7);--o-ik:#DCE8D2;--o-ring:#9AD58F;--o-spar:rgba(255,255,255,.16);--o-pr:rgba(255,255,255,.32);--o-pra:rgba(255,255,255,.9);--o-hot:#F6A877}}
 html[data-theme="dark"] #navx{--o-bg:#000;--o-kant:rgba(255,255,255,.07);--o-skugga:0 10px 28px rgba(0,0,0,.32);--o-ink:#F0F5F0;--o-ink2:rgba(255,255,255,.62);--o-ink3:rgba(240,245,240,.5);--o-num:#B9E3AE;--o-yta:rgba(255,255,255,.08);--o-ytav:rgba(220,232,210,.14);--o-ytavk:rgba(220,232,210,.7);--o-ik:#DCE8D2;--o-ring:#9AD58F;--o-spar:rgba(255,255,255,.16);--o-pr:rgba(255,255,255,.32);--o-pra:rgba(255,255,255,.9);--o-hot:#F6A877}
@@ -6180,6 +6180,119 @@ html.ny.ui5 body.wall .ot-r6b{overflow:visible}html.ny.ui5 body.wall .ot-r6.fit-
 .ha-ring em{font-style:normal;font-size:14px;font-weight:600;color:color-mix(in srgb,var(--ri,#fff) 62%,transparent);margin-bottom:2px;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ha-ring.fore b{font-size:30px;font-variant-numeric:tabular-nums}
 .ha-gv .ha-dt{display:flex;flex-direction:column;align-items:flex-end;gap:1px;font-size:14px;line-height:1.2;color:color-mix(in srgb,var(--ri,#fff) 60%,transparent);font-variant-numeric:tabular-nums;padding-block:6px}.ha-gv .ha-dt span{flex:none;font-size:12px;color:color-mix(in srgb,var(--ri,#fff) 45%,transparent)}
 .ha-gr .ha-dv{display:block;font-size:13px;line-height:1.3;color:color-mix(in srgb,var(--ri,#fff) 60%,transparent);font-variant-numeric:tabular-nums}.ha-gr:has(.ha-dv){padding-block:7px}
+
+/* Aerial (Henrik 20/12, förslag 5): väggens Översikt direkt på ett landskap som skiftar med dygnet. html.aerial = Skog + ht.aerial=1, bara body.wall. */
+html.aerial body.wall:has(.aer){background:#141b24}
+html.aerial body.wall:has(.aer) .sat-kant{display:none}
+.aer{--aer-2:rgba(255,255,255,.72);position:relative;color:#fff;height:calc(100vh / 1.0588 - 2px);display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr auto auto;column-gap:32px;padding:16px 22px 22px 14px;text-shadow:0 1px 2px rgba(0,0,0,.35),0 2px 18px rgba(0,0,0,.28)}
+.aer-bg{position:fixed;inset:-2%;z-index:-2;background:#141b24 var(--aer-img) center/cover no-repeat;transform-origin:62% 46%}
+.aer-rorlig .aer-bg{animation:aerDrift 90s ease-in-out infinite alternate}
+@keyframes aerDrift{from{transform:scale(1) translate3d(0,0,0)}to{transform:scale(1.045) translate3d(-1.2%,-.6%,0)}}
+@media (prefers-reduced-motion:reduce){.aer-rorlig .aer-bg{animation:none}}
+.aer-skugga{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,rgba(0,0,0,0) 45%,rgba(0,0,0,.30)),linear-gradient(180deg,rgba(0,0,0,.26),rgba(0,0,0,0) 30%,rgba(8,14,20,0) 44%,rgba(8,14,20,.42) 66%,rgba(8,14,20,.62))}
+.aer-top{grid-column:1;grid-row:1;padding-top:6px}
+.aer-kl{font-family:"Inter Display",var(--font);font-size:112px;font-weight:200;letter-spacing:-.045em;line-height:1}
+.aer-dat{font-size:22px;margin-top:6px}
+.aer-ort{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--aer-2);margin-top:12px}
+.aer-wx{all:unset;box-sizing:border-box;grid-column:2;grid-row:1;cursor:pointer;justify-self:end;text-align:right;padding-top:12px;display:flex;flex-direction:column;align-items:flex-end;position:relative;color:#fff}
+.aer-wx::before{content:"";position:absolute;inset:-60px -40px -60px -120px;z-index:-1;background:radial-gradient(closest-side,rgba(8,14,20,.28),rgba(8,14,20,0));pointer-events:none}
+.aer-wn{display:flex;align-items:center;gap:14px}
+.aer-wi{display:inline-flex;width:58px;height:58px}.aer-wi>*{width:100%;height:100%}
+.aer-deg{font-family:"Inter Display",var(--font);font-size:60px;font-weight:200;line-height:1}
+.aer-wt{font-size:18px;color:var(--aer-2);margin-top:8px}.aer-wt.varn{color:#FFD39A}
+.aer-tim{display:flex;margin-top:14px}
+.aer-tim>span{width:58px;display:flex;flex-direction:column;align-items:center;font-size:15px}
+.aer-tim em{font-style:normal;color:var(--aer-2)}.aer-tim>span:first-child em{color:#fff;font-weight:600}
+.aer-tim i{display:block;width:28px;height:28px;margin:5px 0 3px}.aer-tim i>*{width:100%;height:100%}
+.aer-tim b{font-weight:500;font-size:17px}
+.aer-kal{grid-column:1/3;grid-row:3;margin-bottom:22px}
+.aer-delar{grid-column:1/3;grid-row:4;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:56px;border-top:1px solid rgba(255,255,255,.18);padding-top:20px}
+.aer-del{min-width:0}
+.aer-h{all:unset;cursor:pointer;display:inline-block;font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:rgba(255,255,255,.8);padding:4px 0 2px}
+.aer-r{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:baseline;gap:12px;width:100%;margin-top:8px;font-size:20px;line-height:1.3;color:#fff;min-height:30px}
+.aer-r>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aer-r b{font-weight:400}.aer-r em{font-style:normal;color:var(--aer-2)}
+.aer-r.dim{color:var(--aer-2)}.aer-r.mer{font-size:16px;color:var(--aer-2);cursor:default}
+.aer-p{flex:none;width:8px;height:8px;border-radius:50%;background:#A6CF92;transform:translateY(-3px)}
+.aer-p.orange{background:#F2B04A}.aer-p.roed{background:#F26B3A}.aer-p.ring{background:none;border:1.6px solid rgba(255,255,255,.6);width:10px;height:10px}
+.aer-p.not{background:none;width:18px;height:18px;transform:translateY(3px);color:rgba(255,255,255,.8)}.aer-p.not svg{width:100%;height:100%}
+.aer-cb{position:absolute;opacity:0;pointer-events:none}
+.aer-r>i:not(.aer-p){flex:none;width:12px;height:12px;border-radius:50%;border:1.8px solid rgba(255,255,255,.85);transform:translateY(-1px);transition:background .2s}
+.aer-cb:checked+i{background:#A6CF92;border-color:#A6CF92}
+.aer-r:active{opacity:.6}
+/* pärlbandet (otSchema) utan kort, vit text på bilden */
+.aer .ot-sch{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important;color:#fff}
+.aer .ot-sch .ot-h{margin:0 0 10px;padding:0}
+.aer .ot-sch .ot-h b{font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:rgba(255,255,255,.8)}
+.aer .ot-sch .ot-h .ot-h2{color:var(--aer-2)}
+.aer .ot-sch :is(.ot-hi,.ot-lnk){color:rgba(255,255,255,.8)}
+.aer .ot-sch :is(.ov-ev,.ov-ev b,.ov-ev span,.ov-mer,.ov-hd button,.ov-db small,.ov-db b){color:#fff}
+.aer .ot-sch .ov-ev .num{color:var(--aer-2)}
+.aer .ot-sch .ov-ev b{font-size:17px;font-weight:400}
+.aer .ot-sch .ov-tom{color:rgba(255,255,255,.55)}
+.aer .ot-sch .ov-db{background:rgba(20,28,34,.55)!important;border:1.5px solid rgba(255,255,255,.55)!important;box-shadow:none!important}
+.aer .ot-sch .ov-dh.idag .ov-db{background:#6E9A5A!important;border-color:#6E9A5A!important}
+.aer .ot-sch .ov-nu b{color:#BFE0AE}
+/* menyn till vänster som mörkt glas över landskapet */
+html.aerial body.wall:has(.aer) .nav.sido{background:rgba(12,20,26,.30)!important;-webkit-backdrop-filter:blur(24px) saturate(1.3);backdrop-filter:blur(24px) saturate(1.3);border:1px solid rgba(255,255,255,.14)!important;box-shadow:none!important}
+html.aerial body.wall:has(.aer) .nav.sido :is(button[data-act="nav"],.nav-tog,.brand){color:rgba(255,255,255,.86)!important}
+html.aerial body.wall:has(.aer) .nav.sido button[aria-current="page"]{background:rgba(255,255,255,.92)!important;color:#2F5D3A!important}
+
+.aer .aer-kl.num,.aer .aer-deg.num{font-variant-numeric:normal}
+.aer .aer-wi{font-size:44px;line-height:1;width:auto;height:auto;align-items:center}
+.aer .aer-tim i{font-size:22px;line-height:28px;font-style:normal;text-align:center}
+.aer .aer-tim .sol svg{width:28px;height:28px}
+.aer .ot-sch .ot-h{min-height:0;margin:0 0 12px;gap:10px}
+.aer .ot-sch .ot-h b{font-size:13px!important;line-height:1.2}
+.aer .ot-sch .ot-h .ot-h2{font-size:13px!important}
+.aer .ot-sch .ot-hi svg,.aer .ot-sch .ot-lnk svg{width:15px;height:15px}
+.aer .ot-sch .ov-ev b{font-size:16px!important;line-height:1.25}
+.aer .ot-sch .ov-ev .num{font-size:13.5px!important}
+.aer .ot-sch .ov-tom{font-size:15px!important}
+
+.aer .ot-sch{--ot-linje:rgba(255,255,255,.32)}
+.aer .ot-sch .ov-k+.ov-k{border-left-color:rgba(255,255,255,.14)}
+.aer .ot-sch .ov-ev b{font-weight:500}
+.aer .ot-sch .ot-lnk{color:rgba(255,255,255,.85)!important}
+
+.aer .ot-sch .ov-ev b{font-weight:400!important}
+.aer .ot-sch .ot-lnk,.aer .ot-sch .ot-lnk svg{color:rgba(255,255,255,.85)!important;stroke:currentColor}
+
+/* Aerial på alla väggens sidor (Henrik 20/12 "Skapa en aerial version av alla sidor"): Aerial = Glas i mörkt läge med landskapet bakom.
+   app.js sätter html.glas och mörkt tema när Aerial är valt på väggen; här byts Glas sandbakgrund mot landskapet, nedtonat så att texten syns. */
+html.ny.ui5.skog.glas.aerial body.wall{background:#141b24}
+html.ny.ui5.skog.glas.aerial body.wall::before{display:block;content:"";inset:0;height:auto;background:linear-gradient(180deg,rgba(8,14,20,.12),rgba(8,14,20,.28) 55%,rgba(8,14,20,.46)),#141b24 var(--aer-img) center/cover no-repeat}
+html.ny.ui5.skog.glas.aerial body.wall:has(.aer)::before{background:none}
+html.ny.ui5.skog.glas.aerial body.wall .sat-kant{display:none}
+html.ny.ui5.skog.glas.aerial body.wall .nav.sido{background:rgba(12,20,26,.30)!important;-webkit-backdrop-filter:blur(24px) saturate(1.3);backdrop-filter:blur(24px) saturate(1.3);border:1px solid rgba(255,255,255,.14)!important;box-shadow:none!important}
+html.ny.ui5.skog.glas.aerial body.wall .nav.sido :is(button[data-act="nav"],.nav-tog,.brand){color:rgba(255,255,255,.86)!important}
+html.ny.ui5.skog.glas.aerial body.wall .nav.sido button[aria-current="page"]{background:rgba(255,255,255,.92)!important;color:#2F5D3A!important}
+/* Aerial: Väder-sidan på landskapet (ingen egen himmel, glaskort) */
+html.ny.ui5.aerial body.wall .nd.nw{background:none}
+html.ny.ui5.aerial body.wall .nd.nw-l,html.ny.ui5.aerial body.wall .nw-l{background:none!important}
+html.ny.ui5.aerial body.wall .nw-l .nw-land{display:none}
+html.ny.ui5.aerial body.wall .nw-l{text-shadow:0 1px 12px rgba(0,0,0,.35)}
+html.ny.ui5.aerial body.wall .nw-r{margin-left:-32px;border-radius:34px 0 0 34px;background:rgba(10,16,22,.44);-webkit-backdrop-filter:blur(26px) saturate(1.3);backdrop-filter:blur(26px) saturate(1.3);box-shadow:inset 1px 0 0 rgba(255,255,255,.16);color:#fff;--ink:#fff;--ink-2:rgba(255,255,255,.72);--nw-i2:rgba(255,255,255,.72);--nw-ln:rgba(255,255,255,.16);--nw-k:rgba(12,18,24,.38)}
+html.ny.ui5.aerial body.wall :is(.nw-t,.nw-r>section){background:rgba(255,255,255,.07);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.10)}
+html.ny.ui5.aerial body.wall .nw-d{background:rgba(12,18,24,.34);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+/* Aerial: Glas-översikten på landskapet (Henrik 21/12): ingen andning på bakgrunden, tunnare glas */
+html.ny.ui5.skog.glas.aerial body.wall::before{animation:none;opacity:1}
+html.ny.ui5.skog.glas.aerial body.wall :is(.group,.wcard,.ot-c){background:rgba(12,18,24,.12)!important;background-image:none!important;-webkit-backdrop-filter:blur(5px) saturate(1.2)!important;backdrop-filter:blur(5px) saturate(1.2)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)!important;border-color:transparent!important}
+/* Aerial: klocka och väder på Glas-översikten som i Aerial (Henrik 21/12): tunn klocka, vädret utan ruta direkt på landskapet */
+html.ny.ui5.aerial body.wall .ot-head .ot-kl{font-family:"Inter Display",var(--font);font-size:112px;font-weight:200;letter-spacing:-.045em;line-height:1;font-variant-numeric:normal;color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.25)}
+html.ny.ui5.aerial body.wall .ot-head .ot-sep{background:rgba(255,255,255,.35)}
+html.ny.ui5.aerial body.wall .ot-head :is(.ot-dat,.ot-vk){color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.35)}
+html.ny.ui5.aerial body.wall .ot-head .ot-dat{font-size:24px;font-weight:400}
+html.ny.ui5.aerial body.wall .ot-head .ot-vk{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.72);margin-top:6px}
+html.ny.ui5.aerial body.wall .ot-wxk{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;border:0!important;color:#fff;text-shadow:0 1px 14px rgba(0,0,0,.35)}
+html.ny.ui5.aerial body.wall .ot-wxk::before,html.ny.ui5.aerial body.wall .ot-wxk::after{display:none}
+html.ny.ui5.aerial body.wall .ot-wxk .ot-wt>svg{display:none}
+html.ny.ui5.aerial body.wall .ot-wxk .ot-deg{font-family:"Inter Display",var(--font);font-size:64px;font-weight:200;letter-spacing:-.03em;font-variant-numeric:normal}
+html.ny.ui5.aerial body.wall .ot-wxk .ot-wv b{font-weight:500}
+html.ny.ui5.aerial body.wall .ot-wxk .ot-wv small{color:rgba(255,255,255,.75)}
+html.ny.ui5.aerial body.wall .ot-wxk .ot-tim em{font-style:normal;color:rgba(255,255,255,.72)}
+html.ny.ui5.aerial body.wall .ot-wxk .ot-tim>span:first-child em{color:#fff;font-weight:600}
+html.ny.ui5.aerial body.wall .ot-wxk .ot-tim b{font-weight:500}
 </style>
 </head>
 <body>
@@ -6194,7 +6307,7 @@ html.ny.ui5 body.wall .ot-r6b{overflow:visible}html.ny.ui5 body.wall .ot-r6.fit-
 <script src="matpoang.js?v=1"></script>
 <script src="restpoang.js?v=1"></script>
 <script src="kottveg.js?v=2"></script>
-<script src="app.js?v=546"></script>
+<script src="app.js?v=549"></script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 </body>
 </html>

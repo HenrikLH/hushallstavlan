@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="sv"><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:Inter,system-ui,sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
+canvas#bg{position:fixed;inset:0;width:100%;height:100%}
+.vin{position:fixed;inset:0;pointer-events:none}
+.sh{text-shadow:0 1px 2px rgba(0,0,0,.35),0 2px 18px rgba(0,0,0,.28)}
+.disp{font-family:"Inter Display",Inter,sans-serif}
+.cap{font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;opacity:.78}
+.dim{opacity:.72}
+svg.i{width:1em;height:1em;vertical-align:-.12em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* ---------- A: vila ---------- */
+.A .tl{position:fixed;left:56px;top:44px}
+.A .clock{font-size:132px;font-weight:200;letter-spacing:-.04em;line-height:1}
+.A .date{font-size:24px;font-weight:400;margin-top:6px}
+.A .tr{position:fixed;right:56px;top:52px;text-align:right}
+.A .wnow{font-size:56px;font-weight:200;line-height:1;display:flex;gap:14px;align-items:center;justify-content:flex-end}
+.A .wtxt{font-size:19px;margin-top:8px}
+.A .whrs{display:flex;gap:22px;justify-content:flex-end;margin-top:14px;font-size:16px}
+.A .whrs div{text-align:center}.A .whrs b{display:block;font-weight:500;font-size:18px;margin-top:2px}
+.A .bl{position:fixed;left:56px;bottom:52px;max-width:560px}
+.A .row{display:flex;gap:14px;align-items:baseline;font-size:22px;line-height:1.35;margin-top:10px}
+.A .row .t{font-variant-numeric:tabular-nums;min-width:62px;font-weight:500}
+.A .br{position:fixed;right:56px;bottom:52px;text-align:right;max-width:420px}
+.A .msg{font-size:21px;line-height:1.35;margin-top:10px}
+.A .place{position:fixed;left:0;right:0;bottom:18px;text-align:center;font-size:12px;letter-spacing:.2em;text-transform:uppercase;opacity:.55}
+.A .tap{position:fixed;left:50%;bottom:58px;transform:translateX(-50%);font-size:14px;opacity:.5}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#A6CF92;margin-right:10px;vertical-align:2px}
+.amb{background:#F2B04A}
+/* ---------- B: aerialtavla ---------- */
+.B .top{position:fixed;left:48px;right:48px;top:36px;display:flex;justify-content:space-between;align-items:flex-start}
+.B .clock{font-size:96px;font-weight:200;letter-spacing:-.04em;line-height:1}
+.B .date{font-size:20px;margin-top:6px}
+.B .w{text-align:right}.B .wnow{font-size:44px;font-weight:200;line-height:1}
+.B .wtxt{font-size:17px;margin-top:6px}
+.B .cols{position:fixed;left:48px;right:48px;bottom:126px;display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:20px}
+.B .col{background:linear-gradient(180deg,rgba(10,18,24,.30),rgba(10,18,24,.42));backdrop-filter:blur(22px) saturate(1.2);-webkit-backdrop-filter:blur(22px);border-radius:26px;padding:20px 22px 18px;border:1px solid rgba(255,255,255,.14)}
+.B .col h3{font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;opacity:.72;margin-bottom:10px;display:flex;justify-content:space-between}
+.B .it{display:flex;gap:12px;align-items:baseline;font-size:18px;line-height:1.3;padding:9px 0;border-top:1px solid rgba(255,255,255,.12)}
+.B .it:first-of-type{border-top:0}
+.B .it .t{font-variant-numeric:tabular-nums;min-width:52px;opacity:.75;font-size:16px}
+.B .chk{width:22px;height:22px;border-radius:50%;border:1.6px solid rgba(255,255,255,.7);flex:none;transform:translateY(4px)}
+.B .nav{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);display:flex;gap:6px;padding:7px;border-radius:999px;background:rgba(10,18,24,.38);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,.14)}
+.B .nav div{padding:12px 22px;border-radius:999px;font-size:16px;font-weight:500;opacity:.85;display:flex;gap:8px;align-items:center}
+.B .nav .on{background:rgba(255,255,255,.92);color:#1F2723;opacity:1}
+.B .place{position:fixed;left:48px;top:178px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;opacity:.55}
+/* ---------- C: telefon ---------- */
+.C canvas#bg{height:520px;bottom:auto}
+.C .hero{position:fixed;left:0;right:0;top:0;height:520px}
+.C .hero .fade{position:absolute;left:0;right:0;bottom:0;height:200px;background:linear-gradient(180deg,rgba(236,232,224,0),#ECE8E0 92%)}
+.C .tl{position:absolute;left:24px;top:62px}
+.C .clock{font-size:76px;font-weight:200;letter-spacing:-.04em;line-height:1}
+.C .date{font-size:17px;margin-top:4px}
+.C .tr{position:absolute;right:24px;top:70px;text-align:right}
+.C .wnow{font-size:40px;font-weight:200;line-height:1}
+.C .wtxt{font-size:15px;margin-top:6px}
+.C .place{position:absolute;left:24px;top:330px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
+.C .next{position:absolute;left:24px;right:24px;top:356px;font-size:18px;line-height:1.4}
+.C .sheet{position:fixed;left:0;right:0;top:440px;border-radius:26px 26px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.18);bottom:0;background:#ECE8E0;color:#1F2723;padding:0 16px}
+.C .card{background:rgba(255,255,255,.78);border-radius:22px;padding:14px 18px;margin-bottom:12px;border:1px solid rgba(255,255,255,.8)}
+.C .card h3{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:#69706B;margin-bottom:6px}
+.C .it{display:flex;gap:12px;font-size:16px;padding:8px 0;border-top:1px solid rgba(31,39,35,.1)}
+.C .it:first-of-type{border-top:0}
+.C .it .t{min-width:46px;color:#69706B;font-variant-numeric:tabular-nums}
+.C .nav{position:fixed;left:14px;right:14px;bottom:18px;height:70px;border-radius:35px;background:#26332E;display:flex;justify-content:space-around;align-items:center;color:#cfd8d2;font-size:12px}
+.C .nav .on{background:#D5E3CB;color:#2F5D3A;padding:10px 16px;border-radius:26px;font-weight:600}
+.C .sheet .handle{width:38px;height:5px;border-radius:3px;background:rgba(31,39,35,.18);margin:8px auto 12px}
+
+/* ---------- D: aerial-översikt med meny, kalender, väder ---------- */
+.D .rail{position:fixed;left:16px;top:16px;bottom:16px;width:76px;border-radius:30px;background:rgba(12,20,26,.30);backdrop-filter:blur(24px) saturate(1.3);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.14);display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:6px}
+.D .rail .b{width:56px;height:56px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:25px;color:rgba(255,255,255,.86)}
+.D .rail .b.on{background:rgba(255,255,255,.92);color:#2F5D3A}
+.D .rail .sp{flex:1}
+.D .rail .av{width:44px;height:44px;border-radius:50%;background:#4A7C46;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:17px;margin-bottom:4px}
+.D .rail .lin{width:34px;height:1px;background:rgba(255,255,255,.2);margin:4px 0}
+.D .tl{position:fixed;left:128px;top:34px}
+.D .clock{font-size:112px;font-weight:200;letter-spacing:-.045em;line-height:1}
+.D .date{font-size:22px;margin-top:6px}
+.D .place{font-size:12px;letter-spacing:.2em;text-transform:uppercase;opacity:.6;margin-top:12px}
+.D .tr{position:fixed;right:40px;top:40px;text-align:right}
+.D .wnow{font-size:60px;font-weight:200;line-height:1;display:flex;gap:14px;align-items:center;justify-content:flex-end}
+.D .wtxt{font-size:18px;margin-top:8px}
+.D .hrs{display:flex;gap:0;justify-content:flex-end;margin-top:16px}
+.D .hrs div{width:58px;text-align:center;font-size:15px}
+.D .hrs svg{display:block;margin:5px auto 4px;font-size:22px}
+.D .hrs b{font-weight:500;font-size:17px}
+.D .hrs .h0 .dim{opacity:1;font-weight:600}
+.D .tr:before,.D .mid:before{content:"";position:absolute;inset:-60px -40px -60px -120px;z-index:-1;background:radial-gradient(closest-side,rgba(8,14,20,.32),rgba(8,14,20,0));pointer-events:none}
+.D .mid,.D .tr{z-index:1}
+.D .mid{position:fixed;right:40px;top:300px;text-align:right;max-width:380px}
+.D .mid .r{font-size:19px;line-height:1.3;margin-top:9px}
+.D .scrim{position:fixed;left:0;right:0;bottom:0;height:400px;background:linear-gradient(180deg,rgba(8,14,20,0),rgba(8,14,20,.48) 42%,rgba(8,14,20,.62))}
+.D .kal{position:fixed;left:128px;right:40px;bottom:30px}
+.D .kal h3{font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;opacity:.75;margin-bottom:14px;display:flex;justify-content:space-between}
+.D .pb{position:relative;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1fr 1fr 1fr}
+.D .pb:before{content:"";position:absolute;left:0;right:0;top:27px;height:1.5px;background:rgba(255,255,255,.35)}
+.D .d{position:relative;padding:0 10px;border-left:1px solid rgba(255,255,255,.13);min-height:190px}
+.D .d:first-child{border-left:0}
+.D .c{width:56px;height:56px;border-radius:50%;margin:0 auto 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(20,28,34,.55);border:1.5px solid rgba(255,255,255,.55);position:relative;z-index:1;backdrop-filter:blur(8px)}
+.D .c small{font-size:11px;opacity:.85;line-height:1}.D .c span{font-size:21px;font-weight:600;line-height:1.05}
+.D .d.idag .c{background:#6E9A5A;border-color:#6E9A5A;width:62px;height:62px;margin-top:-3px;margin-bottom:11px}
+.D .e{font-size:15.5px;line-height:1.28;margin-bottom:10px;padding-left:12px;position:relative}
+.D .e:before{content:"";position:absolute;left:0;top:7px;width:6px;height:6px;border-radius:50%;background:#A6CF92}
+.D .e .t{display:block;font-size:13.5px;opacity:.72;font-variant-numeric:tabular-nums}
+.D .e.mat:before{background:#F2B04A}
+.D .e.fod:before{background:#F26B3A}
+.D .led{font-size:15px;opacity:.5;padding-left:12px}
+.D .nu{font-size:13.5px;color:#BFE0AE;font-weight:600;margin-bottom:8px;padding-left:12px}
+
+/* ---------- E: förslag 2, dagens rutor i aerialstil ---------- */
+.E .rail{position:fixed;left:16px;top:16px;bottom:16px;width:76px;border-radius:30px;background:rgba(12,20,26,.30);backdrop-filter:blur(24px) saturate(1.3);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.14);display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:6px}
+.E .rail .b{width:56px;height:56px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:25px;color:rgba(255,255,255,.86)}
+.E .rail .b.on{background:rgba(255,255,255,.92);color:#2F5D3A}
+.E .rail .sp{flex:1}.E .rail .lin{width:34px;height:1px;background:rgba(255,255,255,.2);margin:4px 0}
+.E .rail .av{width:44px;height:44px;border-radius:50%;background:#4A7C46;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:17px;margin-bottom:4px}
+.E .g{position:fixed;left:112px;right:20px;top:20px;bottom:20px;display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:190px auto auto;gap:16px;align-items:start;bottom:auto}
+.E .k{background:rgba(12,20,26,.26);backdrop-filter:blur(26px) saturate(1.25);-webkit-backdrop-filter:blur(26px) saturate(1.25);border:1px solid rgba(255,255,255,.15);border-radius:28px;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.12);overflow:hidden;position:relative}
+.E .k h3{font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;opacity:.78;display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.E .k h3 .i{font-size:16px}.E .k h3 .m{margin-left:auto;letter-spacing:0;text-transform:none;font-weight:500;opacity:.85;font-size:14px}
+.E .top{grid-column:1/3;background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:14px 8px}
+.E .clock{font-size:118px;font-weight:200;letter-spacing:-.045em;line-height:1}
+.E .date{font-size:22px;margin-top:6px}.E .place{font-size:12px;letter-spacing:.2em;text-transform:uppercase;opacity:.6;margin-top:10px}
+.E .wx{grid-column:3;align-self:stretch}
+.E .wn{display:flex;align-items:center;gap:12px}.E .wn .tmp{font-size:54px;font-weight:200;line-height:1}.E .wn .i{font-size:40px}
+.E .wn .tx{font-size:16px;line-height:1.3}.E .wn .tx b{font-weight:600;display:block;font-size:18px}
+.E .hrs{display:flex;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.14)}
+.E .hrs div{text-align:center;font-size:13.5px;width:40px}.E .hrs svg{display:block;margin:5px auto 3px;font-size:20px}.E .hrs b{font-weight:500;font-size:15.5px}
+.E .hrs .h0 .dim{opacity:1;font-weight:600}
+.E .kal{grid-column:1/3}
+.E .pb{position:relative;display:grid;grid-template-columns:minmax(0,1.4fr) repeat(6,minmax(0,1fr))}
+.E .pb:before{content:"";position:absolute;left:0;right:0;top:25px;height:1.5px;background:rgba(255,255,255,.32)}
+.E .d{position:relative;padding:0 8px;border-left:1px solid rgba(255,255,255,.12);min-height:150px}.E .d:first-child{border-left:0}
+.E .c{width:50px;height:50px;border-radius:50%;margin:0 auto 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(20,28,34,.55);border:1.5px solid rgba(255,255,255,.5);position:relative;z-index:1}
+.E .c small{font-size:10.5px;opacity:.85;line-height:1}.E .c span{font-size:19px;font-weight:600;line-height:1.05}
+.E .d.idag .c{background:#6E9A5A;border-color:#6E9A5A;width:56px;height:56px;margin-top:-3px;margin-bottom:9px}
+.E .e{hyphens:auto;overflow-wrap:anywhere;font-size:14.5px;line-height:1.26;margin-bottom:8px;padding-left:11px;position:relative}
+.E .e:before{content:"";position:absolute;left:0;top:6px;width:6px;height:6px;border-radius:50%;background:#A6CF92}
+.E .e .t{display:block;font-size:12.5px;opacity:.72;font-variant-numeric:tabular-nums}
+.E .e.mat:before{background:#F2B04A}.E .e.fod:before{background:#F26B3A}
+.E .led{font-size:14px;opacity:.5;padding-left:11px}.E .nu{font-size:12.5px;color:#BFE0AE;font-weight:600;margin-bottom:7px;padding-left:11px}
+.E .hem{grid-column:3;grid-row:2/4;align-self:stretch}
+.E .sc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.E .sc div{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:11px 12px;font-size:15px;display:flex;gap:9px;align-items:center}
+.E .sc div.on{background:rgba(213,227,203,.92);color:#2F5D3A;font-weight:600;border-color:transparent}
+.E .tl2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.E .tile{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:12px 13px;min-height:86px;display:flex;flex-direction:column;justify-content:space-between}
+.E .tile .ic{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:18px}
+.E .tile.lit .ic{background:#F2B04A;color:#3b2a0a}.E .tile.act .ic{background:#6E9A5A}
+.E .tile b{font-weight:600;font-size:15px;display:block;margin-top:8px}.E .tile span{font-size:13px;opacity:.75}
+.E .row{display:flex;gap:12px;align-items:center;font-size:16.5px;padding:10px 0;border-top:1px solid rgba(255,255,255,.12)}
+.E .row:first-of-type{border-top:0}
+.E .chk{width:22px;height:22px;border-radius:50%;border:1.6px solid rgba(255,255,255,.7);flex:none}
+.E .row .who{margin-left:auto;width:24px;height:24px;border-radius:50%;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex:none}
+.E .row .sub{font-size:13px;opacity:.65;display:block}
+.E .ring{width:26px;height:26px;flex:none}
+.E .gora{grid-column:1;align-self:stretch}.E .stad{grid-column:2;align-self:stretch}
+.E .wn .tx{white-space:nowrap}.E .wn .tx .dim{font-size:14.5px}
+
+/* ---------- F: förslag 3 ---------- */
+.F .rail{position:fixed;left:16px;top:16px;bottom:16px;width:76px;border-radius:30px;background:rgba(12,20,26,.30);backdrop-filter:blur(24px) saturate(1.3);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.14);display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:6px;z-index:2}
+.F .rail .b{width:56px;height:56px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:25px;color:rgba(255,255,255,.86)}
+.F .rail .b.on{background:rgba(255,255,255,.92);color:#2F5D3A}.F .rail .sp{flex:1}.F .rail .lin{width:34px;height:1px;background:rgba(255,255,255,.2);margin:4px 0}
+.F .rail .av{width:44px;height:44px;border-radius:50%;background:#4A7C46;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:17px;margin-bottom:4px}
+.F .tl{position:fixed;left:128px;top:34px}
+.F .clock{font-size:112px;font-weight:200;letter-spacing:-.045em;line-height:1}
+.F .date{font-size:22px;margin-top:6px}.F .place{font-size:12px;letter-spacing:.2em;text-transform:uppercase;opacity:.6;margin-top:12px}
+.F .tr{position:fixed;right:40px;top:40px;text-align:right;z-index:1}
+.F .tr:before{content:"";position:absolute;inset:-60px -40px -60px -120px;z-index:-1;background:radial-gradient(closest-side,rgba(8,14,20,.30),rgba(8,14,20,0));pointer-events:none}
+.F .wnow{font-size:60px;font-weight:200;line-height:1;display:flex;gap:14px;align-items:center;justify-content:flex-end}
+.F .wtxt{font-size:18px;margin-top:8px}
+.F .hrs{display:flex;justify-content:flex-end;margin-top:16px}
+.F .hrs div{width:58px;text-align:center;font-size:15px}.F .hrs svg{display:block;margin:5px auto 4px;font-size:22px}.F .hrs b{font-weight:500;font-size:17px}
+.F .hrs .h0 .dim{opacity:1;font-weight:600}
+.F .scrim{position:fixed;left:0;right:0;bottom:0;height:560px;background:linear-gradient(180deg,rgba(8,14,20,0),rgba(8,14,20,.40) 35%,rgba(8,14,20,.55))}
+.F .kal{position:fixed;left:128px;right:40px;bottom:250px}
+.F .kal h3{font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;opacity:.78;margin-bottom:12px;display:flex;justify-content:space-between}
+.F .pb{position:relative;display:grid;grid-template-columns:minmax(0,1.4fr) repeat(6,minmax(0,1fr))}
+.F .pb:before{content:"";position:absolute;left:0;right:0;top:27px;height:1.5px;background:rgba(255,255,255,.35)}
+.F .d{position:relative;padding:0 10px;border-left:1px solid rgba(255,255,255,.13);min-height:150px}.F .d:first-child{border-left:0}
+.F .c{width:56px;height:56px;border-radius:50%;margin:0 auto 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(20,28,34,.55);border:1.5px solid rgba(255,255,255,.55);position:relative;z-index:1}
+.F .c small{font-size:11px;opacity:.85;line-height:1}.F .c span{font-size:21px;font-weight:600;line-height:1.05}
+.F .d.idag .c{background:#6E9A5A;border-color:#6E9A5A;width:62px;height:62px;margin-top:-3px;margin-bottom:9px}
+.F .e{font-size:15px;line-height:1.26;margin-bottom:8px;padding-left:12px;position:relative}
+.F .e:before{content:"";position:absolute;left:0;top:7px;width:6px;height:6px;border-radius:50%;background:#A6CF92}
+.F .e .t{display:block;font-size:13px;opacity:.72;font-variant-numeric:tabular-nums}
+.F .e.mat:before{background:#F2B04A}.F .e.fod:before{background:#F26B3A}
+.F .led{font-size:15px;opacity:.5;padding-left:12px}.F .nu{font-size:13px;color:#BFE0AE;font-weight:600;margin-bottom:6px;padding-left:12px}
+.F .cols{position:fixed;left:128px;right:40px;bottom:28px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.F .col{background:linear-gradient(180deg,rgba(10,18,24,.28),rgba(10,18,24,.40));backdrop-filter:blur(22px) saturate(1.2);-webkit-backdrop-filter:blur(22px);border-radius:26px;padding:16px 20px 12px;border:1px solid rgba(255,255,255,.14)}
+.F .col h3{font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;opacity:.75;margin-bottom:6px;display:flex;justify-content:space-between}
+.F .it{display:flex;gap:12px;align-items:center;font-size:17px;line-height:1.3;padding:9px 0;border-top:1px solid rgba(255,255,255,.12)}
+.F .it:first-of-type{border-top:0}
+.F .it .ic{width:22px;flex:none;text-align:center;opacity:.85}
+.F .it .sub{margin-left:auto;font-size:14px;opacity:.65;white-space:nowrap}
+.F .chk{width:21px;height:21px;border-radius:50%;border:1.6px solid rgba(255,255,255,.7);flex:none}
+.F .ring{width:22px;height:22px;flex:none}
+
+/* G: förslag 4 = F utan rutor */
+.G .scrim{height:640px;background:linear-gradient(180deg,rgba(8,14,20,0),rgba(8,14,20,.42) 30%,rgba(8,14,20,.62))}
+.G .cols{gap:0;bottom:22px}
+.G .cols:before{content:"";position:absolute;left:0;right:0;top:-16px;height:1px;background:rgba(255,255,255,.22)}
+.G .col{background:none;backdrop-filter:none;-webkit-backdrop-filter:none;border:0;border-left:1px solid rgba(255,255,255,.16);border-radius:0;padding:4px 26px 0}
+.G .col:first-child{border-left:0;padding-left:0}.G .col:last-child{padding-right:0}
+.G .col h3{opacity:.85;margin-bottom:4px}
+.G .col h3 span{opacity:.85}
+.G .it{border-top-color:rgba(255,255,255,.10);padding:11px 0}
+.G .kal{bottom:262px}
+
+/* H: förslag 5 = G med texten från förslag 1:s högerkant */
+.H .cols{gap:56px;bottom:30px}
+.H .e{font-size:17px}.H .e .t{font-size:14px}.H .e:before{top:8px}.H .kal{bottom:250px}
+.H .cols:before{top:-22px;background:rgba(255,255,255,.18)}
+.H .col{border-left:0;padding:0}
+.H .col h3{font-size:13px;letter-spacing:.14em;opacity:.78;margin-bottom:4px;justify-content:flex-start;gap:10px}
+.H .it{border-top:0;padding:0;margin-top:10px;font-size:20px;line-height:1.3;gap:0;align-items:baseline}
+.H .it .sub{margin-left:0;font-size:20px;opacity:.72}
+.H .it .sub:before{content:" · ";white-space:pre}
+.H .it .mk{width:8px;height:8px;border-radius:50%;flex:none;margin-right:12px;transform:translateY(-3px);background:#A6CF92}
+.H .it .mk.o{background:none;border:1.6px solid rgba(255,255,255,.8);width:10px;height:10px}
+.H .it .mk.a{background:#F2B04A}.H .it .mk.r{background:#F26B3A}
+</style></head>
+<body>
+<canvas id="bg"></canvas>
+<div class="vin" id="vin"></div>
+<div id="ui"></div>
+<script>
+const P=new URLSearchParams(location.search),V=P.get('v')||'A',T=P.get('t')||'kvall';
+document.body.className=V==='G'?'F G':V==='H'?'F G H':V;
+// ---------- bakgrund: lugnt sjölandskap i flygbildsstil ----------
+const cv=document.getElementById('bg'),W=innerWidth,H=V==='C'?520:innerHeight,dpr=devicePixelRatio||1;
+cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
+let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+const nz=(()=>{const p=[...Array(512)].map(rnd);return x=>{const i=Math.floor(x),f=x-i,u=f*f*(3-2*f);return p[i&511]*(1-u)+p[(i+1)&511]*u}})();
+const fbm=x=>{let v=0,a=.5,f=1;for(let k=0;k<5;k++){v+=a*nz(x*f);a*=.5;f*=2.1}return v};
+const PAL={
+ kvall:{sky:['#1d2b47','#3d4f73','#8a7f98','#e0a98a','#f3c99b'],ridge:['#8d8aa0','#6b6b86','#4a5068','#2c3445','#141b24'],water:['#d8b39a','#4d5a74'],haze:'rgba(243,201,155,'},
+ morgon:{sky:['#2b3a63','#56628f','#b494a8','#efb6a0','#f8dcc0'],ridge:['#9c93ad','#77739a','#545a7a','#2e3550','#151a2a'],water:['#eec2ae','#5a6286'],haze:'rgba(250,214,190,'},
+ natt:{sky:['#05080f','#0a1222','#13203a','#1d2d4a','#2a3b58'],ridge:['#25324a','#1c283d','#141e2f','#0c131f','#05090f'],water:['#26385a','#080d18'],haze:'rgba(150,175,215,',natt:1},
+ dag:{sky:['#7f9fc0','#a9c0d6','#cdd9e2','#e6e7e2','#eeeae2'],ridge:['#b6c2c8','#8fa2a6','#6a8282','#3f5a55','#1e3330'],water:['#dfe4e2','#7f979c'],haze:'rgba(236,234,226,'}
+}[T];
+const hor=H*(V==='C'?.60:V==='H'?.47:.58);
+let gr=g.createLinearGradient(0,0,0,hor);PAL.sky.forEach((c,i)=>gr.addColorStop(i/(PAL.sky.length-1),c));g.fillStyle=gr;g.fillRect(0,0,W,hor+2);
+// stjärnor + måne
+if(PAL.natt){for(let k=0;k<260;k++){g.globalAlpha=.25+rnd()*.7;g.fillStyle='#fff';const r=rnd()<.06?1.3:.7;g.beginPath();g.arc(rnd()*W,Math.pow(rnd(),1.4)*hor*.85,r,0,7);g.fill()}g.globalAlpha=1;g.fillStyle='#f4efe0';g.shadowColor='rgba(244,239,224,.6)';g.shadowBlur=40;g.beginPath();g.arc(W*.5,hor*.30,22,0,7);g.fill();g.shadowBlur=0}
+// sol-glöd
+let rg=g.createRadialGradient(PAL.natt?W*.5:W*.68,hor-10,0,W*.68,hor-10,W*.5);rg.addColorStop(0,PAL.haze+'.55)');rg.addColorStop(1,PAL.haze+'0)');g.fillStyle=rg;g.fillRect(0,0,W,hor);
+// moln-slöjor
+g.filter='blur(16px)';g.globalAlpha=.22;for(let k=0;k<7;k++){const y=hor*(.18+k*.09),h=10+rnd()*18;g.fillStyle='#fff';g.beginPath();g.ellipse(W*rnd(),y,W*(.25+rnd()*.3),h,0,0,7);g.fill()}g.globalAlpha=1;g.filter='none';
+// vatten
+gr=g.createLinearGradient(0,hor,0,H);gr.addColorStop(0,PAL.water[0]);gr.addColorStop(1,PAL.water[1]);g.fillStyle=gr;g.fillRect(0,hor,W,H-hor);
+// åsar (bortre -> närmre), speglade i vattnet
+function ridge(i,base,amp,sc,col,trees,mirror){
+  const pts=[];for(let x=0;x<=W;x+=3){let y=base-amp*fbm(x/sc+i*13.7);pts.push([x,y])}
+  if(trees){for(let k=0;k<pts.length;k++){const t=(Math.sin(k*1.7+i)*.5+.5)*(rnd()<.55?1:.3);pts[k][1]-=t*trees*(k%3===0?1:.35)}}
+  const draw=(flip)=>{g.beginPath();g.moveTo(0,flip?hor:hor);pts.forEach(([x,y])=>g.lineTo(x,flip?hor+(hor-y)*.9:y));g.lineTo(W,hor);g.closePath()};
+  g.fillStyle=col;draw(false);g.fill();
+  if(mirror){g.save();g.globalAlpha=.42;draw(true);g.fill();g.restore()}
+}
+ridge(1,hor-H*.02,H*.13,260,PAL.ridge[0],0,1);
+ridge(2,hor+1,H*.09,170,PAL.ridge[1],0,1);
+ridge(3,hor+2,H*.05,120,PAL.ridge[2],H*.025,1);
+// dimband över vattnet
+gr=g.createLinearGradient(0,hor-40,0,hor+40);gr.addColorStop(0,PAL.haze+'0)');gr.addColorStop(.5,PAL.haze+'.45)');gr.addColorStop(1,PAL.haze+'0)');g.fillStyle=gr;g.fillRect(0,hor-40,W,80);
+// glitter
+g.globalAlpha=.5;g.fillStyle=PAL.haze+'1)';for(let k=0;k<160;k++){const y=hor+8+Math.pow(rnd(),1.6)*(H-hor)*.6,x=W*.68+(rnd()-.5)*(60+(y-hor)*1.8);g.fillRect(x,y,4+rnd()*16,1)}g.globalAlpha=1;
+// förgrundsskog vänster + höger (granar)
+function spruce(x,y,h,c){g.fillStyle=c;g.beginPath();g.moveTo(x,y-h);for(let k=0;k<=6;k++){const yy=y-h+h*k/6,w=h*.2*(k/6)+2;g.lineTo(x+w,yy);g.lineTo(x+w*.45,yy)}g.lineTo(x+3,y);g.lineTo(x-3,y);for(let k=6;k>=0;k--){const yy=y-h+h*k/6,w=h*.2*(k/6)+2;g.lineTo(x-w*.45,yy);g.lineTo(x-w,yy)}g.closePath();g.fill()}
+const fy=H*.97;g.fillStyle=PAL.ridge[4];g.beginPath();g.moveTo(0,H);g.lineTo(0,H*.74);for(let x=0;x<=W*.34;x+=6)g.lineTo(x,H*.74+Math.pow(x/(W*.34),1.4)*H*.26+fbm(x/40)*8);g.lineTo(W*.34,H);g.fill();
+for(let k=0;k<26;k++){const x=rnd()*W*.30,base=H*.74+Math.pow(x/(W*.34),1.4)*H*.26;spruce(x,base+6,H*(.12+rnd()*.14)*(1-x/(W*.5)),PAL.ridge[3+(k%2)])}
+g.fillStyle=PAL.ridge[4];g.beginPath();g.moveTo(W,H);g.lineTo(W,H*.80);for(let x=W;x>=W*.80;x-=6)g.lineTo(x,H*.80+Math.pow((W-x)/(W*.2),1.3)*H*.2);g.lineTo(W*.80,H);g.fill();
+for(let k=0;k<14;k++){const x=W-rnd()*W*.17;spruce(x,H*.83+(W-x)/(W*.2)*H*.14,H*(.08+rnd()*.11),PAL.ridge[3+(k%2)])}
+// filmkorn
+const id=g.getImageData(0,0,cv.width,cv.height),d=id.data;for(let k=0;k<d.length;k+=4){const n=(rnd()-.5)*10;d[k]+=n;d[k+1]+=n;d[k+2]+=n}g.putImageData(id,0,0);
+// vinjett för läsbarhet
+document.getElementById('vin').style.background=V==='C'?'linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,0) 40%)':'radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 45%,rgba(0,0,0,.38)),linear-gradient(180deg,rgba(0,0,0,.30),rgba(0,0,0,0) 32%,rgba(0,0,0,0) 65%,rgba(0,0,0,.30))';
+if(V==='C')document.getElementById('vin').style.height='520px';
+// ---------- ikoner ----------
+const I={moln:'<svg class="i" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 11.2 3.5 3.5 0 0 0 7 18z"/></svg>',
+ mat:'<svg class="i" viewBox="0 0 24 24"><path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"/></svg>',
+ kal:'<svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+ disk:'<svg class="i" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M5 8h14"/><circle cx="12" cy="14.5" r="3.5"/></svg>',
+ not:'<svg class="i" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.2"/><circle cx="17" cy="16" r="2.2"/></svg>',
+ hem:'<svg class="i" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>',
+ ov:'<svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>',
+ gora:'<svg class="i" viewBox="0 0 24 24"><path d="M4 7l2 2 3-3M4 15l2 2 3-3M12 8h8M12 16h8"/></svg>',
+ sol:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg>',
+ natt:'<svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
+ lampa:'<svg class="i" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>',
+ kr:'<svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h3"/></svg>',
+ fod:'<svg class="i" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M4 15h16M12 7v4M12 3.5c1 1 1 2 0 3-1-1-1-2 0-3z"/></svg>',
+ tard:'<svg class="i" viewBox="0 0 24 24"><path d="M12 3c3 5 6 7 6 11a6 6 0 0 1-12 0c0-4 3-6 6-11z"/></svg>'};
+const ui=document.getElementById('ui');
+const plats=T==='kvall'?'Vidöstern · Värnamo':'Vidöstern · Värnamo';
+if(V==='A')ui.innerHTML=`
+<div class="tl sh"><div class="clock disp">17:42</div><div class="date">Söndag 20 december · v. 51</div></div>
+<div class="tr sh"><div class="wnow disp">${I.moln}<span>−2°</span></div><div class="wtxt dim">Mulet · varm jacka och mössa</div>
+ <div class="whrs"><div><span class="dim">18</span><b>−2°</b></div><div><span class="dim">19</span><b>−3°</b></div><div><span class="dim">20</span><b>−3°</b></div><div><span class="dim">21</span><b>−4°</b></div></div></div>
+<div class="bl sh"><div class="cap">Ikväll</div>
+ <div class="row"><span class="t">18.00</span><span>${I.mat} Purjolöks- och vitbönssoppa</span></div>
+ <div class="row"><span class="t">19.30</span><span>Julklappsinpackning</span></div>
+ <div class="row dim" style="font-size:19px"><span class="t">Imorgon</span><span>Sopor ut · Rotfruktsgratäng med linser</span></div></div>
+<div class="br sh"><div class="cap">Just nu</div>
+ <div class="msg"><span class="dot"></span>Diskmaskinen klar 18.25</div>
+ <div class="msg"><span class="dot amb"></span>Födelsedag på tisdag</div>
+ <div class="msg dim">${I.not} Lugna favoriter · Kök</div></div>
+<div class="place sh">${plats}</div>`;
+if(V==='B')ui.innerHTML=`
+<div class="top sh"><div><div class="clock disp">10:24</div><div class="date">Söndag 20 december · v. 51</div></div>
+ <div class="w"><div class="wnow disp">${I.moln} −2°</div><div class="wtxt dim">Mulet · −5° i natt · snö på tisdag</div></div></div>
+<div class="place sh">${plats}</div>
+<div class="cols">
+ <div class="col"><h3>Idag <span>3 dagar ›</span></h3>
+  <div class="it"><span class="t">11.00</span><span>Långpromenad med hundarna</span></div>
+  <div class="it"><span class="t">15.00</span><span>Fika hos Katarina</span></div>
+  <div class="it"><span class="t">18.00</span><span>${I.mat} Purjolöks- och vitbönssoppa</span></div></div>
+ <div class="col"><h3>Att göra <span>4</span></h3>
+  <div class="it"><span class="chk"></span><span>Köp julklappar</span></div>
+  <div class="it"><span class="chk"></span><span>Skriv till Katarina!</span></div>
+  <div class="it"><span class="chk"></span><span>Damma av i vardagsrummet</span></div></div>
+ <div class="col"><h3>Hemmet <span>›</span></h3>
+  <div class="it"><span class="t" style="opacity:1">${I.disk}</span><span>Diskmaskinen · klar 11.10</span></div>
+  <div class="it"><span class="t" style="opacity:1">${I.tard}</span><span>3 lampor tända · Kök, Hall</span></div>
+  <div class="it"><span class="t" style="opacity:1">${I.not}</span><span>Kök spelar P4 Jönköping</span></div></div>
+</div>
+<div class="nav sh"><div>${I.mat} Mat</div><div>${I.hem} Hemmet</div><div class="on">${I.ov} Översikt</div><div>${I.kal} Kalender</div><div>${I.gora} Att göra</div></div>`;
+if(V==='C')ui.innerHTML=`
+<div class="hero"><div class="fade"></div>
+ <div class="tl sh"><div class="clock disp">17:42</div><div class="date">Söndag 20 dec · v. 51</div></div>
+ <div class="tr sh"><div class="wnow disp">−2°</div><div class="wtxt dim">Mulet · H 0° L −5°</div></div>
+ <div class="place sh">${plats}</div>
+ <div class="next sh">${I.mat} 18.00 Purjolöks- och vitbönssoppa</div></div>
+<div class="sheet"><div class="handle"></div>
+ <div class="card"><h3>Schema · idag</h3>
+  <div class="it"><span class="t">18.00</span><span>Middag: Purjolöks- och vitbönssoppa</span></div>
+  <div class="it"><span class="t">19.30</span><span>Julklappsinpackning</span></div></div>
+ <div class="card"><h3>Att göra · 4</h3>
+  <div class="it"><span class="t">○</span><span>Köp julklappar</span></div>
+  <div class="it"><span class="t">○</span><span>Skriv till Katarina!</span></div></div>
+</div>
+<div class="nav"><span>Mat</span><span>Hemmet</span><span class="on">Översikt</span><span>Kalender</span><span>Att göra</span></div>`;
+
+if(V==='D'){const dag=T==='dag';
+const ic=x=>I[x];
+const hrs=(dag?[['Nu','moln','−2°'],['11','moln','−2°'],['12','sol','−1°'],['13','sol','0°'],['14','moln','0°'],['15','moln','−1°'],['16','moln','−2°'],['17','moln','−3°']]:[['Nu','moln','−2°'],['19','moln','−3°'],['20','moln','−3°'],['21','natt','−4°'],['22','natt','−4°'],['23','natt','−5°'],['00','natt','−5°'],['01','natt','−5°']]);
+const days=[['Idag','20',dag?[['11.00','Promenad med hundarna'],['15.00','Fika hos Katarina'],['18.00','Purjolöks- och vitbönssoppa','mat']]:[['18.00','Purjolöks- och vitbönssoppa','mat'],['19.30','Julklappsinpackning']]],
+['Mån','21',[['07.00','Sopor ut'],['18.00','Rotfruktsgratäng med linser','mat']]],['Tis','22',[['Heldag','Födelsedag','fod'],['18.00','Nötfärsbiffar med lök','mat']]],['Ons','23',[['18.00','Paella med bönor','mat']]],['Tor','24',[['Heldag','Julafton'],['13.00','Hos Cornelias familj']]],['Fre','25',[['Heldag','Juldagen']]],['Lör','26',[]]];
+ui.innerHTML=`<div class="scrim"></div>
+<div class="rail sh"><div class="b on">${I.hem}</div><div class="b">${I.kal}</div><div class="b">${I.gora}</div><div class="b">${I.mat}</div><div class="lin"></div><div class="b">${I.lampa}</div><div class="b">${I.kr}</div><div class="b">${I.fod}</div><div class="b">${I.moln}</div><div class="sp"></div><div class="av">H</div></div>
+<div class="tl sh"><div class="clock disp">${dag?'10:24':'17:42'}</div><div class="date">Söndag 20 december · v. 51</div><div class="place">Vidöstern · Värnamo</div></div>
+<div class="tr sh"><div class="wnow disp">${I.moln}<span>−2°</span></div><div class="wtxt dim">Mulet · H 0° L −5° · ${dag?'snö på tisdag':'varm jacka och mössa'}</div>
+ <div class="hrs">${hrs.map(([h,i,t],k)=>`<div class="${k?'':'h0'}"><span class="dim">${h}</span>${I[i]}<b>${t}</b></div>`).join('')}</div></div>
+<div class="mid sh"><div class="cap">Just nu</div><div class="r"><span class="dot"></span>Diskmaskinen klar ${dag?'11.10':'18.25'}</div><div class="r"><span class="dot amb"></span>3 lampor tända · Kök, Hall</div><div class="r dim">${I.not} ${dag?'P4 Jönköping':'Lugna favoriter'} · Kök</div>
+ <div class="cap" style="margin-top:22px">Att göra · 4</div><div class="r">Köp julklappar</div><div class="r">Skriv till Katarina!</div></div>
+<div class="kal sh"><h3><span>Kalender · 7 dagar</span><span>›</span></h3><div class="pb">${days.map(([n,d,ev],k)=>`<div class="d ${k?'':'idag'}"><div class="c"><small>${n}</small><span>${d}</span></div>${k?'':`<div class="nu">Nu · ${dag?'10.24':'17.42'}</div>`}${ev.length?ev.map(([t,x,c])=>`<div class="e ${c||''}"><span class="t">${t}</span>${x}</div>`).join(''):'<div class="led">Ledigt</div>'}</div>`).join('')}</div></div>`;}
+
+if(V==='E'){const dag=T==='dag';
+const hrs=(dag?[['Nu','moln','−2°'],['11','moln','−2°'],['12','sol','−1°'],['13','sol','0°'],['14','moln','0°'],['15','moln','−1°'],['16','moln','−2°']]:[['Nu','moln','−2°'],['19','moln','−3°'],['20','moln','−3°'],['21','natt','−4°'],['22','natt','−4°'],['23','natt','−5°'],['00','natt','−5°']]);
+const days=[['Idag','20',dag?[['11.00','Promenad med hundarna'],['15.00','Fika hos Katarina'],['18.00','Purjolökssoppa','mat']]:[['18.00','Purjolökssoppa','mat'],['19.30','Julklappsinpackning']]],
+['Mån','21',[['07.00','Sopor ut'],['18.00','Rotfruktsgratäng','mat']]],['Tis','22',[['Heldag','Födelsedag','fod'],['18.00','Nötfärsbiffar','mat']]],['Ons','23',[['18.00','Paella med bönor','mat']]],['Tor','24',[['Heldag','Julafton']]],['Fre','25',[['Heldag','Juldagen']]],['Lör','26',[]]];
+const ring=p=>`<svg class="ring" viewBox="0 0 26 26"><circle cx="13" cy="13" r="10.5" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="3"/><circle cx="13" cy="13" r="10.5" fill="none" stroke="${p>.6?'#A6CF92':'#F2B04A'}" stroke-width="3" stroke-linecap="round" stroke-dasharray="${66*p} 66" transform="rotate(-90 13 13)"/></svg>`;
+ui.innerHTML=`
+<div class="rail sh"><div class="b on">${I.hem}</div><div class="b">${I.kal}</div><div class="b">${I.gora}</div><div class="b">${I.mat}</div><div class="lin"></div><div class="b">${I.lampa}</div><div class="b">${I.kr}</div><div class="b">${I.fod}</div><div class="b">${I.moln}</div><div class="sp"></div><div class="av">H</div></div>
+<div class="g">
+ <div class="k top sh"><div class="clock disp">${dag?'10:24':'17:42'}</div><div class="date">Söndag 20 december · v. 51</div><div class="place">Vidöstern · Värnamo</div></div>
+ <div class="k wx"><div class="wn">${I.moln}<span class="tmp disp">−2°</span><div class="tx"><b>Mulet</b><span class="dim">H 0° L −5°<br>${dag?'Snö på tisdag':'Varm jacka och mössa'}</span></div></div>
+  <div class="hrs">${hrs.map(([h,i,t],k)=>`<div class="${k?'':'h0'}"><span class="dim">${h}</span>${I[i]}<b>${t}</b></div>`).join('')}</div></div>
+ <div class="k kal"><h3>${I.kal} Kalender <span class="dim" style="letter-spacing:0;text-transform:none;font-weight:400">· kommande 7 dagar</span><span class="m">›</span></h3>
+  <div class="pb">${days.map(([n,d,ev],k)=>`<div class="d ${k?'':'idag'}"><div class="c"><small>${n}</small><span>${d}</span></div>${k?'':`<div class="nu">Nu · ${dag?'10.24':'17.42'}</div>`}${ev.length?ev.map(([t,x,c])=>`<div class="e ${c||''}"><span class="t">${t}</span>${x}</div>`).join(''):'<div class="led">Ledigt</div>'}</div>`).join('')}</div></div>
+ <div class="k hem"><h3>${I.lampa} Smart hem <span class="m">›</span></h3>
+  <div class="sc"><div class="on">${I.sol} Morgon</div><div>${I.tard} Mys</div><div>${I.not} Film</div><div>${I.natt} Släck allt</div></div>
+  <div class="tl2">
+   <div class="tile lit"><div class="ic">${I.lampa}</div><div><b>Kök</b><span>2 lampor · 80 %</span></div></div>
+   <div class="tile lit"><div class="ic">${I.lampa}</div><div><b>Hall</b><span>1 lampa · 40 %</span></div></div>
+   <div class="tile act"><div class="ic">${I.disk}</div><div><b>Diskmaskinen</b><span>Klar ${dag?'11.10':'18.25'}</span></div></div>
+   <div class="tile"><div class="ic">${I.hem}</div><div><b>Robot</b><span>Dockad · 100 %</span></div></div>
+   <div class="tile act"><div class="ic">${I.not}</div><div><b>Kök</b><span>${dag?'P4 Jönköping':'Lugna favoriter'}</span></div></div>
+   <div class="tile"><div class="ic">${I.lampa}</div><div><b>Vardagsrum</b><span>Släckt</span></div></div>
+  </div></div>
+ <div class="k gora"><h3>${I.gora} Att göra <span class="m">4 kvar ›</span></h3>
+  <div class="row"><span class="chk"></span><span>Köp julklappar<span class="sub">Idag</span></span><span class="who" style="background:#4A7C46">H</span></div>
+  <div class="row"><span class="chk"></span><span>Skriv till Katarina!<span class="sub">Idag</span></span><span class="who" style="background:#B2577A">C</span></div>
+  <div class="row"><span class="chk"></span><span>Hämta paket<span class="sub">Imorgon</span></span><span class="who" style="background:#4A7C46">H</span></div></div>
+ <div class="k stad"><h3>${I.tard} Städ <span class="m">›</span></h3>
+  <div class="row">${ring(.8)}<span>Kök<span class="sub">Torka bänkar · idag</span></span></div>
+  <div class="row">${ring(.45)}<span>Badrum<span class="sub">Toalett · imorgon</span></span></div>
+  <div class="row">${ring(.3)}<span>Vardagsrum<span class="sub">Dammsuga · försenad 2 d</span></span></div></div>
+</div>`;}
+
+if(V==='F'||V==='G'||V==='H'){const tid={morgon:'07:18',dag:'12:24',kvall:'17:42',natt:'23:05'}[T],nu=tid.replace(':','.');
+const hh=+tid.slice(0,2);const hrs=[...Array(8)].map((_,k)=>{const h=(hh+k)%24;const ic=(h>=16||h<8)?'natt':(h>=11&&h<=13?'sol':'moln');return [k?String(h).padStart(2,'0'):'Nu',k?ic:'moln',['−2°','−2°','−1°','0°','−1°','−2°','−3°','−4°'][k]]});
+const txt={morgon:'Mulet · H 0° L −5° · halt ute, kör försiktigt',dag:'Mulet · H 0° L −5° · snö på tisdag',kvall:'Mulet · H 0° L −5° · varm jacka och mössa',natt:'Mulet · L −6° i natt · frost på bilen'}[T];
+const idag={morgon:[['07.30','Promenad med hundarna'],['15.00','Fika hos Katarina'],['18.00','Purjolökssoppa','mat']],dag:[['15.00','Fika hos Katarina'],['18.00','Purjolökssoppa','mat']],kvall:[['18.00','Purjolökssoppa','mat'],['19.30','Julklappsinpackning']],natt:[]}[T];
+const days=[['Idag','20',idag],['Mån','21',[['07.00','Sopor ut'],['18.00','Rotfruktsgratäng','mat']]],['Tis','22',[['Heldag','Födelsedag','fod'],['18.00','Nötfärsbiffar','mat']]],['Ons','23',[['18.00','Paella med bönor','mat']]],['Tor','24',[['Heldag','Julafton']]],['Fre','25',[['Heldag','Juldagen']]],['Lör','26',[]]];
+const ring=p=>`<svg class="ring" viewBox="0 0 26 26"><circle cx="13" cy="13" r="10.5" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="3"/><circle cx="13" cy="13" r="10.5" fill="none" stroke="${p>.6?'#A6CF92':'#F2B04A'}" stroke-width="3" stroke-linecap="round" stroke-dasharray="${66*p} 66" transform="rotate(-90 13 13)"/></svg>`;
+ui.innerHTML=`<div class="scrim"></div>
+<div class="rail sh"><div class="b on">${I.hem}</div><div class="b">${I.kal}</div><div class="b">${I.gora}</div><div class="b">${I.mat}</div><div class="lin"></div><div class="b">${I.lampa}</div><div class="b">${I.kr}</div><div class="b">${I.fod}</div><div class="b">${I.moln}</div><div class="sp"></div><div class="av">H</div></div>
+<div class="tl sh"><div class="clock disp">${tid}</div><div class="date">Söndag 20 december · v. 51</div><div class="place">Vidöstern · Värnamo</div></div>
+<div class="tr sh"><div class="wnow disp">${T==='natt'?I.natt:I.moln}<span>−2°</span></div><div class="wtxt dim">${txt}</div>
+ <div class="hrs">${hrs.map(([h,i,t],k)=>`<div class="${k?'':'h0'}"><span class="dim">${h}</span>${I[i]}<b>${t}</b></div>`).join('')}</div></div>
+<div class="kal sh"><h3><span>Kalender · 7 dagar</span><span>›</span></h3><div class="pb">${days.map(([n,d,ev],k)=>`<div class="d ${k?'':'idag'}"><div class="c"><small>${n}</small><span>${d}</span></div>${k?'':`<div class="nu">Nu · ${nu}</div>`}${ev.length?ev.map(([t,x,c])=>`<div class="e ${c||''}"><span class="t">${t}</span>${x}</div>`).join(''):'<div class="led">'+(k?'Ledigt':'Inget mer idag')+'</div>'}</div>`).join('')}</div></div>
+<div class="cols sh">
+ <div class="col"><h3>Att göra <span>4 ›</span></h3>
+  <div class="it"><span class="chk"></span><span>Köp julklappar</span><span class="sub">Idag</span></div>
+  <div class="it"><span class="chk"></span><span>Skriv till Katarina!</span><span class="sub">Idag</span></div>
+  <div class="it"><span class="chk"></span><span>Hämta paket</span><span class="sub">Imorgon</span></div></div>
+ <div class="col"><h3>Städ <span>›</span></h3>
+  <div class="it">${ring(.8)}<span>Kök</span><span class="sub">Torka bänkar</span></div>
+  <div class="it">${ring(.45)}<span>Badrum</span><span class="sub">Imorgon</span></div>
+  <div class="it">${ring(.3)}<span>Vardagsrum</span><span class="sub">Försenad 2 d</span></div></div>
+ <div class="col"><h3>Hemmet <span>›</span></h3>
+  <div class="it"><span class="ic">${I.disk}</span><span>Diskmaskinen</span><span class="sub">Klar ${T==='kvall'?'18.25':'13.10'}</span></div>
+  <div class="it"><span class="ic">${I.lampa}</span><span>3 lampor tända</span><span class="sub">Kök, Hall</span></div>
+  <div class="it"><span class="ic">${I.not}</span><span>Kök spelar</span><span class="sub">P4 Jönköping</span></div></div>
+</div>`;}
+
+if(V==='H'){document.querySelector('.cols').innerHTML=`
+ <div class="col"><h3>Att göra · 4 <span>›</span></h3>
+  <div class="it"><span class="mk o"></span><span>Köp julklappar</span></div>
+  <div class="it"><span class="mk o"></span><span>Skriv till Katarina!</span></div>
+  <div class="it dimrow"><span class="mk o" style="opacity:.6"></span><span style="opacity:.72">Imorgon · Hämta paket</span></div></div>
+ <div class="col"><h3>Städ <span>›</span></h3>
+  <div class="it"><span class="mk"></span><span>Kök</span><span class="sub">torka bänkar</span></div>
+  <div class="it"><span class="mk a"></span><span>Badrum</span><span class="sub">imorgon</span></div>
+  <div class="it"><span class="mk r"></span><span>Vardagsrum</span><span class="sub">försenad 2 d</span></div></div>
+ <div class="col"><h3>Hemmet <span>›</span></h3>
+  <div class="it"><span class="mk"></span><span>Diskmaskinen klar ${T==='kvall'?'18.25':'13.10'}</span></div>
+  <div class="it"><span class="mk a"></span><span>3 lampor tända</span><span class="sub">Kök, Hall</span></div>
+  <div class="it"><span style="margin-right:10px;opacity:.8">${I.not}</span><span style="opacity:.72">P4 Jönköping · Kök</span></div></div>`;}
+</script></body></html>
