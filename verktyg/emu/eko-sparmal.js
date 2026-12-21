@@ -15,14 +15,15 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  if(await pg.locator('.pin').count())for(const k of '1912')await klick('[data-act="pin"][data-id="'+k+'"]');
  // lekpengen: Henrik har 3000 i månadspeng men CSN, mobil och spar på den → minus, och raderna förklarar varför
  const B=await J('budNu(thisMonth())');console.log('LEK',JSON.stringify(B.lek));assert.ok(B.lek[ps[0]]<0);
- await klick('[data-act="ekoX"][data-id="lek"]');await klick('[data-act="ekoX"][data-id="lek|'+ps[0]+'"]');
- const rader=await pg.evaluate(k=>[...document.querySelector('[data-id="'+k+'"]').nextElementSibling.querySelectorAll('.kh-r')].map(e=>e.innerText.replace(/\s+/g,' ').trim()),'lek|'+ps[0]);
- console.log('RADER',JSON.stringify(rader));
- assert.ok(/^CSN −1 450/.test(rader[0])&&rader.some(t=>/^Kvar −1 749/.test(t))&&!rader.some(t=>/pension|Avanza/.test(t))&&!rader.some(t=>/Välj vad|månadspengen/.test(t))&&await pg.locator('[data-id="lek|'+ps[0]+'"] .ek-varn').count()===1&&await pg.locator('button.ek-fel[data-act="ekoMp"]').count()===1,'lekpengens rader');
+ await klick('[data-act="ekoX"][data-id="lek"]');assert.equal(await pg.locator('[data-act="ekoMp"][data-id="'+ps[0]+'"] .ek-varn').count(),1);assert.equal(await pg.locator('button.ek-fel[data-act="ekoMp"]').count(),1);
+ await klick('[data-act="ekoMp"][data-id="'+ps[0]+'"]');assert.equal(await rd('S.sheet'),'mpeng');
+ const rader=await pg.evaluate(()=>[...document.querySelectorAll('#overlay .cell')].map(e=>e.innerText.replace(/\s+/g,' ').trim()));console.log('RADER',JSON.stringify(rader));
+ assert.ok(rader.some(t=>/^CSN −1 450/.test(t))&&rader.some(t=>/^Kvar −1 749/.test(t))&&!rader.some(t=>/pension|Avanza/.test(t))&&await pg.locator('#overlay input[name^="p"]:not([type=hidden])').count()===1,'lekpengens blad');
+ await h.shot('sm-1e-lekblad');await pg.evaluate(()=>bladStang?bladStang():0).catch(()=>{});await rd('(S.sheet=null,render(),1)');await h.idle(500);
  // fasta privata utgifter som lekpengen betalar står gråa under Fasta, utanför summan
  await klick('[data-act="ekoX"][data-id="fasta"]');await klick('[data-act="ekoX"][data-id="fasta|'+ps[0]+'"]');
  assert.equal(await pg.locator('.kh-gra').count(),0,'inga gråa dubbletter');const fr=await pg.evaluate(k=>[...document.querySelector('[data-id="'+k+'"]').nextElementSibling.querySelectorAll('.kh-r')].map(e=>e.innerText.replace(/\s+/g,' ').trim()),'fasta|'+ps[0]);console.log('FASTA',JSON.stringify(fr));assert.ok(!fr.some(t=>/^CSN/.test(t))&&fr.some(t=>/^Betalas med lekpeng$/.test(t)),'länk till lekpengen');
- await h.shot('sm-1c-fasta-gra');await klick('[data-act="ekoTillLek"][data-id="'+ps[0]+'"]');await h.idle(800);assert.equal(await rd(`!!S.ekoX['lek|${ps[0]}']`),true);await h.shot('sm-1d-till-lek');
+ await h.shot('sm-1c-fasta-gra');await klick('[data-act="ekoTillLek"][data-id="'+ps[0]+'"]');await h.idle(800);assert.equal(await rd('S.sheet+S.mpP'),'mpeng'+ps[0]);await rd('(S.sheet=null,render(),1)');await h.idle(500);
  // varje utgift syns en gång: CSN står inte under Fasta utgifter, summan går ihop med inkomsten
  const Bs=await J('budNu(thisMonth())');assert.ok(!Bs.kost[ps[0]].some(x=>x.id==='c0'),'CSN dubbelt');assert.equal(Math.round(Bs.fasta+Bs.mh+Bs.spar+Bs.lekT+Bs.kvar),59000);
  await pg.evaluate(k=>document.querySelector('[data-id="'+k+'"]').scrollIntoView({block:'start'}),'lek');await pg.evaluate(()=>scrollBy(0,-80));await h.idle(400);
