@@ -14,6 +14,9 @@ Kartan: ikoner försvinner inte vid kanten (ht-v532, rollback version-fore-hemme
 Kartan: kantfärg (ht-v533, rollback version-fore-hemmet-karta-bakgrund)
 Kartan: ikoner blinkar inte (ht-v534, rollback version-fore-hemmet-karta-blink)
 Kartan: ikoner försvinner inte vid vridning (ht-v541, rollback version-fore-hemmet-karta-lager)
+## Spar: prioritet per typ med draghandtag (publicerad ht-v552, ångra-gren `version-fore-spar-prioritet`)
+- Henrik 21/12: prioritet per sparTYP (hans och Cornelias Avanza lika viktiga), direkt under Spar i sammanfattningen, dra i handtaget i stället för pilar. ekonomi.sparOrd = typernas ordning; förslaget fyller en typ i taget till målsummorna, delar efter målen om det inte räcker. Sidan Sparmål borttagen. Sparkontots blad kortare så att Ta bort kontot syns.
+- Test: eko-sparmal (drag, ta bort), eko-budget, eko-pott, eko-spara, matbudget, eko-tillbaka, eko-meny, animationer, alla-flikar telefon+vägg gröna.
 ## Aerial i telefonen (publicerad ht-v551, ångra-gren `version-fore-aerial-telefon`)
 - Henrik 21/12: Aerial finns nu även i telefonen (Inställningar → Utseende → Design), stående landskap, Skogs egen himmel dold, mörkt läge.
 - Test: aerial.js telefon+vägg, alla-flikar gröna. Nästa: Henriks intryck.
