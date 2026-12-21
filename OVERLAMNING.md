@@ -19,6 +19,7 @@ Ekonomi: lekpeng är det enda namnet (månadspeng borttaget ur texterna).
 Ekonomi: varje utgift på ett ställe; under Fasta leder Betalas med lekpeng till lekpengen.
 Ekonomi: lekpengen anges genom att trycka på beloppet eller hålla in personen under Lekpeng.
 Ekonomi: posten Oförutsett (belopp per månad, saldo, köp).
+Ekonomi: Överföringar är en utfällbar lista som sammanfattningen; Lekpeng-personerna fälls ut igen.
 ## Aerial-kontrast i telefonen (publicerad ht-v557, ångra-gren `version-fore-aerial-kontrast`)
 - Henrik 21/12: telefonens Aerial för genomskinlig, WCAG. Mätt mot pixlar bakom texten: dagtid 146/158 under AA → 3–6 efter (vitt på grön Idag-cirkel är Skog-gemensamt). Slöjan styrs av html[data-aer-fas].
 - Test: aerial.js + alla-flikar telefon gröna.
