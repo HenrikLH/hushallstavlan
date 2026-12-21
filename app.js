@@ -7374,6 +7374,21 @@ function budTrad(B){const ps=people(),pc=v=>B.c.tot?Math.round(Math.max(0,v)/B.c
   {k:'spar',ic:'spar',f:EK_F.spar,sw:'k-spar',n:'Spar',v:B.spar,pct:pc(B.spar),kids:spar},
   {k:'lek',ic:'lek',f:EK_F.lek,sw:'k-lek',n:'Lekpeng',v:B.lekT,vAct:B.pott?'ekoMp':'',pct:pc(B.lekT),kids:lek},
   {ic:'kvar',f:EK_F.ovr,sw:'k-buf',n:B.pott?'Kvar i potten':'Buffert',v:B.kvar,red:B.kvar<0,pct:pc(B.kvar)}]}
+// Överföringar i Gemensam (Henrik 21/12): samma utfällbara lista som sammanfattningen. En rad per ställe pengarna
+// går till från potten; under raden det som beloppet består av. Orange prick = stående överföring saknas (tryck bekräftar)
+function ovTrad(P,m){const ps=people(),miss=a=>a.filter(([c,l])=>ovState(c,l)!=='ok').length,bd=n=>n?'<span class="ek-miss">'+n+'</span>':'';
+ const kost=([c,l])=>{const ov=ovState(c,l);return{n:esc(c.name)+(ov!=='ok'?'<span class="ov-pr" data-act="ovDone" data-id="'+esc(c.id)+'" data-list="'+esc(l)+'" role="button" aria-label="'+(ov==='andrad'?'Bekräfta att överföringen är ändrad':'Bekräfta att stående överföring är inlagd')+'"></span>':''),v:perMonth(c),act:' data-act="ekoCost" data-id="'+esc(c.id)+'" data-list="'+esc(l)+'"'}};
+ const ny=(t,act)=>({ny:1,n:t,act}),G=P.L.shared.filter(x=>x[1]==='shared');
+ const gem={k:'ov|shared',ic:'hus',f:EK_F.fasta,n:'Fasta utgifter'+bd(miss(G)),v:sumMonth(G.map(x=>x[0]))+P.pres,kids:G.map(kost).concat(P.pres?[{n:'Presenter',v:P.pres,act:' data-act="presBud"'}]:[],[ny('Lägg till fast utgift',' data-act="ekoCost" data-list="shared"')])};
+ const per=P.per.map(x=>{const F=P.L.shared.filter(y=>y[1]===x.p),Lk=P.L[x.p]||[];
+  const kids=F.map(kost).concat(x.sp.map(a=>({n:esc(a.name),v:perMonth(a),act:' data-act="ekoSpar" data-id="'+esc(a.id)+'"'})),[{k:'ov|lek:'+x.p,n:'Lekpeng'+bd(miss(Lk)),v:x.peng-sumMonth(x.sp),vAct:'ekoMp',vId:x.p,kids:Lk.map(y=>Object.assign(kost(y),{v:-perMonth(y[0])})).concat([Object.assign({n:'Kvar',v:x.kvar,act:' data-act="ekoMp" data-id="'+esc(x.p)+'"'},{red:x.kvar<0,tot:1})])}]);
+  return{k:'ov|p:'+x.p,ic:'lek',f:EK_F.lek,n:khPd(x.p)+'Till '+esc(personLabel(x.p))+bd(miss(F)+miss(Lk)),v:x.peng+sumMonth(F.map(y=>y[0])),kids}});
+ const ut=[gem].concat(per);
+ if(P.mat)ut.push({ic:'mat',f:EK_F.mat,n:'Matkontot',v:P.mat,act:' data-act="ekoMat"'});
+ if(P.ofo)ut.push({ic:'ofo',f:EK_F.ofo,n:'Oförutsett',v:P.ofo,act:' data-act="ekoOfo"'});
+ if(P.sparG.length)ut.push({k:'ov|spar',ic:'spar',f:EK_F.spar,n:'Gemensamt spar',v:P.spG,kids:P.sparG.map(a=>({n:esc(a.name),v:perMonth(a),act:' data-act="ekoSpar" data-id="'+esc(a.id)+'"'}))});
+ ut.push({ic:'kvar',f:EK_F.ovr,n:'Kvar i potten',v:P.kvar,red:P.kvar<0});
+ return ut}
 // Oförutsett fälls ut i saldot och de senaste köpen; utan belopp blir posten en Lägg till-rad
 function ofoBarn(){const o=ofoD(),dag=d=>{const t=new Date(d+'T12:00');return isNaN(t)?'':t.toLocaleDateString('sv-SE',{day:'numeric',month:'short'})};
  if(!o.hist.length&&!o.kop.length&&!Number(o.adj))return[{ny:1,n:'Ange belopp',act:' data-act="ekoOfo"'}];
@@ -7507,7 +7522,7 @@ V.ekonomi=function(){if(ekoLocked())return hemTop()+ekoLock();const m=S.ekoMonth
    return h}
   // Överföringar: vad som ska föras över den här månaden
   h+=head('Överföringar',{sub:cap(monthName(m)),tools:'<button class="ib plus" data-act="ekoCost" data-list="shared" aria-label="Ny utgift">'+I.plus+'</button>'});
-  if(pott)return h+pottSec(P,m)+mpSec(P,m)+fastaL();
+  if(pott){const nMiss=['shared'].concat(people()).reduce((a,l)=>a+ovOpen(l).length,0);return h+sh('Från potten varje månad')+'<div class="group korthet"'+RF('E11')+'>'+ovTrad(P,m).map(x=>khNod(x,0)).join('')+'</div>'+(nMiss?'<div class="foot"><span class="ov-pr" style="margin:0 6px 0 0"></span>Stående överföring saknas. Tryck på pricken när den är inlagd.</div>':'')}
  h+=sh('Att sätta in varje månad')+'<div class="eko-people"'+RF('E3')+'>'+c.per.map(x=>{const w=v=>x.inc?Math.max(0,v/x.inc*100):0;
   return'<div class="group eko-card pc '+pcls(x.p)+'"><div class="eko-name"><span class="pdot '+pcls(x.p)+'"></span>'+esc(personLabel(x.p))+'</div>'+
    '<div class="eko-left"><span class="fn">Kvar efter fasta</span><b class="num'+(x.left<0?' red':'')+'">'+nv('e-left-'+x.p,x.left,'kr')+'</b></div>'+

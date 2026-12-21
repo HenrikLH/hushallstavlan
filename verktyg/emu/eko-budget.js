@@ -59,7 +59,7 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  await h.shot('eko-b-4-fasta-mat');
  // Överföringar-sidan: överföringarna och de fasta listorna med bekräftelser
  await klick('.ek-r[data-id="over"]');
- assert.ok(await pg.locator(PROC?'[data-ref="E3"]':'[data-ref="E11"]').count(),'överföringarna saknas');assert.ok(await pg.locator('[data-ref="E4"]').count(),'fasta listan saknas');
+ assert.ok(await pg.locator(PROC?'[data-ref="E3"]':'[data-ref="E11"]').count(),'överföringarna saknas');assert.ok(!PROC||await pg.locator('[data-ref="E4"]').count(),'fasta listan saknas');
  await h.shot('eko-b-4b-overforingar');await klick('.rcp-top [data-act="ekoSida"]');
  // förslaget
  await klick('[data-act="budForslag"]');
