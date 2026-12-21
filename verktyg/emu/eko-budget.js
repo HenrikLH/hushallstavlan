@@ -19,11 +19,11 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  const ord=await pg.evaluate(()=>['E1','E2','E13'].map(r=>{const e=document.querySelector('[data-ref="'+r+'"]');return e?e.getBoundingClientRect().top:null}));
  assert.ok(ord.every(x=>x!=null)&&ord[0]<ord[1]&&ord[1]<ord[2],'ordningen är fel: '+ord);
  assert.equal(await pg.locator('[data-ref="E10"],[data-ref="E11"],[data-ref="E14"],[data-ref="E4"]').count(),0,'undersidornas rutor ligger på huvudsidan');
- assert.ok(await pg.locator('[data-ref="E13"] .ek-tal').count(),'stora talet saknas');assert.equal(await pg.locator('.korthet .kh-d0 .ek-ic').count(),5,'ikonerna saknas');
+ assert.ok(await pg.locator('[data-ref="E13"] .ek-tal').count(),'stora talet saknas');assert.equal(await pg.locator('.korthet .kh-d0 .ek-ic').count(),PROC?5:6,'ikonerna saknas');
  const rader=await pg.evaluate(()=>[...document.querySelectorAll('#main .korthet .kh-d0')].map(r=>({t:r.querySelector('.grow').textContent,pil:!!r.querySelector('.eko-chev')})));
  console.log('POSTER',JSON.stringify(rader));
- assert.deepEqual(rader.map(r=>r.t),PROC?['Fasta utgifter','Mat och husgeråd','Spar','Lekpeng','Buffert']:['Fasta utgifter','Mat och husgeråd','Spar','Lekpeng','Kvar i potten']);
- assert.deepEqual(rader.map(r=>r.pil),[true,true,true,true,false],'pilarna stämmer inte');
+ assert.deepEqual(rader.map(r=>r.t),PROC?['Fasta utgifter','Mat och husgeråd','Spar','Lekpeng','Buffert']:['Fasta utgifter','Mat och husgeråd','Oförutsett','Spar','Lekpeng','Kvar i potten']);
+ assert.deepEqual(rader.map(r=>r.pil),PROC?[true,true,true,true,false]:[true,true,false,true,true,false],'pilarna stämmer inte');
  // summorna går ihop med inkomsten
  const B=await J('budNu(thisMonth())');
  if(!PROC)assert.equal(Math.round(B.fasta+B.mh+B.spar+B.lekT+B.kvar),59000,'posterna blir inte inkomsten');
