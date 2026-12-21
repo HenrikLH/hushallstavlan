@@ -14,6 +14,9 @@ Kartan: ikoner försvinner inte vid kanten (ht-v532, rollback version-fore-hemme
 Kartan: kantfärg (ht-v533, rollback version-fore-hemmet-karta-bakgrund)
 Kartan: ikoner blinkar inte (ht-v534, rollback version-fore-hemmet-karta-blink)
 Kartan: ikoner försvinner inte vid vridning (ht-v541, rollback version-fore-hemmet-karta-lager)
+## Aerial på alla sidor (publicerad ht-v548, ångra-gren `version-fore-aerial-sidor`)
+- Henrik 20–21/12: Aerial = Glas i mörkt läge med målat landskap bakom alla väggens sidor; Översikt har Glas-layouten med tunna genomskinliga rutor, tunn klocka och väder utan ruta; Väder har glasblad till höger. Gamla Aerial-översikten (aerBoard) finns bakom ls ht.aerOv=1.
+- Test: aerial.js + alla-flikar vägg/telefon gröna. Nästa: Henriks intryck på väggen.
 ## Aerial på väggen (publicerad ht-v547, ångra-gren `version-fore-aerial`, PR #156)
 - Henrik 20/12: förslag 5 som tredje design Aerial (Inställningar → Utseende → Design: Skog | Glas | Aerial, bara väggen, ls ht.aerial=1 på Skog). aerBoard() i app.js, CSS-blocket Aerial sist i index.html, test verktyg/emu/aerial.js.
 - Nästa (pågår, Claude, gren claude/project-thread-57hklo): Aerial-versioner av alla sidor. Skisser /mnt/project-files/aerial/.
