@@ -5604,9 +5604,8 @@ if(k==='vara'){const n=S.varaK||'',ing=S.varaTyp==='ing',R=regGet(),F=parseJ(set
  // Ur potten eller lekpengen (Henrik 20/12): en egen utgift kan dras från ens eget konto men ändå betalas ur potten (gym),
  // eller räknas som ens egen och tas från lekpengen (nöjen). Samma c.gem som Vem betalar i utgiftens blad
  if(k==='pottval'){const p=people().includes(S.pottValP)?S.pottValP:S.me,L=ekoList(p);
-  const body='<div class="foot ml-intro">Utgifterna dras från '+esc(personLabel(p))+'s konto. Slå på det som är nödvändigt, så betalas det ur potten. Resten tas från lekpengen.</div>'+
-   group(L.length?L.map(c=>'<label class="cell"><span class="grow">'+esc(c.name)+'<span class="meta">'+kr(perMonth(c))+' i månaden</span></span><input type="checkbox" '+SWA()+'role="switch" class="switch" name="g_'+esc(c.id)+'" value="1"'+(c.gem?' checked':'')+' aria-label="'+esc(c.name)+' betalas ur potten"></label>').join(''):emptyCell('Inga egna fasta utgifter'))+
-   '<div class="foot">Påslagen: ur potten. Avslagen: från lekpengen.</div>';
+  const body=sh(esc(personLabel(p))+'s utgifter','Ur potten')+group(L.length?L.map(c=>'<label class="cell"><span class="grow">'+esc(c.name)+'<span class="meta num">'+kr(perMonth(c))+'</span></span><input type="checkbox" '+SWA()+'role="switch" class="switch" name="g_'+esc(c.id)+'" value="1"'+(c.gem?' checked':'')+' aria-label="'+esc(c.name)+' betalas ur potten"></label>').join(''):emptyCell('Inga egna fasta utgifter'))+
+   '';
   o.innerHTML=sheetHtml('pottval','Ur potten','<button class="tb strong">Spara</button>',body,enter);return}
  if(k==='mpeng'){const m=S.ekoMonth||thisMonth(),mp=mpeng(m),cur=mp?mp.v:{},P=pottCalc(m);
   // Lekpengen anges; månadspengen som förs över blir lekpengen plus de egna utgifterna och det egna sparandet på månadspengen
@@ -7264,7 +7263,7 @@ function budTrad(B){const ps=people(),pc=v=>B.c.tot?Math.round(Math.max(0,v)/B.c
  const lek=ps.map(p=>{let kids;
   if(B.pott){const x=B.P.per.find(y=>y.p===p)||{peng:0,sp:[]},L=(B.P.L[p]||[]);
    kids=[mn('Månadspeng',x.peng,' data-act="ekoMp"')].concat(L.map(([c,l])=>mn(esc(c.name),-perMonth(c),' data-act="ekoCost" data-id="'+esc(c.id)+'" data-list="'+esc(l)+'"')),
-    x.sp.map(y=>mn(esc(y.name),-perMonth(y),' data-act="ekoSpar" data-id="'+esc(y.id)+'"','Spar')),[ny('Välj vad som betalas ur potten',' data-act="ekoPottVal" data-id="'+esc(p)+'"'),ny(B.lek[p]<0?'Höj månadspengen':'Ändra lekpengen',' data-act="ekoMp"')])}
+    x.sp.map(y=>mn(esc(y.name),-perMonth(y),' data-act="ekoSpar" data-id="'+esc(y.id)+'"')),[ny('Välj vad som betalas ur potten',' data-act="ekoPottVal" data-id="'+esc(p)+'"'),ny(B.lek[p]<0?'Höj månadspengen':'Ändra lekpengen',' data-act="ekoMp"')])}
   else{const x=B.c.per.find(y=>y.p===p);kids=x?[mn('Inkomst',x.inc),mn('Till gemensamma kontot',-x.dep),mn('Egna fasta utgifter',-x.pdep),mn('Spar',-x.sp),mn('Till Matkontot',-ms(x))].filter((y,i)=>i<2||y.v):[]}
   return{k:'lek|'+p,n:khPd(p)+esc(personLabel(p)),v:B.lek[p],red:B.lek[p]<0,kids}});
  return[{k:'fasta',ic:'hus',f:EK_F.fasta,sw:'k-fasta',n:'Fasta utgifter',v:B.fasta,pct:pc(B.fasta),kids:fasta},
@@ -7293,15 +7292,19 @@ function ekoKorthet(m){const B=budNu(m),c=B.c,ps=people();
  h+='<div class="group"><button type="button" class="cell link kh-forslag" data-act="budForslag"><span class="kh-fi">'+I.sparkles+'</span><span class="grow"><span class="title">Förslag</span><span class="meta">'+(F.fri<0?'Inkomsten räcker inte till det låsta':avv?'Spar '+kr(F.spar+F.las)+' · lekpeng '+lekT:'Budgeten följer förslaget')+'</span></span>'+chevron+'</button></div>';}
  h+='<div class="group korthet">'+budTrad(B).map(x=>khNod(x,0)).join('')+'</div>';
  return h}
-// Sparmål (S.ekoSida 'mal'): låsta konton överst, sedan kontona i den ordning förslaget fyller dem, med mål och pilar för ordningen
-function ekoMalSida(m){const F=budForslag(m),SP=sparList(),las=SP.filter(sparLast),vem=x=>x.who==='shared'?'Gemensamt':esc(personLabel(x.who)),dot=x=>x.who==='shared'?'<span class="pdot kh-g"></span>':khPd(x.who);
- let h='<div class="foot ml-intro">Beloppet till höger förs över varje månad. Förslaget fyller kontona uppifrån och ner, och ett konto får högst sin målsumma.</div>';
- if(las.length)h+=sh('Låst',kr(sumMonth(las)))+group(las.map(x=>'<button type="button" class="cell link ml-r" data-act="ekoSpar" data-id="'+esc(x.id)+'"><span class="ml-nr ml-las">'+I.lock+'</span><span class="grow"><span class="ml-t">'+dot(x)+esc(x.name)+'</span><span class="meta">'+(sparTyp(x)==='pension'?'Pension, alltid först':'Fast belopp')+' · '+vem(x)+'</span></span><span class="val num">'+kr(perMonth(x))+'</span>'+chevron+'</button>').join(''));
- h+=sh('I tur och ordning',F.rorl.length?kr(sumMonth(F.rorl)):'')+group(F.rorl.length?F.rorl.map((x,i)=>{const mal=Math.round(Number(x.mal)||0),v=F.konto[x.id]||0,n=F.rorl.length;
-  return'<div class="cell ml-r"><span class="ml-nr num">'+(i+1)+'</span><button type="button" class="grow ml-b" data-act="ekoSpar" data-id="'+esc(x.id)+'"><span class="ml-t">'+dot(x)+esc(x.name)+'</span><span class="meta">'+(mal?'Mål '+kr(mal):'Inget mål')+'</span>'+(Math.abs(v-perMonth(x))>=100?'<span class="meta ml-fs">Förslag '+kr(v)+'</span>':'')+(mal?'<span class="ml-bar" aria-hidden="true"><i style="width:'+Math.min(100,perMonth(x)/mal*100)+'%"></i></span>':'')+'</button>'+
-   '<span class="val num">'+kr(perMonth(x))+'</span><span class="ml-flytt"><button type="button" class="ib ml-upp" data-act="sparFlytt" data-id="'+esc(x.id)+'" data-d="-1" aria-label="Flytta '+esc(x.name)+' upp"'+(i?'':' disabled')+'>'+I.chev+'</button><button type="button" class="ib ml-ned" data-act="sparFlytt" data-id="'+esc(x.id)+'" data-d="1" aria-label="Flytta '+esc(x.name)+' ned"'+(i<n-1?'':' disabled')+'>'+I.chev+'</button></span></div>'}).join(''):emptyCell(SP.length?'Alla konton är låsta. Lägg till ett konto utan fast belopp, så fördelar förslaget pengar dit.':'Inga sparkonton än.'));
- h+='<div class="foot">'+(F.fri<=0?'Inget blir över att spara efter det låsta i '+esc(monthName(m))+'.':'Förslaget för '+esc(monthName(m))+': '+kr(F.spar)+' till spar, '+F.R.spar+' % av det som blir över. Tryck Använd i budgetförslaget för att byta beloppen.'+(F.malOver>0?' Alla mål nås och '+kr(F.malOver)+' blir kvar.':''))+'</div>';
- return h+group('<button type="button" class="cell link" data-act="budForslag"><span class="grow eko-add">Ändra hur mycket som sparas</span>'+chevron+'</button><button type="button" class="cell link" data-act="ekoSpar"><span class="grow eko-add">Nytt sparkonto</span></button>')}
+// Sparmål (S.ekoSida 'mal'), Henrik 21/12: designen ska förklara, inte texten. Ringen har ägarens färg (gemensamt = tom ring)
+// och visar ordningen; låsta konton (pension, fast belopp) har ett lås i ringen och ligger överst. Till höger: det som förs över,
+// under det målsumman. Stapeln visar hur nära målet överföringen är.
+function ekoMalSida(m){const F=budForslag(m),SP=sparList(),las=sparOrdning(SP.filter(sparLast)).sort((a,b)=>(sparTyp(b)==='pension')-(sparTyp(a)==='pension'));
+ const ring=(x,inner)=>'<span class="ml-nr num '+(x.who==='shared'?'ml-g':'ml-'+pcls(x.who))+'" aria-hidden="true">'+inner+'</span>',vem=x=>x.who==='shared'?'gemensamt':personLabel(x.who);
+ const belopp=x=>{const mal=Math.round(Number(x.mal)||0);return'<span class="ml-v"><b class="num">'+kr(perMonth(x))+'</b>'+(mal?'<span class="num">av '+kr(mal)+'</span>':'')+'</span>'};
+ const namn=x=>{const mal=Math.round(Number(x.mal)||0);return'<span class="ml-t">'+esc(x.name)+'</span>'+(mal?'<span class="ml-bar" aria-hidden="true"><i style="width:'+Math.min(100,perMonth(x)/mal*100)+'%"></i></span>':'')};
+ let h='';
+ if(las.length)h+=sh('Låst',kr(sumMonth(las)))+group(las.map(x=>'<button type="button" class="cell link ml-r" data-act="ekoSpar" data-id="'+esc(x.id)+'" aria-label="'+esc(x.name+', '+vem(x)+', låst')+'">'+ring(x,I.lock)+'<span class="grow ml-b">'+namn(x)+'</span>'+belopp(x)+chevron+'</button>').join(''));
+ h+=sh('Prioritet',F.rorl.length?kr(sumMonth(F.rorl)):'')+group(F.rorl.length?F.rorl.map((x,i)=>{const n=F.rorl.length;
+  return'<div class="cell ml-r">'+ring(x,i+1)+'<button type="button" class="grow ml-b" data-act="ekoSpar" data-id="'+esc(x.id)+'" aria-label="'+esc((i+1)+'. '+x.name+', '+vem(x))+'">'+namn(x)+'</button>'+belopp(x)+
+   '<span class="ml-flytt"><button type="button" class="ib ml-upp" data-act="sparFlytt" data-id="'+esc(x.id)+'" data-d="-1" aria-label="Flytta '+esc(x.name)+' upp"'+(i?'':' disabled')+'>'+I.chev+'</button><button type="button" class="ib ml-ned" data-act="sparFlytt" data-id="'+esc(x.id)+'" data-d="1" aria-label="Flytta '+esc(x.name)+' ned"'+(i<n-1?'':' disabled')+'>'+I.chev+'</button></span></div>'}).join(''):emptyCell('Inga konton att prioritera'));
+ return h+group('<button type="button" class="cell link kh-forslag" data-act="budForslag"><span class="kh-fi">'+I.sparkles+'</span><span class="grow"><span class="title">Förslag</span></span>'+chevron+'</button><button type="button" class="cell link" data-act="ekoSpar"><span class="grow eko-add">Nytt sparkonto</span></button>')}
 // E10 (bara procentuell): var och ens del till Matkontot, mat och husgeråd. I Gemensam står Matkontot i E11
 function matSec(c,m){const a=matBudget(m),hb=husBudget(m),mb=a||hb?{m:(a||hb).m,b:(a?a.b:0)+(hb?hb.b:0)}:null,pct=x=>(x*100).toFixed(1).replace('.',',')+' %';
  let h=sh('Till Matkontot',mb?'<button class="linkbtn" data-act="ekoMat">Ändra</button>':'');

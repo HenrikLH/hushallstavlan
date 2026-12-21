@@ -17,7 +17,7 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  await klick('[data-act="ekoX"][data-id="lek"]');await klick('[data-act="ekoX"][data-id="lek|'+ps[0]+'"]');
  const rader=await pg.evaluate(k=>[...document.querySelector('[data-id="'+k+'"]').nextElementSibling.querySelectorAll('.kh-r')].map(e=>e.innerText.replace(/\s+/g,' ').trim()),'lek|'+ps[0]);
  console.log('RADER',JSON.stringify(rader));
- assert.ok(/^Månadspeng 3 000/.test(rader[0])&&rader.some(t=>/CSN −1 450/.test(t))&&rader.some(t=>/Privat pension.*−1 000/.test(t))&&rader.some(t=>/Höj månadspengen/.test(t)),'lekpengens rader');
+ assert.ok(/^Månadspeng 3 000/.test(rader[0])&&rader.some(t=>/CSN −1 450/.test(t))&&rader.some(t=>/Privat pension −1 000/.test(t))&&rader.some(t=>/Höj månadspengen/.test(t)),'lekpengens rader');
  await pg.evaluate(k=>document.querySelector('[data-id="'+k+'"]').scrollIntoView({block:'start'}),'lek');await pg.evaluate(()=>scrollBy(0,-80));await h.idle(400);
  await h.shot('sm-1-lekpeng');
  // gymmet/CSN dras från Henriks konto men betalas ur potten: lekpengen växer med beloppet
@@ -33,7 +33,7 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  // Sparmål-sidan från Spar
  await klick('[data-act="ekoX"][data-id="spar"]');await klick('[data-act="ekoSida"][data-id="mal"]');
  assert.equal(await rd('S.ekoSida'),'mal');
- const ord=await pg.evaluate(()=>[...document.querySelectorAll('#main .ml-r .ml-b .ml-t')].map(e=>e.textContent));assert.deepEqual(ord,['Buffert','Avanza ISK','Lysa','Avanza KF']);
+ const ord=await pg.evaluate(()=>[...document.querySelectorAll('#main button.ml-b .ml-t')].map(e=>e.textContent));assert.deepEqual(ord,['Buffert','Avanza ISK','Lysa','Avanza KF']);
  assert.ok(/Privat pension/.test(await pg.locator('#main').innerText()),'pensionen syns inte som låst');
  await h.shot('sm-2-sparmal');
  // flytta Lysa upp
