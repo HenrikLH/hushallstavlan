@@ -18,7 +18,7 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  await klick('[data-act="ekoX"][data-id="lek"]');await klick('[data-act="ekoX"][data-id="lek|'+ps[0]+'"]');
  const rader=await pg.evaluate(k=>[...document.querySelector('[data-id="'+k+'"]').nextElementSibling.querySelectorAll('.kh-r')].map(e=>e.innerText.replace(/\s+/g,' ').trim()),'lek|'+ps[0]);
  console.log('RADER',JSON.stringify(rader));
- assert.ok(/^CSN −1 450/.test(rader[0])&&rader.some(t=>/^Kvar (Höj )?−1 749/.test(t))&&!rader.some(t=>/pension|Avanza/.test(t))&&!rader.some(t=>/Välj vad|månadspengen/.test(t))&&await pg.locator('.kh-tot .kh-pill').count()===1,'lekpengens rader');
+ assert.ok(/^CSN −1 450/.test(rader[0])&&rader.some(t=>/^Kvar −1 749/.test(t))&&!rader.some(t=>/pension|Avanza/.test(t))&&!rader.some(t=>/Välj vad|månadspengen/.test(t))&&await pg.locator('[data-id="lek|'+ps[0]+'"] .ek-varn').count()===1&&await pg.locator('button.ek-fel[data-act="ekoMp"]').count()===1,'lekpengens rader');
  // fasta privata utgifter som lekpengen betalar står gråa under Fasta, utanför summan
  await klick('[data-act="ekoX"][data-id="fasta"]');await klick('[data-act="ekoX"][data-id="fasta|'+ps[0]+'"]');
  const gra=await pg.evaluate(()=>[...document.querySelectorAll('.kh-gra')].map(e=>e.innerText.replace(/\s+/g,' ').trim()));console.log('GRA',JSON.stringify(gra));assert.ok(gra.some(t=>/^CSN 1 450/.test(t)),'CSN grå under Fasta');
