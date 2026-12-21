@@ -5665,12 +5665,10 @@ if(k==='vara'){const n=S.varaK||'',ing=S.varaTyp==='ing',R=regGet(),F=parseJ(set
   const typ='<div class="vpick">'+SPAR_TYP.concat(t==='annat'?[['annat','Övrigt']]:[]).map(([v,l])=>'<label><input type="radio" name="typ" value="'+v+'"'+(t===v?' checked':'')+'><span>'+l+'</span></label>').join('')+'</div>';
   const body=sh('Vems sparande?')+vem+'<div style="height:16px"></div>'+sh('Typ')+typ+'<div style="height:16px"></div>'+group('<div class="cell"><input class="field" name="name" placeholder="Kontots namn, t.ex. Avanza ISK" value="'+esc(x.name||'')+'" aria-label="Kontots namn" autocomplete="off"></div>'+
     fieldCell('Överför per månad','<input class="field r" name="amount" inputmode="decimal" required value="'+esc(x.amount!=null?x.amount:'')+'" placeholder="0 kr" style="max-width:140px">')+
-    fieldCell('Målsumma per månad','<input class="field r" name="mal" inputmode="decimal" value="'+esc(x.mal||'')+'" placeholder="Inget" style="max-width:140px">'))+
-   '<div class="foot">Förslaget ger kontot högst målsumman. Ordningen drar du fram under Spar.</div>'+
-   '<div class="foot">Har du flera konton av samma typ, till exempel två Avanzakonton, lägger du till ett per konto så att det syns hur mycket som går till vart.</div>'+
-   sh('Förslaget')+group('<label class="cell"><span class="grow">Fast belopp<span class="meta">Förslaget ändrar inte beloppet. Pension är alltid låst.</span></span><input type="checkbox" '+SWA()+'role="switch" class="switch" name="fast" value="1"'+(x.fast?' checked':'')+'></label>')+
-   '<div class="spar-dold">'+sh('Privat')+group('<label class="cell"><span class="grow">Dolt<span class="meta">Syns bara på din telefon, inte hos den andra eller på väggen.</span></span><input type="checkbox" '+SWA()+'role="switch" class="switch" name="dold" value="1"'+(x.dold?' checked':'')+'></label>')+'</div>'+
-   (x.id?'<div style="height:22px"></div>'+group('<button type="button" class="cell link center red" data-act="sparDel">Ta bort kontot</button>'):'');
+    fieldCell('Målsumma','<input class="field r" name="mal" inputmode="decimal" value="'+esc(x.mal||'')+'" placeholder="Inget" style="max-width:140px">'))+
+   '<div style="height:16px"></div>'+group('<label class="cell"><span class="grow">Fast belopp<span class="meta">Ändras inte av förslaget</span></span><input type="checkbox" '+SWA()+'role="switch" class="switch" name="fast" value="1"'+(x.fast?' checked':'')+'></label>')+
+   '<div class="spar-dold"><div style="height:16px"></div>'+group('<label class="cell"><span class="grow">Dolt<span class="meta">Syns bara på din telefon</span></span><input type="checkbox" '+SWA()+'role="switch" class="switch" name="dold" value="1"'+(x.dold?' checked':'')+'></label>')+'</div>'+
+   (x.id?'<div style="height:16px"></div>'+group('<button type="button" class="cell link center red" data-act="sparDel">Ta bort kontot</button>'):'');
   o.innerHTML=sheetHtml('spar',x.id?'Ändra sparkonto':'Nytt sparkonto','<button class="tb strong">Spara</button>',body,enter);return}
  // Ur potten eller lekpengen (Henrik 20/12): en egen utgift kan dras från ens eget konto men ändå betalas ur potten (gym),
  // eller räknas som ens egen och tas från lekpengen (nöjen). Samma c.gem som Vem betalar i utgiftens blad

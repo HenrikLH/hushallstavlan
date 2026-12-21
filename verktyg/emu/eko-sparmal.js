@@ -54,4 +54,7 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  assert.equal(await rd(`sparAlla().find(x=>x.id==='a2').mal`),300);
  const F2=await J('budForslag(thisMonth())');assert.ok(F2.konto.a2<=300);
  await klick('[data-act="budForslag"]');assert.equal(await rd('S.sheet'),'budf');
+ // ta bort ett konto från kontots blad
+ await klick('[data-act="sheetClose"]').catch(()=>{});await rd('(closeSheets(),1)');await h.idle(300);await rd("(ACT.ekoSpar('a2',{dataset:{}}),1)");await h.idle(500);await klick('#overlay [data-act="sparDel"]');await h.waitFlush();
+ const kvar=await J("sparAlla().map(x=>x.id)");if(kvar.includes('a2'))throw new Error('kontot togs inte bort');
  console.log('PASS eko-sparmal')};
