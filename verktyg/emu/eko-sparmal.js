@@ -15,8 +15,8 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  if(await pg.locator('.pin').count())for(const k of '1912')await klick('[data-act="pin"][data-id="'+k+'"]');
  // lekpengen: Henrik har 3000 i månadspeng men CSN, mobil och spar på den → minus, och raderna förklarar varför
  const B=await J('budNu(thisMonth())');console.log('LEK',JSON.stringify(B.lek));assert.ok(B.lek[ps[0]]<0);
- await klick('[data-act="ekoX"][data-id="lek"]');assert.equal(await pg.locator('[data-act="ekoMp"][data-id="'+ps[0]+'"] .ek-varn').count(),1);assert.equal(await pg.locator('button.ek-fel[data-act="ekoMp"]').count(),1);
- await klick('[data-act="ekoMp"][data-id="'+ps[0]+'"]');assert.equal(await rd('S.sheet'),'mpeng');
+ await klick('[data-act="ekoX"][data-id="lek"]');assert.equal(await pg.locator('[data-hold-lift="ekoMp"][data-id="'+ps[0]+'"] .ek-varn').count(),1);assert.equal(await pg.locator('.kh-edit .eko-chev').count(),0,'ingen pil');assert.equal(await pg.locator('button.ek-fel[data-act="ekoMp"]').count(),1);
+ await klick('button.kh-belopp[data-id="'+ps[0]+'"]');assert.equal(await rd('S.sheet'),'mpeng');
  const rader=await pg.evaluate(()=>[...document.querySelectorAll('#overlay .cell')].map(e=>e.innerText.replace(/\s+/g,' ').trim()));console.log('RADER',JSON.stringify(rader));
  assert.ok(rader.some(t=>/^CSN −1 450/.test(t))&&rader.some(t=>/^Kvar −1 749/.test(t))&&!rader.some(t=>/pension|Avanza/.test(t))&&await pg.locator('#overlay input[name^="p"]:not([type=hidden])').count()===1,'lekpengens blad');
  await h.shot('sm-1e-lekblad');await pg.evaluate(()=>bladStang?bladStang():0).catch(()=>{});await rd('(S.sheet=null,render(),1)');await h.idle(500);
