@@ -26,6 +26,19 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  await pg.evaluate(()=>document.querySelector('#overlay input[name="g_c0"]').click());await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(600);await h.waitFlush();
  assert.equal(await rd(`ekoList('${ps[0]}').find(x=>x.id==='c0').gem`),1);
  const B2=await J('budNu(thisMonth())');assert.equal(Math.round(B2.lek[ps[0]]-B.lek[ps[0]]),1450,'CSN räknas fortfarande på lekpengen');
+ // utgiftens blad: Dras från och Betalas med var för sig (Henrik 21/12, Hallon = Henriks konto, potten)
+ await rd(`(ACT.ekoCost('m0',{dataset:{list:'${ps[0]}'}}),1)`);await h.idle(600);
+ const syns=await pg.evaluate(()=>[...document.querySelectorAll('#overlay .bm')].filter(e=>getComputedStyle(e).display!=='none').map(e=>e.dataset.k));assert.deepEqual(syns,[ps[0]],'fel Betalas med syns: '+syns);
+ await h.shot('sm-0-utgift');
+ await pg.evaluate(p=>document.querySelector('#overlay .bm[data-k="'+p+'"] input[value="potten"]').click(),ps[0]);await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(600);
+ if(await rd('S.sheet')==='ov')await rd('ACT.ovLater()');await h.idle(300);
+ const m0=await J(`ekoList('${ps[0]}').find(x=>x.id==='m0')`);assert.ok(m0&&m0.gem===1,'Mobil betalas inte ur potten: '+JSON.stringify(m0));
+ // flytta till gemensamma kontot men på Henriks lekpeng
+ await rd(`(ACT.ekoCost('el',{dataset:{list:'shared'}}),1)`);await h.idle(600);
+ await pg.evaluate(p=>document.querySelector('#overlay .bm[data-k="shared"] input[value="'+p+'"]').click(),ps[0]);await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(600);
+ if(await rd('S.sheet')==='ov')await rd('ACT.ovLater()');await h.idle(300);
+ assert.equal(await rd(`ekoList('shared').find(x=>x.id==='el').pmp`),ps[0]);
+ await rd(`(updJSON('ekonomi',{},o=>{o.shared=o.shared.map(x=>{const y=Object.assign({},x);delete y.pmp;return y});o.personal['${ps[0]}']=o.personal['${ps[0]}'].map(x=>{const y=Object.assign({},x);delete y.gem;return y});return o}),1)`);await h.idle(300);
  // förslaget: pension låst, typerna i ordning, Avanza (båda) fylls till målen innan Lysa
  const F=await J('budForslag(thisMonth())');console.log('F',JSON.stringify({fri:F.fri,pot:F.pot,konto:F.konto,over:F.malOver,las:F.las}));
  assert.equal(F.konto.p0,undefined,'pensionen ändrades');assert.equal(F.las,1000);

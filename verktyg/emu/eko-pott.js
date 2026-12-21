@@ -27,7 +27,7 @@ module.exports=async(pg,h)=>{const c=async s=>{await pg.locator(s).first().click
  await rd(`(updJSON('ekonomi',{},o=>{o.mpM={[thisMonth()]:{'${ps[0]}':4500,'${ps[1]}':4000}};return o}),1)`);await h.idle(500);
  // CSN: betalas ur potten i Gemensam via bladet (Vem betalar → Gemensam); övriga via hållmenyn
  await rd(`ACT.ekoCost('c0',{dataset:{list:'${ps[0]}'}})`);await h.idle(400);
- await pg.evaluate(()=>document.querySelector('#overlay input[name="owner"][value="shared"]').click());
+ await pg.evaluate(p=>{const b=document.querySelector('#overlay .bm[data-k="'+p+'"] input[value="potten"]');if(!b.offsetParent&&!b.closest('label').offsetParent)throw new Error('Betalas med syns inte');b.click()},ps[0]);
  await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(500);
  if(await rd('S.sheet')==='ov')await rd('ACT.ovLater()');await h.idle(300);
  for(const [id,l] of [['g0',ps[0]],['g1',ps[1]],['c1',ps[1]]]){await rd(`ACT.ekoGem('${id}',{dataset:{list:'${l}'}})`);await h.idle(200)}

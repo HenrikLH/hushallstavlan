@@ -5706,8 +5706,14 @@ if(k==='vara'){const n=S.varaK||'',ing=S.varaTyp==='ing',R=regGet(),F=parseJ(set
   const pays=['','E-faktura','Autogiro','Kort','Swish','Övrigt'];
   // vem som betalar; byts listan flyttas utgiften dit när den sparas
   const own='<div class="vpick">'+[['shared','Gemensam']].concat(people().map(p=>[p,personLabel(p)])).map(([v,l])=>'<label'+(v==='shared'?'':' class="pc '+pcls(v)+'"')+'><input type="radio" name="owner" value="'+esc(v)+'"'+((ekoPott()&&e.id&&e.list?pottAgare(c,e.list):(e.list||'shared'))===v?' checked':'')+'><span>'+esc(l)+'</span></label>').join('')+'</div>';
-  const gp=ekoPott()&&e.id?'<div class="foot" style="padding-top:8px">Vem som står för den i gemensam ekonomi. '+(e.list==='shared'?'Den ligger kvar bland de gemensamma.':'Den ligger kvar hos '+esc(personLabel(e.list))+' och dras från samma konto; väljer du Gemensam fyller potten på kontot.')+' Procentuell påverkas inte.</div>':'';
-  const body=sh(ekoPott()?'Vem betalar i gemensam?':'Vem betalar?')+own+gp+'<div style="height:16px"></div>'+group('<div class="cell"><input class="field" name="name" required placeholder="Namn, t.ex. Spotify eller Hyra" value="'+esc(c.name||'')+'" aria-label="Namn" autocomplete="off"></div>'+
+  // Gemensam (Henrik 21/12): två frågor var för sig. Dras från = kontot (listan); Betalas med = potten eller någons lekpeng (c.gem/c.pmp).
+  // Valen under Betalas med beror på kontot och visas med :has, utan omritning
+  const ps=people(),kto=e.list||'shared',bm=(n,opts,cur)=>'<div class="vpick">'+opts.map(([v,l])=>'<label><input type="radio" name="'+n+'" value="'+esc(v)+'"'+(cur===v?' checked':'')+'><span>'+esc(l)+'</span></label>').join('')+'</div>';
+  const fraga=!ekoPott()?'':sh('Dras från')+'<div class="vpick">'+[['shared','Gemensamt']].concat(ps.map(p=>[p,personLabel(p)])).map(([v,l])=>'<label'+(v==='shared'?'':' class="pc '+pcls(v)+'"')+'><input type="radio" name="konto" value="'+esc(v)+'"'+(kto===v?' checked':'')+'><span>'+esc(l)+'</span></label>').join('')+'</div>'+
+   sh('Betalas med')+'<div class="bm" data-k="shared">'+bm('bm_s',[['potten','Potten']].concat(ps.map(p=>[p,personLabel(p)+'s lekpeng'])),kto==='shared'&&c.pmp&&ps.includes(c.pmp)?c.pmp:'potten')+'</div>'+
+   ps.map(p=>'<div class="bm" data-k="'+esc(p)+'">'+bm('bm_'+p,[['potten','Potten'],['lek','Lekpengen']],kto===p?(c.gem?'potten':'lek'):'lek')+'</div>').join('')+
+   '<style>.bm{display:none}'+['shared'].concat(ps).map(v=>'.sheet-panel:has(input[name="konto"][value="'+v+'"]:checked) .bm[data-k="'+v+'"]').join(',')+'{display:block}</style>';
+  const body=(ekoPott()?fraga:sh('Vem betalar?')+own)+'<div style="height:16px"></div>'+group('<div class="cell"><input class="field" name="name" required placeholder="Namn, t.ex. Spotify eller Hyra" value="'+esc(c.name||'')+'" aria-label="Namn" autocomplete="off"></div>'+
     fieldCell('Belopp','<input class="field r" name="amount" inputmode="decimal" required value="'+esc(c.amount!=null?c.amount:'')+'" placeholder="0 kr" style="max-width:140px">'))+
    sh('Betalas per')+'<div class="vpick">'+[['månad','Månad'],['kvartal','Kvartal'],['år','År']].map(([v,l])=>'<label><input type="radio" name="period" value="'+v+'"'+((c.period||'månad')===v?' checked':'')+'><span>'+l+'</span></label>').join('')+'</div>'+
    sh('Betalning')+group(fieldCell('Sätt',menuSel('name="pay"',pays.map(x=>'<option value="'+x+'"'+(x===(c.pay||'')?' selected':'')+'>'+(x||'Inget valt')+'</option>').join('')))+
@@ -8958,11 +8964,10 @@ document.addEventListener('submit',async e=>{const f=e.target.closest('[data-for
   const old=e.id?ekoList(e.list).find(x=>x.id===e.id):null;
   const c={id:e.id||('x'+Date.now().toString(36)),name:d.name.trim(),amount:amt,period:d.period||'månad',pay:d.pay||'',day:String(d.day||'').trim(),note:String(d.note||'').trim(),tday:String(d.tday||'').trim()};
   // Gemensam: att välja en annan betalare ändrar bara var den ligger i Gemensam (gem/pmp). Procentuell och nya utgifter: listan byts.
-  let to=d.owner||e.list||'shared';const pl=ekoPott()&&old;
-  if(old){if(old.gem)c.gem=1;if(old.pmp)c.pmp=old.pmp}
-  if(pl){if(e.list==='shared'){if(to==='shared')delete c.pmp;else c.pmp=to;to='shared'}
-   else if(to==='shared'){c.gem=1;to=e.list}else if(to===e.list)delete c.gem}
-  const moved=e.id&&to!==e.list;if(moved){delete c.gem;delete c.pmp}
+  // Gemensam: Dras från väljer listan (kontot), Betalas med väljer potten eller lekpengen. Procentuell: Vem betalar väljer listan
+  let to=d.konto||d.owner||e.list||'shared';const moved=e.id&&to!==e.list;
+  if(ekoPott()&&d.konto){if(to==='shared'){if(d.bm_s&&d.bm_s!=='potten'&&people().includes(d.bm_s))c.pmp=d.bm_s}else if(d['bm_'+to]==='potten')c.gem=1}
+  else if(old&&!moved){if(old.gem)c.gem=1;if(old.pmp)c.pmp=old.pmp}
   const bytt=old&&!moved&&pottAgare(old,e.list)!==pottAgare(c,to);// vem som står för den i Gemensam; kontot och överföringen är desamma
   if(old&&!moved){if(old.ov)c.ov=old.ov;if(old.ovP)c.ovP=old.ovP}   // flyttas utgiften dras den från ett annat konto, så då behövs en ny överföring
   closeSheets();A.user=Date.now();A.flip=true;
