@@ -19,7 +19,7 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  await klick('button.kh-belopp[data-id="'+ps[0]+'"]');assert.equal(await rd('S.sheet'),'mpeng');
  const rader=await pg.evaluate(()=>[...document.querySelectorAll('#overlay .cell')].map(e=>e.innerText.replace(/\s+/g,' ').trim()));console.log('RADER',JSON.stringify(rader));
  assert.ok(rader.some(t=>/^CSN −1 450/.test(t))&&rader.some(t=>/^Kvar −1 749/.test(t))&&!rader.some(t=>/pension|Avanza/.test(t))&&await pg.locator('#overlay input[name^="p"]:not([type=hidden])').count()===1,'lekpengens blad');
- await h.shot('sm-1e-lekblad');await pg.evaluate(()=>bladStang?bladStang():0).catch(()=>{});await rd('(S.sheet=null,render(),1)');await h.idle(500);
+ await h.shot('sm-1e-lekblad');await rd('(S.sheet=null,render(),1)');await h.idle(400);await klick('.kh-d0 .val[data-act="ekoMat"]');assert.equal(await rd('S.sheet'),'matb','beloppet öppnar mat');assert.ok(!(await rd('(S.ekoX||{}).mat')),'fälls inte ut');await pg.evaluate(()=>bladStang?bladStang():0).catch(()=>{});await rd('(S.sheet=null,render(),1)');await h.idle(500);
  // fasta privata utgifter som lekpengen betalar står gråa under Fasta, utanför summan
  await klick('[data-act="ekoX"][data-id="fasta"]');await klick('[data-act="ekoX"][data-id="fasta|'+ps[0]+'"]');
  assert.equal(await pg.locator('.kh-gra').count(),0,'inga gråa dubbletter');const fr=await pg.evaluate(k=>[...document.querySelector('[data-id="'+k+'"]').nextElementSibling.querySelectorAll('.kh-r')].map(e=>e.innerText.replace(/\s+/g,' ').trim()),'fasta|'+ps[0]);console.log('FASTA',JSON.stringify(fr));assert.ok(!fr.some(t=>/^CSN/.test(t))&&fr.some(t=>/^Betalas med lekpeng$/.test(t)),'länk till lekpengen');
