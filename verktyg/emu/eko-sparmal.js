@@ -1,5 +1,6 @@
 const assert=require('node:assert/strict');
-// Sparmål (Henrik 20/12): pension alltid låst, konton med mål fylls i prioritetsordning, lekpengen fälls ut i det som räknas in.
+// Sparmål (Henrik 20–21/12): pension alltid låst, typerna fylls i prioritetsordning (Henriks och Cornelias Avanza lika viktiga),
+// ordningen dras i handtaget under Spar, lekpengen fälls ut i det som räknas in, egna utgifter kan betalas ur potten.
 module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async s=>JSON.parse(await rd('JSON.stringify('+s+')')),ps=await J('people()');
  const klick=async s=>{await pg.evaluate(s=>{window.__d('A.user=A.touch=Date.now()');const e=document.querySelector(s);if(!e)throw new Error('saknas '+s);e.scrollIntoView({block:'center'});e.click()},s);await h.idle(650)};
  await rd(`(()=>{const ps=people(),m=thisMonth();
@@ -7,8 +8,8 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
   updJSON('ekonomi',{},o=>{o.pott=1;o.shared=[{id:'h',name:'Hyra',amount:14000,period:'månad'},{id:'el',name:'El',amount:900,period:'månad'}];
    o.personal={[ps[0]]:[{id:'c0',name:'CSN',amount:1450,period:'månad'},{id:'m0',name:'Mobil',amount:299,period:'månad'}],[ps[1]]:[{id:'c1',name:'CSN',amount:1100,period:'månad'}]};
    o.spar=[{id:'p0',name:'Privat pension',amount:1000,typ:'pension',who:ps[0]},{id:'a1',name:'Avanza ISK',amount:1500,typ:'avanza',who:ps[0],mal:1500},{id:'a2',name:'Avanza KF',amount:500,typ:'avanza',who:ps[0]},
-    {id:'l1',name:'Lysa',amount:600,typ:'lysa',who:ps[1],mal:800},{id:'b0',name:'Buffert',amount:1000,typ:'buffert',who:'shared',mal:2000}];
-   o.sparOrd=['b0','a1','l1','a2'];o.matM={[m]:7000};o.mpM={[m]:{[ps[0]]:3000,[ps[1]]:3000}};delete o.bud;return o});return 1})()`);
+    {id:'l1',name:'Lysa',amount:600,typ:'lysa',who:ps[1],mal:800},{id:'a3',name:'Avanza Cornelia',amount:1000,typ:'avanza',who:ps[1],mal:1500},{id:'b0',name:'Buffert',amount:1000,typ:'buffert',who:'shared',mal:2000}];
+   o.sparOrd=['buffert','avanza','lysa'];o.matM={[m]:7000};o.mpM={[m]:{[ps[0]]:3000,[ps[1]]:3000}};delete o.bud;return o});return 1})()`);
  await h.waitFlush();
  await klick('[data-act="nav"][data-id="hemmet"]');await klick('.hem-kort button[data-id="ekonomi"]');
  if(await pg.locator('.pin').count())for(const k of '1912')await klick('[data-act="pin"][data-id="'+k+'"]');
@@ -25,27 +26,32 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  await pg.evaluate(()=>document.querySelector('#overlay input[name="g_c0"]').click());await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(600);await h.waitFlush();
  assert.equal(await rd(`ekoList('${ps[0]}').find(x=>x.id==='c0').gem`),1);
  const B2=await J('budNu(thisMonth())');assert.equal(Math.round(B2.lek[ps[0]]-B.lek[ps[0]]),1450,'CSN räknas fortfarande på lekpengen');
- // förslaget: pension låst, mål i ordning
+ // förslaget: pension låst, typerna i ordning, Avanza (båda) fylls till målen innan Lysa
  const F=await J('budForslag(thisMonth())');console.log('F',JSON.stringify({fri:F.fri,pot:F.pot,konto:F.konto,over:F.malOver,las:F.las}));
  assert.equal(F.konto.p0,undefined,'pensionen ändrades');assert.equal(F.las,1000);
- assert.ok(F.konto.b0<=2000&&F.konto.a1<=1500&&F.konto.l1<=800,'mål överskreds');
- if(F.pot>=4300)assert.deepEqual([F.konto.b0,F.konto.a1,F.konto.l1],[2000,1500,800]);
- // Sparmål-sidan från Spar
- await klick('[data-act="ekoX"][data-id="spar"]');await klick('[data-act="ekoSida"][data-id="mal"]');
- assert.equal(await rd('S.ekoSida'),'mal');
- const ord=await pg.evaluate(()=>[...document.querySelectorAll('#main button.ml-b .ml-t')].map(e=>e.textContent));assert.deepEqual(ord,['Buffert','Avanza ISK','Lysa','Avanza KF']);
- assert.ok(/Privat pension/.test(await pg.locator('#main').innerText()),'pensionen syns inte som låst');
- await h.shot('sm-2-sparmal');
- // flytta Lysa upp
- await klick('[data-act="sparFlytt"][data-id="l1"][data-d="-1"]');await h.waitFlush();
- assert.deepEqual((await J('ekoData().sparOrd')).slice(0,3),['b0','l1','a1']);
- // sätt ett mål på Avanza KF
- await klick('.ml-b[data-id="a2"]');await pg.fill('#overlay input[name="mal"]','300');await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(600);
+ assert.deepEqual([F.konto.b0,F.konto.a1,F.konto.a3,F.konto.l1],[2000,1500,1500,800]);
+ // lite pengar: Avanza delas efter målen när det inte räcker
+ await rd(`(updJSON('ekonomi',{},o=>{o.bud={spar:15,lek:50,del:'lika'};return o}),1)`);const Fl=await J('budForslag(thisMonth())');console.log('LITE',Fl.pot,JSON.stringify(Fl.konto));
+ assert.ok(Fl.konto.b0===2000&&Fl.konto.a1===Fl.konto.a3&&Fl.konto.a1<1500&&!Fl.konto.l1,'Avanza delas inte lika');
+ await rd(`(updJSON('ekonomi',{},o=>{delete o.bud;return o}),1)`);await h.idle(300);
+ // Spar: Pension först med lås, sedan typerna med draghandtag
+ await klick('[data-act="ekoX"][data-id="spar"]');
+ const typer=await pg.evaluate(()=>[...document.querySelector('[data-id="spar"]').nextElementSibling.querySelectorAll(':scope>.kh-d1,:scope>.sp-item>.kh-d1')].map(e=>e.querySelector('.grow').textContent));
+ assert.deepEqual(typer,['Pension','Buffert','Avanza','Lysa']);
+ await klick('[data-act="ekoX"][data-id="spar|avanza"]');
+ await pg.evaluate(()=>{document.querySelector('[data-id="spar"]').scrollIntoView({block:'start'});scrollBy(0,-90)});await h.idle(400);
+ await h.shot('sm-2-spar');
+ // dra Lysa överst (förbi Avanza och Buffert)
+ const g=await pg.locator('.sp-item[data-typ="lysa"] [data-sp-grip]').boundingBox();
+ await pg.mouse.move(g.x+g.width/2,g.y+g.height/2);await pg.mouse.down();
+ for(let i=1;i<=36;i++){await pg.mouse.move(g.x+g.width/2,g.y+g.height/2-i*14);await pg.waitForTimeout(16);if(i===10)await h.shot('sm-2b-drar')}
+ await pg.mouse.up();await h.idle(700);await h.waitFlush();
+ console.log('ORD',JSON.stringify(await J('ekoData().sparOrd')));
+ assert.equal((await J('sparTypOrd()'))[0],'lysa','Lysa flyttades inte först');
+ const F3=await J('budForslag(thisMonth())');assert.equal(F3.konto.l1,800);
+ // sätt en målsumma på Avanza KF
+ await klick('[data-act="ekoSpar"][data-id="a2"]');await pg.fill('#overlay input[name="mal"]','300');await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(600);
  assert.equal(await rd(`sparAlla().find(x=>x.id==='a2').mal`),300);
- const F2=await J('budForslag(thisMonth())');assert.ok(F2.konto.a2<=300);console.log('F2',JSON.stringify({konto:F2.konto,over:F2.malOver}));
- await h.shot('sm-3-efter');
- // förslagsbladet länkar till sidan
- await klick('.rcp-top [data-act="ekoSida"]');await klick('[data-act="budForslag"]');
- assert.ok(await pg.locator('#overlay [data-act="ekoSida"][data-id="mal"]').count(),'länken till Sparmål saknas');
- await pg.evaluate(()=>{const e=[...document.querySelectorAll('#overlay *')].find(e=>e.scrollHeight>e.clientHeight+10&&/auto|scroll/.test(getComputedStyle(e).overflowY));if(e)e.scrollTop=0});await h.idle(300);await h.shot('sm-4-forslag');
+ const F2=await J('budForslag(thisMonth())');assert.ok(F2.konto.a2<=300);
+ await klick('[data-act="budForslag"]');assert.equal(await rd('S.sheet'),'budf');
  console.log('PASS eko-sparmal')};
