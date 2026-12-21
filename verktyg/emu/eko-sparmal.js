@@ -21,8 +21,8 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  assert.ok(/^CSN −1 450/.test(rader[0])&&rader.some(t=>/^Kvar −1 749/.test(t))&&!rader.some(t=>/pension|Avanza/.test(t))&&!rader.some(t=>/Välj vad|månadspengen/.test(t))&&await pg.locator('[data-id="lek|'+ps[0]+'"] .ek-varn').count()===1&&await pg.locator('button.ek-fel[data-act="ekoMp"]').count()===1,'lekpengens rader');
  // fasta privata utgifter som lekpengen betalar står gråa under Fasta, utanför summan
  await klick('[data-act="ekoX"][data-id="fasta"]');await klick('[data-act="ekoX"][data-id="fasta|'+ps[0]+'"]');
- const gra=await pg.evaluate(()=>[...document.querySelectorAll('.kh-gra')].map(e=>e.innerText.replace(/\s+/g,' ').trim()));console.log('GRA',JSON.stringify(gra));assert.ok(gra.some(t=>/^CSN 1 450/.test(t)),'CSN grå under Fasta');
- await h.shot('sm-1c-fasta-gra');
+ assert.equal(await pg.locator('.kh-gra').count(),0,'inga gråa dubbletter');const fr=await pg.evaluate(k=>[...document.querySelector('[data-id="'+k+'"]').nextElementSibling.querySelectorAll('.kh-r')].map(e=>e.innerText.replace(/\s+/g,' ').trim()),'fasta|'+ps[0]);console.log('FASTA',JSON.stringify(fr));assert.ok(!fr.some(t=>/^CSN/.test(t))&&fr.some(t=>/^Betalas med lekpeng$/.test(t)),'länk till lekpengen');
+ await h.shot('sm-1c-fasta-gra');await klick('[data-act="ekoTillLek"][data-id="'+ps[0]+'"]');await h.idle(800);assert.equal(await rd(`!!S.ekoX['lek|${ps[0]}']`),true);await h.shot('sm-1d-till-lek');
  // varje utgift syns en gång: CSN står inte under Fasta utgifter, summan går ihop med inkomsten
  const Bs=await J('budNu(thisMonth())');assert.ok(!Bs.kost[ps[0]].some(x=>x.id==='c0'),'CSN dubbelt');assert.equal(Math.round(Bs.fasta+Bs.mh+Bs.spar+Bs.lekT+Bs.kvar),59000);
  await pg.evaluate(k=>document.querySelector('[data-id="'+k+'"]').scrollIntoView({block:'start'}),'lek');await pg.evaluate(()=>scrollBy(0,-80));await h.idle(400);
