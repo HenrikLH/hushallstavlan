@@ -18,7 +18,9 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  await klick('[data-act="ekoX"][data-id="lek"]');await klick('[data-act="ekoX"][data-id="lek|'+ps[0]+'"]');
  const rader=await pg.evaluate(k=>[...document.querySelector('[data-id="'+k+'"]').nextElementSibling.querySelectorAll('.kh-r')].map(e=>e.innerText.replace(/\s+/g,' ').trim()),'lek|'+ps[0]);
  console.log('RADER',JSON.stringify(rader));
- assert.ok(/^Månadspeng 3 000/.test(rader[0])&&rader.some(t=>/CSN −1 450/.test(t))&&rader.some(t=>/Privat pension −1 000/.test(t))&&rader.some(t=>/Höj månadspengen/.test(t)),'lekpengens rader');
+ assert.ok(/^CSN −1 450/.test(rader[0])&&rader.some(t=>/Kvar att spendera −1 749/.test(t))&&!rader.some(t=>/pension|Avanza/.test(t))&&rader.some(t=>/Höj månadspengen/.test(t)),'lekpengens rader');
+ // varje utgift syns en gång: CSN står inte under Fasta utgifter, summan går ihop med inkomsten
+ const Bs=await J('budNu(thisMonth())');assert.ok(!Bs.kost[ps[0]].some(x=>x.id==='c0'),'CSN dubbelt');assert.equal(Math.round(Bs.fasta+Bs.mh+Bs.spar+Bs.lekT+Bs.kvar),59000);
  await pg.evaluate(k=>document.querySelector('[data-id="'+k+'"]').scrollIntoView({block:'start'}),'lek');await pg.evaluate(()=>scrollBy(0,-80));await h.idle(400);
  await h.shot('sm-1-lekpeng');
  // gymmet/CSN dras från Henriks konto men betalas ur potten: lekpengen växer med beloppet

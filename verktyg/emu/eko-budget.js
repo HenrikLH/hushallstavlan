@@ -26,7 +26,7 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  assert.deepEqual(rader.map(r=>r.pil),[true,true,true,true,false],'pilarna stämmer inte');
  // summorna går ihop med inkomsten
  const B=await J('budNu(thisMonth())');
- if(!PROC)assert.equal(Math.round(B.fasta+B.mh+B.spar+B.lek[ps[0]]+B.lek[ps[1]]+B.kvar),59000,'posterna blir inte inkomsten');
+ if(!PROC)assert.equal(Math.round(B.fasta+B.mh+B.spar+B.lekT+B.kvar),59000,'posterna blir inte inkomsten');
  await h.shot('eko-b-1-sammanfattning');await pg.evaluate(()=>scrollTo(0,9999));await h.idle(900);await h.shot('eko-b-1b-nere');await pg.evaluate(()=>scrollTo(0,0));await h.idle(300);
  // fäll ut Spar: Pension först, sedan typerna i prioritetsordning; Avanza har båda Henriks konton
  await klick('[data-act="ekoX"][data-id="spar"]');
