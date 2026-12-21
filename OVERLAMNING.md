@@ -16,6 +16,9 @@ Kartan: ikoner blinkar inte (ht-v534, rollback version-fore-hemmet-karta-blink)
 Kartan: ikoner försvinner inte vid vridning (ht-v541, rollback version-fore-hemmet-karta-lager)
 Ekonomi: utgifter visas en gång (lekpengens fasta gråa under Fasta), utgiftsbladet frågar Dras från och Betalas med, röd varning öppnar månadspengen.
 Ekonomi: lekpeng är det enda namnet (månadspeng borttaget ur texterna).
+## Ön: ingen kalender bredvid (publicerad ht-v555, ångra-gren `version-fore-o-ingen-kalender`)
+- Henrik 21/12: kalenderbubblan till höger om ön borttagen (app.js navxO5, bubblan får aldrig peka på kalendern; hem-bubblan utanför Översikt kvar).
+- Test: o-telefon, alla-flikar telefon+vägg. Nästa: Henriks intryck.
 ## Spar: prioritet per typ med draghandtag (publicerad ht-v552, ångra-gren `version-fore-spar-prioritet`)
 - Henrik 21/12: prioritet per sparTYP (hans och Cornelias Avanza lika viktiga), direkt under Spar i sammanfattningen, dra i handtaget i stället för pilar. ekonomi.sparOrd = typernas ordning; förslaget fyller en typ i taget till målsummorna, delar efter målen om det inte räcker. Sidan Sparmål borttagen. Sparkontots blad kortare så att Ta bort kontot syns.
 - Test: eko-sparmal (drag, ta bort), eko-budget, eko-pott, eko-spara, matbudget, eko-tillbaka, eko-meny, animationer, alla-flikar telefon+vägg gröna.
