@@ -85,6 +85,6 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  // stäng och öppna en post: Kvar i potten är inte tryckbar
  assert.equal(await pg.locator('.kh-d0:not(button)').count(),1);
  // lekpengen (Gemensam): tryck på personen → bladet för personen; lekpengen = överföring − eget spar
- if(!PROC){await klick('[data-act="ekoX"][data-id="lek"]');const hr=await pg.locator('.kh-edit[data-id="'+ps[0]+'"]').boundingBox();await pg.mouse.move(hr.x+60,hr.y+hr.height/2);await pg.mouse.down();await pg.waitForTimeout(1300);await pg.mouse.up();await h.idle(400);assert.equal(await rd('S.sheet'),'mpeng','håll in öppnar bladet');assert.equal(await rd('S.mpP'),ps[0]);await pg.fill('#overlay input[name="p0"]','5000');await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(600);
+ if(!PROC){await klick('[data-act="ekoX"][data-id="lek"]');await klick('.kh-sub .val[data-act="ekoMp"][data-id="'+ps[0]+'"]');assert.equal(await rd('S.sheet'),'mpeng','beloppet öppnar bladet');assert.equal(await rd('S.mpP'),ps[0]);await pg.fill('#overlay input[name="p0"]','5000');await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(600);
   assert.equal(Math.round(await rd(`budNu(thisMonth()).lekB['${ps[0]}']`)),5000,'lekpengen blev inte 5000')}
  console.log('PASS eko-budget')};

@@ -7365,10 +7365,9 @@ function budTrad(B){const ps=people(),pc=v=>B.c.tot?Math.round(Math.max(0,v)/B.c
  const ms=x=>Math.ceil(B.mh*x.share/10-1e-9)*10,mn=(n,v,act,meta)=>({n,v,act,meta});
  const lek=ps.map(p=>{let kids;
   if(B.pott){const x=B.P.per.find(y=>y.p===p)||{peng:0,sp:[]},L=(B.P.L[p]||[]);
-   kids=L.map(([c,l])=>mn(esc(c.name),-perMonth(c),' data-act="ekoCost" data-id="'+esc(c.id)+'" data-list="'+esc(l)+'"')).concat([Object.assign(mn('Kvar',B.lek[p],' data-act="ekoMp"'),{red:B.lek[p]<0,tot:1})])}
+   kids=L.map(([c,l])=>mn(esc(c.name),-perMonth(c),' data-act="ekoCost" data-id="'+esc(c.id)+'" data-list="'+esc(l)+'"')).concat([Object.assign(mn('Kvar',B.lek[p],' data-act="ekoMp" data-id="'+esc(p)+'"'),{red:B.lek[p]<0,tot:1})])}
   else{const x=B.c.per.find(y=>y.p===p);kids=x?[mn('Inkomst',x.inc),mn('Till gemensamma kontot',-x.dep),mn('Egna fasta utgifter',-x.pdep),mn('Spar',-x.sp),mn('Till Matkontot',-ms(x))].filter((y,i)=>i<2||y.v):[]}
-  if(B.pott)kids=[];
-  return{k:'lek|'+p,n:khPd(p)+esc(personLabel(p))+(B.pott&&B.lek[p]<0?EK_VARN:''),edit:B.pott?p:'',v:B.pott?B.lekB[p]:B.lek[p],red:!B.pott&&B.lek[p]<0,kids}});
+  return{k:'lek|'+p,n:khPd(p)+esc(personLabel(p))+(B.pott&&B.lek[p]<0?EK_VARN:''),vAct:B.pott?'ekoMp':'',vId:p,v:B.pott?B.lekB[p]:B.lek[p],red:!B.pott&&B.lek[p]<0,kids}});
  return[{k:'fasta',ic:'hus',f:EK_F.fasta,sw:'k-fasta',n:'Fasta utgifter',v:B.fasta,pct:pc(B.fasta),kids:fasta},
   {k:'mat',ic:'mat',f:EK_F.mat,sw:'k-mat',n:'Mat och husgeråd',v:B.mh,vAct:'ekoMat',pct:pc(B.mh),kids:mat},
   ...(B.pott?[{k:'ofo',ic:'ofo',f:EK_F.ofo,sw:'k-ofo',n:'Oförutsett',v:B.ofo,pct:pc(B.ofo),vAct:'ekoOfo',kids:ofoBarn()}]:[]),
@@ -7384,7 +7383,7 @@ function khNod(x,d){let kids=x.kids||[];if(kids.length&&kids.every(y=>y.ny)){x=O
  const har=kids.length>0,open=har&&!!(S.ekoX||{})[x.k],id='kh-'+String(x.k||'').replace(/[^\w-]/g,c=>'_'+c.charCodeAt(0)),btn=har||!!x.act;
  // Henrik 21/12: beloppet är knappen (ingen pil, som annars betyder utfällbar); håller man in raden lyfts den och bladet öppnas
  if(x.edit&&!har){const v=x.v||0;return'<div class="cell kh-r kh-d'+d+' kh-edit" data-hold-lift="ekoMp" data-id="'+esc(x.edit)+'"><span class="grow">'+x.n+'</span><button type="button" class="kh-belopp val num'+(x.red?' red':'')+'" data-act="ekoMp" data-id="'+esc(x.edit)+'" aria-label="Ändra lekpengen">'+(v<0?'−'+kr(-v):kr(v))+'</button></div>'}
- const val=x.lank?'<span class="eko-chev" aria-hidden="true">'+I.chev+'</span>':x.ny?'':x.tom&&!x.v?'<span class="kh-ny">Lägg till</span>':(x.pill?'<span class="kh-pill">'+x.pill+'</span>':'')+'<span class="val num'+(x.red?' red':'')+(x.gra?' gra':'')+'"'+(x.vAct?' role="button" data-act="'+x.vAct+'" aria-label="Ändra"':'')+'>'+(x.gra?'<i class="kh-lp" style="background:'+EK_F.lek+'" aria-label="Lekpengen"></i>':'')+(x.v<0?'−'+kr(-x.v):kr(x.v||0))+'</span>';
+ const val=x.lank?'<span class="eko-chev" aria-hidden="true">'+I.chev+'</span>':x.ny?'':x.tom&&!x.v?'<span class="kh-ny">Lägg till</span>':(x.pill?'<span class="kh-pill">'+x.pill+'</span>':'')+'<span class="val num'+(x.red?' red':'')+(x.gra?' gra':'')+'"'+(x.vAct?' role="button" data-act="'+x.vAct+'"'+(x.vId?' data-id="'+esc(x.vId)+'"':'')+' aria-label="Ändra"':'')+'>'+(x.gra?'<i class="kh-lp" style="background:'+EK_F.lek+'" aria-label="Lekpengen"></i>':'')+(x.v<0?'−'+kr(-x.v):kr(x.v||0))+'</span>';
  const attr=har?' data-act="ekoX" data-id="'+esc(x.k)+'" aria-expanded="'+open+'"'+(motionOn()?' aria-controls="'+id+'"':''):(x.act||'');
  const row='<'+(btn?'button type="button"':'div')+' class="cell kh-r kh-d'+d+(btn?' link':'')+(har?' kh-fold'+(open?' open':''):'')+(x.ny?' kh-nyr':'')+(x.tot?' kh-tot':'')+(x.gra?' kh-gra':'')+(x.pil&&!har?' kh-pil':'')+'"'+attr+'>'+(d===0?ekIc(x.ic,x.f):'')+
   '<span class="grow">'+(x.ny?'<span class="kh-ny">'+x.n+'</span>':x.n)+(x.meta?'<span class="meta">'+x.meta+'</span>':'')+'</span>'+val+
@@ -8524,7 +8523,7 @@ const ACT={
  budForslag(){S.sheet='budf';render()},
  ekoPottVal(id){S.pottValP=id;S.sheet='pottval';render()},
  ekoSida(id){if(S.sheet)closeSheets();S.ekoSida=id||null;render();if(id)scrollTo(0,0)},
- ekoTillLek(id){if(ekoPott()&&id&&id!=='shared')return ACT.ekoMp(id);S.ekoX=Object.assign({},S.ekoX,{lek:true},id&&id!=='shared'?{['lek|'+id]:true}:{});render();requestAnimationFrame(()=>{const e=document.querySelector('[data-act="ekoX"][data-id="'+(id&&id!=='shared'?'lek|'+id:'lek')+'"]');if(e)e.scrollIntoView({block:'center',behavior:motionOn()?'smooth':'auto'})})},
+ ekoTillLek(id){S.ekoX=Object.assign({},S.ekoX,{lek:true},id&&id!=='shared'?{['lek|'+id]:true}:{});render();requestAnimationFrame(()=>{const e=document.querySelector('[data-act="ekoX"][data-id="'+(id&&id!=='shared'?'lek|'+id:'lek')+'"]');if(e)e.scrollIntoView({block:'center',behavior:motionOn()?'smooth':'auto'})})},
  ekoX(id,el){const open=!(S.ekoX||{})[id];S.ekoX=Object.assign({},S.ekoX,{[id]:open});if(!motionOn()||!el||!el.nextElementSibling){render();return}el.classList.toggle('open',open);el.setAttribute('aria-expanded',String(open));motionPanel(el.nextElementSibling,open)},
  // målet räknas före updJSON: funktionen körs igen på nyhämtad data och ska då ge samma värde
  budSteg(id,el){const d=Number(el.dataset.d)||0,R=budRegler(),n={del:R.del};if(id==='spar'){n.spar=Math.max(0,Math.min(100,R.spar+d));n.lek=Math.min(R.lek,100-n.spar)}else{n.spar=R.spar;n.lek=Math.max(0,Math.min(100-R.spar,R.lek+d))}
