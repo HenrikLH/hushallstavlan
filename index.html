@@ -6247,10 +6247,10 @@ html.aerial body.wall:has(.aer) .nav.sido button[aria-current="page"]{background
 
 /* Aerial på alla väggens sidor (Henrik 20/12 "Skapa en aerial version av alla sidor"): Aerial = Glas i mörkt läge med landskapet bakom.
    app.js sätter html.glas och mörkt tema när Aerial är valt på väggen; här byts Glas sandbakgrund mot landskapet, nedtonat så att texten syns. */
-html.ny.ui5.skog.glas.aerial body.wall{background:#141b24}
-html.ny.ui5.skog.glas.aerial body.wall::before{display:block;content:"";inset:0;height:auto;background:linear-gradient(180deg,rgba(8,14,20,.12),rgba(8,14,20,.28) 55%,rgba(8,14,20,.46)),#141b24 var(--aer-img) center/cover no-repeat}
+html.ny.ui5.skog.glas.aerial body{background:#141b24}
+html.ny.ui5.skog.glas.aerial body::before{display:block;content:"";inset:0;height:auto;background:linear-gradient(180deg,rgba(8,14,20,.12),rgba(8,14,20,.28) 55%,rgba(8,14,20,.46)),#141b24 var(--aer-img) center/cover no-repeat}
 html.ny.ui5.skog.glas.aerial body.wall:has(.aer)::before{background:none}
-html.ny.ui5.skog.glas.aerial body.wall .sat-kant{display:none}
+html.ny.ui5.skog.glas.aerial body .sat-kant{display:none}
 html.ny.ui5.skog.glas.aerial body.wall .nav.sido{background:rgba(12,20,26,.30)!important;-webkit-backdrop-filter:blur(24px) saturate(1.3);backdrop-filter:blur(24px) saturate(1.3);border:1px solid rgba(255,255,255,.14)!important;box-shadow:none!important}
 html.ny.ui5.skog.glas.aerial body.wall .nav.sido :is(button[data-act="nav"],.nav-tog,.brand){color:rgba(255,255,255,.86)!important}
 html.ny.ui5.skog.glas.aerial body.wall .nav.sido button[aria-current="page"]{background:rgba(255,255,255,.92)!important;color:#2F5D3A!important}
@@ -6263,23 +6263,29 @@ html.ny.ui5.aerial body.wall .nw-r{margin-left:-32px;border-radius:34px 0 0 34px
 html.ny.ui5.aerial body.wall :is(.nw-t,.nw-r>section){background:rgba(255,255,255,.07);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.10)}
 html.ny.ui5.aerial body.wall .nw-d{background:rgba(12,18,24,.34);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 /* Aerial: Glas-översikten på landskapet (Henrik 21/12): ingen andning på bakgrunden, tunnare glas */
-html.ny.ui5.skog.glas.aerial body.wall::before{animation:none;opacity:1}
-html.ny.ui5.skog.glas.aerial body.wall :is(.group,.wcard,.ot-c){background:rgba(12,18,24,.12)!important;background-image:none!important;-webkit-backdrop-filter:blur(5px) saturate(1.2)!important;backdrop-filter:blur(5px) saturate(1.2)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)!important;border-color:transparent!important}
+html.ny.ui5.skog.glas.aerial body::before{animation:none;opacity:1}
+html.ny.ui5.skog.glas.aerial body :is(.group,.wcard,.ot-c){background:rgba(12,18,24,.12)!important;background-image:none!important;-webkit-backdrop-filter:blur(5px) saturate(1.2)!important;backdrop-filter:blur(5px) saturate(1.2)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)!important;border-color:transparent!important}
 /* Aerial: klocka och väder på Glas-översikten som i Aerial (Henrik 21/12): tunn klocka, vädret utan ruta direkt på landskapet */
-html.ny.ui5.aerial body.wall .ot-head .ot-kl{font-family:"Inter Display",var(--font);font-size:112px;font-weight:200;letter-spacing:-.045em;line-height:1;font-variant-numeric:normal;color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.25)}
-html.ny.ui5.aerial body.wall .ot-head .ot-sep{background:rgba(255,255,255,.35)}
-html.ny.ui5.aerial body.wall .ot-head :is(.ot-dat,.ot-vk){color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.35)}
-html.ny.ui5.aerial body.wall .ot-head .ot-dat{font-size:24px;font-weight:400}
-html.ny.ui5.aerial body.wall .ot-head .ot-vk{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.72);margin-top:6px}
-html.ny.ui5.aerial body.wall .ot-wxk{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;border:0!important;color:#fff;text-shadow:0 1px 14px rgba(0,0,0,.35)}
-html.ny.ui5.aerial body.wall .ot-wxk::before,html.ny.ui5.aerial body.wall .ot-wxk::after{display:none}
-html.ny.ui5.aerial body.wall .ot-wxk .ot-wt>svg{display:none}
-html.ny.ui5.aerial body.wall .ot-wxk .ot-deg{font-family:"Inter Display",var(--font);font-size:64px;font-weight:200;letter-spacing:-.03em;font-variant-numeric:normal}
-html.ny.ui5.aerial body.wall .ot-wxk .ot-wv b{font-weight:500}
-html.ny.ui5.aerial body.wall .ot-wxk .ot-wv small{color:rgba(255,255,255,.75)}
-html.ny.ui5.aerial body.wall .ot-wxk .ot-tim em{font-style:normal;color:rgba(255,255,255,.72)}
-html.ny.ui5.aerial body.wall .ot-wxk .ot-tim>span:first-child em{color:#fff;font-weight:600}
-html.ny.ui5.aerial body.wall .ot-wxk .ot-tim b{font-weight:500}
+html.ny.ui5.aerial body .ot-head .ot-kl{font-family:"Inter Display",var(--font);font-size:112px;font-weight:200;letter-spacing:-.045em;line-height:1;font-variant-numeric:normal;color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.25)}
+html.ny.ui5.aerial body .ot-head .ot-sep{background:rgba(255,255,255,.35)}
+html.ny.ui5.aerial body .ot-head :is(.ot-dat,.ot-vk){color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.35)}
+html.ny.ui5.aerial body .ot-head .ot-dat{font-size:24px;font-weight:400}
+html.ny.ui5.aerial body .ot-head .ot-vk{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.72);margin-top:6px}
+html.ny.ui5.aerial body .ot-wxk{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;border:0!important;color:#fff;text-shadow:0 1px 14px rgba(0,0,0,.35)}
+html.ny.ui5.aerial body .ot-wxk::before,html.ny.ui5.aerial body .ot-wxk::after{display:none}
+html.ny.ui5.aerial body .ot-wxk .ot-wt>svg{display:none}
+html.ny.ui5.aerial body .ot-wxk .ot-deg{font-family:"Inter Display",var(--font);font-size:64px;font-weight:200;letter-spacing:-.03em;font-variant-numeric:normal}
+html.ny.ui5.aerial body .ot-wxk .ot-wv b{font-weight:500}
+html.ny.ui5.aerial body .ot-wxk .ot-wv small{color:rgba(255,255,255,.75)}
+html.ny.ui5.aerial body .ot-wxk .ot-tim em{font-style:normal;color:rgba(255,255,255,.72)}
+html.ny.ui5.aerial body .ot-wxk .ot-tim>span:first-child em{color:#fff;font-weight:600}
+html.ny.ui5.aerial body .ot-wxk .ot-tim b{font-weight:500}
+/* Aerial i telefonen (Henrik 21/12 "Gör samma sak för mobilen"): samma landskap, tunna rutor, tunn klocka och väder utan ruta */
+html.ny.ui5.aerial body:not(.wall) .ot-head .ot-kl{font-size:84px}
+html.ny.ui5.aerial body:not(.wall) .ot-head .ot-dat{font-size:18px}
+html.ny.ui5.aerial body:not(.wall) .ot-wxk .ot-deg{font-size:52px}
+html.ny.ui5.aerial body:not(.wall) .ot-head :is(.ot-land,.ot-frost){display:none}
+html.ny.ui5.aerial body:not(.wall) .ot-head{text-shadow:0 1px 14px rgba(0,0,0,.35)}
 </style>
 </head>
 <body>
