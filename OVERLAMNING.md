@@ -21,6 +21,10 @@ Ekonomi: lekpengen anges genom att trycka på beloppet eller hålla in personen 
 Ekonomi: posten Oförutsett (belopp per månad, saldo, köp).
 Ekonomi: Överföringar är en utfällbar lista som sammanfattningen; Lekpeng-personerna fälls ut igen.
 Ekonomi: Lägg till utgift finns under varje persons lekpeng och i lekpengens blad.
+## Notiser: en sak i taget (förslag, PR, ägare Claude, gren claude/project-thread-f3zby0)
+- Henrik 22/12 valde A utan "middagar saknas" + emoji som ikoner. pushPlan() i app.js: morgon = dagens första händelse i rubriken, väder/middag/födelsedag/resten på högst 3 rader; kal 30 min före bara till den det gäller; ny typ mat ("Dags att börja med middagen", 18.00 − receptets tid); kl 18 bara egna saker med namn; söndag veckan dag för dag. Tryck öppnar rätt sida (url).
+- Per person: vem ('' alla, person, '*' telefoner utan person). Telefonen skickar namn (S.me). Kräver ny ljussensor.py (svarar v:2); med gamla tjänsten skickas planen utan personliga punkter som förut. Installera: bash kiosk/notiser.sh på väggdatorn (RC + Henriks Kör).
+- Test: verktyg/emu/notiser.js (vägg), alla-flikar telefon + vägg, Python-test av push_plan_skicka. Bilder /mnt/project-files/notiser/.
 ## Nattläge utan bakgrund (publicerad ht-v562, ångra-gren `version-fore-natt-utan-bakgrund`)
 - Henrik 22/12: skärmsläckaren (nattläget) hade kvar Aerials landskap och kunde bränna in; nu svart helt igenom (regel sist i index.html).
 - Test: natt-aerial.js (röd före, grön efter), alla-flikar vägg, CI grönt. Nästa: Henriks intryck.

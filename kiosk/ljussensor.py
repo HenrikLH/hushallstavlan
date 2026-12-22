@@ -1821,7 +1821,8 @@ def ha_automationer(alla):
 import base64, hashlib, hmac
 PUSH_FIL = os.path.expanduser('~/.config/hushallstavlan-push.json')
 PUSH = {'lock': threading.Lock(), 'd': None, 'k': None, 'forra': None, 'stadade': set()}
-PUSH_TYPER = ('klar', 'robot', 'tm', 'dag', 'vecka', 'kal', 'att', 'fod', 'slack')
+PUSH_TYPER = ('klar', 'robot', 'tm', 'dag', 'vecka', 'kal', 'mat', 'att', 'fod', 'slack')
+PUSH_PLAN_V = 2   # planen förstår vem och url (Henrik 22/12); väggskärmen skickar personliga punkter först när tjänsten svarar v>=2
 PUSH_TID = {'dag': '06:00', 'vecka': '09:00', 'slack': '22:00'}   # klockslag som varje telefon kan ändra (p['tid'])
 PUSH_GAMLA = ('klar', 'robot', 'tm')   # typer som fanns innan; den som valt bland dem får de nya påslagna av sig själv
 PUSH_STADAR = re.compile(r'clean|mopping|going_to_target')
@@ -1926,25 +1927,26 @@ def push_kl(p, typ, dag):
     x = time.mktime(time.strptime(dag + ' ' + t, '%Y-%m-%d %H:%M'))
     return x + 86400 if t == '00:00' else x
 
-# planen från väggskärmen: [{id, typ, t, titel, text, d?}], varje punkt skickas en gång när tiden kommit (högst 15 min sent).
-# Punkter med d (dagen, veckan) får klockslaget från varje telefons val.
+# planen från väggskärmen: [{id, typ, t, titel, text, d?, vem?, url?}], varje punkt skickas en gång per telefon när tiden kommit (högst 15 min sent).
+# Punkter med d (dagen, veckan) får klockslaget från varje telefons val. vem: '' alla, personnyckel bara den personens telefon, '*' telefoner utan person.
+def push_for(p, x):
+    v, namn = x.get('vem') or '', p.get('namn') or ''
+    return not v or v == namn or (v == '*' and not namn)
+
 def push_plan_skicka(nu):
     with PUSH['lock']:
         d = push_las(); sk = d.setdefault('skickat', {}); due = []
         for x in d.get('plan') or []:
-            if x.get('d'):
-                for p in d['prenum']:
-                    if x['typ'] not in push_vill(p): continue
-                    ep = p['sub']['endpoint']; k = x['id'] + '|' + hashlib.sha1(ep.encode()).hexdigest()[:10]; t = push_kl(p, x['typ'], x['d'])
-                    if t <= nu and k not in sk:
-                        sk[k] = t
-                        if nu - t < 900: due.append((x, ep))
-            elif x['t'] <= nu and x['id'] not in sk:
-                sk[x['id']] = x['t']
-                if nu - x['t'] < 900: due.append((x, None))
+            for p in d['prenum']:
+                if x['typ'] not in push_vill(p) or not push_for(p, x): continue
+                ep = p['sub']['endpoint']; k = x['id'] + '|' + hashlib.sha1(ep.encode()).hexdigest()[:10]
+                t = push_kl(p, x['typ'], x['d']) if x.get('d') and x['typ'] in PUSH_TID else x['t']
+                if t <= nu and k not in sk:
+                    sk[k] = t
+                    if nu - t < 900: due.append((x, ep))
         if due or len(sk) > 400:
             d['skickat'] = {k: v for k, v in sk.items() if nu - v < 3 * 86400}; push_spara()
-    for x, ep in due: push_bakgrund(x['typ'], x['titel'], x.get('text') or '', tag=x['id'][:60], bara=ep)
+    for x, ep in due: push_bakgrund(x['typ'], x['titel'], x.get('text') or '', tag=x['id'][:60], bara=ep, url=x.get('url') or None)
 
 # tända lampor vid telefonens klockslag (standard 22.00), en gång per kväll och bara om något lyser; notisen öppnar Släck allt
 def push_slack(nu):
@@ -2012,10 +2014,12 @@ def push_post(d):
         L = []
         for x in d['plan'][:300]:
             if isinstance(x, dict) and x.get('typ') in PUSH_TYPER and isinstance(x.get('t'), (int, float)) and x.get('id'):
-                L.append({'id': str(x['id'])[:120], 'typ': x['typ'], 't': float(x['t']), 'd': str(x.get('d') or '')[:10], 'titel': str(x.get('titel') or '')[:120], 'text': str(x.get('text') or '')[:600]})
+                u = str(x.get('url') or '')[:200]
+                L.append({'id': str(x['id'])[:120], 'typ': x['typ'], 't': float(x['t']), 'd': str(x.get('d') or '')[:10], 'titel': str(x.get('titel') or '')[:120], 'text': str(x.get('text') or '')[:600],
+                          'vem': str(x.get('vem') or '')[:40], 'url': u if u.startswith('./') else ''})
         with PUSH['lock']:
             push_las()['plan'] = L; push_spara()
-        return 200, {'ok': True, 'n': len(L)}
+        return 200, {'ok': True, 'n': len(L), 'v': PUSH_PLAN_V}
     sub = d.get('prenum') or {}
     if d.get('bort'):
         with PUSH['lock']:

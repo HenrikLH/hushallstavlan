@@ -2609,55 +2609,68 @@ function hamMedSend(body,lok){const M=haMedia(),was=JSON.stringify(M);lok&&lok(M
 // tjänsten svarar med kanalens id: inbyggt id, Spotify-uri, adress eller "rb:<namn>"
 const haMedKId=k=>!k.egen?k.id:k.sp||k.url||'rb:'+String(k.rb||'').toLowerCase();
 // Web Push via väggdatorn: telefonen prenumererar på /ha/push, väggdatorn bevakar apparater och timrar och skickar notisen även när appen är stängd
-const PUSH_VIL=[['dag','Dagen'],['vecka','Veckan, på söndagar'],['kal','Kalendern, 30 min innan'],['att','Att göra och städ kvar, kl. 18'],['fod','Födelsedagar'],['klar','Disken är klar'],['robot','Dammsugaren'],['tm','Timrar'],['slack','Lampor som är tända']],
+const PUSH_VIL=[['dag','Dagen'],['vecka','Veckan, på söndagar'],['kal','Kalendern, 30 min innan'],['mat','Dags att laga middag'],['att','Att göra och städ kvar, kl. 18'],['fod','Födelsedagar'],['klar','Disken är klar'],['robot','Dammsugaren'],['tm','Timrar'],['slack','Lampor som är tända']],
  PUSH_TID={dag:'06:00',vecka:'09:00',slack:'22:00'},PUSH_TIDV={dag:['05:00','05:30','06:00','06:30','07:00','07:30','08:00','09:00'],vecka:['08:00','09:00','10:00','12:00','17:00','18:00','19:00','20:00'],slack:['21:00','21:30','22:00','22:30','23:00','23:30','00:00']},pushTid=k=>(pushVal().tid||{})[k]||PUSH_TID[k],pushKan=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 function pushVal(){let v=null;try{v=JSON.parse(lsGet('push')||'null')}catch(e){}if(!v||typeof v!=='object')v={on:0,vill:PUSH_VIL.map(x=>x[0])};const k=v.kand||['klar','robot','tm'],ny=PUSH_VIL.map(x=>x[0]).filter(x=>!k.includes(x));v.vill=v.vill.filter(x=>PUSH_VIL.some(y=>y[0]===x));if(ny.length){v.vill=v.vill.concat(ny);v.kand=PUSH_VIL.map(x=>x[0]);if(v.on)lsSet('push',JSON.stringify(v))}return v}
 function b64u8(s){s=s.replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
 async function pushSub(){if(!pushKan())return null;const r=await navigator.serviceWorker.ready;return r.pushManager.getSubscription()}
 const pushTimers=()=>S.timers.filter(t=>t.p==null&&!t.ring&&tmKvar(t)>0).map(t=>({id:t.k,t:(Date.now()+tmKvar(t))/1000,titel:t.label||'Timern'}));
 async function pushSync(extra){const v=pushVal();if(!v.on||!haUrl()||wallBoardOn()||haDemo())return null;const s=await pushSub();if(!s)return null;
- const r=await fetch(haUrl()+'/push',{method:'POST',body:JSON.stringify(Object.assign({prenum:s.toJSON(),vill:v.vill,tid:Object.fromEntries(Object.keys(PUSH_TID).map(k=>[k,pushTid(k)])),timers:pushTimers()},extra||{}))});return r.ok?r.json():null}
+ const r=await fetch(haUrl()+'/push',{method:'POST',body:JSON.stringify(Object.assign({prenum:s.toJSON(),vill:v.vill,tid:Object.fromEntries(Object.keys(PUSH_TID).map(k=>[k,pushTid(k)])),timers:pushTimers(),namn:S.me&&people().includes(S.me)?S.me:''},extra||{}))});return r.ok?r.json():null}
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.pushTid;if(!k)return;const v=pushVal();v.tid=Object.assign({},v.tid,{[k]:e.target.value});lsSet('push',JSON.stringify(v));pushSync().catch(()=>{})});
-let pushSig='';function pushTick(){if(S.wall)pushPlanTick();if(!pushVal().on)return;const sig=pushVal().vill.join()+'|'+Object.keys(PUSH_TID).map(pushTid).join()+'|'+pushTimers().map(t=>t.id+Math.round(t.t)).join();if(sig!==pushSig){pushSig=sig;pushSync().catch(()=>{})}}
-/* Notisplanen (Henrik 29/11): väggskärmen har alltid hushållets data, så den räknar ut vad som ska skickas och när, och lämnar planen
+let pushSig='';function pushTick(){if(S.wall)pushPlanTick();if(!pushVal().on)return;const sig=(S.me||'')+'|'+pushVal().vill.join()+'|'+Object.keys(PUSH_TID).map(pushTid).join()+'|'+pushTimers().map(t=>t.id+Math.round(t.t)).join();if(sig!==pushSig){pushSig=sig;pushSync().catch(()=>{})}}
+/* Notisplanen (Henrik 29/11, omgjord 22/12): väggskärmen har alltid hushållets data, så den räknar ut vad som ska skickas och när, och lämnar planen
    till väggdatorns tjänst (/ha/push {plan}). Tjänsten skickar varje punkt en gång när tiden kommer, även om skärmen sover.
-   Typer: dag och vecka (klockslag per telefon, Inställningar → Notiser), kal 30 min före, att 18, fod 08 (idag) och 19 (imorgon). Disk, dammsugare, timrar och sena lampor sköter tjänsten själv. */
-function pushPlan(){const P=[],n=Date.now(),kl=(d,h,m)=>{const x=parse(d);x.setHours(h,m||0,0,0);return x.getTime()/1000},t0=today(),W=wxModel(),ST=navxStatus();
+   En notis = en sak, rubriken säger saken, högst tre korta rader med emoji som ikon. Tryck öppnar rätt sida (url).
+   Typer: dag och vecka (klockslag per telefon), kal 30 min före, mat när middagen ska börja lagas (18.00 − receptets tid), att 18, fod 08 (idag) och 19 (imorgon).
+   vem: '' = alla telefoner, personnyckel = bara den personens telefon, '*' = telefoner utan vald person. Bara tjänster som svarar v>=2 förstår vem,
+   äldre får planen utan personliga punkter (PUSHV). Disk, dammsugare, timrar och sena lampor sköter tjänsten själv. */
+let PUSHV=0;
+function pushPlan(){const P=[],n=Date.now(),kl=(d,h,m)=>{const x=parse(d);x.setHours(h,m||0,0,0);return x.getTime()/1000},t0=today(),W=wxModel(),PE=people(),per=PUSHV>=2;
+ const vemAv=w=>PE.includes(w)?w:'',min=(w,p)=>!w||!PE.includes(w)||w===p,hm=(h,m)=>pad(h)+':'+pad(m),kort=(L,k)=>L.slice(0,k).join(' · ')+(L.length>k?' +'+(L.length-k):'');
  const dag=d=>cap(DAYS[parse(d).getDay()]),evs=d=>D().events.filter(e=>e.date===d&&!isBdEv(e)).map(e=>{const m=String(e.time||'').match(/(\d\d?)[:.](\d\d)/);return{e,h:m?+m[1]:null,mi:m?+m[2]:0}}).sort((a,b)=>(a.h??-1)-(b.h??-1)||a.mi-b.mi);
- const evTxt=x=>(x.h!=null?pad(x.h)+':'+pad(x.mi)+' ':'')+x.e.title,mat=d=>{const o=onMat(d);return o?o.m.title:''},B=bdNext(bdays());
- const vader=d=>{const w=W&&W.days.find(x=>x.date===d);if(!w)return'';const tx=symInfo(w.sym)[1]||'';return Math.round(w.min)+'–'+Math.round(w.max)+'°'+(tx?' '+tx.toLowerCase():'')+(w.pr>=1?', '+Math.round(w.pr)+' mm regn':'')};
+ const evTxt=x=>x.e.title+(x.h!=null?' '+hm(x.h,x.mi):''),B=bdNext(bdays()),VEM=per?PE.concat('*'):[''];
+ // vädret med ikon: "🌨️ −2 till 3°, snöfall från kl. 15"
+ const vader=d=>{const w=W&&W.days.find(x=>x.date===d);if(!w)return'';let[ic,tx]=symInfo(String(w.sym||'').replace(/_night$/,'_day'));if(String(ic).startsWith('<'))ic='🌫️';
+  const T=v=>String(Math.round(v)).replace('-','−'),fr=w.pr>=1&&(W.all||[]).find(x=>ymd(x.d)===d&&x.d.getHours()>=7&&x.d.getHours()<=21&&(x.pr||0)>=.3);
+  return ic+' '+(Math.round(w.min)===Math.round(w.max)?T(w.max)+'°':T(w.min)+' till '+T(w.max)+'°')+(tx?', '+tx.toLowerCase()+(fr&&fr.d.getHours()>8?' från kl. '+fr.d.getHours():''):'')};
  [t0,addDays(t0,1)].forEach((d,i)=>{
-  // dagens sammanfattning
-  const E=evs(d),U=i?[]:ST.find(x=>x.id==='uppgifter'),SK=i?null:ST.find(x=>x.id==='stad'),fb=B.filter(b=>b.days===i),rad=[];
-  if(E.length)rad.push('Kalender: '+E.slice(0,4).map(evTxt).join(', ')+(E.length>4?' +'+(E.length-4):''));
-  rad.push(mat(d)?'Middag: '+mat(d):'Ingen middag planerad');
-  if(!i&&U&&U.n)rad.push('Att göra: '+U.n+(U.sub?' ('+U.sub+')':''));if(!i&&SK&&SK.n)rad.push('Städ: '+SK.n+' kvar');
-  if(fb.length)rad.push('Födelsedag: '+fb.map(b=>b.name+(b.age!=null?' fyller '+b.age:'')).join(', '));
-  P.push({id:'dag-'+d,typ:'dag',d,t:kl(d,5),titel:dag(d)+' '+parse(d).getDate()+' '+MON[parse(d).getMonth()].slice(0,3)+(vader(d)?' · '+vader(d):''),text:rad.join('\n')});
-  // kalendern 30 min innan
-  E.filter(x=>x.h!=null).forEach(x=>P.push({id:'kal-'+d+'-'+pad(x.h)+pad(x.mi)+'-'+x.e.title,typ:'kal',t:kl(d,x.h,x.mi)-1800,titel:'Om 30 min: '+x.e.title,text:'Kl. '+pad(x.h)+':'+pad(x.mi)}));
+  const fb=B.filter(b=>b.days===i),o=onMat(d);
+  // morgonen: dagens första händelse i rubriken, sedan väder, middag, födelsedag och resten av dagen
+  VEM.forEach(p=>{const E=evs(d).filter(x=>p==='*'||min(x.e.who,p)),f=E[0],rad=[],v=vader(d);
+   if(f&&v)rad.push(v);if(o)rad.push('🍲 '+o.m.title);fb.forEach(b=>rad.push('🎂 '+b.name+' '+bdTurns(b)));
+   if(E.length>1)rad.push('📅 Sedan: '+kort(E.slice(1).map(evTxt),2));
+   const titel=f?'Idag: '+evTxt(f):(v?'Idag '+v:'Idag');if(!f&&!rad.length&&!v)return;
+   P.push({id:'dag-'+d+(p?'-'+p:''),typ:'dag',d,t:kl(d,6),vem:p,titel:i?titel.replace(/^Idag/,dag(d)):titel,text:rad.join('\n'),url:'./#oversikt'})});
+  // kalendern 30 min innan, bara till den som händelsen gäller
+  evs(d).filter(x=>x.h!=null).forEach(x=>{const w=vemAv(x.e.who);if(w&&!per)return;P.push({id:'kal-'+d+'-'+pad(x.h)+pad(x.mi)+'-'+x.e.title,typ:'kal',t:kl(d,x.h,x.mi)-1800,vem:w,titel:x.e.title+' kl. '+hm(x.h,x.mi),text:'Om 30 minuter',url:'./#kalender'})});
+  // middagen: när den behöver börja lagas för att vara klar 18.00
+  if(o&&o.min>0)P.push({id:'mat-'+d,typ:'mat',t:kl(d,0,o.start),vem:'',titel:'Dags att börja med middagen',text:'🍲 '+o.m.title+', '+o.min+' min – klar 18:00',url:'./#mat'});
   // födelsedagar: kl. 8 samma dag, kl. 19 dagen innan
-  B.filter(b=>b.days===i).forEach(b=>P.push({id:'fod-'+d+'-'+b.name,typ:'fod',t:kl(d,8),titel:'Grattis '+b.name+'!',text:cap(bdTurns(b))+' idag.'}));
-  B.filter(b=>b.days===i+1).forEach(b=>P.push({id:'fodi-'+d+'-'+b.name,typ:'fod',t:kl(d,19),titel:'Imorgon: '+b.name,text:cap(bdTurns(b))+(presUpg().some(x=>x.title.endsWith(b.name))?'. Presenten är inte köpt än.':'.')}));
+  fb.forEach(b=>P.push({id:'fod-'+d+'-'+b.name,typ:'fod',t:kl(d,8),vem:'',titel:'🎂 Grattis '+b.name+'!',text:cap(bdTurns(b))+' idag.',url:'./#fod'}));
+  B.filter(b=>b.days===i+1).forEach(b=>P.push({id:'fodi-'+d+'-'+b.name,typ:'fod',t:kl(d,19),vem:'',titel:'🎁 Imorgon: '+b.name,text:cap(bdTurns(b))+(presUpg().some(x=>x.title.endsWith(b.name))?'. Presenten är inte köpt än.':'.'),url:'./#fod'}));
  });
- // att göra och städ kvar kl. 18 (bara idag, räknas om hela dagen)
- const U=ST.find(x=>x.id==='uppgifter'),SK=ST.find(x=>x.id==='stad'),k=(U.n||0)+(SK.n||0);
- if(k)P.push({id:'att-'+t0,typ:'att',t:kl(t0,18),titel:k+(k>1?' saker':' sak')+' kvar idag',text:[U.n?U.n+' att göra'+(U.sub?': '+U.sub:''):'',SK.n?SK.n+' städ'+(SK.sub?': '+SK.sub:''):''].filter(Boolean).join('\n')});
- // veckan: söndag kl. 18, kommande måndag–söndag
- const sd=parse(t0).getDay()===0?t0:addDays(t0,7-parse(t0).getDay()),V=[];let ev=0,mm=0;
- for(let j=1;j<=7;j++){const d=addDays(sd,j),E=evs(d),m=mat(d);ev+=E.length;if(m)mm++;if(E.length)V.push(dag(d).slice(0,3)+': '+E.slice(0,2).map(evTxt).join(', ')+(E.length>2?' +'+(E.length-2):''))}
- const vb=B.filter(b=>{const d=addDays(t0,b.days);return d>sd&&d<=addDays(sd,7)}),vu=D().tasks.filter(x=>!x.done&&isDate(x.due)&&x.due>sd&&x.due<=addDays(sd,7)).length;
- P.push({id:'vecka-'+sd,typ:'vecka',d:sd,t:kl(sd,5),titel:'Veckan som kommer',text:[V.length?V.join('\n'):'Inget i kalendern',mm<7?'Middag planerad '+mm+' av 7 dagar':'Alla middagar planerade',vb.length?'Födelsedag: '+vb.map(b=>b.name+' '+DAYS[parse(addDays(t0,b.days)).getDay()]).join(', '):'',vu?vu+' att göra med datum':''].filter(Boolean).join('\n')});
+ // kvar idag kl. 18: bara det som gäller personen, med namn (räknas om hela dagen)
+ const U=upgDag().idag,cp=cleanPlan(),SK=[...cp.routines,...cp.todo].filter(x=>!doneToday(x));
+ VEM.forEach(p=>{const u=U.filter(x=>p==='*'||min(x.who,p)).map(x=>x.title),s=SK.filter(x=>p==='*'||min(x.who,p)).map(x=>x.title);if(!u.length&&!s.length)return;
+  P.push({id:'att-'+t0+(p?'-'+p:''),typ:'att',t:kl(t0,18),vem:p,titel:PE.includes(p)?'Kvar för dig idag':'Kvar idag',text:[u.length?'✅ '+kort(u,3):'',s.length?'🧹 '+kort(s,3):''].filter(Boolean).join('\n'),url:'./#uppgifter'})});
+ // veckan: söndag, kommande måndag–söndag, en rad per dag med något (högst fyra)
+ const sd=parse(t0).getDay()===0?t0:addDays(t0,7-parse(t0).getDay());
+ VEM.forEach(p=>{const V=[];for(let j=1;j<=7;j++){const d=addDays(sd,j),E=evs(d).filter(x=>p==='*'||min(x.e.who,p)),bb=B.filter(b=>addDays(t0,b.days)===d).map(b=>'🎂 '+b.name);
+  if(E.length||bb.length)V.push(dag(d).slice(0,3)+': '+kort(bb.concat(E.map(evTxt)),2))}
+  P.push({id:'vecka-'+sd+(p?'-'+p:''),typ:'vecka',d:sd,t:kl(sd,9),vem:p,titel:'📅 Veckan som kommer',text:V.length?V.slice(0,4).join('\n')+(V.length>4?'\n+'+(V.length-4)+' dagar till':''):'Inget i kalendern än.',url:'./#kalender'})});
  return P.filter(x=>x.d?x.d>=t0:x.t>n/1000-600)}
 let pushPlanS='',pushPlanT=0;
 function pushPlanTick(){const n=Date.now();if(n-pushPlanT<6e4||!D()||!D().events)return;pushPlanT=n;let P;try{P=pushPlan()}catch(e){return}const s=JSON.stringify(P);
- if(s===pushPlanS&&n-(pushPlanTick.ok||0)<18e5)return;fetch(HA_LOKAL+'/push',{method:'POST',body:JSON.stringify({plan:P})}).then(r=>{if(r.ok){pushPlanS=s;pushPlanTick.ok=n}}).catch(()=>{})}
+ if(s===pushPlanS&&n-(pushPlanTick.ok||0)<18e5)return;fetch(HA_LOKAL+'/push',{method:'POST',body:JSON.stringify({plan:P})}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;pushPlanS=s;pushPlanTick.ok=n;
+  // tjänsten som förstår vem svarar v:2; då räknas planen om med personliga punkter direkt
+  const v=+j.v||0;if(v!==PUSHV){PUSHV=v;pushPlanT=0;pushPlanS=''}}).catch(()=>{})}
 function pushDel(){if(wallBoardOn()||!lsGet('haUrl'))return S.wall?'':'<div class="foot">Notiser skickas från väggdatorn. Lägg först in väggdatorns adress under Enheter → Smart hem.</div>';const v=pushVal();
  if(!v.on)return group('<button type="button" class="cell link" data-act="pushPa"><span class="grow">Slå på notiser</span><span class="chev">'+I.chev+'</span></button>')+'<div class="foot">Få en notis om dagen och veckan, kalendern, födelsedagar, disken, dammsugaren och timrar, även när appen är stängd. På iPhone måste appen vara tillagd på hemskärmen.</div>';
  const tid=k=>'<select class="field r" data-push-tid="'+k+'" aria-label="Klockslag" style="max-width:96px">'+PUSH_TIDV[k].map(t=>'<option'+(t===pushTid(k)?' selected':'')+'>'+t+'</option>').join('')+'</select>';
  const sw=(k,l)=>fieldCell(l,'<input type="checkbox" '+SWA()+'role="switch" class="switch" data-act="pushVill" data-id="'+k+'" aria-label="'+l+'"'+(v.vill.includes(k)?' checked':'')+'>'),har=k=>v.vill.includes(k);
- return sh('Sammanfattningar')+group(sw('dag','Dagen')+(har('dag')?fieldCell('Klockan',tid('dag')):'')+sw('vecka','Veckan, på söndagar')+(har('vecka')?fieldCell('Klockan',tid('vecka')):''))+'<div class="foot">Dagen: väder, kalendern, middagen, att göra, städ och födelsedagar. Veckan: kommande veckans händelser, middagar och födelsedagar.</div>'+
-  sh('Påminnelser')+group(['kal','att','fod'].map(k=>sw(k,PUSH_VIL.find(x=>x[0]===k)[1])).join(''))+
+ return sh('Sammanfattningar')+group(sw('dag','Dagen')+(har('dag')?fieldCell('Klockan',tid('dag')):'')+sw('vecka','Veckan, på söndagar')+(har('vecka')?fieldCell('Klockan',tid('vecka')):''))+'<div class="foot">Dagen: dagens första händelse, vädret, middagen och födelsedagar. Veckan: det som händer dag för dag.</div>'+
+  sh('Påminnelser')+group(['kal','mat','att','fod'].map(k=>sw(k,PUSH_VIL.find(x=>x[0]===k)[1])).join(''))+
   sh('Hemmet')+group(['klar','robot','tm'].map(k=>sw(k,PUSH_VIL.find(x=>x[0]===k)[1])).join('')+sw('slack','Lampor som är tända')+(har('slack')?fieldCell('Klockan',tid('slack')):''))+'<div class="foot">Lampor: bara om något fortfarande lyser. Tryck på notisen så öppnas appen med Släck allt.</div>'+
   group('<button type="button" class="cell link" data-act="pushTest"><span class="grow">Skicka en testnotis</span></button><button type="button" class="cell link" data-act="pushAv"><span class="grow">Stäng av notiser</span></button>')+'<div class="foot">Väggdatorn skickar notiserna och väggskärmen räknar ut sammanfattningarna. Fungerar hemma och borta så länge Tailscale är på. Valen gäller den här telefonen.</div>'}
 async function hamPost(body){const r=await fetch(haUrl(),{method:'POST',body:JSON.stringify(body)});let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.fel||'Kunde inte nå Home Assistant')}
