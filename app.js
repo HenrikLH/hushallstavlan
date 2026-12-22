@@ -5708,8 +5708,8 @@ if(k==='vara'){const n=S.varaK||'',ing=S.varaTyp==='ing',R=regGet(),F=parseJ(set
    '<div class="foot">Gäller från '+esc(monthName(m))+'.</div>';
   o.innerHTML=sheetHtml('mpeng','Lekpeng','<button class="tb strong">Spara</button>',body,enter);return}
  if(k==='ofo'){const m=S.ekoMonth||thisMonth(),od=ofoD();
-  const body=group(fieldCell('Per månad','<input class="field r" name="m" inputmode="numeric" value="'+esc(ofoM(m,od)||'')+'" placeholder="0 kr" style="max-width:150px">')+fieldCell('Saldo','<input class="field r" name="s" inputmode="numeric" value="'+esc(ofoSaldo(m,od))+'" placeholder="0 kr" style="max-width:150px">'));
-  o.innerHTML=sheetHtml('ofo','Oförutsett','<button class="tb strong">Spara</button>',body,enter);return}
+  const body=group(fieldCell('Per månad','<input class="field r" name="m" inputmode="numeric" value="'+esc(ofoM(m,od)||'')+'" placeholder="0 kr" style="max-width:150px">'));
+  o.innerHTML=sheetHtml('ofo','Övrigt','<button class="tb strong">Spara</button>',body,enter);return}
  if(k==='ofokop'){const x=ofoD().kop.find(y=>y.id===S.ofoKop)||{d:ymd(new Date())};
   const body=group('<div class="cell"><input class="field" name="n" placeholder="Vad köpte ni?" value="'+esc(x.n||'')+'" aria-label="Vad" autocomplete="off"></div>'+fieldCell('Belopp','<input class="field r" name="kr" inputmode="numeric" required value="'+esc(x.kr||'')+'" placeholder="0 kr" style="max-width:150px">')+fieldCell('Datum','<input class="field r" type="date" name="d" value="'+esc(x.d||'')+'" style="max-width:170px">'))+
    (x.id?'<div style="height:16px"></div>'+group('<button type="button" class="cell link center red" data-act="ofoKopDel">Ta bort köpet</button>'):'');
@@ -5719,7 +5719,7 @@ if(k==='vara'){const n=S.varaK||'',ing=S.varaTyp==='ing',R=regGet(),F=parseJ(set
   const nu=(a,b)=>Math.abs(a-b)<1?'Samma som nu':'Nu '+(b<0?'−'+kr(-b):kr(b));
   // beloppet står under namnet och räknas om vid varje tryck på −/+ (bladet ritas om)
   const steg=(id,v,l,belopp,meta)=>'<div class="cell bf-steg"><span class="grow">'+l+'<b class="bf-kr num">'+belopp+'</b>'+(meta?'<span class="meta">'+meta+'</span>':'')+'</span><span class="stepper"><button type="button" data-act="budSteg" data-id="'+id+'" data-d="-5" aria-label="Mindre till '+l.toLowerCase()+'">−</button><span class="num"><b>'+v+' %</b></span><button type="button" data-act="budSteg" data-id="'+id+'" data-d="5" aria-label="Mer till '+l.toLowerCase()+'">+</button></span></div>';
-  const body=sh('Låst')+group(rad('Inkomster',kr(F.tot),F.src&&F.src!==m?'Som i '+esc(monthName(F.src)):'')+rad('Fasta utgifter','−'+kr(F.kost),F.c&&F.c.pres?'Med presenter':'')+(F.las?rad('Pension och fast sparande','−'+kr(F.las),'Ändras inte av förslaget'):'')+rad('Mat och husgeråd','−'+kr(F.mh),'Er egen budget')+(F.ofo?rad('Oförutsett','−'+kr(F.ofo)):'')+
+  const body=sh('Låst')+group(rad('Inkomster',kr(F.tot),F.src&&F.src!==m?'Som i '+esc(monthName(F.src)):'')+rad('Fasta utgifter','−'+kr(F.kost),F.c&&F.c.pres?'Med presenter':'')+(F.las?rad('Pension och fast sparande','−'+kr(F.las),'Ändras inte av förslaget'):'')+rad('Mat och husgeråd','−'+kr(F.mh),'Er egen budget')+(F.ofo?rad('Övrigt','−'+kr(F.ofo)):'')+
     rad('Att fördela',(F.fri<0?'−'+kr(-F.fri):kr(F.fri)),'',F.fri<0?'kh-tot bf-red':'kh-tot'))+
    (F.fri<0?'<div class="foot bf-varn">Inkomsten räcker inte till det som är låst, '+kr(-F.fri)+' saknas. Sänk mat och husgeråd eller ett fast belopp.</div>':'')+
    sh('Förslag för '+monthName(m))+group((F.rorl.length?ps.concat(['shared']).filter(w=>F.rorl.some(x=>x.who===w)).map(w=>{const L=F.rorl.filter(x=>x.who===w),v=L.reduce((a,x)=>a+F.konto[x.id],0);return rad('<span class="sw k-spar"></span>Spar '+(w==='shared'?'gemensamt':esc(personLabel(w))),kr(v),nu(v,sumMonth(L)))}).join(''):rad('<span class="sw k-spar"></span>Spar',kr(0),sparList().length?'Alla konton är låsta':'Lägg till ett sparkonto för att få ett sparförslag'))+
@@ -7229,12 +7229,10 @@ const thisMonth=()=>today().slice(0,7);
 const addMonths=(m,n)=>{const[y,mo]=m.split('-').map(Number),d=new Date(y,mo-1+n,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
 const monthName=m=>{const[y,mo]=m.split('-').map(Number);return MON[mo-1]+(y!==new Date().getFullYear()?' '+y:'')};
 const ekoData=()=>parseJ(settings().ekonomi,{});
-// Oförutsett (Henrik 21/12): fast belopp per månad som byggs upp till ett saldo; oplanerade köp skrivs mot saldot.
-// ekonomi.ofo={hist:[[månad,kr]] (beloppet gäller från månaden), adj (rättat saldo), kop:[{id,d,n,kr}]}
-const ofoD=()=>Object.assign({hist:[],adj:0,kop:[]},ekoData().ofo||{}),mNasta=m=>{let[y,n]=m.split('-').map(Number);n++;if(n>12){n=1;y++}return y+'-'+String(n).padStart(2,'0')},ofoTal=v=>Math.round(Number(String(v||'').replace(/\s|kr/gi,'').replace(',','.'))||0);
+// Övrigt (hette Oförutsett till 22/12): fast belopp per månad till oplanerade köp. Inget saldo räknas (Henrik 22/12).
+// ekonomi.ofo={hist:[[månad,kr]] (beloppet gäller från månaden), kop:[{id,d,n,kr}]}; adj är ett gammalt saldo som inte används
+const ofoD=()=>Object.assign({hist:[],kop:[]},ekoData().ofo||{}),ofoTal=v=>Math.round(Number(String(v||'').replace(/\s|kr/gi,'').replace(',','.'))||0);
 function ofoM(m,o){o=o||ofoD();let v=0;(o.hist||[]).forEach(h=>{if(h[0]<=m)v=Number(h[1])||0});return v}
-function ofoSaldo(m,o){o=o||ofoD();m=m||thisMonth();let s=Number(o.adj)||0;const H=o.hist||[];if(H.length)for(let k=H[0][0],i=0;k<=m&&i<600;k=mNasta(k),i++)s+=ofoM(k,o);
- return s-(o.kop||[]).filter(k=>String(k.d).slice(0,7)<=m).reduce((a,k)=>a+(Number(k.kr)||0),0)}
 const ekoInc=()=>parseJ(settings().ekonomi_inkomst,{});
 const ekoList=k=>{const o=ekoData();return(k==='shared'?o.shared:(o.personal||{})[k])||[]};
 function ekoListIn(o,k,fn){if(k==='shared')o.shared=fn(o.shared||[]);else{o.personal=o.personal||{};o.personal[k]=fn(o.personal[k]||[])}}
@@ -7290,7 +7288,7 @@ function pottSec(P,m){const pct=x=>P.c.tot?Math.max(0,x/P.c.tot*100):0;
   ekoRad('Våra fasta utgifter','−'+kr(P.fasta-P.gemP+P.pres),P.pres?'Varav presenter '+kr(P.pres):'')+
   // egna utgifter som betalas ur potten dras fortfarande från personens konto: potten fyller på det kontot
   P.per.filter(x=>x.fyll.length).map(x=>ekoRad('<span class="pdot '+pcls(x.p)+'"></span>Till '+esc(personLabel(x.p))+'s fasta utgifter','−'+kr(sumMonth(x.fyll)),x.fyll.map(c=>esc(c.name)).join(', '))).join('')+
-  (P.mat?ekoRad('Matkontot','−'+kr(P.mat),'Mat och husgeråd'):'')+(P.ofo?ekoRad('Oförutsett','−'+kr(P.ofo)):'')+
+  (P.mat?ekoRad('Matkontot','−'+kr(P.mat),'Mat och husgeråd'):'')+(P.ofo?ekoRad('Övrigt','−'+kr(P.ofo)):'')+
   P.sparG.map(x=>ekoRad(esc(x.name),'−'+kr(perMonth(x)),'Spar · '+SPAR_TYPN[sparTyp(x)])).join('')+
   (P.mpTot?P.per.filter(x=>x.peng).map(x=>ekoRad('<span class="pdot '+pcls(x.p)+'"></span>Till '+esc(personLabel(x.p)),'−'+kr(x.peng))).join(''):ekoRad('Lekpeng','<button class="linkbtn" data-act="ekoMp">Ange</button>'))+
   '<div class="cell pott-tot"><span class="grow">Kvar i potten</span><b class="val num'+(P.kvar<0?' red':'')+'">'+nv('e-pkv',P.kvar,'kr')+'</b></div></div>'+
@@ -7389,7 +7387,7 @@ function budTrad(B){const ps=people(),pc=v=>B.c.tot?Math.round(Math.max(0,v)/B.c
   return{k:'lek|'+p,n:khPd(p)+esc(personLabel(p))+(B.pott&&B.lek[p]<0?EK_VARN:''),vAct:B.pott?'ekoMp':'',vId:p,v:B.pott?B.lekB[p]:B.lek[p],red:!B.pott&&B.lek[p]<0,kids}});
  return[{k:'fasta',ic:'hus',f:EK_F.fasta,sw:'k-fasta',n:'Fasta utgifter',v:B.fasta,pct:pc(B.fasta),kids:fasta},
   {k:'mat',ic:'mat',f:EK_F.mat,sw:'k-mat',n:'Mat och husgeråd',v:B.mh,vAct:'ekoMat',pct:pc(B.mh),kids:mat},
-  ...(B.pott?[{k:'ofo',ic:'ofo',f:EK_F.ofo,sw:'k-ofo',n:'Oförutsett',v:B.ofo,pct:pc(B.ofo),vAct:'ekoOfo',kids:ofoBarn()}]:[]),
+  ...(B.pott?[{k:'ofo',ic:'ofo',f:EK_F.ofo,sw:'k-ofo',n:'Övrigt',v:B.ofo,pct:pc(B.ofo),vAct:'ekoOfo',kids:ofoBarn()}]:[]),
   {k:'spar',ic:'spar',f:EK_F.spar,sw:'k-spar',n:'Spar',v:B.spar,pct:pc(B.spar),kids:spar},
   {k:'lek',ic:'lek',f:EK_F.lek,sw:'k-lek',n:'Lekpeng',v:B.lekT,vAct:B.pott?'ekoMp':'',pct:pc(B.lekT),kids:lek},
   {ic:'kvar',f:EK_F.ovr,sw:'k-buf',n:B.pott?'Kvar i potten':'Buffert',v:B.kvar,red:B.kvar<0,pct:pc(B.kvar)}]}
@@ -7404,16 +7402,16 @@ function ovTrad(P,m){const ps=people(),miss=a=>a.filter(([c,l])=>ovState(c,l)!==
   return{k:'ov|p:'+x.p,ic:'lek',f:EK_F.lek,n:khPd(x.p)+'Till '+esc(personLabel(x.p))+bd(miss(F)+miss(Lk)),v:x.peng+sumMonth(F.map(y=>y[0])),kids}});
  const ut=[gem].concat(per);
  if(P.mat)ut.push({ic:'mat',f:EK_F.mat,n:'Matkontot',v:P.mat,act:' data-act="ekoMat"'});
- if(P.ofo)ut.push({ic:'ofo',f:EK_F.ofo,n:'Oförutsett',v:P.ofo,act:' data-act="ekoOfo"'});
+ if(P.ofo)ut.push({ic:'ofo',f:EK_F.ofo,n:'Övrigt',v:P.ofo,act:' data-act="ekoOfo"'});
  if(P.sparG.length)ut.push({k:'ov|spar',ic:'spar',f:EK_F.spar,n:'Gemensamt spar',v:P.spG,kids:P.sparG.map(a=>({n:esc(a.name),v:perMonth(a),act:' data-act="ekoSpar" data-id="'+esc(a.id)+'"'}))});
  ut.push({ic:'kvar',f:EK_F.ovr,n:'Kvar i potten',v:P.kvar,red:P.kvar<0});
  return ut}
-// Oförutsett fälls ut i saldot och de senaste köpen; utan belopp blir posten en Lägg till-rad
+// Övrigt fälls ut i de senaste köpen; utan belopp blir posten en Lägg till-rad
 function ofoBarn(){const o=ofoD(),dag=d=>{const t=new Date(d+'T12:00');return isNaN(t)?'':t.toLocaleDateString('sv-SE',{day:'numeric',month:'short'})};
- if(!o.hist.length&&!o.kop.length&&!Number(o.adj))return[{ny:1,n:'Ange belopp',act:' data-act="ekoOfo"'}];
- const s=ofoSaldo();return[{n:'Saldo',v:s,tot:1,red:s<0,act:' data-act="ekoOfo"'}].concat(o.kop.slice().sort((a,b)=>String(b.d).localeCompare(String(a.d))).slice(0,6).map(k=>({n:esc(k.n||'Köp'),meta:dag(k.d),v:-(Number(k.kr)||0),act:' data-act="ekoOfoKop" data-id="'+esc(k.id)+'"'})),[{ny:1,n:'Lägg till köp',act:' data-act="ekoOfoKop"'}])}
+ if(!o.hist.length&&!o.kop.length)return[{ny:1,n:'Ange belopp',act:' data-act="ekoOfo"'}];
+ return o.kop.slice().sort((a,b)=>String(b.d).localeCompare(String(a.d))).slice(0,6).map(k=>({n:esc(k.n||'Köp'),meta:dag(k.d),v:Number(k.kr)||0,act:' data-act="ekoOfoKop" data-id="'+esc(k.id)+'"'})).concat([{ny:1,fall:1,n:'Lägg till köp',act:' data-act="ekoOfoKop"'}])}
 // En rad i trädet. En post vars enda underrad är Lägg till blir en vanlig rad som lägger till (ingen pil)
-function khNod(x,d){let kids=x.kids||[];if(kids.length&&kids.every(y=>y.ny)){x=Object.assign({},x,{act:kids[0].act,tom:1});kids=[]}
+function khNod(x,d){let kids=x.kids||[];if(kids.length&&kids.every(y=>y.ny&&!y.fall)){x=Object.assign({},x,{act:kids[0].act,tom:1});kids=[]}
  const har=kids.length>0,open=har&&!!(S.ekoX||{})[x.k],id='kh-'+String(x.k||'').replace(/[^\w-]/g,c=>'_'+c.charCodeAt(0)),btn=har||!!x.act;
  // Henrik 21/12: beloppet är knappen (ingen pil, som annars betyder utfällbar); håller man in raden lyfts den och bladet öppnas
  if(x.edit&&!har){const v=x.v||0;return'<div class="cell kh-r kh-d'+d+' kh-edit" data-hold-lift="ekoMp" data-id="'+esc(x.edit)+'"><span class="grow">'+x.n+'</span><button type="button" class="kh-belopp val num'+(x.red?' red':'')+'" data-act="ekoMp" data-id="'+esc(x.edit)+'" aria-label="Ändra lekpengen">'+(v<0?'−'+kr(-v):kr(v))+'</button></div>'}
@@ -7431,7 +7429,7 @@ function ekoKorthet(m){const B=budNu(m),c=B.c,ps=people();
  const lekT=B.pott&&F.R.del==='lika'&&ps.length>1?kr(F.lek[ps[0]])+' var':ps.map(p=>kr(F.lek[p])).join(' / ');
  let h='';if(c.tot){h+='<div class="group ek-hero"'+RF('E13')+'><div class="cell"><span class="ek-eye">'+(B.pott?'Kvar i potten':'Lekpeng')+'</span><b class="ek-tal num'+(hv<0?' red':'')+'">'+(hv<0?'−'+kr(-hv):nv('e-hero',hv,'kr'))+'</b>'+
   (B.fel.length?(B.pott?'<button type="button" class="ek-fel link" data-act="ekoMp">':'<span class="ek-fel">')+EK_VARN+'<span>'+B.fel.join('. ')+'</span>'+(B.pott?'</button>':'</span>'):'')+
-  '<div class="stack pott-bar ek-bar" role="img" aria-label="'+esc(seg.map(x=>({fasta:'Fasta utgifter',fspar:'Fast sparande',mat:'Mat och husgeråd',ofo:'Oförutsett',spar:'Spar',lek:'Lekpeng',kvar:B.pott?'Kvar i potten':'Över'}[x[0]])+' '+kr(x[1])).join(', '))+'">'+seg.map(x=>'<i class="'+(x[0]==='kvar'?'k-buf':'')+'" style="width:'+x[1]/t*100+'%'+(x[0]==='kvar'?'':';background:'+EK_F[x[0]])+'"></i>').join('')+'</div></div></div>';
+  '<div class="stack pott-bar ek-bar" role="img" aria-label="'+esc(seg.map(x=>({fasta:'Fasta utgifter',fspar:'Fast sparande',mat:'Mat och husgeråd',ofo:'Övrigt',spar:'Spar',lek:'Lekpeng',kvar:B.pott?'Kvar i potten':'Över'}[x[0]])+' '+kr(x[1])).join(', '))+'">'+seg.map(x=>'<i class="'+(x[0]==='kvar'?'k-buf':'')+'" style="width:'+x[1]/t*100+'%'+(x[0]==='kvar'?'':';background:'+EK_F[x[0]])+'"></i>').join('')+'</div></div></div>';
  h+='<div class="group"><button type="button" class="cell link kh-forslag" data-act="budForslag"><span class="kh-fi">'+I.sparkles+'</span><span class="grow"><span class="title">Förslag</span><span class="meta">'+(F.fri<0?'Inkomsten räcker inte till det låsta':avv?'Spar '+kr(F.spar+F.las)+' · lekpeng '+lekT:'Budgeten följer förslaget')+'</span></span>'+chevron+'</button></div>';}
  h+='<div class="group korthet">'+budTrad(B).map(x=>khNod(x,0)).join('')+'</div>';
  return h}
@@ -8549,7 +8547,7 @@ const ACT={
  fodMon(id){S.fodMon=Number(id);render()},
  ekoMonth(id,el){S.ekoMonth=addMonths(S.ekoMonth||thisMonth(),Number(el.dataset.d));render()},
  ekoIncome(){S.sheet='income';render()}, ekoMat(){S.sheet='matb';render()}, ekoOfo(){S.sheet='ofo';render()},ekoOfoKop(id){S.ofoKop=typeof id==='string'?id:null;S.sheet='ofokop';render()},
- ofoKopDel(){const id=S.ofoKop;if(!id)return;closeSheets();A.user=Date.now();updJSON('ekonomi',{},o=>{const f=Object.assign({hist:[],adj:0,kop:[]},o.ofo||{});f.kop=(f.kop||[]).filter(y=>y.id!==id);o.ofo=f;return o});S.ofoKop=null;render();toast('Köpet är borttaget')},
+ ofoKopDel(){const id=S.ofoKop;if(!id)return;closeSheets();A.user=Date.now();updJSON('ekonomi',{},o=>{const f=Object.assign({hist:[],kop:[]},o.ofo||{});f.kop=(f.kop||[]).filter(y=>y.id!==id);o.ofo=f;return o});S.ofoKop=null;render();toast('Köpet är borttaget')},
  ekoMp(id){S.mpP=typeof id==='string'?id:'';S.sheet='mpeng';render()},
  ekoLage(id){const on=id==='pott';if(on===ekoPott())return;A.user=Date.now();updJSON('ekonomi',{},o=>{if(on)o.pott=1;else delete o.pott;return o});render();toast(on?'Gemensam ekonomi':'Procentuell ekonomi')},
  ekoSpar(id,el){S.sparEdit=id||null;S.sparNy=id?null:{who:el&&el.dataset&&el.dataset.who,typ:el&&el.dataset&&el.dataset.typ};S.sheet='spar';render()},
@@ -9015,12 +9013,11 @@ document.addEventListener('submit',async e=>{const f=e.target.closest('[data-for
   if(!(v>=0)){toast('Skriv ett belopp');return}
   const hg=d.hg==null?null:Math.round(Number(String(d.hg||'').replace(/\s|kr/gi,'').replace(',','.'))||0);if(hg!=null&&!(hg>=0)){toast('Skriv ett belopp');return}
   closeSheets();A.user=Date.now();updJSON('ekonomi',{},o=>{o.matM=Object.assign({},o.matM);o.matM[m]=v;if(hg!=null){o.hgM=Object.assign({},o.hgM);o.hgM[m]=hg}return o});toast('Mat och husgeråd från '+monthName(m)+' är sparat');return}
- if(f.dataset.form==='ofo'){const m=S.ekoMonth||thisMonth(),o=ofoD(),nm=Math.max(0,ofoTal(d.m)),hist=o.hist.filter(h=>h[0]<m).concat(nm||o.hist.some(h=>h[0]<m)?[[m,nm]]:[]),ny=Object.assign({},o,{hist});
-  const vill=String(d.s||'').trim()===''?ofoSaldo(m,ny):ofoTal(d.s),adj=(Number(o.adj)||0)+vill-ofoSaldo(m,ny);
-  closeSheets();A.user=Date.now();updJSON('ekonomi',{},x=>{x.ofo=Object.assign({},x.ofo||{},{hist,adj,kop:((x.ofo||{}).kop)||[]});return x});toast('Sparat');return}
+ if(f.dataset.form==='ofo'){const m=S.ekoMonth||thisMonth(),o=ofoD(),nm=Math.max(0,ofoTal(d.m)),hist=o.hist.filter(h=>h[0]<m).concat(nm||o.hist.some(h=>h[0]<m)?[[m,nm]]:[]);
+  closeSheets();A.user=Date.now();updJSON('ekonomi',{},x=>{x.ofo=Object.assign({},x.ofo||{},{hist,kop:((x.ofo||{}).kop)||[]});return x});toast('Sparat');return}
  if(f.dataset.form==='ofokop'){const b=ofoTal(d.kr);if(!(b>0)){toast('Skriv beloppet med siffror, t.ex. 500');return}
   const k={id:S.ofoKop||('k'+Date.now().toString(36)),n:String(d.n||'').trim()||'Köp',kr:b,d:/^\d{4}-\d\d-\d\d$/.test(d.d||'')?d.d:ymd(new Date())},ny=!S.ofoKop;
-  closeSheets();A.user=Date.now();updJSON('ekonomi',{},o=>{const f=Object.assign({hist:[],adj:0,kop:[]},o.ofo||{}),l=(f.kop||[]).slice(),i=l.findIndex(y=>y.id===k.id);if(i<0)l.push(k);else l[i]=k;f.kop=l;o.ofo=f;return o});S.ofoKop=null;toast(ny?'Köpet är tillagt':'Sparat');return}
+  closeSheets();A.user=Date.now();updJSON('ekonomi',{},o=>{const f=Object.assign({hist:[],kop:[]},o.ofo||{}),l=(f.kop||[]).slice(),i=l.findIndex(y=>y.id===k.id);if(i<0)l.push(k);else l[i]=k;f.kop=l;o.ofo=f;return o});S.ofoKop=null;toast(ny?'Köpet är tillagt':'Sparat');return}
  if(f.dataset.form==='spar'){const amt=Number(String(d.amount||'').replace(/\s|kr/gi,'').replace(',','.'));if(String(d.amount||'').trim()===''||!isFinite(amt)){toast('Skriv beloppet med siffror, t.ex. 1000');return}
   const typ=SPAR_TYPN[d.typ]?d.typ:'annat',gml=sparAlla().find(y=>y.id===S.sparEdit)||{},who=d.who||'shared',x={id:S.sparEdit||('s'+Date.now().toString(36)),name:String(d.name||'').trim()||SPAR_TYPN[typ],amount:Math.round(amt),typ,konto:typ==='avanza'?'Avanza':typ==='lysa'?'Lysa':gml.konto||SPAR_TYPN[typ],who};if(d.dold&&who!=='shared')x.dold=1;if(d.fast)x.fast=1;{const ml=Math.round(Number(String(d.mal||'').replace(/\s|kr/gi,'').replace(',','.'))||0);if(ml>0)x.mal=ml}S.sparNy=null;
   closeSheets();A.user=Date.now();updJSON('ekonomi',{},o=>{const l=(o.spar||[]).slice();const i=l.findIndex(y=>y.id===x.id);if(i<0)l.push(x);else l[i]=x;o.spar=l;return o});toast(S.sparEdit?'Sparat':x.name+' är tillagt');S.sparEdit=null;return}

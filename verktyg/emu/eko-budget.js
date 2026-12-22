@@ -22,7 +22,7 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  assert.ok(await pg.locator('[data-ref="E13"] .ek-tal').count(),'stora talet saknas');assert.equal(await pg.locator('.korthet .kh-d0 .ek-ic').count(),PROC?5:6,'ikonerna saknas');
  const rader=await pg.evaluate(()=>[...document.querySelectorAll('#main .korthet .kh-d0')].map(r=>({t:r.querySelector('.grow').textContent,pil:!!r.querySelector('.eko-chev')})));
  console.log('POSTER',JSON.stringify(rader));
- assert.deepEqual(rader.map(r=>r.t),PROC?['Fasta utgifter','Mat och husgeråd','Spar','Lekpeng','Buffert']:['Fasta utgifter','Mat och husgeråd','Oförutsett','Spar','Lekpeng','Kvar i potten']);
+ assert.deepEqual(rader.map(r=>r.t),PROC?['Fasta utgifter','Mat och husgeråd','Spar','Lekpeng','Buffert']:['Fasta utgifter','Mat och husgeråd','Övrigt','Spar','Lekpeng','Kvar i potten']);
  assert.deepEqual(rader.map(r=>r.pil),PROC?[true,true,true,true,false]:[true,true,false,true,true,false],'pilarna stämmer inte');
  // summorna går ihop med inkomsten
  const B=await J('budNu(thisMonth())');
