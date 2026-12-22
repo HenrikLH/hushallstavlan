@@ -1821,7 +1821,7 @@ def ha_automationer(alla):
 import base64, hashlib, hmac
 PUSH_FIL = os.path.expanduser('~/.config/hushallstavlan-push.json')
 PUSH = {'lock': threading.Lock(), 'd': None, 'k': None, 'forra': None, 'stadade': set()}
-PUSH_TYPER = ('klar', 'robot', 'tm', 'dag', 'vecka', 'kal', 'mat', 'att', 'fod', 'slack')
+PUSH_TYPER = ('klar', 'robot', 'tm', 'dag', 'vecka', 'kal', 'regn', 'att', 'fod', 'slack')
 PUSH_PLAN_V = 2   # planen förstår vem och url (Henrik 22/12); väggskärmen skickar personliga punkter först när tjänsten svarar v>=2
 PUSH_TID = {'dag': '06:00', 'vecka': '09:00', 'slack': '22:00'}   # klockslag som varje telefon kan ändra (p['tid'])
 PUSH_GAMLA = ('klar', 'robot', 'tm')   # typer som fanns innan; den som valt bland dem får de nya påslagna av sig själv
@@ -1933,6 +1933,11 @@ def push_for(p, x):
     v, namn = x.get('vem') or '', p.get('namn') or ''
     return not v or v == namn or (v == '*' and not namn)
 
+# regnvarningen 3 h innan hoppas över om telefonens morgonnotis (som också säger regnet) kommer mindre än 3 h ifrån den (Henrik 22/12)
+def push_morgon_sa(p, x, t):
+    m = x.get('morgon')
+    return bool(m) and 'dag' in push_vill(p) and abs(push_kl(p, 'dag', m) - t) < 3 * 3600
+
 def push_plan_skicka(nu):
     with PUSH['lock']:
         d = push_las(); sk = d.setdefault('skickat', {}); due = []
@@ -1943,7 +1948,7 @@ def push_plan_skicka(nu):
                 t = push_kl(p, x['typ'], x['d']) if x.get('d') and x['typ'] in PUSH_TID else x['t']
                 if t <= nu and k not in sk:
                     sk[k] = t
-                    if nu - t < 900: due.append((x, ep))
+                    if nu - t < 900 and not push_morgon_sa(p, x, t): due.append((x, ep))
         if due or len(sk) > 400:
             d['skickat'] = {k: v for k, v in sk.items() if nu - v < 3 * 86400}; push_spara()
     for x, ep in due: push_bakgrund(x['typ'], x['titel'], x.get('text') or '', tag=x['id'][:60], bara=ep, url=x.get('url') or None)
@@ -2016,7 +2021,7 @@ def push_post(d):
             if isinstance(x, dict) and x.get('typ') in PUSH_TYPER and isinstance(x.get('t'), (int, float)) and x.get('id'):
                 u = str(x.get('url') or '')[:200]
                 L.append({'id': str(x['id'])[:120], 'typ': x['typ'], 't': float(x['t']), 'd': str(x.get('d') or '')[:10], 'titel': str(x.get('titel') or '')[:120], 'text': str(x.get('text') or '')[:600],
-                          'vem': str(x.get('vem') or '')[:40], 'url': u if u.startswith('./') else ''})
+                          'vem': str(x.get('vem') or '')[:40], 'url': u if u.startswith('./') else '', 'morgon': str(x.get('morgon') or '')[:10]})
         with PUSH['lock']:
             push_las()['plan'] = L; push_spara()
         return 200, {'ok': True, 'n': len(L), 'v': PUSH_PLAN_V}

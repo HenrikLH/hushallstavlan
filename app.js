@@ -2609,7 +2609,7 @@ function hamMedSend(body,lok){const M=haMedia(),was=JSON.stringify(M);lok&&lok(M
 // tjänsten svarar med kanalens id: inbyggt id, Spotify-uri, adress eller "rb:<namn>"
 const haMedKId=k=>!k.egen?k.id:k.sp||k.url||'rb:'+String(k.rb||'').toLowerCase();
 // Web Push via väggdatorn: telefonen prenumererar på /ha/push, väggdatorn bevakar apparater och timrar och skickar notisen även när appen är stängd
-const PUSH_VIL=[['dag','Dagen'],['vecka','Veckan, på söndagar'],['kal','Kalendern, 30 min innan'],['mat','Dags att laga middag'],['att','Att göra och städ kvar, kl. 18'],['fod','Födelsedagar'],['klar','Disken är klar'],['robot','Dammsugaren'],['tm','Timrar'],['slack','Lampor som är tända']],
+const PUSH_VIL=[['dag','Dagen'],['vecka','Veckan, på söndagar'],['kal','Kalendern, 30 min innan'],['regn','Regn på väg'],['att','Att göra och städ kvar, kl. 18'],['fod','Födelsedagar'],['klar','Disken är klar'],['robot','Dammsugaren'],['tm','Timrar'],['slack','Lampor som är tända']],
  PUSH_TID={dag:'06:00',vecka:'09:00',slack:'22:00'},PUSH_TIDV={dag:['05:00','05:30','06:00','06:30','07:00','07:30','08:00','09:00'],vecka:['08:00','09:00','10:00','12:00','17:00','18:00','19:00','20:00'],slack:['21:00','21:30','22:00','22:30','23:00','23:30','00:00']},pushTid=k=>(pushVal().tid||{})[k]||PUSH_TID[k],pushKan=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 function pushVal(){let v=null;try{v=JSON.parse(lsGet('push')||'null')}catch(e){}if(!v||typeof v!=='object')v={on:0,vill:PUSH_VIL.map(x=>x[0])};const k=v.kand||['klar','robot','tm'],ny=PUSH_VIL.map(x=>x[0]).filter(x=>!k.includes(x));v.vill=v.vill.filter(x=>PUSH_VIL.some(y=>y[0]===x));if(ny.length){v.vill=v.vill.concat(ny);v.kand=PUSH_VIL.map(x=>x[0]);if(v.on)lsSet('push',JSON.stringify(v))}return v}
 function b64u8(s){s=s.replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
@@ -2622,7 +2622,7 @@ let pushSig='';function pushTick(){if(S.wall)pushPlanTick();if(!pushVal().on)ret
 /* Notisplanen (Henrik 29/11, omgjord 22/12): väggskärmen har alltid hushållets data, så den räknar ut vad som ska skickas och när, och lämnar planen
    till väggdatorns tjänst (/ha/push {plan}). Tjänsten skickar varje punkt en gång när tiden kommer, även om skärmen sover.
    En notis = en sak, rubriken säger saken, högst tre korta rader med emoji som ikon. Tryck öppnar rätt sida (url).
-   Typer: dag och vecka (klockslag per telefon), kal 30 min före, mat när middagen ska börja lagas (18.00 − receptets tid), att 18, fod 08 (idag) och 19 (imorgon).
+   Typer: dag och vecka (klockslag per telefon), kal 30 min före, regn kvällen innan och 3 h före, att 18, fod 08 (idag) och 19 (imorgon).
    vem: '' = alla telefoner, personnyckel = bara den personens telefon, '*' = telefoner utan vald person. Bara tjänster som svarar v>=2 förstår vem,
    äldre får planen utan personliga punkter (PUSHV). Disk, dammsugare, timrar och sena lampor sköter tjänsten själv. */
 let PUSHV=0;
@@ -2632,8 +2632,11 @@ function pushPlan(){const P=[],n=Date.now(),kl=(d,h,m)=>{const x=parse(d);x.setH
  const evTxt=x=>x.e.title+(x.h!=null?' '+hm(x.h,x.mi):''),B=bdNext(bdays()),VEM=per?PE.concat('*'):[''];
  // vädret med ikon: "🌨️ −2 till 3°, snöfall från kl. 15"
  const vader=d=>{const w=W&&W.days.find(x=>x.date===d);if(!w)return'';let[ic,tx]=symInfo(String(w.sym||'').replace(/_night$/,'_day'));if(String(ic).startsWith('<'))ic='🌫️';
-  const T=v=>String(Math.round(v)).replace('-','−'),fr=w.pr>=1&&(W.all||[]).find(x=>ymd(x.d)===d&&x.d.getHours()>=7&&x.d.getHours()<=21&&(x.pr||0)>=.3);
-  return ic+' '+(Math.round(w.min)===Math.round(w.max)?T(w.max)+'°':T(w.min)+' till '+T(w.max)+'°')+(tx?', '+tx.toLowerCase()+(fr&&fr.d.getHours()>8?' från kl. '+fr.d.getHours():''):'')};
+  const T=v=>String(Math.round(v)).replace('-','−'),R=regnStart(d),rs=R&&/regn|snö/i.test(tx);
+  return ic+' '+(Math.round(w.min)===Math.round(w.max)?T(w.max)+'°':T(w.min)+' till '+T(w.max)+'°')+(tx?', '+tx.toLowerCase():'')+(R?(rs?'':', '+R.tx.toLowerCase())+' från kl. '+R.d.getHours():'')};
+ // första timmen med nederbörd (minst 0,3 mm/h) kl. 6–22 en dag med minst 1 mm
+ const regnStart=d=>{const w=W&&W.days.find(x=>x.date===d);if(!w||w.pr<1)return null;const x=(W.all||[]).find(x=>ymd(x.d)===d&&x.d.getHours()>=6&&x.d.getHours()<=22&&(x.pr!=null?x.pr:(x.pr6||0)/6)>=.3);if(!x)return null;
+  let[ic,tx]=symInfo(String(x.s||x.s6||'rain').replace(/_night$/,'_day'));if(!/regn|snö/i.test(tx))[ic,tx]=['🌧️','Regn'];return{d:x.d,ic,tx:cap(tx.replace(/^Lätt |^Kraftigt? /,'').toLowerCase()),mm:Math.round(w.pr)}};
  [t0,addDays(t0,1)].forEach((d,i)=>{
   const fb=B.filter(b=>b.days===i),o=onMat(d);
   // morgonen: dagens första händelse i rubriken, sedan väder, middag, födelsedag och resten av dagen
@@ -2644,8 +2647,11 @@ function pushPlan(){const P=[],n=Date.now(),kl=(d,h,m)=>{const x=parse(d);x.setH
    P.push({id:'dag-'+d+(p?'-'+p:''),typ:'dag',d,t:kl(d,6),vem:p,titel:i?titel.replace(/^Idag/,dag(d)):titel,text:rad.join('\n'),url:'./#oversikt'})});
   // kalendern 30 min innan, bara till den som händelsen gäller
   evs(d).filter(x=>x.h!=null).forEach(x=>{const w=vemAv(x.e.who);if(w&&!per)return;P.push({id:'kal-'+d+'-'+pad(x.h)+pad(x.mi)+'-'+x.e.title,typ:'kal',t:kl(d,x.h,x.mi)-1800,vem:w,titel:x.e.title+' kl. '+hm(x.h,x.mi),text:'Om 30 minuter',url:'./#kalender'})});
-  // middagen: när den behöver börja lagas för att vara klar 18.00
-  if(o&&o.min>0)P.push({id:'mat-'+d,typ:'mat',t:kl(d,0,o.start),vem:'',titel:'Dags att börja med middagen',text:'🍲 '+o.m.title+', '+o.min+' min – klar 18:00',url:'./#mat'});
+  // regn (Henrik 22/12): kvällen innan kl. 19 och 3 timmar innan det börjar. Morgonnotisen säger det också, så tjänsten hoppar över
+  // 3-timmarsvarningen om telefonens morgonnotis kommer mindre än 3 timmar ifrån den (morgon). Inga varningar 22–07.
+  const R=regnStart(d);if(R){const h=R.d.getHours(),w=R.d.getTime()/1000-3*3600,wh=new Date(w*1000).getHours();
+   if(wh>=7&&wh<22)P.push({id:'regn-'+d,typ:'regn',t:w,vem:'',morgon:d,titel:R.ic+' '+R.tx+' om 3 timmar',text:'Från kl. '+h+' idag. Ta med paraply.',url:'./#vader'});
+   P.push({id:'regni-'+d,typ:'regn',t:kl(addDays(d,-1),19),vem:'',titel:R.ic+' '+R.tx+' imorgon',text:'Från kl. '+h+'.'+(R.mm>=1?' Runt '+R.mm+' mm under dagen.':''),url:'./#vader'})}
   // födelsedagar: kl. 8 samma dag, kl. 19 dagen innan
   fb.forEach(b=>P.push({id:'fod-'+d+'-'+b.name,typ:'fod',t:kl(d,8),vem:'',titel:'🎂 Grattis '+b.name+'!',text:cap(bdTurns(b))+' idag.',url:'./#fod'}));
   B.filter(b=>b.days===i+1).forEach(b=>P.push({id:'fodi-'+d+'-'+b.name,typ:'fod',t:kl(d,19),vem:'',titel:'🎁 Imorgon: '+b.name,text:cap(bdTurns(b))+(presUpg().some(x=>x.title.endsWith(b.name))?'. Presenten är inte köpt än.':'.'),url:'./#fod'}));
@@ -2670,7 +2676,7 @@ function pushDel(){if(wallBoardOn()||!lsGet('haUrl'))return S.wall?'':'<div clas
  const tid=k=>'<select class="field r" data-push-tid="'+k+'" aria-label="Klockslag" style="max-width:96px">'+PUSH_TIDV[k].map(t=>'<option'+(t===pushTid(k)?' selected':'')+'>'+t+'</option>').join('')+'</select>';
  const sw=(k,l)=>fieldCell(l,'<input type="checkbox" '+SWA()+'role="switch" class="switch" data-act="pushVill" data-id="'+k+'" aria-label="'+l+'"'+(v.vill.includes(k)?' checked':'')+'>'),har=k=>v.vill.includes(k);
  return sh('Sammanfattningar')+group(sw('dag','Dagen')+(har('dag')?fieldCell('Klockan',tid('dag')):'')+sw('vecka','Veckan, på söndagar')+(har('vecka')?fieldCell('Klockan',tid('vecka')):''))+'<div class="foot">Dagen: dagens första händelse, vädret, middagen och födelsedagar. Veckan: det som händer dag för dag.</div>'+
-  sh('Påminnelser')+group(['kal','mat','att','fod'].map(k=>sw(k,PUSH_VIL.find(x=>x[0]===k)[1])).join(''))+
+  sh('Påminnelser')+group(['kal','regn','att','fod'].map(k=>sw(k,PUSH_VIL.find(x=>x[0]===k)[1])).join(''))+
   sh('Hemmet')+group(['klar','robot','tm'].map(k=>sw(k,PUSH_VIL.find(x=>x[0]===k)[1])).join('')+sw('slack','Lampor som är tända')+(har('slack')?fieldCell('Klockan',tid('slack')):''))+'<div class="foot">Lampor: bara om något fortfarande lyser. Tryck på notisen så öppnas appen med Släck allt.</div>'+
   group('<button type="button" class="cell link" data-act="pushTest"><span class="grow">Skicka en testnotis</span></button><button type="button" class="cell link" data-act="pushAv"><span class="grow">Stäng av notiser</span></button>')+'<div class="foot">Väggdatorn skickar notiserna och väggskärmen räknar ut sammanfattningarna. Fungerar hemma och borta så länge Tailscale är på. Valen gäller den här telefonen.</div>'}
 async function hamPost(body){const r=await fetch(haUrl(),{method:'POST',body:JSON.stringify(body)});let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.fel||'Kunde inte nå Home Assistant')}
