@@ -21,6 +21,9 @@ Ekonomi: lekpengen anges genom att trycka på beloppet eller hålla in personen 
 Ekonomi: posten Oförutsett (belopp per månad, saldo, köp).
 Ekonomi: Överföringar är en utfällbar lista som sammanfattningen; Lekpeng-personerna fälls ut igen.
 Ekonomi: Lägg till utgift finns under varje persons lekpeng och i lekpengens blad.
+## Nattläge utan bakgrund (publicerad ht-v562, ångra-gren `version-fore-natt-utan-bakgrund`)
+- Henrik 22/12: skärmsläckaren (nattläget) hade kvar Aerials landskap och kunde bränna in; nu svart helt igenom (regel sist i index.html).
+- Test: natt-aerial.js (röd före, grön efter), alla-flikar vägg, CI grönt. Nästa: Henriks intryck.
 ## Aerial-kontrast i telefonen (publicerad ht-v557, ångra-gren `version-fore-aerial-kontrast`)
 - Henrik 21/12: telefonens Aerial för genomskinlig, WCAG. Mätt mot pixlar bakom texten: dagtid 146/158 under AA → 3–6 efter (vitt på grön Idag-cirkel är Skog-gemensamt). Slöjan styrs av html[data-aer-fas].
 - Test: aerial.js + alla-flikar telefon gröna.
