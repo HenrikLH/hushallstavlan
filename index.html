@@ -6312,6 +6312,10 @@ html.ny.ui5.skog.glas.aerial:is([data-aer-fas="dag"],[data-aer-fas="gry"]) body:
 html.ny.ui5.skog.glas.aerial[data-aer-fas="kvall"] body:not(.wall)::before{background:linear-gradient(180deg,rgba(8,14,20,.58),rgba(8,14,20,.62) 55%,rgba(8,14,20,.68)),#141b24 var(--aer-img) center/cover no-repeat}
 html.ny.ui5.aerial body:not(.wall) .ha-tx .ha-s{color:rgba(255,255,255,.92)}
 html.ny.ui5.aerial body:not(.wall) .ha-st.on .ha-n{color:#fff}
+/* Nattläget (skärmsläckaren): ingen bakgrund alls, så att inget landskap eller ljus bränns in (Henrik 22/12). Slår Aerial/Glas/Skog. */
+html body.is-night{background:#000!important}
+html body.is-night::before,html body.is-night::after{display:none!important}
+html:has(body.is-night){background:#000!important}
 </style>
 </head>
 <body>
