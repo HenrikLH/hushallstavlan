@@ -2638,10 +2638,10 @@ function pushPlan(){const P=[],n=Date.now(),kl=(d,h,m)=>{const x=parse(d);x.setH
  const regnStart=d=>{const w=W&&W.days.find(x=>x.date===d);if(!w||w.pr<1)return null;const x=(W.all||[]).find(x=>ymd(x.d)===d&&x.d.getHours()>=6&&x.d.getHours()<=22&&(x.pr!=null?x.pr:(x.pr6||0)/6)>=.3);if(!x)return null;
   let[ic,tx]=symInfo(String(x.s||x.s6||'rain').replace(/_night$/,'_day'));if(!/regn|snö/i.test(tx))[ic,tx]=['🌧️','Regn'];return{d:x.d,ic,tx:cap(tx.replace(/^Lätt |^Kraftigt? /,'').toLowerCase()),mm:Math.round(w.pr)}};
  [t0,addDays(t0,1)].forEach((d,i)=>{
-  const fb=B.filter(b=>b.days===i),o=onMat(d);
-  // morgonen: dagens första händelse i rubriken, sedan väder, middag, födelsedag och resten av dagen
+  const fb=B.filter(b=>b.days===i);
+  // morgonen: dagens första händelse i rubriken, sedan väder, födelsedag och resten av dagen
   VEM.forEach(p=>{const E=evs(d).filter(x=>p==='*'||min(x.e.who,p)),f=E[0],rad=[],v=vader(d);
-   if(f&&v)rad.push(v);if(o)rad.push('🍲 '+o.m.title);fb.forEach(b=>rad.push('🎂 '+b.name+' '+bdTurns(b)));
+   if(f&&v)rad.push(v);fb.forEach(b=>rad.push('🎂 '+b.name+' '+bdTurns(b)));
    if(E.length>1)rad.push('📅 Sedan: '+kort(E.slice(1).map(evTxt),2));
    const titel=f?'Idag: '+evTxt(f):(v?'Idag '+v:'Idag');if(!f&&!rad.length&&!v)return;
    P.push({id:'dag-'+d+(p?'-'+p:''),typ:'dag',d,t:kl(d,6),vem:p,titel:i?titel.replace(/^Idag/,dag(d)):titel,text:rad.join('\n'),url:'./#oversikt'})});
@@ -2675,7 +2675,7 @@ function pushDel(){if(wallBoardOn()||!lsGet('haUrl'))return S.wall?'':'<div clas
  if(!v.on)return group('<button type="button" class="cell link" data-act="pushPa"><span class="grow">Slå på notiser</span><span class="chev">'+I.chev+'</span></button>')+'<div class="foot">Få en notis om dagen och veckan, kalendern, födelsedagar, disken, dammsugaren och timrar, även när appen är stängd. På iPhone måste appen vara tillagd på hemskärmen.</div>';
  const tid=k=>'<select class="field r" data-push-tid="'+k+'" aria-label="Klockslag" style="max-width:96px">'+PUSH_TIDV[k].map(t=>'<option'+(t===pushTid(k)?' selected':'')+'>'+t+'</option>').join('')+'</select>';
  const sw=(k,l)=>fieldCell(l,'<input type="checkbox" '+SWA()+'role="switch" class="switch" data-act="pushVill" data-id="'+k+'" aria-label="'+l+'"'+(v.vill.includes(k)?' checked':'')+'>'),har=k=>v.vill.includes(k);
- return sh('Sammanfattningar')+group(sw('dag','Dagen')+(har('dag')?fieldCell('Klockan',tid('dag')):'')+sw('vecka','Veckan, på söndagar')+(har('vecka')?fieldCell('Klockan',tid('vecka')):''))+'<div class="foot">Dagen: dagens första händelse, vädret, middagen och födelsedagar. Veckan: det som händer dag för dag.</div>'+
+ return sh('Sammanfattningar')+group(sw('dag','Dagen')+(har('dag')?fieldCell('Klockan',tid('dag')):'')+sw('vecka','Veckan, på söndagar')+(har('vecka')?fieldCell('Klockan',tid('vecka')):''))+'<div class="foot">Dagen: dagens första händelse, vädret och födelsedagar. Veckan: det som händer dag för dag.</div>'+
   sh('Påminnelser')+group(['kal','regn','att','fod'].map(k=>sw(k,PUSH_VIL.find(x=>x[0]===k)[1])).join(''))+
   sh('Hemmet')+group(['klar','robot','tm'].map(k=>sw(k,PUSH_VIL.find(x=>x[0]===k)[1])).join('')+sw('slack','Lampor som är tända')+(har('slack')?fieldCell('Klockan',tid('slack')):''))+'<div class="foot">Lampor: bara om något fortfarande lyser. Tryck på notisen så öppnas appen med Släck allt.</div>'+
   group('<button type="button" class="cell link" data-act="pushTest"><span class="grow">Skicka en testnotis</span></button><button type="button" class="cell link" data-act="pushAv"><span class="grow">Stäng av notiser</span></button>')+'<div class="foot">Väggdatorn skickar notiserna och väggskärmen räknar ut sammanfattningarna. Fungerar hemma och borta så länge Tailscale är på. Valen gäller den här telefonen.</div>'}

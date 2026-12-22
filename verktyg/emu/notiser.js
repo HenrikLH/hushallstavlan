@@ -13,7 +13,7 @@ module.exports=async(pg,h)=>{await pg.waitForTimeout(1500);
  has(x=>x.typ==='kal'&&x.url==='./#kalender','kalendern öppnar Kalender');
  const rg=P.find(x=>x.id.startsWith('regn-'));if(!rg||!/om 3 timmar/.test(rg.titel)||await pg.evaluate(t=>new Date(t*1000).getHours(),rg.t)!==11)fel.push('regn 3 h innan (kl. 11 för regn kl. 14)');
  has(x=>x.typ==='dag'&&x.vem==='Henrik'&&/regn från kl. 14/.test(x.text),'morgonen säger regnet');
- if(P.some(x=>x.typ==='mat'))fel.push('inga matnotiser');
+ if(P.some(x=>x.typ==='mat'||/🍲|middag/i.test(x.titel+x.text)))fel.push('ingen mat i notiserna');
  if(P.some(x=>/middag(ar)? saknas|Ingen middag/i.test(x.titel+x.text)))fel.push('inget om middagar som saknas');
  if(P.some(x=>(x.text||'').split('\n').length>4))fel.push('högst fyra rader');
  if(fel.length)throw new Error(fel.join('; '));console.log('NOTISER OK')};
