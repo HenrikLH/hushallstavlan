@@ -23,6 +23,10 @@ Ekonomi: Överföringar är en utfällbar lista som sammanfattningen; Lekpeng-pe
 Ekonomi: Lägg till utgift finns under varje persons lekpeng och i lekpengens blad.
 Ekonomi: posten Oförutsett heter Övrigt och räknar inget saldo.
 Ekonomi: buffert och avrundning uppåt gäller även fasta utgifter i Gemensam (raden Avrundning, blad B34).
+## Samma mått överallt (publicerad ht-v566, ångra-gren `version-fore-samma-matt`, PR #159)
+- Henrik 23/12: designgranskning av luft, hörn och layout i hela appen. CSS-blocket "Samma mått överallt" sist i index.html (Skog/Glas/Aerial), regler i skill apple-design, mätverktyg verktyg/emu/designmatt.js. Väggens flikmarkering mäts om när profilknappen läggs till (navLins.stor).
+- Kvar att föreslå: apparaternas mörka blad, "Ny syssla" som egen ruta per tomt rum, filtren i Recept.
+- Test: CI grönt telefon/vägg × ljust/mörkt på f279ee2. fodelsedagar och glas-styrka är röda sedan tidigare. Nästa: Henriks intryck.
 ## Notiser: en sak i taget (publicerad ht-v563, ångra-gren `version-fore-notiser`, PR #158)
 - Henrik 22/12: morgon = dagens första händelse i rubriken + väder (regn från kl.)/födelsedag/resten, emoji som ikoner, ingen mat alls i notiserna. kal 30 min före bara till den det gäller, kl 18 bara egna saker, söndag veckan dag för dag, tryck öppnar rätt sida (url). pushPlan() i app.js.
 - Regn (typ regn): kvällen innan kl 19 och 3 h före (kl 6–22, aldrig 22–07); tjänsten hoppar över 3 h-varningen om morgonnotisen ligger <3 h ifrån (push_morgon_sa).
