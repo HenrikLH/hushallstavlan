@@ -16,13 +16,13 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  // lekpengen: Henrik har 1000 i lekpeng men CSN och mobil på den → minus, och raderna förklarar varför
  const B=await J('budNu(thisMonth())');console.log('LEK',JSON.stringify(B.lek));assert.ok(B.lek[ps[0]]<0);
  assert.equal(await pg.locator('.fd-l [data-k="lek"] .ek-varn').count(),1,'utropstecknet står inte vid Lekpeng');assert.equal(await pg.locator('button.ek-fel[data-act="ekoMp"]').count(),1);
- const lr=await pg.locator('.ovl-r:has([data-id="ov|lek|'+ps[0]+'"])').innerText();assert.ok(/−749/.test(lr.replace(/\s/g,'')),'minus syns inte i listan: '+lr);
- await klick('[data-act="ekoX"][data-id="ov|lek|'+ps[0]+'"]');await klick('.ovl-u[data-act="ekoMp"][data-id="'+ps[0]+'"]');assert.equal(await rd('S.sheet'),'mpeng');
+ const lr=await pg.locator('.ovl-r:has([data-id="ov|lek|'+ps[0]+'"])').innerText();assert.ok(/749krsaknas/.test(lr.replace(/\s/g,'')),'minus syns inte i listan: '+lr);
+ await klick('[data-act="ekoX"][data-id="ov|lek|'+ps[0]+'"]');assert.ok(/−749/.test((await pg.locator('.ovl-r:has([data-id="ov|lek|'+ps[0]+'"])').innerText()).replace(/\s/g,'')));await klick('.ovl-u[data-act="ekoMp"][data-id="'+ps[0]+'"]');assert.equal(await rd('S.sheet'),'mpeng');
  const rader=await pg.evaluate(()=>[...document.querySelectorAll('#overlay .cell')].map(e=>e.innerText.replace(/\s+/g,' ').trim()));console.log('RADER',JSON.stringify(rader));
  assert.ok(rader.some(t=>/^CSN −1 450/.test(t))&&rader.some(t=>/^Kvar −749/.test(t))&&!rader.some(t=>/pension|Avanza/.test(t))&&await pg.locator('#overlay input[name^="p"]:not([type=hidden])').count()===1,'lekpengens blad');
  await h.shot('sm-1e-lekblad');await rd('(S.sheet=null,render(),1)');await h.idle(400);
  // varje utgift syns på exakt ett konto i listan
- await klick('[data-act="ekoX"][data-id="ov|fasta|'+ps[0]+'"]');assert.equal(await pg.locator('.ovl-u[data-act="ekoCost"][data-id="c0"]').count(),1);assert.equal(await pg.locator('.ovl-u[data-act="ekoCost"][data-id="m0"]').count(),1);
+ await klick('[data-act="ekoX"][data-id="ov|lf|'+ps[0]+'|'+ps[0]+'"]');assert.equal(await pg.locator('.ovl-u[data-act="ekoCost"][data-id="c0"]').count(),1);assert.equal(await pg.locator('.ovl-u[data-act="ekoCost"][data-id="m0"]').count(),1);
  // varje utgift syns en gång: CSN står inte under Fasta utgifter, summan går ihop med inkomsten
  const Bs=await J('budNu(thisMonth())');assert.ok(!Bs.kost[ps[0]].some(x=>x.id==='c0'),'CSN dubbelt');assert.equal(Math.round(Bs.fasta+Bs.mh+Bs.spar+Bs.lekT+Bs.kvar),59000);
  await pg.evaluate(k=>document.querySelector('[data-id="'+k+'"]').scrollIntoView({block:'start'}),'ov|lek|'+ps[0]);await pg.evaluate(()=>scrollBy(0,-80));await h.idle(400);
