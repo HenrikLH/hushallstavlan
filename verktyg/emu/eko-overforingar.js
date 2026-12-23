@@ -12,8 +12,16 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  await h.waitFlush();
  await klick('[data-act="nav"][data-id="hemmet"]');await klick('.hem-kort button[data-id="ekonomi"]');
  await rd("(ACT.ekoSida('over'),1)");await h.idle(800);await h.shot('over-0');
- await rd(`(S.ekoX=Object.assign({},S.ekoX,{'ov|shared':true,'ov|p:${ps[0]}':true,'ov|lek:${ps[0]}':true}),render(),1)`);await h.idle(600);
+ await rd(`(S.ekoX=Object.assign({},S.ekoX,{'ov|shared':true,'ov|${ps[0]}':true,'ov|lek:${ps[0]}':true}),render(),1)`);await h.idle(600);
  for(let i=0;i<3;i++){await pg.evaluate(y=>scrollTo(0,y),i*800);await h.idle(300);await h.shot('over-x'+i)}
+ // Henrik 23/12: lekpengen är lika stor och minskas inte av spar; spar står bara i kortet Spar; allt summerar till inkomsten
+ const B=await J('budNu(thisMonth())');assert.deepEqual(ps.map(p=>B.lekB[p]),[3000,3000]);
+ const K=await pg.evaluate(()=>[...document.querySelectorAll('[data-ref="E11"] .group')].map(g=>[(g.previousElementSibling&&g.previousElementSibling.classList.contains('sh')?g.previousElementSibling.innerText:'').trim(),[...g.querySelectorAll('.kh-d0')].map(e=>[e.querySelector('.grow').innerText.trim(),e.querySelector('.val').innerText])]));console.log('KORT',JSON.stringify(K));
+ const tal=t=>Number(t.replace(/[^\d−]/g,'').replace('−','-'));assert.equal(K.reduce((a,k)=>a+k[1].reduce((b,y)=>b+tal(y[1]),0),0),59000);
+ for(const [t,L] of K)for(const [n] of L)assert.equal(/pension|Avanza|Lysa|Buffert/i.test(n),t==='Spar',t+': '+n);
+ // ett belopp gäller båda
+ await rd(`(ACT.ekoMp('${ps[1]}'),1)`);await h.idle(500);await pg.fill('#overlay input[name="p1"]','3500');await h.shot('over-blad');await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(500);
+ assert.deepEqual(await J(`mpeng(thisMonth()).v`),{[ps[0]]:3500,[ps[1]]:3500});
  // pricken bekräftar
  await klick('.ov-pr[data-id="h"]');await h.waitFlush();assert.equal(await rd("ovState(ekoList('shared').find(x=>x.id==='h'),'shared')"),'ok');
  console.log('PASS eko-overforingar')};

@@ -9,18 +9,18 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
    o.personal={[ps[0]]:[{id:'c0',name:'CSN',amount:1450,period:'månad'},{id:'m0',name:'Mobil',amount:299,period:'månad'}],[ps[1]]:[{id:'c1',name:'CSN',amount:1100,period:'månad'}]};
    o.spar=[{id:'p0',name:'Privat pension',amount:1000,typ:'pension',who:ps[0]},{id:'a1',name:'Avanza ISK',amount:1500,typ:'avanza',who:ps[0],mal:1500},{id:'a2',name:'Avanza KF',amount:500,typ:'avanza',who:ps[0]},
     {id:'l1',name:'Lysa',amount:600,typ:'lysa',who:ps[1],mal:800},{id:'a3',name:'Avanza Cornelia',amount:1000,typ:'avanza',who:ps[1],mal:1500},{id:'b0',name:'Buffert',amount:1000,typ:'buffert',who:'shared',mal:2000}];
-   o.sparOrd=['buffert','avanza','lysa'];o.matM={[m]:7000};o.mpM={[m]:{[ps[0]]:3000,[ps[1]]:3000}};delete o.bud;return o});return 1})()`);
+   o.sparOrd=['buffert','avanza','lysa'];o.matM={[m]:7000};o.mpM={[m]:{[ps[0]]:1000,[ps[1]]:1000}};delete o.bud;return o});return 1})()`);
  await h.waitFlush();
  await klick('[data-act="nav"][data-id="hemmet"]');await klick('.hem-kort button[data-id="ekonomi"]');
  if(await pg.locator('.pin').count())for(const k of '1912')await klick('[data-act="pin"][data-id="'+k+'"]');
- // lekpengen: Henrik har 3000 i månadspeng men CSN, mobil och spar på den → minus, och raderna förklarar varför
+ // lekpengen: Henrik har 1000 i lekpeng men CSN och mobil på den → minus, och raderna förklarar varför
  const B=await J('budNu(thisMonth())');console.log('LEK',JSON.stringify(B.lek));assert.ok(B.lek[ps[0]]<0);
  await klick('[data-act="ekoX"][data-id="lek"]');assert.equal(await pg.locator('[data-act="ekoX"][data-id="lek|'+ps[0]+'"] .ek-varn').count(),1);
  await klick('[data-act="ekoX"][data-id="lek|'+ps[0]+'"]');const lr=await pg.evaluate(k=>[...document.querySelector('[data-id="'+k+'"]').nextElementSibling.querySelectorAll('.kh-r')].map(e=>e.innerText.replace(/\s+/g,' ').trim()),'lek|'+ps[0]);console.log('LEKRADER',JSON.stringify(lr));
- assert.ok(/^CSN −1 450/.test(lr[0])&&lr.some(t=>/^Kvar −1 749/.test(t)),'utfällt under personen');assert.equal(await pg.locator('button.ek-fel[data-act="ekoMp"]').count(),1);
+ assert.ok(/^CSN −1 450/.test(lr[0])&&lr.some(t=>/^Kvar −749/.test(t)),'utfällt under personen');assert.equal(await pg.locator('button.ek-fel[data-act="ekoMp"]').count(),1);
  await klick('[data-act="ekoX"][data-id="lek|'+ps[0]+'"] .val[data-act="ekoMp"]');assert.ok(await rd(`!!S.ekoX['lek|${ps[0]}']`),'beloppet fäller inte ihop');assert.equal(await rd('S.sheet'),'mpeng');
  const rader=await pg.evaluate(()=>[...document.querySelectorAll('#overlay .cell')].map(e=>e.innerText.replace(/\s+/g,' ').trim()));console.log('RADER',JSON.stringify(rader));
- assert.ok(rader.some(t=>/^CSN −1 450/.test(t))&&rader.some(t=>/^Kvar −1 749/.test(t))&&!rader.some(t=>/pension|Avanza/.test(t))&&await pg.locator('#overlay input[name^="p"]:not([type=hidden])').count()===1,'lekpengens blad');
+ assert.ok(rader.some(t=>/^CSN −1 450/.test(t))&&rader.some(t=>/^Kvar −749/.test(t))&&!rader.some(t=>/pension|Avanza/.test(t))&&await pg.locator('#overlay input[name^="p"]:not([type=hidden])').count()===1,'lekpengens blad');
  await h.shot('sm-1e-lekblad');await rd('(S.sheet=null,render(),1)');await h.idle(400);await klick('.kh-d0 .val[data-act="ekoMat"]');assert.equal(await rd('S.sheet'),'matb','beloppet öppnar mat');assert.ok(!(await rd('(S.ekoX||{}).mat')),'fälls inte ut');await pg.evaluate(()=>bladStang?bladStang():0).catch(()=>{});await rd('(S.sheet=null,render(),1)');await h.idle(500);
  // fasta privata utgifter som lekpengen betalar står gråa under Fasta, utanför summan
  await klick('[data-act="ekoX"][data-id="fasta"]');await klick('[data-act="ekoX"][data-id="fasta|'+ps[0]+'"]');
@@ -53,7 +53,7 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  assert.equal(F.konto.p0,undefined,'pensionen ändrades');assert.equal(F.las,1000);
  assert.deepEqual([F.konto.b0,F.konto.a1,F.konto.a3,F.konto.l1],[2000,1500,1500,800]);
  // lite pengar: Avanza delas efter målen när det inte räcker
- await rd(`(updJSON('ekonomi',{},o=>{o.bud={spar:15,lek:50,del:'lika'};return o}),1)`);const Fl=await J('budForslag(thisMonth())');console.log('LITE',Fl.pot,JSON.stringify(Fl.konto));
+ await rd(`(updJSON('ekonomi',{},o=>{o.bud={spar:10,lek:50,del:'lika'};return o}),1)`);const Fl=await J('budForslag(thisMonth())');console.log('LITE',Fl.pot,JSON.stringify(Fl.konto));
  assert.ok(Fl.konto.b0===2000&&Fl.konto.a1===Fl.konto.a3&&Fl.konto.a1<1500&&!Fl.konto.l1,'Avanza delas inte lika');
  await rd(`(updJSON('ekonomi',{},o=>{delete o.bud;return o}),1)`);await h.idle(300);
  // Spar: Pension först med lås, sedan typerna med draghandtag

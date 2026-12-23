@@ -16,7 +16,7 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  // gemensamt 14 900 + ev. presenter → 2 % → uppåt till 100; Henriks mobil 299 → 304,98 → 400
  let B=await J('budNu(thisMonth())');const gem=14900+B.c.pres,upp=(x,b,r)=>Math.ceil(x*(1+b/100)/r-1e-9)*r;
  assert.equal(Math.round(gem+B.P.avr.shared),upp(gem,2,100));assert.equal(Math.round(299+B.P.avr[ps[0]]),400);assert.equal(Math.round(B.P.avr[ps[1]]),0);assert.equal(sum(B),59000,'summan går inte ihop');
- const F=await J('budForslag(thisMonth())');assert.equal(Math.round(F.kost),upp(gem,2,100)+400+1450+1100);
+ const F=await J('budForslag(thisMonth())');assert.equal(Math.round(F.kost),upp(gem,2,100)+400);
  const tal=t=>Number(t.replace(/[^\d−]/g,'').replace('−','-'));
  // raderna under varje post ska summera till posten, i sammanfattningen och i Överföringar
  const koll=async k=>{const x=await pg.evaluate(k=>{const b=document.querySelector('[data-act="ekoX"][data-id="'+k+'"]'),v=e=>e.querySelector('.val')?.innerText||'0';return{p:v(b),n:b.innerText.replace(/\s+/g,' '),r:[...b.nextElementSibling.children].filter(e=>e.classList.contains('kh-r')).map(e=>[e.innerText.replace(/\s+/g,' '),v(e)])}},k);
@@ -24,8 +24,8 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  await rd(`(S.ekoX={fasta:true,'fasta|shared':true,'fasta|${ps[0]}':true},render(),1)`);await h.idle(500);
  assert.equal(tal((await koll('fasta')).p),upp(gem,2,100)+400);assert.ok((await koll('fasta|shared')).r.some(y=>/^Avrundning/.test(y[0])));await koll('fasta|'+ps[0]);
  await pg.evaluate(()=>document.querySelector('[data-id="fasta"]').scrollIntoView({block:'start'}));await pg.evaluate(()=>scrollBy(0,-90));await h.idle(300);await h.shot('av-1-sammanfattning');
- await rd(`(S.ekoX={'ov|shared':true,'ov|p:${ps[0]}':true},ACT.ekoSida('over'),1)`);await h.idle(800);
- assert.equal(tal((await koll('ov|shared')).p),upp(gem,2,100));await koll('ov|p:'+ps[0]);await h.shot('av-2-overforingar');
+ await rd(`(S.ekoX={'ov|shared':true,'ov|${ps[0]}':true},ACT.ekoSida('over'),1)`);await h.idle(800);
+ assert.equal(tal((await koll('ov|shared')).p),upp(gem,2,100));await koll('ov|'+ps[0]);await h.shot('av-2-overforingar');
  const D=await pg.evaluate(()=>[...document.querySelectorAll('[data-ref="E11"] .kh-d0 .val')].map(e=>e.innerText));assert.equal(D.reduce((a,t)=>a+tal(t),0),59000,'Överföringar går inte ihop');
  // tryck på Avrundning: ändra regeln
  await klick('[data-ref="E11"] [data-act="ekoAvr"]');assert.equal(await rd('S.sheet'),'avr');await h.shot('av-3-blad');

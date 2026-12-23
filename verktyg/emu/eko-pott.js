@@ -38,12 +38,12 @@ module.exports=async(pg,h)=>{const c=async s=>{await pg.locator(s).first().click
  await rd("(ACT.ekoSida('over'),1)");await h.idle(400);
  // Överföringar (Henrik 21/12): samma utfällbara lista som sammanfattningen, en rad per ställe pengarna går till
  const R0=await pg.evaluate(()=>[...document.querySelectorAll('[data-ref="E11"] .kh-d0')].map(e=>e.innerText.replace(/\s+/g,' ').trim()));console.log('OVER',JSON.stringify(R0));
- assert.ok(R0.some(t=>/^Fasta utgifter/.test(t))&&R0.some(t=>/^Till /.test(t))&&R0.some(t=>/^Kvar i potten/.test(t)),'raderna saknas');
+ assert.ok(R0.some(t=>/^Fasta utgifter/.test(t))&&R0.some(t=>/^Lekpeng/.test(t))&&R0.some(t=>/^Kvar i potten/.test(t)),'raderna saknas');
  // Hyran ligger likadant i båda: bekräftelsen gäller
  assert.equal(await rd(`ovState(ekoList('shared')[0],'shared')`),'ok');
  const P=await J('pottCalc(thisMonth())');
  console.log('pott',JSON.stringify({tot:P.c.tot,fasta:P.fasta,pres:P.pres,mat:P.mat,spG:P.spG,mp:P.mpTot,kvar:P.kvar,per:P.per.map(x=>[x.p,x.peng,x.ut,x.kvar])}));
- assert.equal(P.per[0].kvar,4500-129-299-800);assert.equal(P.per[1].kvar,4000-149-500);
+ assert.equal(P.per[0].kvar,4500-129-299);assert.equal(P.per[1].kvar,4000-149);
  // procentuell påverkas inte av placeringen, men beloppet följer med
  await rd("ACT.ekoLage('proc')");await h.idle(300);
  assert.equal(await rd(`ovState(ekoList('${ps[0]}').find(x=>x.id==='c0'),'${ps[0]}')`),'ok','procentuell fick notis från gemensam');
@@ -55,8 +55,8 @@ module.exports=async(pg,h)=>{const c=async s=>{await pg.locator(s).first().click
  await pg.waitForTimeout(3000);
  const top=async(sel,n)=>{await pg.evaluate(s=>{const e=document.querySelector(s);e&&e.scrollIntoView({block:'start'});scrollBy(0,-56)},sel);await h.idle(400);await h.shot(n)};
  await rd("(ACT.ekoSida(''),1)");await h.idle(400);await top('[data-ref="E1"],.mswitch','eko-1-korthet');
- await rd("(ACT.ekoSida('over'),1)");await h.idle(400);await rd(`(S.ekoX=Object.assign({},S.ekoX,{'ov|shared':true,'ov|p:${ps[0]}':true,'ov|lek:${ps[0]}':true}),render(),1)`);await h.idle(500);await top('[data-ref="E11"]','eko-2-pott');
- assert.ok(await pg.evaluate(k=>!!document.querySelector('[data-id="'+k+'"]').nextElementSibling.querySelector('[data-id="g0"]'),'ov|p:'+ps[0]),'påfyllningen saknas under personen');
+ await rd("(ACT.ekoSida('over'),1)");await h.idle(400);await rd(`(S.ekoX=Object.assign({},S.ekoX,{'ov|shared':true,'ov|${ps[0]}':true,'ov|lek:${ps[0]}':true}),render(),1)`);await h.idle(500);await top('[data-ref="E11"]','eko-2-pott');
+ assert.ok(await pg.evaluate(k=>!!document.querySelector('[data-id="'+k+'"]').nextElementSibling.querySelector('[data-id="g0"]'),'ov|'+ps[0]),'påfyllningen saknas under personen');
  await rd("(ACT.ekoSida('over'),1)");await h.idle(400);
  // orange prick = överföringen saknas; ett tryck bekräftar
  const n0=await pg.locator('[data-ref="E11"] .ov-pr').count();assert.ok(n0>0,'inga prickar');await pg.evaluate(()=>document.querySelector('[data-ref="E11"] .ov-pr').click());await h.idle(500);

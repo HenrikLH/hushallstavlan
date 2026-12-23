@@ -78,13 +78,13 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  const F2=await J('budForslag(thisMonth())'),B2=await J('budNu(thisMonth())');
  console.log('EFTER',JSON.stringify({lek:B2.lek,F2lek:F2.lek,kvar:B2.kvar,spar:B2.spar}));
  for(const id in F2.konto)assert.equal(await rd(`sparAlla().find(x=>x.id==='${id}').amount`),F2.konto[id],'kontot '+id+' följer inte förslaget');
- for(const p of ps)assert.ok(Math.abs(B2.lek[p]-F2.lek[p])<1,'lekpengen följer inte förslaget för '+p);
+ for(const p of ps)assert.ok(Math.abs((PROC?B2.lek:B2.lekB)[p]-F2.lek[p])<1,'lekpengen följer inte förslaget för '+p);
  assert.ok(/följer förslaget/.test(await pg.locator('.kh-forslag').innerText()),'raden säger inte att budgeten följer förslaget');
  await pg.evaluate(()=>{document.querySelector('[data-ref="E1"]').scrollIntoView({block:'start'});scrollBy(0,-60)});await h.idle(400);
  await h.shot('eko-b-6-efter');
  // stäng och öppna en post: Kvar i potten är inte tryckbar
  assert.equal(await pg.locator('.kh-d0:not(button)').count(),1);
- // lekpengen (Gemensam): tryck på personen → bladet för personen; lekpengen = överföring − eget spar
+ // lekpengen (Gemensam): tryck på personen → bladet för personen; lekpengen minskas inte av spar
  if(!PROC){await klick('[data-act="ekoX"][data-id="lek"]');await klick('.kh-sub .val[data-act="ekoMp"][data-id="'+ps[0]+'"]');assert.equal(await rd('S.sheet'),'mpeng','beloppet öppnar bladet');assert.equal(await rd('S.mpP'),ps[0]);await pg.fill('#overlay input[name="p0"]','5000');await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(600);
   assert.equal(Math.round(await rd(`budNu(thisMonth()).lekB['${ps[0]}']`)),5000,'lekpengen blev inte 5000')}
  console.log('PASS eko-budget')};
