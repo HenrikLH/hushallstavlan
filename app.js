@@ -7283,12 +7283,13 @@ const sparList=()=>sparAlla().filter(x=>!x.dold||(x.who===S.me&&!S.wall));
 // Avrundning av det som förs över till fasta utgifter: buffert i procent och sedan uppåt till jämnt belopp (ekonomi.buffer/round).
 // Gemensam (Henrik 23/12): regeln gäller varje konto för sig (gemensamma kontot och var och ens konto); mellanskillnaden tas ur potten
 const avrUpp=(x,o)=>{const R=Number(o.round||100)||1;return Math.ceil(x*(1+(Number(o.buffer!=null?o.buffer:2))/100)/R-1e-9)*R};
-function pottAvr(L,pres){const o=ekoData(),r={sum:0};['shared','pres'].concat(people()).forEach(k=>{const x=k==='pres'?pres:sumMonth(L.shared.filter(y=>y[1]===k).map(y=>y[0]));r.sum+=r[k]=avrUpp(x,o)-x});return r}
+// Presenter avrundas inte: beloppet räknas exakt från födelsedagarna (Henrik 23/12)
+function pottAvr(L){const o=ekoData(),r={sum:0};['shared'].concat(people()).forEach(k=>{const x=sumMonth(L.shared.filter(y=>y[1]===k).map(y=>y[0]));r.sum+=r[k]=avrUpp(x,o)-x});return r}
 function pottCalc(m){const c=ekoCalc(m),mp=mpeng(m),mb=matBudget(m),hb=husBudget(m),L=pottListor(),SP=sparList();
  const fasta=sumMonth(L.shared.map(x=>x[0])),gemP=sumMonth(L.shared.filter(x=>x[1]!=='shared').map(x=>x[0])),spG=sumMonth(SP);
  // Henrik 23/12: allt spar (även vars och ens) betalas ur potten. Lekpengen är beloppet i mpM och minskas aldrig av spar
  const per=people().map(p=>{const peng=Number(mp&&mp.v[p])||0,priv=L[p].map(x=>x[0]),ut=sumMonth(priv),fyll=L.shared.filter(x=>x[1]===p).map(x=>x[0]);return{p,peng,priv,ut,fyll,kvar:peng-ut}});
- const mat=(mb?mb.b:0)+(hb?hb.b:0),mpTot=per.reduce((a,x)=>a+x.peng,0),ofo=ofoM(m),avr=pottAvr(L,c.pres),ut=fasta+c.pres+avr.sum+mat+ofo+spG;
+ const mat=(mb?mb.b:0)+(hb?hb.b:0),mpTot=per.reduce((a,x)=>a+x.peng,0),ofo=ofoM(m),avr=pottAvr(L),ut=fasta+c.pres+avr.sum+mat+ofo+spG;
  return{c,mp,mat,ofo,avr,fasta,gemP,pres:c.pres,spG,SP,ut,mpTot,per,L,kvar:c.tot-ut-mpTot}}
 const ekoRad=(l,v,meta,cls)=>'<div class="cell'+(cls?' '+cls:'')+'"><span class="grow">'+l+(meta?'<span class="meta">'+meta+'</span>':'')+'</span><span class="val num">'+v+'</span></div>';
 /* Ekonomi A, adaptiv budget (Henrik 20/12): huvudsidan har inkomst (E2), Kvar i potten (E13), Förslag och de fem posterna
@@ -7311,7 +7312,7 @@ const sparAgare=L=>['shared'].concat(people()).map(w=>{const K=sparOrdning(L.fil
 const sparVem=w=>w==='shared'?'<span class="pdot kh-g"></span>Gemensamt':khPd(w)+esc(personLabel(w));
 function budForslag(m){const c=ekoCalc(m),o=c.o,R=budRegler(),ps=people(),SP=sparList();
  // Gemensam: bara det potten betalar; utgifter på lekpengen ryms i lekpengen, så den blir lika för båda
- const kost=ekoPott()?sumMonth(pottListor().shared.map(x=>x[0]))+c.pres+pottAvr(pottListor(),c.pres).sum:sumMonth(o.shared||[])+ps.reduce((a,p)=>a+sumMonth((o.personal||{})[p]||[]),0)+c.pres;
+ const kost=ekoPott()?sumMonth(pottListor().shared.map(x=>x[0]))+c.pres+pottAvr(pottListor()).sum:sumMonth(o.shared||[])+ps.reduce((a,p)=>a+sumMonth((o.personal||{})[p]||[]),0)+c.pres;
  // pension och fast belopp ändras aldrig av förslaget; dolt sparande räknas bara på ägarens telefon (sparList)
  const rorl=sparOrdning(SP.filter(x=>!sparLast(x))),las=sumMonth(SP.filter(sparLast)),cur=sumMonth(rorl);
  const mh=((matBudget(m)||{}).b||0)+((husBudget(m)||{}).b||0),ofo=ekoPott()?ofoM(m):0,fri=c.tot-kost-las-mh-ofo,F=Math.max(0,fri),pot=rorl.length?ned100(F*R.spar/100):0,konto={};
@@ -7363,7 +7364,7 @@ function budTrad(B){const ps=people(),pc=v=>B.c.tot?Math.round(Math.max(0,v)/B.c
   kids.push(ny('Lägg till fast utgift',' data-act="ekoCost" data-bet="potten" data-list="'+esc(l)+'"'));
   return{k:'fasta|'+l,n:l==='shared'?'<span class="pdot kh-g"></span>Gemensamt':khPd(l)+esc(personLabel(l)),v:sumMonth(L)+(B.P?B.P.avr[l]:0),kids}});
  // Presenter har eget konto (Henrik 23/12) och är därför en egen rad, inte en del av Gemensamma
- if(bdays().length)fasta.push({k:'fasta|pres',n:'<span class="pdot kh-g"></span>Presenter',v:B.c.pres+(B.P?B.P.avr.pres:0),act:' data-act="presBud"',kids:B.P&&B.c.pres?presKids(B.P):[]});
+ if(bdays().length)fasta.push({k:'fasta|pres',n:'<span class="pdot kh-g"></span>Presenter',v:B.c.pres,act:' data-act="presBud"'});
  const mat=[{n:'Mat',v:B.mat,act:' data-act="ekoMat"'},{n:'Husgeråd',v:B.hus,meta:'Städ, tvätt och papper',act:' data-act="ekoMat"'}];
  // Spar (Henrik 23/12): uppdelat på vem kontot tillhör. Typernas ordning (draghandtagen, sparOrd) ligger i raden Prioritet, utan belopp
  const sKonto=x=>({n:esc(x.name)+(sparLast(x)?' <span class="eko-dold">'+I.lock+'</span>':''),v:perMonth(x),meta:Number(x.mal)>0?'av '+kr(Number(x.mal)):'',act:' data-act="ekoSpar" data-id="'+esc(x.id)+'"'});
@@ -7384,7 +7385,6 @@ function budTrad(B){const ps=people(),pc=v=>B.c.tot?Math.round(Math.max(0,v)/B.c
   {ic:'kvar',f:EK_F.ovr,sw:'k-buf',n:B.pott?'Kvar i potten':'Buffert',v:B.kvar,red:B.kvar<0,pct:pc(B.kvar)}]}
 // Raden Avrundning gör att summan av raderna blir beloppet som förs över; under Gemensamma finns den alltid, den öppnar inställningen
 const avrRad=(P,k)=>P&&(P.avr[k]>=.5||k==='shared'&&P.L.shared.some(y=>y[1]===k))?[{n:'Avrundning',v:P.avr[k],act:' data-act="ekoAvr"'}]:[];
-const presKids=P=>[{n:'Presentbudget',v:P.pres,act:' data-act="presBud"'}].concat(avrRad(P,'pres'));
 // Överföringar i Gemensam (Henrik 21/12): samma utfällbara lista som sammanfattningen. En rad per ställe pengarna
 // går till från potten; under raden det som beloppet består av. Orange prick = stående överföring saknas (tryck bekräftar)
 function ovTrad(P,m){const ps=people(),miss=a=>a.filter(([c,l])=>ovState(c,l)!=='ok').length,bd=n=>n?'<span class="ek-miss">'+n+'</span>':'';
@@ -7394,7 +7394,7 @@ function ovTrad(P,m){const ps=people(),miss=a=>a.filter(([c,l])=>ovState(c,l)!==
  // på personnivån är ett eget konto i banken (fasta utgifter, presenter och lekpeng ligger på olika konton)
  const fk=l=>{const F=P.L.shared.filter(x=>x[1]===l);return F.length||l==='shared'?[{k:'ov|'+l,n:sparVem(l)+bd(miss(F)),v:sumMonth(F.map(x=>x[0]))+P.avr[l],kids:F.map(kost).concat(avrRad(P,l),[ny('Lägg till fast utgift',' data-act="ekoCost" data-bet="potten" data-list="'+esc(l)+'"')])}]:[]};
  const sum=L=>L.reduce((a,x)=>a+x.v,0),lkM=P.per.reduce((a,x)=>a+miss(P.L[x.p]||[]),0);
- const fasta=['shared'].concat(ps).flatMap(l=>fk(l));if(P.pres)fasta.push({k:'ov|pres',n:'<span class="pdot kh-g"></span>Presenter',v:P.pres+P.avr.pres,kids:presKids(P)});
+ const fasta=['shared'].concat(ps).flatMap(l=>fk(l));if(P.pres)fasta.push({n:'<span class="pdot kh-g"></span>Presenter',v:P.pres,act:' data-act="presBud"'});
  const spar=sparAgare(P.SP.filter(a=>perMonth(a)>0)).filter(x=>x[1].length).map(([w,K])=>({k:'ov|spar|'+w,n:sparVem(w),v:sumMonth(K),kids:K.map(a=>({n:esc(a.name),v:perMonth(a),act:' data-act="ekoSpar" data-id="'+esc(a.id)+'"'}))}));
  const lek=P.per.map(x=>{const Lk=P.L[x.p]||[];return{k:'ov|lek:'+x.p,n:sparVem(x.p)+bd(miss(Lk)),v:x.peng,vAct:'ekoMp',vId:x.p,kids:Lk.map(y=>Object.assign(kost(y),{v:-perMonth(y[0])})).concat([Object.assign({n:'Kvar',v:x.kvar,act:' data-act="ekoMp" data-id="'+esc(x.p)+'"'},{red:x.kvar<0,tot:1})])}});
  const ut=[{k:'ov|fasta',ic:'hus',f:EK_F.fasta,n:'Fasta utgifter'+bd(miss(P.L.shared)),v:sum(fasta),kids:fasta}];

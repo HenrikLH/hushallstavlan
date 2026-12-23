@@ -11,18 +11,19 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
    o.sparOrd=['buffert','avanza','lysa'];o.matM={[m]:7000};o.mpM={[m]:{[ps[0]]:3000,[ps[1]]:3000}};delete o.bud;return o});return 1})()`);
  await h.waitFlush();
  await klick('[data-act="nav"][data-id="hemmet"]');await klick('.hem-kort button[data-id="ekonomi"]');
+ await rd(`(updJSON('onskelista',[],L=>(L||[]).filter(x=>!x.fod).concat([{fod:1,del:[],add:[1,2,3,4,5,6,7,8,9].map(i=>({namn:'Testbarn'+i,datum:'0'+i+'-12',ar:2012+i}))}])),1)`);await h.waitFlush();
  await rd(`(updJSON('ekonomi',{},o=>{o.personal['${ps[0]}'].find(x=>x.id==='m0').gem=1;delete o.buffer;delete o.round;return o}),1)`);await h.waitFlush();await h.idle(400);
  const sum=B=>Math.round(B.fasta+B.mh+B.ofo+B.spar+B.lekT+B.kvar);
- // gemensamt 14 900 + ev. presenter → 2 % → uppåt till 100; Henriks mobil 299 → 304,98 → 400
- let B=await J('budNu(thisMonth())');const gem=14900+B.c.pres,upp=(x,b,r)=>Math.ceil(x*(1+b/100)/r-1e-9)*r;
- assert.equal(Math.round(gem+B.P.avr.shared),upp(gem,2,100));assert.equal(Math.round(299+B.P.avr[ps[0]]),400);assert.equal(Math.round(B.P.avr[ps[1]]),0);assert.equal(sum(B),59000,'summan går inte ihop');
- const F=await J('budForslag(thisMonth())');assert.equal(Math.round(F.kost),upp(gem,2,100)+400);
+ // gemensamt 14 900; presenterna läggs till exakt → 2 % → uppåt till 100; Henriks mobil 299 → 304,98 → 400
+ let B=await J('budNu(thisMonth())');const gem=14900,pres=B.c.pres,upp=(x,b,r)=>Math.ceil(x*(1+b/100)/r-1e-9)*r;
+ assert.equal(Math.round(gem+B.P.avr.shared),upp(gem,2,100));assert.equal(Math.round(299+B.P.avr[ps[0]]),400);assert.equal(Math.round(B.P.avr[ps[1]]),0);assert.equal(sum(B),59000,'summan går inte ihop');assert.ok(pres>0&&pres%100,'testet behöver ett ojämnt presentbelopp');
+ const F=await J('budForslag(thisMonth())');assert.equal(Math.round(F.kost),upp(gem,2,100)+400+Math.round(pres));
  const tal=t=>Number(t.replace(/[^\d−]/g,'').replace('−','-'));
  // raderna under varje post ska summera till posten, i sammanfattningen och i Överföringar
  const koll=async k=>{const x=await pg.evaluate(k=>{const b=document.querySelector('[data-act="ekoX"][data-id="'+k+'"]'),v=e=>e.querySelector('.val')?.innerText||'0';return{p:v(b),n:b.innerText.replace(/\s+/g,' '),r:[...b.nextElementSibling.children].filter(e=>e.classList.contains('kh-r')).map(e=>[e.innerText.replace(/\s+/g,' '),v(e)])}},k);
   console.log('RADER',JSON.stringify(x));assert.equal(x.r.reduce((a,y)=>a+tal(y[1]),0),tal(x.p),k+' summerar inte');return x};
  await rd(`(S.ekoX={fasta:true,'fasta|shared':true,'fasta|${ps[0]}':true},render(),1)`);await h.idle(500);
- assert.equal(tal((await koll('fasta')).p),upp(gem,2,100)+400);assert.ok((await koll('fasta|shared')).r.some(y=>/^Avrundning/.test(y[0])));await koll('fasta|'+ps[0]);
+ assert.equal(tal((await koll('fasta')).p),upp(gem,2,100)+400+Math.round(pres));assert.ok((await koll('fasta|shared')).r.some(y=>/^Avrundning/.test(y[0])));await koll('fasta|'+ps[0]);
  await pg.evaluate(()=>document.querySelector('[data-id="fasta"]').scrollIntoView({block:'start'}));await pg.evaluate(()=>scrollBy(0,-90));await h.idle(300);await h.shot('av-1-sammanfattning');
  await rd(`(S.ekoX={'ov|shared':true,'ov|${ps[0]}':true},ACT.ekoSida('over'),1)`);await h.idle(800);
  assert.equal(tal((await koll('ov|shared')).p),upp(gem,2,100));await koll('ov|'+ps[0]);await h.shot('av-2-overforingar');
