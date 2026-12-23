@@ -14,7 +14,7 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  await rd(`(updJSON('onskelista',[],L=>(L||[]).filter(x=>!x.fod).concat([{fod:1,del:[],add:[1,2,3,4,5,6,7,8,9].map(i=>({namn:'Testbarn'+i,datum:'0'+i+'-12',ar:2012+i}))}])),1)`);await h.waitFlush();
  await rd(`(updJSON('ekonomi',{},o=>{o.ofo={hist:[[thisMonth(),2000]],kop:[]};o.personal['${ps[0]}'].find(x=>x.id==='m0').gem=1;o.shared[0].tday='27';o.shared[1].tday='25';o.spar.find(x=>x.id==='a1').tday='26';return o}),1)`);await h.waitFlush();await h.idle(300);
  await klick('.ek-r[data-id="over"]');await h.idle(500);await h.shot('fd-1-start');
- const kort=()=>pg.evaluate(()=>Object.fromEntries([...document.querySelectorAll('.fd-l>div')].map(e=>[e.dataset.k,[parseInt(e.querySelector('b').textContent),Number(e.querySelector('em').textContent.replace(/[^\d−]/g,'').replace('−','-'))]])));
+ const kort=()=>pg.evaluate(()=>Object.fromEntries([...document.querySelectorAll('.fd-l>*')].map(e=>[e.dataset.k,[parseInt(e.querySelector('b').textContent),Number(e.querySelector('em').textContent.replace(/[^\d−]/g,'').replace('−','-'))]])));
  const B0=await J('budNu(thisMonth())'),k0=await kort(),fri=B0.ofo+B0.spar+B0.lekT+B0.kvar;console.log('START',JSON.stringify(k0));
  assert.equal(k0.ofo[1],2000);assert.equal(k0.spar[1],5600);assert.equal(k0.lek[1],6000);assert.equal(Object.values(k0).reduce((a,x)=>a+x[0],0),100);assert.ok(await pg.locator('.fd-k').isHidden());
  const dra=async(i,pct)=>{const b=await pg.locator('.fd-b').boundingBox(),g=await pg.locator('[data-fd-grip="'+i+'"]').boundingBox(),x=g.x+g.width/2,y=g.y+g.height/2;await pg.mouse.move(x,y);await pg.mouse.down();for(let n=1;n<=8;n++)await pg.mouse.move(x+pct/100*b.width*n/8,y);await pg.mouse.up();await h.idle(400)};
@@ -33,7 +33,14 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  await rd(`(ACT.ekoMp('${ps[1]}'),1)`);await h.idle(500);await pg.fill('#overlay input[name="td"]','25');await h.shot('fd-3-blad');await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(500);
  assert.equal((await dt('ov|lek:'+ps[1]))[0],'25 okt');assert.equal((await J('budNu(thisMonth())')).lekT,B1.lekT);
  await klick('.kh-ov [data-act="ekoX"][data-id="ov|shared"]');await h.idle(3500);await h.shot('fd-4-utfallt');
- await rd(`(ACT.ekoSida(null),1)`);await h.idle(300);await rd(`(ACT.ekoSida('over'),1)`);await h.idle(500); // Fasta utgifter är låsta: hur man än drar blir summan aldrig större än det som är kvar
+ await rd(`(ACT.ekoSida(null),1)`);await h.idle(300);await rd(`(ACT.ekoSida('over'),1)`);await h.idle(500); // tryck på en andel och skriv procenten: tar från Kvar, de andra rörs inte, för mycket går inte
+ {const f=await kort();await klick('.fd-l [data-act="fdAndel"][data-id="spar"]');assert.equal(await rd('S.sheet'),'andel');assert.ok(await pg.evaluate(()=>document.activeElement.name==='p'),'fältet är inte markerat');await h.shot('fd-7-andel');
+  const klar=async v=>{await pg.fill('#overlay input[name="p"]',v);await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(500);return rd('S.sheet')};
+  assert.equal(await klar('99'),'andel','99 % godtogs');assert.equal(await klar('0'),'andel','under pensionen godtogs');assert.equal(await klar('abc'),'andel');assert.ok(!(await klar('30')));
+  const e=await kort();console.log('ANDEL',JSON.stringify([f,e]));assert.equal(e.spar[0],30);assert.equal(e.lek[0],f.lek[0]);assert.equal(e.ofo[0],f.ofo[0]);assert.equal(e.kvar[0],f.kvar[0]+f.spar[0]-30);assert.ok(await pg.locator('.fd-k').isVisible());await h.shot('fd-8-efter');
+  await klick('.fd-l [data-act="fdAndel"][data-id="lek"]');await klick('#overlay [data-act="fdSteg"][data-d="1"]');assert.equal(Number(await pg.inputValue('#overlay input[name="p"]')),e.lek[0]+1);await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(400);assert.equal((await kort()).lek[0],e.lek[0]+1);
+  await klick('[data-act="fdAngra"]')}
+ // Fasta utgifter är låsta: hur man än drar blir summan aldrig större än det som är kvar
  const X=await J('budNu(thisMonth())');
  const prov=await J(`(()=>{const m=thisMonth(),ut=[];let n=0;for(const las of [0,1000,9000])for(const ofo of [0,1950,2049])for(const inc of [59000,30050,26000]){
    updJSON('ekonomi',{},o=>{o.spar.find(x=>x.id==='p0').amount=las;o.ofo={hist:[[m,ofo]],kop:[]};return o});updJSON('ekonomi_inkomst',{},o=>{o[m]={[people()[0]]:inc,[people()[1]]:0};return o});
