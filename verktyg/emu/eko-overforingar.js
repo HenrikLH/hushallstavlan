@@ -23,7 +23,7 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  // kontobladet: innehållet
  await klick('.ovf-l [data-id="fasta|shared"]');assert.ok(/Hyra/.test(await pg.locator('#overlay').innerText())&&/Avrundning/.test(await pg.locator('#overlay').innerText()));await h.shot('over-konto');await klick('#overlay .tb.strong');
  // kortbunten. Den andras egna utgifter visas inte (dem når bara ägaren)
- const n0=await ant();assert.equal(await pg.locator('.ovf-go').innerText(),n0+' att göra');
+ const n0=await ant();const kvar=async()=>Number(((await pg.locator('.ovf-go').getAttribute('aria-label')).match(/\d+/)||[])[0]);assert.equal(await kvar(),n0);assert.equal((await pg.locator('.ovf-go').innerText()).trim(),'');assert.equal(await pg.locator('.ovf-r .k').count(),0,'ringen ska vara tom');
  const me=await rd('S.me');assert.equal(n0,K.length+2+(ps.includes(me)?(me===ps[0]?2:1):3));
  await klick('.ovf-go');await h.shot('over-bunt');assert.equal(await pg.locator('.kbu-ko').count(),4);assert.equal(await pg.locator('.kbu-t .num').innerText(),'1 av '+n0);
  await klick('.kbu-d');await h.waitFlush();assert.equal(await ant(),n0-1);assert.equal(await rd(`ovKv('${K[0][0]}').a`),K[0][1]);assert.equal(await pg.locator('.kbu-ko').count(),4,'kortet ligger kvar');assert.equal(await pg.locator('.kbu-t .num').innerText(),'2 av '+n0);
@@ -32,10 +32,10 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  let sett=0;for(let i=0;i<40&&await pg.locator('.kbu-d').count();i++){if(!sett&&/Betalkontot/.test(await pg.locator('.kbu-ko.k0').innerText())){sett=1;await h.shot('over-utgift')}await klick('.kbu-d')}
  await h.waitFlush();assert.ok(sett,'utgifternas överföringar saknas');assert.equal(await ant(),1);assert.ok(/1 kvar/.test(await pg.locator('.kbu-slut').innerText()));await h.shot('over-slut');
  await klick('.kbu .btn-fill');assert.equal(await pg.locator('.kbu').count(),0);assert.equal(await rd("ovState(ekoList('shared').find(x=>x.id==='h'),'shared')"),'ok');
- await klick('.ovf-go');await klick('.kbu-d');await klick('.kbu .btn-fill');await h.waitFlush();assert.ok(/Allt är inlagt/.test(await pg.locator('.ovf').innerText()));
+ await klick('.ovf-go');await klick('.kbu-d');await klick('.kbu .btn-fill');await h.waitFlush();assert.equal(await pg.locator('.ovf-go').count(),0,'knappen ska försvinna');
  // ändras ett belopp kommer överföringen tillbaka med det gamla beloppet
  await rd(`(updJSON('ekonomi',{},o=>{o.spar=o.spar.map(x=>x.id==='a1'?Object.assign({},x,{amount:2000}):x);return o}),render(),1)`);await h.waitFlush();await h.idle(400);
- assert.equal(await pg.locator('.ovf-go').innerText(),'1 att göra');await klick('.ovf-go');assert.ok(/Ändra från 1.500 kr/.test(await pg.locator('.kbu-s').innerText()));await h.shot('over-andrad');await klick('.kbu-x');
+ assert.equal(await kvar(),1);{const r=parseFloat(await pg.locator('.ovf-r .k').getAttribute('stroke-dasharray'));assert.ok(r>90&&r<100,'ringen '+r)}await pg.evaluate(()=>scrollTo(0,0));await h.shot('over-ring');await klick('.ovf-go');assert.ok(/Ändra från 1.500 kr/.test(await pg.locator('.kbu-s').innerText()));await h.shot('over-andrad');await klick('.kbu-x');
  // Fördela ligger i egen flik
  await pg.evaluate(()=>document.querySelector('[data-act="ovVy"][data-id="fordela"]').click());await h.idle(600);assert.equal(await pg.locator('.fd').count(),1);assert.equal(await pg.locator('.ovf').count(),0);
  console.log('PASS eko-overforingar')};
