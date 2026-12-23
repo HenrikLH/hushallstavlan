@@ -1195,7 +1195,7 @@ function u5Fod(m){const top=m.querySelector('.rcp-top'),t=m.querySelector('.head
  let rad=t;const sg=m.querySelector('.segc');if(sg&&!S.wall){rad=document.createElement('div');rad.className='fod-rad';sg.before(rad);rad.append(sg)}
  rad.insertAdjacentHTML('beforeend','<details class="create-menu u5-menu fod-menu"'+RF('F7')+'><summary class="u5-dots'+(f!=='alla'?' on':'')+'" aria-label="Filtrera">'+I.filt+'</summary><div class="create-options" role="menu" aria-label="Filtrera födelsedagar">'+
   it('alla','Alla','',L.length)+it('pres','Present','<i class="fm-dot" style="background:var(--accent)"></i>',L.filter(b=>b.gift).length)+'<div class="fm-sep"></div>'+F.map(x=>it(x.id,esc(x.n),rund(x.c),L.filter(b=>b.fam&&b.fam.id===x.id).length)).join('')+(F.length&&L.some(b=>!b.fam)?it('utan','Utan familj','',L.filter(b=>!b.fam).length):'')+
-  '<div class="fm-sep"></div><button type="button" role="menuitem" data-act="presBud"><span class="fm-ck"></span><span class="grow">Presentbudget</span><span class="fm-n num">'+kr(presPerMan(thisMonth()))+'/mån</span></button><button type="button" role="menuitem" data-act="fodFam"><span class="fm-ck"></span><span class="grow">'+(F.length?'Ändra familjer':'Lägg till familj')+'</span>'+I.people+'</button></div></details>')}
+  '<div class="fm-sep"></div><button type="button" role="menuitem" data-act="presBud"><span class="fm-ck"></span><span class="grow">Presentbudget</span><span class="fm-n num">'+kr(presPerMan())+'/mån</span></button><button type="button" role="menuitem" data-act="fodFam"><span class="fm-ck"></span><span class="grow">'+(F.length?'Ändra familjer':'Lägg till familj')+'</span>'+I.people+'</button></div></details>')}
 function u5More(m){if(S.view==='fod'&&!S.cook)return u5Fod(m);if(S.view!=='mat'||S.matTab!=='inkop'||S.plan||S.recipe||S.cook)return;const t=m.querySelector('.head .tools');if(!t)return;const vs=settings().vecka_start,wk=isDate(vs)?'vecka '+isoWeek(parse(vs)):'veckan',n=D().shop.length,it=(act,txt,ic,cl)=>'<button type="button" role="menuitem"'+(cl?' class="'+cl+'"':'')+' data-act="'+act+'"><span>'+txt+'</span>'+ic+'</button>';
  t.insertAdjacentHTML('afterbegin','<details class="create-menu u5-menu"'+RF('M8')+'><summary class="u5-dots" aria-label="Listans åtgärder">'+I.dots+'</summary><div class="create-options" role="menu" aria-label="Inköpslistan">'+it('shopMoreImp','Uppdatera varor för '+esc(wk),I.imp)+(n?it('shopMoreAsk','Töm listan',I.trash,'red'):'')+'</div></details>')}
 function addLayout(m){document.getElementById('create-dock')?.remove();const c=addContext(),mode=addPlace();m.classList.toggle('has-create-float',!!c&&mode==='flytande');m.classList.toggle('recipe-library',!!c?.recipe);if(!c)return;
@@ -5860,17 +5860,14 @@ if(k==='vara'){const n=S.varaK||'',ing=S.varaTyp==='ing',R=regGet(),F=parseJ(set
  if(k==='otRum'){o.innerHTML=otRumSheet(enter);const sh0=o.querySelector('.sheet');if(sh0)sh0.classList.add('ha-hel','ot-zoom');if(enter){const t=otRumEl();if(t)haZoom(true,null,t)}return}
  if(k==='haMedia'){o.innerHTML=haMedSheet(enter);return}
  if(k==='stadRum'){o.innerHTML=stadRumSheet(enter);return}
- if(k==='presBud'){
-  // I Ekonomi räknar bladet på månaden man tittar på, annars visar det ett annat års belopp än raden Presenter (Henrik 23/12)
-  const bm=S.view==='ekonomi'&&S.ekoMonth||thisMonth(),P=presBud(),Y=presAr(bm),ty=+bm.slice(0,4),SN=presSnitt(ty,P.ar),YK=presAr(ty+'-01'),nu=+bm.slice(5,7)-1,mx=Math.max(1,SN.jamn,...YK.M.map(x=>x.kr)),val=P.satt==='manad'?Y.M[0].kr:SN.jamn,
+ if(k==='presBud'){const P=presBud(),Y=presAr(),ty=+thisMonth().slice(0,4),SN=presSnitt(ty,P.ar),YK=presAr(ty+'-01'),nu=new Date().getMonth(),mx=Math.max(1,SN.jamn,...YK.M.map(x=>x.kr)),
    st=(id,lab,sub,v)=>'<div class="cell pb-st"><div class="grow"><div>'+lab+'</div><div class="meta">'+sub+'</div></div><span class="stepper"><button type="button" data-act="presStep" data-id="'+id+'" data-d="-50" aria-label="Minska '+lab+'">−</button><span class="num"><b>'+v+'</b> kr</span><button type="button" data-act="presStep" data-id="'+id+'" data-d="50" aria-label="Öka '+lab+'">+</button></span></div>';
-  const body='<div class="pb-hero"><div class="pb-big num">'+kr(val)+'</div><div class="pb-sub">'+(P.satt==='manad'?'till presenter i '+MON[Y.M[0].mo]:'att lägga undan varje månad')+'</div></div>'+
-   segc('Sparande','presSatt',[['jamn','Jämnt varje månad'],['manad','Efter månad']],P.satt)+
-   '<div style="height:16px"></div>'+(P.satt==='jamn'?group('<div class="cell pb-st"><div class="grow"><div>Räkna på</div><div class="meta">'+(P.ar>1?ty+'–'+(ty+P.ar-1):ty)+' · '+kr(SN.tot)+'</div></div><span class="stepper"><button type="button" data-act="presStep" data-id="ar" data-d="-1" aria-label="Färre år">−</button><span class="num"><b>'+P.ar+'</b> år</span><button type="button" data-act="presStep" data-id="ar" data-d="1" aria-label="Fler år">+</button></span></div>'+
-    (P.ar>1?SN.Y.map(x=>'<div class="cell pb-p"><span class="grow">'+x.y+'</span><span class="val num">'+kr(x.kr)+'</span></div>').join(''):'')):'')+
-   '<div class="group pb-g"><div class="pb-chart'+(P.satt==='jamn'?' jamn':'')+'" style="--snitt:'+(SN.jamn/mx).toFixed(3)+'">'+YK.M.map((x,i)=>'<div class="pb-col'+(i===nu?' nu':'')+'" style="--i:'+i+'"><div class="pb-bar"><i style="height:'+(x.kr/mx*100).toFixed(1)+'%"></i></div><span class="pb-l">'+MON3[x.mo].charAt(0).toUpperCase()+'</span></div>').join('')+'<i class="pb-snitt"></i></div>'+
+  const body='<div class="pb-hero"><div class="pb-big num">'+kr(SN.jamn)+'</div><div class="pb-sub">att lägga undan varje månad</div></div><div style="height:16px"></div>'+
+   group('<div class="cell pb-st"><div class="grow"><div>Snitt över</div><div class="meta">'+(P.ar>1?ty+'–'+(ty+P.ar-1):ty)+' · '+kr(SN.tot)+'</div></div><span class="stepper"><button type="button" data-act="presStep" data-id="ar" data-d="-1" aria-label="Färre år">−</button><span class="num"><b>'+P.ar+'</b> år</span><button type="button" data-act="presStep" data-id="ar" data-d="1" aria-label="Fler år">+</button></span></div>'+
+    (P.ar>1?SN.Y.map(x=>'<div class="cell pb-p"><span class="grow">'+x.y+'</span><span class="val num">'+kr(x.kr)+'</span></div>').join(''):''))+
+   '<div class="group pb-g"><div class="pb-chart jamn" style="--snitt:'+(SN.jamn/mx).toFixed(3)+'">'+YK.M.map((x,i)=>'<div class="pb-col'+(i===nu?' nu':'')+'" style="--i:'+i+'"><div class="pb-bar"><i style="height:'+(x.kr/mx*100).toFixed(1)+'%"></i></div><span class="pb-l">'+MON3[x.mo].charAt(0).toUpperCase()+'</span></div>').join('')+'<i class="pb-snitt"></i></div>'+
    '<div class="pb-leg"><span><b class="num">'+kr(YK.tot)+'</b> under '+ty+'</span><span class="num">'+YK.M.reduce((a,x)=>a+x.L.length,0)+' presenter</span></div></div>'+
-   '<div class="foot">'+(P.satt==='jamn'?'Samma belopp varje månad i '+P.ar+(P.ar===1?' år':' år framåt')+', så att dyra och billiga år jämnas ut. Beloppet räknas om vid årsskiftet. Linjen visar månadsbeloppet.':'Beloppet följer månadens födelsedagar och ändras från månad till månad.')+' Syns under Fasta utgifter i Ekonomi.</div>'+
+   '<div class="foot">Snittet av '+(P.ar===1?'årets presenter':P.ar+' års presenter')+', samma belopp varje månad. Räknas om vid årsskiftet. Linjen visar månadsbeloppet. Syns under Fasta utgifter i Ekonomi.</div>'+
    sh('Belopp per present')+group(st('barn','Barn','övriga år till och med 18',P.barn)+st('tio','Stora år','13, 15, 18, 20, 25, 30 …',P.tio)+st('fem','Övriga vuxna','när du valt Alltid present',P.fem))+
    sh('Kommande presenter')+group(Y.M.filter(x=>x.L.length).map(x=>gh(cap(MON[x.mo]),kr(x.kr))+x.L.map(g=>'<div class="cell pb-p"><span class="grow">'+esc(g.b.name)+'<span class="meta">'+(g.age!=null?(g.age<=18?'Barn, fyller ':'Fyller ')+g.age:'Fyller år')+' · '+g.b.dd+' '+MON3[g.b.mo]+'</span></span><span class="val num">'+kr(g.kr)+'</span></div>').join('')).join('')||emptyCell('Inga presenter de kommande tolv månaderna.'));
   o.innerHTML=sheetHtml('presBud','Presenter','<button type="button" class="tb strong" data-act="sheetClose">Klar</button>',body,enter,'<span class="tb"></span>');return}
@@ -7250,7 +7247,7 @@ const prevIncMonth=m=>Object.keys(ekoInc()).filter(k=>k<m&&Object.values(ekoInc(
 const dayTxt=d=>{d=String(d||'').trim();if(!d)return'';if(/^sista/i.test(d))return'sista i månaden';const n=Number(d);if(!n)return d;return n+((n%10===1||n%10===2)&&n!==11&&n!==12?':a':':e')};
 function ekoCalc(m){const o=ekoData(),ps=people(),all=ekoInc();let src=m,inc=all[m];
  if(!inc||!ps.some(p=>Number(inc[p]))){src=prevIncMonth(m);inc=src?all[src]:{}}
- const pres=presPerMan(m),tot=ps.reduce((a,p)=>a+(Number(inc[p])||0),0),shared=sumMonth(o.shared||[])+pres;
+ const pres=presPerMan(),tot=ps.reduce((a,p)=>a+(Number(inc[p])||0),0),shared=sumMonth(o.shared||[])+pres;
  const up=x=>avrUpp(x,o),SP=sparList(),spS=sumMonth(SP.filter(s=>s.who==='shared'));
  const per=ps.map(p=>{const i=Number(inc[p])||0,share=tot?i/tot:1/ps.length,own=sumMonth((o.personal||{})[p]||[]),sp=spS*share+sumMonth(SP.filter(s=>s.who===p));
   const dep=up(shared*share),pdep=up(own);return{p,inc:i,share,sharedPart:shared*share,dep,own,pdep,sp,sum:dep+pdep,left:i-dep-pdep-sp}});
@@ -7453,8 +7450,8 @@ const ovState=(c,l)=>{const v=ovOf(c,l);return!v?'saknas':(Number(v.a)!==Number(
 const ovOpen=l=>ekoList(l).filter(c=>ovState(c,l)!=='ok');
 const ovEvery={'månad':'Varje månad','kvartal':'Var tredje månad','år':'En gång om året'};
 // Presenter räknas fram från födelsedagarna; raden öppnar presentbudgeten i stället för utgiftsbladet
-function presRow(c,m){if(!bdays().length)return'';const P=presBud();
- return'<button class="cell link pb-row" data-act="presBud"><span class="pb-ic">'+I.cake+'</span><div class="grow"><div class="title">Presenter</div><div class="meta"><span>'+(P.satt==='jamn'?'Jämnt varje månad':presMan(m).length+' presenter i '+MON[+m.slice(5,7)-1])+'</span></div></div><span class="val num">'+kr(c.pres)+'</span>'+chevron+'</button>'}
+function presRow(c){if(!bdays().length)return'';
+ return'<button class="cell link pb-row" data-act="presBud"><span class="pb-ic">'+I.cake+'</span><div class="grow"><div class="title">Presenter</div><div class="meta"><span>Jämnt varje månad</span></div></div><span class="val num">'+kr(c.pres)+'</span>'+chevron+'</button>'}
 /* Vem står för utgiften i Gemensam: en rund bokstav före beloppet. G = gemensamma pengar (potten, ofylld ring så den inte
    förväxlas med en personfärg), personer med sin initial i sin färg som profilbilden. Krockar två initialer, eller en med G,
    används två bokstäver. */
@@ -7582,10 +7579,10 @@ function setFodEgna(fn){A.user=Date.now();updJSON('onskelista',[],a=>{const o=a.
 // Present: jämna år (0 och 5) och alla barn till och med 18, om födelseåret är känt. Går att ändra per person (alltid/aldrig)
 const bdGiftAuto=age=>age!=null&&(age%5===0||age<=18);
 const fodFam=()=>fodEgna().fam;
-/* Presentbudget: belopp per present (barn till och med 18, stora år 13/15/18 och vuxen jämnt 30/40…, vuxen halvjämnt 25/35…) och sättet att spara:
-   jamn = årets presenter delat på tolv, manad = varje månads egna presenter. Sparas som pb i födelsedagsobjektet */
-const PB0={barn:250,tio:500,fem:250,satt:'jamn',ar:5};
-const presBud=()=>{const x=Object.assign({},PB0,fodEgna().pb);['barn','tio','fem'].forEach(k=>{x[k]=Math.max(0,Number(x[k])||0)});if(!['jamn','manad'].includes(x.satt))x.satt='jamn';x.ar=Math.min(10,Math.max(1,Math.round(Number(x.ar)||PB0.ar)));return x};
+/* Presentbudget: belopp per present (barn till och med 18, stora år 13/15/18 och vuxen jämnt 30/40…, vuxen halvjämnt 25/35…) och
+   antal år (ar) som snittet räknas över. Sparas som pb i födelsedagsobjektet */
+const PB0={barn:250,tio:500,fem:250,ar:5};
+const presBud=()=>{const x=Object.assign({},PB0,fodEgna().pb);['barn','tio','fem'].forEach(k=>{x[k]=Math.max(0,Number(x[k])||0)});x.ar=Math.min(10,Math.max(1,Math.round(Number(x.ar)||PB0.ar)));return x};
 const presKr=(age,P)=>age!=null&&(age===13||age===15||age===18||age>18&&age%5===0)?P.tio:age!=null&&age<=18?P.barn:P.fem;
 // Presenter i en månad 'YYYY-MM': åldern räknas för det året, regeln och personens Alltid/Aldrig som i listan
 function presMan(ym){const P=presBud(),y=+ym.slice(0,4),mo=+ym.slice(5,7)-1;
@@ -7599,7 +7596,8 @@ let PSN={};
 function presSnitt(y,n){const k=y+'|'+n+'|'+(settings().onskelista||'')+'|'+(settings().fodelsedagar||'');if(PSN.k===k)return PSN.v;let tot=0;const Y=[];
  for(let i=0;i<n;i++){let t=0;for(let m=0;m<12;m++)t+=presMan((y+i)+'-'+pad(m+1)).reduce((a,x)=>a+x.kr,0);Y.push({y:y+i,kr:t});tot+=t}
  const v={Y,tot,jamn:Math.ceil(tot/12/n-1e-9)};PSN={k,v};return v}
-const presPerMan=ym=>{if(!bdays().length)return 0;const P=presBud();return P.satt==='manad'?presMan(ym).reduce((a,x)=>a+x.kr,0):presSnitt(+ym.slice(0,4),P.ar).jamn};
+// Henrik 23/12: alltid snittet över valt antal år från i år, samma belopp vilken månad man än tittar på i Ekonomi
+const presPerMan=()=>bdays().length?presSnitt(+thisMonth().slice(0,4),presBud().ar).jamn:0;
 // Present märks med beloppet till höger (Henriks val), barn med etiketten Barn. Åldern i "Fyller 19" står i personens färg
 const bdCol=b=>b.col&&colOk(b.col)?PCOL[b.col][isDark()?3:1]:'var(--accent)',bmDot=b=>'<i class="bm-dot" style="--bm:'+bdCol(b)+'" aria-label="Present"></i>';
 // Rubriken är namnet och åldern personen fyller, till exempel "Elsa 10 år"
@@ -7868,7 +7866,7 @@ V.fod=function(){const ALLA=bdays(),t=parse(today()),mode=S.fodMode||'hjul';if(f
  h+=head('Födelsedagar',{sub:ALLA.length?(U5&&fNamn?esc(fNamn)+(pres?'':' · '):'')+(pres?'':antal):'',tools:'<button class="ib plus" data-act="fodAdd" aria-label="Ny födelsedag">'+I.plus+'</button>'});
  if(!ALLA.length)return h+group(emptyCell('Inga födelsedagar ännu. Lägg till med plus, eller vänta på att listan fylls i från kalendern.'));
  h+=segc('Visning','fodMode',[['hjul','Årshjul'],['manad','Månader'],['lista','Tidslinje']],mode)+(U5?'':fodChips(ALLA));
- if(pres)h+='<div class="pb-rad"'+RF('F9')+'><button type="button" class="pb-lank num" data-act="presBud">'+kr(presPerMan(thisMonth()))+'/mån</button> – '+antal+'</div>';
+ if(pres)h+='<div class="pb-rad"'+RF('F9')+'><button type="button" class="pb-lank num" data-act="presBud">'+kr(presPerMan())+'/mån</button> – '+antal+'</div>';
  if(!L.length)return h+group(emptyCell(S.fodFilt==='pres'?'Ingen ska ha present. Present får de som fyller jämnt (0 och 5) och barn till och med 18.':'Ingen här ännu. Lägg till personer under Familjer.'));
  const nx=bdNext(L),first=nx[0],same=nx.filter(b=>b.days===first.days);
  if(mode==='hjul'){const sel=S.fodMon!=null?S.fodMon:t.getMonth(),ML=L.filter(b=>b.mo===sel);
@@ -8760,7 +8758,6 @@ const ACT={
   m.querySelector('summary').classList.toggle('on',S.fodFilt!=='alla');
   if(!m.dataset.vanta){m.dataset.vanta=1;m.addEventListener('toggle',()=>{if(!m.open)render()})}},
  presBud(){document.querySelectorAll('.create-menu[open]').forEach(x=>x.open=false);S.sheet='presBud';render()},
- presSatt(id){if(!['jamn','manad'].includes(id))return;setFodEgna(e=>{e.pb=Object.assign({},e.pb,{satt:id});return e});render()},
  presStep(id,el){if(!['barn','tio','fem','ar'].includes(id))return;const d=Number(el.dataset.d),v=id==='ar'?Math.max(1,Math.min(10,presBud().ar+d)):Math.max(0,Math.min(5000,presBud()[id]+d));setFodEgna(e=>{e.pb=Object.assign({},e.pb,{[id]:v});return e});render()},
  fodFam(){S.fodFamId=null;S.sheet='fodFam';render()},
  fodFamEdit(id){S.fodFamId=id||'ny';S.sheet='fodFam';render()},

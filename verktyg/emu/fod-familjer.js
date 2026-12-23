@@ -91,10 +91,7 @@ module.exports=async(pg,h)=>{
  const sn2=await pg.evaluate(()=>window.__d('presSnitt(2026,5).jamn'));assert.ok(sn2>sn.jamn&&(await bud()).includes(sn2+' kr'),'Månadsbeloppet följer nya priset');
  await click('[data-act="presStep"][data-id="ar"][data-d="-1"]');await h.waitFlush();assert.equal(await pg.evaluate(()=>window.__d('presBud().ar')),4,'Fyra år');assert.ok((await bud()).includes('2026–2029'));
  await click('[data-act="presStep"][data-id="ar"][data-d="1"]');await h.waitFlush();
- await click('[data-act="presSatt"][data-id="manad"]');await h.waitFlush();
- await h.shot('famE-2-efter-manad');
  await pg.locator('form[data-form="presBud"] .pb-p').first().evaluate(e=>e.scrollIntoView({block:'center'}));await h.idle(300);await h.shot('famE-3-kommande');
- await click('[data-act="presSatt"][data-id="jamn"]');await h.waitFlush();
  await click('form[data-form="presBud"] [data-act="sheetClose"]');
  // Ekonomi: presenter som gemensam fast kostnad
  await click('#nav [data-act="nav"][data-id="hemmet"]');await h.idle(600);await click('.hem-kort button[data-id="ekonomi"]');await h.idle(800);

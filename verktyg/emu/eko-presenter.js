@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');
-// Presenter (Henrik 23/12): raden i Ekonomi och bladet visar samma belopp, även när månaden ligger i ett annat år
-// och direkt efter att antal år eller belopp ändrats i bladet
+// Presenter (Henrik 23/12): raden i Ekonomi och bladet visar samma belopp: snittet över valt antal år från i år,
+// oavsett vilken månad man tittar på, och direkt efter att antal år eller belopp ändrats i bladet
 module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s);
  const klick=async s=>{await pg.evaluate(s=>{window.__d('A.user=A.touch=Date.now()');const e=document.querySelector(s);if(!e)throw new Error('saknas '+s);e.click()},s);await h.idle(600)};
  // många fyller jämnt i år men inte nästa år, så åren skiljer sig
@@ -11,8 +11,9 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s);
  const lika=async t=>{const r=await rad();await klick('.korthet [data-act="presBud"]');const b=await blad();console.log('BELOPP',t,r,b);assert.equal(b,r,t);return b};
  const a=await lika('denna månad');await klick('#overlay [data-act="sheetClose"]');
  for(let i=0;i<4;i++)await klick('[data-act="ekoMonth"][data-d="1"]');
- const b=await lika('nästa år');assert.notEqual(a,b,'testet behöver olika år');await h.shot('ep-blad');
+ const b=await lika('nästa år');assert.equal(a,b,'beloppet ska vara samma alla månader');await h.shot('ep-blad');
  // ändra i bladet: raden följer med
  await klick('#overlay [data-act="presStep"][data-id="barn"][data-d="50"]');const n=await blad();assert.notEqual(n,b);await klick('#overlay [data-act="sheetClose"]');assert.equal(await rad(),n,'raden följer inte ändringen i bladet');
- await klick('.korthet [data-act="presBud"]');await klick('#overlay [data-act="presSatt"][data-id="manad"]');const mn=await blad();await klick('#overlay [data-act="sheetClose"]');assert.equal(await rad(),mn,'Efter månad');
+ // fler år ger snittet: 3 år = (5×500 + 3×3×300) / 36
+ await klick('.korthet [data-act="presBud"]');for(let i=0;i<2;i++)await klick('#overlay [data-act="presStep"][data-id="ar"][data-d="1"]');assert.equal((await blad()).replace(/\D/g,''),String(Math.ceil((2500+2700)/36)));await h.shot('ep-3ar');await klick('#overlay [data-act="sheetClose"]');assert.equal((await rad()).replace(/\D/g,''),'145');
  console.log('PASS eko-presenter')};
