@@ -3,11 +3,6 @@
 Claude och Codex: läs AGENTS.md och denna fil (rutinerna finns som skills i `.claude/skills/`). Detaljer om publicerat arbete finns i git-loggen och PR:erna; denna fil har bara aktuell status.
 
 
-## Samma mått överallt (förslag, ej publicerat)
-- Henrik 23/12: hitta designelement som bryter mot reglerna (luft, hörn, layout). Ägare Claude, gren claude/project-thread-fxfcvq. CSS-blocket "Samma mått överallt" sist i index.html (Skog/Glas/Aerial), u5Fod i app.js (filtret bredvid väljaren i telefonen), väggens flikmarkering mäts om när profilknappen läggs till, textanpassningen i Enheter görs om efter 0,7 s. Regler i skill apple-design.
-- Kvar att bedöma: diskmaskinens och apparaternas mörka blad, texten i väggens Enheter-brickor (10 px), "Ny syssla" som egen ruta per tomt rum.
-- Test: alla-flikar telefon+vägg, stad-ringar, recept-ui, vagg-avstand, vagg-enheter-fod gröna. fodelsedagar och glas-styrka är röda även på main. Nästa: Henriks ok, sedan Pusha.
-
 Hemmet i 3D: glödlampsknappar, klungor som öppnas eller löses upp vid zoom (ht-v523, rollback version-fore-hemmet-3d-klungor)
 Hemmet i 3D: ikonknappar för högtalare, TV och apparater (ht-v524, rollback version-fore-hemmet-3d-ikoner)
 Smart hem: växla kort/karta i Översikt och Enheter, scener på sidan, håll-in-feedback på kartan (ht-v527, rollback version-fore-hemmet-karta)
