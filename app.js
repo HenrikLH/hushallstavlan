@@ -7482,7 +7482,7 @@ const ovNar=x=>(x.was?(Number(x.was.a)!==x.v?'Ändra från '+kr(x.was.a):'Ändra
 function ovKort(m){const G=ovLage(),L=ovgKo(),x=L[0];if(!x)return'';
  const alla=ovKonton(pottCalc(m),m).length+['shared'].concat(people().includes(S.me)?[S.me]:people()).reduce((a,l)=>a+ekoList(l).length,0),nr=alla-L.length;
  const c=!!x.id,ic=(t,f)=>ekIc(OV_IC[t]||t,f||ovF(t)),sida=(l,n,i,h)=>'<div class="kbu-k">'+i+'<span class="grow"><small>'+l+'</small><b>'+esc(n)+'</b></span>'+h+'</div>';
- return'<div class="kbu"'+RF('E11')+' role="group" aria-label="Nästa överföring">'+(L[2]?'<i class="kbu-bak b2"></i>':'')+(L[1]?'<i class="kbu-bak b1"></i>':'')+'<div class="kbu-ko">'+
+ return'<div class="kbu'+(L[2]?' b2':L[1]?' b1':'')+'"'+RF('E11')+' role="group" aria-label="Nästa överföring">'+(L[2]?'<i class="kbu-bak b2"></i>':'')+(L[1]?'<i class="kbu-bak b1"></i>':'')+'<div class="kbu-ko">'+
   '<div class="kbu-t">'+(G.hist.length?'<button type="button" data-act="ovgAngra">Ångra</button>':'<span></span>')+'<b class="num">'+(nr+1)+' av '+alla+'</b>'+(L.length>1?'<button type="button" data-act="ovgHopp" data-id="'+esc(x.k)+'">Hoppa över</button>':'<span></span>')+'</div>'+
   (c?sida('Från','Fasta utgifter',ic('fasta'),ovgAg(x.o)):sida('Från',OV_FR,ic('kvar',EK_F.ovr),''))+'<i class="kbu-p" aria-hidden="true">'+I.chev+'</i>'+(c?sida('Till',ovTo,ic('kvar',EK_F.ovr),ovgAg('',x.n)):sida('Till',x.n,ic(x.t),ovgAg(x.o)))+
   '<button type="button" class="kbu-s" '+(c?'data-act="ekoCost" data-id="'+esc(x.id)+'" data-list="'+esc(x.l)+'"':'data-act="ovKonto" data-id="'+esc(x.k)+'"')+'><b class="num">'+kr(x.v)+'</b><small class="num">'+esc(ovNar(x))+'</small></button>'+
@@ -7493,10 +7493,17 @@ function ovLista(m){const R=ovKonton(pottCalc(m),m),gammal=m<thisMonth();if(!R.l
    return'<div class="ovl-r'+(ok&&!gammal?' ok':'')+'"><button type="button" class="ovl-i" data-act="ovKonto" data-id="'+esc(x.k)+'">'+ekIc(OV_IC[x.t],ovF(x.t))+'<span class="grow"><b>'+esc(x.n)+'</b><small class="num'+(st==='andrad'&&!gammal?' nytt':'')+'">'+(st==='andrad'&&!gammal?(Number(w.a)!==x.v?'Ändra från '+kr(w.a):'Ändra till '+x.d+' '+ovMon(m)):x.d+' '+ovMon(m))+'</small></span><span class="num ovl-v">'+kr(x.v)+'</span></button>'+
     (gammal?'':'<button type="button" class="ovl-b" data-act="ovBock" data-id="'+esc(x.k)+'" role="checkbox" aria-checked="'+ok+'" aria-label="'+esc(x.n)+(o==='shared'?'':' '+esc(personLabel(o)))+' inlagd"><i>'+(ok?I.tick:'')+'</i></button>')+'</div>'}).join('')+'</div>'}).join('')}
 // Kortet som är klart glider åt sidan och nästa reser sig. Sidan ritas om när ändringen sparas, så rörelsen tas upp där den var (ovgRes i doRender)
-function ovgByt(fn){A.user=Date.now();const e=document.querySelector('.kbu-ko'),q=e&&e.getBoundingClientRect(),u=e&&motionOn()&&!calm()&&e.animate&&q.bottom>0?e.cloneNode(true):null;if(u)S.ovT=Date.now();fn();doRender();if(!u)return;
+function ovgByt(fn,dx){A.user=Date.now();const e=document.querySelector('.kbu-ko');if(e)e.style.transform='';const q=e&&e.getBoundingClientRect(),u=e&&motionOn()&&!calm()&&e.animate&&q.bottom>0?e.cloneNode(true):null;if(u)S.ovT=Date.now();fn();doRender();if(!u)return;
  document.querySelectorAll('.kbu-ko.ut').forEach(e=>e.remove());u.classList.add('ut');u.inert=true;u.setAttribute('aria-hidden','true');u.style.cssText='position:fixed;margin:0;left:'+q.left+'px;top:'+q.top+'px;width:'+q.width+'px;height:'+q.height+'px';document.body.appendChild(u);
- u.animate([{transform:'none'},{transform:'translateX('+innerWidth+'px) rotate(6deg)'}],{duration:420,easing:'cubic-bezier(.32,.72,0,1)',fill:'forwards'}).finished.catch(()=>{}).finally(()=>u.remove())}
-function ovgRes(){const t=Date.now()-(S.ovT||0),k=t<420&&document.querySelector('#main .kbu-ko');if(!k)return;k.animate([{transform:'translateY(10px) scale(.95)'},{transform:'none'}],{duration:420,easing:'cubic-bezier(.32,.72,0,1)'}).currentTime=t}
+ u.animate([{transform:'translateX('+(dx||0)+'px)'},{transform:'translateX('+-innerWidth+'px) rotate(-6deg)'}],{duration:420,easing:'cubic-bezier(.32,.72,0,1)',fill:'forwards'}).finished.catch(()=>{}).finally(()=>u.remove())}
+function ovgRes(){const t=Date.now()-(S.ovT||0),k=t<420&&document.querySelector('#main .kbu-ko');if(!k)return;k.animate([{transform:'translateX(12px) scaleY(.94)'},{transform:'none'}],{duration:420,easing:'cubic-bezier(.32,.72,0,1)'}).currentTime=t}
+// Svep kortet åt vänster: hoppa över. Åt höger är sidans tillbaka-svep
+(()=>{let g=null;document.addEventListener('touchstart',e=>{g=null;const k=e.touches.length===1&&e.target.closest&&e.target.closest('#main .kbu-ko');if(k&&k.querySelector('[data-act="ovgHopp"]'))g={k,x:e.touches[0].clientX,y:e.touches[0].clientY,dx:0,on:false}},{passive:true});
+ document.addEventListener('touchmove',e=>{if(!g)return;const t=e.touches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;if(!g.on){if(dx>6||Math.abs(dy)>10&&Math.abs(dy)>=Math.abs(dx)){g=null;return}if(dx>-10)return;g.on=true;g.x-=10}
+  if(!g.k.isConnected){g=null;return}A.user=Date.now();g.dx=Math.min(0,t.clientX-g.x);g.k.style.transform='translateX('+g.dx+'px) rotate('+g.dx/60+'deg)'},{passive:true});
+ const slut=e=>{const s=g;g=null;if(!s||!s.on||!s.k.isConnected)return;if(e.type==='touchend'&&s.dx<-70){const b=s.k.querySelector('[data-act="ovgHopp"]');ACT.ovgHopp(b.dataset.id,null,s.dx);return}
+  const f=s.k.style.transform;s.k.style.transform='';if(motionOn()&&!calm())s.k.animate([{transform:f},{transform:'none'}],{duration:300,easing:'cubic-bezier(.32,.72,0,1)'})};
+ document.addEventListener('touchend',slut);document.addEventListener('touchcancel',slut)})();
 const ovgVal=x=>x.id?{a:x.v,p:x.p,d:x.dr,t:today()}:{a:x.v,d:x.dr,t:today()};
 function ovgSatt(x,v){if(x.id)updJSON('ekonomi',{},o=>{ekoListIn(o,x.l,l=>l.map(c=>{if(c.id!==x.id)return c;const y=Object.assign({},c);if(v)y.ovP=v;else delete y.ovP;return y}));return o});
  else updJSON('ekonomi',{},o=>{o.ovK=Object.assign({},o.ovK);if(v)o.ovK[x.k]=v;else delete o.ovK[x.k];return o})}
@@ -8679,7 +8686,7 @@ const ACT={
  ovKAngra(id){A.user=Date.now();ovgSatt({k:id},null);render()},
  ovBock(id){const m=S.ekoMonth||thisMonth(),x=ovKonton(pottCalc(m),m).find(y=>y.k===id);if(!x)return;const ok=ovKst(x)==='ok',f=()=>ovgSatt(x,ok?null:ovgVal(x)),t=ovgKo()[0];if(!ok&&t&&t.k===id)ovgByt(f);else{A.user=Date.now();f();render()}},
  ovgKlar(id){const x=ovgKo()[0];if(!x||x.k!==id)return;ovgByt(()=>{ovLage().hist.push({x,v:x.was||null});ovgSatt(x,ovgVal(x))})},
- ovgHopp(id){const x=ovgKo()[0];if(!x||x.k!==id)return;ovgByt(()=>{const G=ovLage();G.skip=G.skip.filter(k=>k!==id).concat([id])})},
+ ovgHopp(id,_,dx){const x=ovgKo()[0];if(!x||x.k!==id)return;ovgByt(()=>{const G=ovLage();G.skip=G.skip.filter(k=>k!==id).concat([id])},typeof dx==='number'?dx:0)},
  ovgAngra(){const h=ovLage().hist.pop();if(!h)return;A.user=Date.now();ovgSatt(h.x,h.v);render()},
  ovDone(id,el){let L=el.dataset.list||'shared',c=ekoList(L).find(x=>x.id===id);if(!c)[L,c]=ekoHitta(id);if(!c)return;closeSheets();A.user=Date.now();const k=ovK();
   updJSON('ekonomi',{},o=>{ekoListIn(o,L,l=>l.map(x=>x.id===id?Object.assign({},x,{[k]:{a:Number(x.amount),p:x.period||'månad',d:ovTday(x),t:today()}}):x));return o});
