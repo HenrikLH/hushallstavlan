@@ -7306,6 +7306,9 @@ const ned100=x=>Math.max(0,Math.floor(x/100+1e-9)*100);
 const sparLast=x=>!!x.fast||sparTyp(x)==='pension';
 function sparTypOrd(){const o=(ekoData().sparOrd||[]).filter(t=>SPAR_TYPN[t]&&t!=='pension'),d=SPAR_TYP.map(t=>t[0]).concat(['annat']).filter(t=>t!=='pension');return o.concat(d.filter(t=>!o.includes(t)))}
 function sparOrdning(L){const o=sparTypOrd(),i=x=>{const k=o.indexOf(sparTyp(x));return(k<0?99:k)*1e3+L.indexOf(x)};return L.slice().sort((a,b)=>i(a)-i(b))}
+// Sparkontona per ägare [[ägare, konton]…], personerna först; pension överst och sedan i typernas ordning
+const sparAgare=L=>people().concat(['shared']).map(w=>{const K=sparOrdning(L.filter(x=>x.who===w)),P=x=>sparTyp(x)==='pension';return[w,K.filter(P).concat(K.filter(x=>!P(x)))]});
+const sparVem=w=>w==='shared'?'<span class="pdot kh-g"></span>Gemensamt':khPd(w)+esc(personLabel(w));
 function budForslag(m){const c=ekoCalc(m),o=c.o,R=budRegler(),ps=people(),SP=sparList();
  // Gemensam: bara det potten betalar; utgifter på lekpengen ryms i lekpengen, så den blir lika för båda
  const kost=ekoPott()?sumMonth(pottListor().shared.map(x=>x[0]))+c.pres+pottAvr(pottListor(),c.pres).sum:sumMonth(o.shared||[])+ps.reduce((a,p)=>a+sumMonth((o.personal||{})[p]||[]),0)+c.pres;
@@ -7362,10 +7365,10 @@ function budTrad(B){const ps=people(),pc=v=>B.c.tot?Math.round(Math.max(0,v)/B.c
  // Presenter har eget konto (Henrik 23/12) och är därför en egen rad, inte en del av Gemensamma
  if(bdays().length)fasta.push({k:'fasta|pres',n:'<span class="pdot kh-g"></span>Presenter',v:B.c.pres+(B.P?B.P.avr.pres:0),act:' data-act="presBud"',kids:B.P&&B.c.pres?presKids(B.P):[]});
  const mat=[{n:'Mat',v:B.mat,act:' data-act="ekoMat"'},{n:'Husgeråd',v:B.hus,meta:'Städ, tvätt och papper',act:' data-act="ekoMat"'}];
- // Spar (Henrik 21/12): Pension låst överst, sedan typerna i prioritetsordning med draghandtag; under varje typ kontona med ägarens prick
- const sKonto=x=>({n:(x.who==='shared'?'<span class="pdot kh-g"></span>':khPd(x.who))+esc(x.name)+(x.fast&&sparTyp(x)!=='pension'?' <span class="eko-dold">'+I.lock+'</span>':''),v:perMonth(x),meta:Number(x.mal)>0?'av '+kr(Number(x.mal)):'',act:' data-act="ekoSpar" data-id="'+esc(x.id)+'"'});
- const sTyp=(t,grip)=>{const K=B.SP.filter(x=>sparTyp(x)===t);return{k:'spar|'+t,n:(grip?'':'<span class="sp-las">'+I.lock+'</span>')+SPAR_TYPN[t],v:sumMonth(K),grip:grip?t:'',kids:K.map(sKonto).concat([ny('Lägg till konto',' data-act="ekoSpar" data-typ="'+t+'"')])}};
- const spar=[sTyp('pension',0)].concat(sparTypOrd().filter(t=>t!=='annat'||B.SP.some(x=>sparTyp(x)==='annat')).map(t=>sTyp(t,1)));
+ // Spar (Henrik 23/12): uppdelat på vem kontot tillhör. Typernas ordning (draghandtagen, sparOrd) ligger i raden Prioritet, utan belopp
+ const sKonto=x=>({n:esc(x.name)+(sparLast(x)?' <span class="eko-dold">'+I.lock+'</span>':''),v:perMonth(x),meta:Number(x.mal)>0?'av '+kr(Number(x.mal)):'',act:' data-act="ekoSpar" data-id="'+esc(x.id)+'"'});
+ const spar=sparAgare(B.SP).map(([w,K])=>({k:'spar|'+w,n:sparVem(w),v:sumMonth(K),kids:K.map(sKonto).concat([ny('Lägg till konto',' data-act="ekoSpar" data-who="'+esc(w)+'"')])}));
+ spar.push({k:'spar|prio',n:'Prioritet',tyst:1,kids:[{n:'<span class="sp-las">'+I.lock+'</span>Pension',tyst:1}].concat(sparTypOrd().filter(t=>t!=='annat'||B.SP.some(x=>sparTyp(x)==='annat')).map(t=>({n:SPAR_TYPN[t],grip:t,tyst:1})))});
  // Lekpeng per person fälls ut i det som räknas in (Henrik 20/12: varför blir den minus?)
  const ms=x=>Math.ceil(B.mh*x.share/10-1e-9)*10,mn=(n,v,act,meta)=>({n,v,act,meta});
  const lek=ps.map(p=>{let kids;
@@ -7389,14 +7392,13 @@ function ovTrad(P,m){const ps=people(),miss=a=>a.filter(([c,l])=>ovState(c,l)!==
  const ny=(t,act)=>({ny:1,n:t,act}),G=P.L.shared.filter(x=>x[1]==='shared');
  // Henrik 23/12: en rad per konto i banken, i ett kort per ägare och ett för allt spar. Fasta utgifter, presenter och lekpeng ligger på olika konton
  const fk=(l,n)=>{const F=P.L.shared.filter(x=>x[1]===l);return F.length||l==='shared'?[{k:'ov|'+l,ic:'hus',f:EK_F.fasta,n:n+bd(miss(F)),v:sumMonth(F.map(x=>x[0]))+P.avr[l],kids:F.map(kost).concat(avrRad(P,l),[ny('Lägg till fast utgift',' data-act="ekoCost" data-bet="potten" data-list="'+esc(l)+'"')])}]:[]};
- const sp=a=>({ic:'spar',f:EK_F.spar,n:(a.who==='shared'?'<span class="pdot kh-g"></span>':khPd(a.who))+esc(a.name),v:perMonth(a),act:' data-act="ekoSpar" data-id="'+esc(a.id)+'"'});
  const gem=fk('shared','Fasta utgifter');
  if(P.pres)gem.push({k:'ov|pres',ic:'pres',f:'#C9706B',n:'Presenter',v:P.pres+P.avr.pres,kids:presKids(P)});
  if(P.mat)gem.push({ic:'mat',f:EK_F.mat,n:'Matkontot',v:P.mat,act:' data-act="ekoMat"'});
  if(P.ofo)gem.push({ic:'ofo',f:EK_F.ofo,n:'Övrigt',v:P.ofo,act:' data-act="ekoOfo"'});
  const per=P.per.map(x=>{const Lk=P.L[x.p]||[];return[khPd(x.p)+esc(personLabel(x.p)),fk(x.p,'Fasta utgifter').concat([{k:'ov|lek:'+x.p,ic:'lek',f:EK_F.lek,n:'Lekpeng'+bd(miss(Lk)),v:x.peng,vAct:'ekoMp',vId:x.p,kids:Lk.map(y=>Object.assign(kost(y),{v:-perMonth(y[0])})).concat([Object.assign({n:'Kvar',v:x.kvar,act:' data-act="ekoMp" data-id="'+esc(x.p)+'"'},{red:x.kvar<0,tot:1})])}])]});
  // Pension, Avanza, Lysa och buffert står bara under Spar, oavsett ägare
- const spar=P.SP.filter(a=>perMonth(a)>0).map(sp);
+ const spar=sparAgare(P.SP.filter(a=>perMonth(a)>0)).filter(x=>x[1].length).map(([w,K])=>({k:'ov|spar|'+w,ic:'spar',f:EK_F.spar,n:sparVem(w),v:sumMonth(K),kids:K.map(a=>({n:esc(a.name),v:perMonth(a),act:' data-act="ekoSpar" data-id="'+esc(a.id)+'"'}))}));
  return[['Gemensamt',gem]].concat(per,spar.length?[['Spar',spar]]:[],[['',[{ic:'kvar',f:EK_F.ovr,n:'Kvar i potten',v:P.kvar,red:P.kvar<0}]]])}
 // Övrigt fälls ut i de senaste köpen; utan belopp blir posten en Lägg till-rad
 function ofoBarn(){const o=ofoD(),dag=d=>{const t=new Date(d+'T12:00');return isNaN(t)?'':t.toLocaleDateString('sv-SE',{day:'numeric',month:'short'})};
@@ -7407,7 +7409,7 @@ function khNod(x,d){let kids=x.kids||[];if(kids.length&&kids.every(y=>y.ny&&!y.f
  const har=kids.length>0,open=har&&!!(S.ekoX||{})[x.k],id='kh-'+String(x.k||'').replace(/[^\w-]/g,c=>'_'+c.charCodeAt(0)),btn=har||!!x.act;
  // Henrik 21/12: beloppet är knappen (ingen pil, som annars betyder utfällbar); håller man in raden lyfts den och bladet öppnas
  if(x.edit&&!har){const v=x.v||0;return'<div class="cell kh-r kh-d'+d+' kh-edit" data-hold-lift="ekoMp" data-id="'+esc(x.edit)+'"><span class="grow">'+x.n+'</span><button type="button" class="kh-belopp val num'+(x.red?' red':'')+'" data-act="ekoMp" data-id="'+esc(x.edit)+'" aria-label="Ändra lekpengen">'+(v<0?'−'+kr(-v):kr(v))+'</button></div>'}
- const val=x.lank?'<span class="eko-chev" aria-hidden="true">'+I.chev+'</span>':x.ny?'':x.tom&&!x.v?'<span class="kh-ny">Lägg till</span>':(x.pill?'<span class="kh-pill">'+x.pill+'</span>':'')+'<span class="val num'+(x.red?' red':'')+(x.gra?' gra':'')+'"'+(x.vAct?' role="button" data-act="'+x.vAct+'"'+(x.vId?' data-id="'+esc(x.vId)+'"':'')+' aria-label="Ändra"':'')+'>'+(x.gra?'<i class="kh-lp" style="background:'+EK_F.lek+'" aria-label="Lekpengen"></i>':'')+(x.v<0?'−'+kr(-x.v):kr(x.v||0))+'</span>';
+ const val=x.tyst?'':x.lank?'<span class="eko-chev" aria-hidden="true">'+I.chev+'</span>':x.ny?'':x.tom&&!x.v?'<span class="kh-ny">Lägg till</span>':(x.pill?'<span class="kh-pill">'+x.pill+'</span>':'')+'<span class="val num'+(x.red?' red':'')+(x.gra?' gra':'')+'"'+(x.vAct?' role="button" data-act="'+x.vAct+'"'+(x.vId?' data-id="'+esc(x.vId)+'"':'')+' aria-label="Ändra"':'')+'>'+(x.gra?'<i class="kh-lp" style="background:'+EK_F.lek+'" aria-label="Lekpengen"></i>':'')+(x.v<0?'−'+kr(-x.v):kr(x.v||0))+'</span>';
  const attr=har?' data-act="ekoX" data-id="'+esc(x.k)+'" aria-expanded="'+open+'"'+(motionOn()?' aria-controls="'+id+'"':''):(x.act||'');
  const row='<'+(btn?'button type="button"':'div')+' class="cell kh-r kh-d'+d+(btn?' link':'')+(har?' kh-fold'+(open?' open':''):'')+(x.ny?' kh-nyr':'')+(x.tot?' kh-tot':'')+(x.gra?' kh-gra':'')+(x.pil&&!har?' kh-pil':'')+'"'+attr+'>'+(d===0?ekIc(x.ic,x.f):'')+
   '<span class="grow">'+(x.ny?'<span class="kh-ny">'+x.n+'</span>':x.n)+(x.meta?'<span class="meta">'+x.meta+'</span>':'')+'</span>'+val+

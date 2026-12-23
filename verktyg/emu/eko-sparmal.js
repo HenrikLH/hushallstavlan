@@ -56,12 +56,17 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  await rd(`(updJSON('ekonomi',{},o=>{o.bud={spar:10,lek:50,del:'lika'};return o}),1)`);const Fl=await J('budForslag(thisMonth())');console.log('LITE',Fl.pot,JSON.stringify(Fl.konto));
  assert.ok(Fl.konto.b0===2000&&Fl.konto.a1===Fl.konto.a3&&Fl.konto.a1<1500&&!Fl.konto.l1,'Avanza delas inte lika');
  await rd(`(updJSON('ekonomi',{},o=>{delete o.bud;return o}),1)`);await h.idle(300);
- // Spar: Pension först med lås, sedan typerna med draghandtag
+ // Spar: konton per ägare (Henrik 23/12); typernas ordning med draghandtag i Prioritet, Pension först med lås
  await klick('[data-act="ekoX"][data-id="spar"]');
- const typer=await pg.evaluate(()=>[...document.querySelector('[data-id="spar"]').nextElementSibling.querySelectorAll(':scope>.kh-d1,:scope>.sp-item>.kh-d1')].map(e=>e.querySelector('.grow').textContent));
- assert.deepEqual(typer,['Pension','Buffert','Avanza','Lysa']);
- await klick('[data-act="ekoX"][data-id="spar|avanza"]');
+ const barn=k=>pg.evaluate(k=>[...document.querySelector('[data-act="ekoX"][data-id="'+k+'"]').nextElementSibling.querySelectorAll(':scope>.kh-r,:scope>.sp-item>.kh-r')].map(e=>e.innerText.replace(/\s+/g,' ').trim()),k);
+ const ag=await barn('spar');console.log('AGARE',JSON.stringify(ag));assert.deepEqual(ag.map(t=>t.replace(/ [\d ]+kr$/,'')),['Henrik','Cornelia','Gemensamt','Prioritet']);
+ await klick('[data-act="ekoX"][data-id="spar|'+ps[0]+'"]');await klick('[data-act="ekoX"][data-id="spar|'+ps[1]+'"]');
+ const a0=await barn('spar|'+ps[0]),a1=await barn('spar|'+ps[1]);console.log('KONTON',JSON.stringify([a0,a1]));
+ assert.ok(/^Privat pension/.test(a0[0])&&a0.some(t=>/^Avanza ISK/.test(t))&&!a0.some(t=>/Cornelia|Lysa/.test(t))&&a1.some(t=>/^Lysa/.test(t))&&a1.some(t=>/^Avanza Cornelia/.test(t)),'fel ägare');
+ await pg.evaluate(()=>{document.querySelector('[data-id="spar"]').scrollIntoView({block:'start'});scrollBy(0,-90)});await h.idle(400);await h.shot('sm-2a-agare');
+ await klick('[data-act="ekoX"][data-id="spar|prio"]');assert.deepEqual(await barn('spar|prio'),['Pension','Buffert','Avanza','Lysa']);
  await pg.evaluate(()=>{document.querySelector('[data-id="spar"]').scrollIntoView({block:'start'});scrollBy(0,-90)});await h.idle(400);
+ await pg.evaluate(()=>{document.querySelector('[data-id="spar|prio"]').scrollIntoView({block:'start'});scrollBy(0,-200)});await h.idle(400);
  await h.shot('sm-2-spar');
  // dra Lysa överst (förbi Avanza och Buffert)
  const g=await pg.locator('.sp-item[data-typ="lysa"] [data-sp-grip]').boundingBox();

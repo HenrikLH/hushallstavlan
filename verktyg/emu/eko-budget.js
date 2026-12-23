@@ -28,20 +28,18 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  const B=await J('budNu(thisMonth())');
  if(!PROC)assert.equal(Math.round(B.fasta+B.mh+B.spar+B.lekT+B.kvar),59000,'posterna blir inte inkomsten');
  await h.shot('eko-b-1-sammanfattning');await pg.evaluate(()=>scrollTo(0,9999));await h.idle(900);await h.shot('eko-b-1b-nere');await pg.evaluate(()=>scrollTo(0,0));await h.idle(300);
- // fäll ut Spar: Pension först, sedan typerna i prioritetsordning; Avanza har båda Henriks konton
+ // fäll ut Spar: ett led per ägare, Henrik har sina konton
  await klick('[data-act="ekoX"][data-id="spar"]');
- const typer=await pg.evaluate(()=>[...document.querySelector('[data-id="spar"]').nextElementSibling.querySelectorAll(':scope>.kh-d1,:scope>.sp-item>.kh-d1')].map(e=>e.querySelector('.grow').textContent));
- assert.deepEqual(typer,['Pension','Avanza','Lysa','Buffert'],'typerna: '+typer);
- assert.equal(await pg.locator('.sp-item [data-sp-grip]').count(),3,'draghandtagen saknas');
- await klick('[data-act="ekoX"][data-id="spar|avanza"]');
- const konton=await pg.evaluate(k=>[...document.querySelector('[data-id="'+k+'"]').nextElementSibling.querySelectorAll('.kh-r')].map(e=>e.innerText.replace(/\s+/g,' ').trim()),'spar|avanza');
+ await klick('[data-act="ekoX"][data-id="spar|prio"]');assert.equal(await pg.locator('.sp-item [data-sp-grip]').count(),3,'draghandtagen saknas');await klick('[data-act="ekoX"][data-id="spar|prio"]');
+ await klick('[data-act="ekoX"][data-id="spar|'+ps[0]+'"]');
+ const konton=await pg.evaluate(k=>[...document.querySelector('[data-id="'+k+'"]').nextElementSibling.querySelectorAll('.kh-r')].map(e=>e.innerText.replace(/\s+/g,' ').trim()),'spar|'+ps[0]);
  console.log('AVANZA',JSON.stringify(konton));
  assert.ok(konton.some(t=>/Avanza ISK.*1 500/.test(t))&&konton.some(t=>/Avanza KF.*500/.test(t)),'kontona syns inte');
- await pg.evaluate(()=>{document.querySelector('[data-id="spar|avanza"]').scrollIntoView({block:'center'})});await h.idle(400);
+ await pg.evaluate(k=>{document.querySelector('[data-id="'+k+'"]').scrollIntoView({block:'center'})},'spar|'+ps[0]);await h.idle(400);
  await h.shot('eko-b-2-spar-utfallt');
  // lägg till ett Lysakonto för Henrik från raden
- await pg.evaluate(()=>{const e=[...document.querySelectorAll('[data-act="ekoSpar"][data-typ="lysa"]')][0];e.click()});await h.idle(500);
- assert.equal(await pg.evaluate(()=>document.querySelector('#overlay input[name="typ"]:checked').value),'lysa');
+ await pg.evaluate(p=>document.querySelector('[data-act="ekoSpar"][data-who="'+p+'"]').click(),ps[0]);await h.idle(500);
+ await pg.evaluate(()=>document.querySelector('#overlay input[name="typ"][value="lysa"]').click());
  assert.equal(await pg.evaluate(()=>document.querySelector('#overlay input[name="who"]:checked').value),ps[0]);
  await h.shot('eko-b-3-nytt-konto');
  await pg.fill('#overlay input[name="amount"]','300');await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(600);

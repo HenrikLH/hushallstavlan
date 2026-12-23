@@ -18,7 +18,8 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  const B=await J('budNu(thisMonth())');assert.deepEqual(ps.map(p=>B.lekB[p]),[3000,3000]);
  const K=await pg.evaluate(()=>[...document.querySelectorAll('[data-ref="E11"] .group')].map(g=>[(g.previousElementSibling&&g.previousElementSibling.classList.contains('sh')?g.previousElementSibling.innerText:'').trim(),[...g.querySelectorAll('.kh-d0')].map(e=>[e.querySelector('.grow').innerText.trim(),e.querySelector('.val').innerText])]));console.log('KORT',JSON.stringify(K));
  const tal=t=>Number(t.replace(/[^\d−]/g,'').replace('−','-'));assert.equal(K.reduce((a,k)=>a+k[1].reduce((b,y)=>b+tal(y[1]),0),0),59000);
- for(const [t,L] of K)for(const [n] of L)assert.equal(/pension|Avanza|Lysa|Buffert/i.test(n),t==='Spar',t+': '+n);
+ assert.deepEqual(K.find(k=>k[0]==='Spar')[1].map(y=>y[0]),['Henrik','Cornelia','Gemensamt']);
+ await rd(`(S.ekoX={'ov|spar|${ps[0]}':true,'ov|spar|${ps[1]}':true,'ov|spar|shared':true},render(),1)`);await h.idle(500);await pg.evaluate(()=>scrollTo(0,9999));await h.idle(400);await h.shot('over-spar');
  // ett belopp gäller båda
  await rd(`(ACT.ekoMp('${ps[1]}'),1)`);await h.idle(500);await pg.fill('#overlay input[name="p1"]','3500');await h.shot('over-blad');await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(500);
  assert.deepEqual(await J(`mpeng(thisMonth()).v`),{[ps[0]]:3500,[ps[1]]:3500});
