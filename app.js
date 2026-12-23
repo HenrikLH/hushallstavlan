@@ -8086,8 +8086,10 @@ function u5Sida(page,prev){const p=page.split('|'),o=prev.split('|'),push=u5Push
  let spin=null;const spinner=()=>{if(!spin){spin=document.createElement('div');spin.className='u5-ptr';spin.setAttribute('aria-hidden','true');spin.innerHTML='<i></i>';document.body.appendChild(spin)}return spin};
  const satt=(s,x)=>{const W=innerWidth,k=Math.max(0,Math.min(1,x/W));s.m.style.transform='translate3d('+Math.max(0,x)+'px,0,0)';s.lag.style.transform='translate3d('+(-.3*W*(1-k))+'px,0,0)';s.dim.style.opacity=.12*(1-k)};
  const start=s=>{const m=s.m=main(),U=U5UNDER;Object.assign(m.style,{position:'relative',zIndex:'2',background:'var(--bg)',minHeight:'100lvh',boxShadow:'-1px 0 18px rgba(0,0,0,.14)',transition:'none',willChange:'transform'});
-  s.lag=u5Lager(U&&U.nodes,U?U.top-U.y:0,1);s.dim=u5Dim(1);s.lag.appendChild(s.dim);s.dim.style.position='absolute';u5BackAt=Date.now()};
- const stada=s=>{(s.anims||[]).forEach(a=>a.cancel());s.lag.remove();['position','zIndex','background','minHeight','boxShadow','transition','willChange','transform'].forEach(k=>s.m.style[k]='')};
+  s.lag=u5Lager(U&&U.nodes,U?U.top-U.y:0,1);s.dim=u5Dim(1);s.lag.appendChild(s.dim);s.dim.style.position='absolute';
+  // Sidans egen bakgrund (--sida) följer med fingret, annars slår toningen upptill om till en platt färg
+  const q=m.getBoundingClientRect(),b=s.bak=document.createElement('div');b.className='u5-bak';b.style.left=-q.left+'px';b.style.top=-q.top+'px';m.appendChild(b);u5BackAt=Date.now()};
+ const stada=s=>{(s.anims||[]).forEach(a=>a.cancel());s.lag.remove();s.bak.remove();['position','zIndex','background','minHeight','boxShadow','transition','willChange','transform'].forEach(k=>s.m.style[k]='')};
  const klar=(s,go)=>{if(go){const b=backBtn();if(b){edgeBack=true;b.click();clearTimeout(rq);rq=0;doRender();edgeBack=false}}stada(s)};
  const slapp=(s,avbryt)=>{const W=innerWidth,v=avbryt?0:u5Fart.v(s.a),x=s.x||0,go=!avbryt&&x+u5Fart.proj(v)>W/2,sp=u5Fjader(x,go?W:0,v),o={duration:sp.ms,easing:'linear',fill:'forwards'};
   if(calm()){klar(s,go);return}

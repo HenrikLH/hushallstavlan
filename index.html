@@ -3262,7 +3262,9 @@ html.ny.ui5 .u5-ptr.klar i{border-top-color:var(--accent)}
 html.ny.ui5 .u5-ptr.snurrar i{animation:u5spin .8s linear infinite}
 /* UI 5.0: lagren bakom och framför en sida under tillbaka-svepet */
 .u5-lager,.u5-dim{display:none}
-html.ny.ui5 .u5-lager{display:block;position:fixed;inset:0;overflow:hidden;background:var(--bg);pointer-events:none;will-change:transform}
+/* --sida = sidans egen bakgrund (toning, glas, landskap). Lagren vid tillbaka måste ha samma, annars blinkar den */
+html.ny.ui5 .u5-lager{display:block;position:fixed;inset:0;overflow:hidden;background:var(--sida,var(--bg));pointer-events:none;will-change:transform}
+html.ny.ui5 .u5-bak{position:absolute;z-index:-1;width:100vw;height:100lvh;background:var(--sida,var(--bg));pointer-events:none}
 html.ny.ui5 .u5-lager.topp{box-shadow:-1px 0 18px rgba(0,0,0,.14)}
 html.ny.ui5 .u5-dim{display:block;position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;will-change:opacity}
 @keyframes u5spin{to{transform:rotate(360deg)}}
@@ -4656,6 +4658,7 @@ html.ny.ui5.skog[data-theme="dark"]{
  --sk-gron:#8DBB77;--sk-gron2:#CFE5C2;--sk-gronl:rgba(141,187,119,.24);--sk-band:rgba(255,255,255,.07);--sk-idag:rgba(141,187,119,.2);--sk-kb:rgba(255,255,255,.07);
  --sk-skugga:0 1px 2px rgba(0,0,0,.3),0 14px 34px rgba(0,0,0,.35);--sk-meny:#24332E;--sk-h1:#1C2622;--sk-h2:#121715}
 /* Sidan: sand med ett dis av skog och sjö högst upp, stilla (ingen oskärpa, väggdatorn orkar) */
+html.ny.ui5.skog body:not(.wall){--sida:linear-gradient(180deg,var(--sk-h1),var(--sk-h2)) top/100% 340px no-repeat,var(--bg)}
 html.ny.ui5.skog body{background:var(--bg)}
 html.ny.ui5.skog body::before{content:"";position:fixed;inset:0 0 auto;height:340px;z-index:-1;pointer-events:none;background:linear-gradient(180deg,var(--sk-h1),var(--sk-h2))}
 /* Statusfältet (iPhone): remsan tar sidans toning i stället för platt --bg, annars syns en hård kant under klockan */
@@ -5167,7 +5170,8 @@ html.ny.ui5.skog.glas{--lg-bg:#ECE7DE;--lg-dis:#DCE2DA}
 html.ny.ui5.skog.glas[data-theme="dark"]{--lg-bg:#121715;--lg-dis:#1C2622}
 @media (prefers-color-scheme: dark){html.ny.ui5.skog.glas:not([data-theme="light"]){--lg-bg:#121715;--lg-dis:#1C2622}}
 html.ny.ui5.skog.glas body{background:var(--lg-bg)}
-html.ny.ui5.skog.glas body::before{inset:0;height:auto;background:linear-gradient(180deg,var(--lg-dis) 0,var(--lg-bg) 340px,var(--lg-bg))}
+html.ny.ui5.skog.glas body:not(.wall){--sida:linear-gradient(180deg,var(--lg-dis) 0,var(--lg-bg) 340px,var(--lg-bg))}
+html.ny.ui5.skog.glas body::before{inset:0;height:auto;background:var(--sida)}
 /* Glaset: kort och listor */
 html.ny.ui5.skog.glas :is(.group,.add-row,.wcard,.ws-card,.widget,.wsum,.bcard,.wx2,.mswitch,.pin-k,.sx-hero,.stad-rob-g,.sx-ringar,.sx-mer),html.ny.ui5.skog.glas body:not(.wall) .ov>.hero{background:var(--lg-glans),var(--lg-kort);border:0;box-shadow:var(--lg-kant),var(--lg-kontur),var(--lg-skugga);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur)}
 html.ny.ui5.skog.glas .ot{--ot-band:var(--sk-band);--ot-idag:var(--sk-idag);--ot-glas:var(--lg-kort);--ot-kb:transparent;--ot-ruta:var(--lg-ruta);--ot-skugga:var(--lg-kant),var(--lg-kontur),var(--lg-skugga);--ot-i2:var(--ink-2)}
@@ -6273,7 +6277,8 @@ html.aerial body.wall:has(.aer) .nav.sido button[aria-current="page"]{background
 /* Aerial på alla väggens sidor (Henrik 20/12 "Skapa en aerial version av alla sidor"): Aerial = Glas i mörkt läge med landskapet bakom.
    app.js sätter html.glas och mörkt tema när Aerial är valt på väggen; här byts Glas sandbakgrund mot landskapet, nedtonat så att texten syns. */
 html.ny.ui5.skog.glas.aerial body{background:#141b24}
-html.ny.ui5.skog.glas.aerial body::before{display:block;content:"";inset:0;height:auto;background:linear-gradient(180deg,rgba(8,14,20,.12),rgba(8,14,20,.28) 55%,rgba(8,14,20,.46)),#141b24 var(--aer-img) center/cover no-repeat}
+html.ny.ui5.skog.glas.aerial body{--sida:linear-gradient(180deg,rgba(8,14,20,.12),rgba(8,14,20,.28) 55%,rgba(8,14,20,.46)),#141b24 var(--aer-img) center/cover no-repeat}
+html.ny.ui5.skog.glas.aerial body::before{display:block;content:"";inset:0;height:auto;background:var(--sida)}
 html.ny.ui5.skog.glas.aerial body.wall:has(.aer)::before{background:none}
 html.ny.ui5.skog.glas.aerial body .sat-kant{display:none}
 html.ny.ui5.skog.glas.aerial body.wall .nav.sido{background:rgba(12,20,26,.30)!important;-webkit-backdrop-filter:blur(24px) saturate(1.3);backdrop-filter:blur(24px) saturate(1.3);border:1px solid rgba(255,255,255,.14)!important;box-shadow:none!important}
@@ -6312,64 +6317,64 @@ html.ny.ui5.aerial body:not(.wall) .ot-wxk .ot-deg{font-size:52px}
 html.ny.ui5.aerial body:not(.wall) .ot-head :is(.ot-land,.ot-frost){display:none}
 html.ny.ui5.aerial body:not(.wall) .ot-head{text-shadow:0 1px 14px rgba(0,0,0,.35)}
 /* Aerial i telefonen: läsbarhet (Henrik 21/12, WCAG AA). Mätt mot skärmbildens pixlar bakom texten: tätare glas och mörkare slöja så att texten når 4,5:1 även mitt på dagen */
-html.ny.ui5.skog.glas.aerial body:not(.wall)::before{background:linear-gradient(180deg,rgba(8,14,20,.50),rgba(8,14,20,.58) 55%,rgba(8,14,20,.66)),#141b24 var(--aer-img) center/cover no-repeat}
+html.ny.ui5.skog.glas.aerial body:not(.wall){--sida:linear-gradient(180deg,rgba(8,14,20,.50),rgba(8,14,20,.58) 55%,rgba(8,14,20,.66)),#141b24 var(--aer-img) center/cover no-repeat}
 html.ny.ui5.skog.glas.aerial body:not(.wall) :is(.group,.wcard,.ot-c){background:rgba(12,18,24,.50)!important;-webkit-backdrop-filter:blur(20px) saturate(1.2)!important;backdrop-filter:blur(20px) saturate(1.2)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)!important}
 html.ny.ui5.aerial body:not(.wall){--ink-2:rgba(240,242,245,.80);--ink-3:rgba(240,242,245,.62)}
-html.ny.ui5.skog.glas.aerial:is([data-aer-fas="dag"],[data-aer-fas="gry"]) body:not(.wall)::before{background:linear-gradient(180deg,rgba(8,14,20,.66),rgba(8,14,20,.66) 55%,rgba(8,14,20,.70)),#141b24 var(--aer-img) center/cover no-repeat}
-html.ny.ui5.skog.glas.aerial[data-aer-fas="kvall"] body:not(.wall)::before{background:linear-gradient(180deg,rgba(8,14,20,.58),rgba(8,14,20,.62) 55%,rgba(8,14,20,.68)),#141b24 var(--aer-img) center/cover no-repeat}
+html.ny.ui5.skog.glas.aerial:is([data-aer-fas="dag"],[data-aer-fas="gry"]) body:not(.wall){--sida:linear-gradient(180deg,rgba(8,14,20,.66),rgba(8,14,20,.66) 55%,rgba(8,14,20,.70)),#141b24 var(--aer-img) center/cover no-repeat}
+html.ny.ui5.skog.glas.aerial[data-aer-fas="kvall"] body:not(.wall){--sida:linear-gradient(180deg,rgba(8,14,20,.58),rgba(8,14,20,.62) 55%,rgba(8,14,20,.68)),#141b24 var(--aer-img) center/cover no-repeat}
 html.ny.ui5.aerial body:not(.wall) .ha-tx .ha-s{color:rgba(255,255,255,.92)}
 html.ny.ui5.aerial body:not(.wall) .ha-st.on .ha-n{color:#fff}
 /* ===== Samma mått överallt (Henrik 23/12): en rubrikstil, en väljarform, en kantlinje. Gäller Skog, Glas och Aerial.
    Utanför korten: rubriker och fotnoter 20 px från kanten, kort 16 px. I korten: listor 20 px in, brickor 16 px in. Hörn: kort --r5, brickor i kort 16, knappar och väljare kapsel. ===== */
 /* Rubriker mellan korten: alltid 20/26 fet */
-html.ny.ui5.skog #main :is(.sh,.sx-lab,.ha-rh){font-size:20px;line-height:26px;font-weight:700;letter-spacing:-.2px;color:var(--ink);text-transform:none}
-html.ny.ui5.skog #main .sh:not(.shop-fold){padding-left:20px;padding-right:20px}
-html.ny.ui5.skog #main .sh .acc{font-size:15px;font-weight:500;letter-spacing:0}
-html.ny.ui5.skog #main .ha-rh{margin-left:20px;margin-right:20px}
-html.ny.ui5.skog #main .cal-head{padding-left:4px;padding-right:0}html.ny.ui5.skog #main .cal-head .hl{line-height:26px}
+html.ny.ui5.skog :is(#main,.u5-lager>.wrap) :is(.sh,.sx-lab,.ha-rh){font-size:20px;line-height:26px;font-weight:700;letter-spacing:-.2px;color:var(--ink);text-transform:none}
+html.ny.ui5.skog :is(#main,.u5-lager>.wrap) .sh:not(.shop-fold){padding-left:20px;padding-right:20px}
+html.ny.ui5.skog :is(#main,.u5-lager>.wrap) .sh .acc{font-size:15px;font-weight:500;letter-spacing:0}
+html.ny.ui5.skog :is(#main,.u5-lager>.wrap) .ha-rh{margin-left:20px;margin-right:20px}
+html.ny.ui5.skog :is(#main,.u5-lager>.wrap) .cal-head{padding-left:4px;padding-right:0}html.ny.ui5.skog :is(#main,.u5-lager>.wrap) .cal-head .hl{line-height:26px}
 /* Undernivå (Automationer → Solljus) */
-html.ny.ui5.skog #main .ha-rh~.sh{font-size:15px;line-height:20px;font-weight:600;letter-spacing:0;color:var(--ink-2);margin-top:0;padding-top:4px}html.ny.ui5.skog #main .ha-rh~.group~.sh{padding-top:16px}
-html.ny.ui5.skog #main .foot{padding-left:20px;padding-right:20px}
+html.ny.ui5.skog :is(#main,.u5-lager>.wrap) .ha-rh~.sh{font-size:15px;line-height:20px;font-weight:600;letter-spacing:0;color:var(--ink-2);margin-top:0;padding-top:4px}html.ny.ui5.skog :is(#main,.u5-lager>.wrap) .ha-rh~.group~.sh{padding-top:16px}
+html.ny.ui5.skog :is(#main,.u5-lager>.wrap) .foot{padding-left:20px;padding-right:20px}
 /* Väljare: kapsel med grön tumme, full bredd */
-html.ny.ui5.skog #main .hem-vy{margin-left:0;margin-right:0}
+html.ny.ui5.skog :is(#main,.u5-lager>.wrap) .hem-vy{margin-left:0;margin-right:0}
 html.ny.ui5.skog :is(.ot-flik,.ot-flik>i,.ot-dseg,.ot-dseg button,.ot-dseg>i,.wxC-k,.wxC-k button,.ha-kseg,.ha-kseg button){border-radius:999px}
-html.ny.ui5.skog #main .ha-kseg{padding:2px;background:var(--sk-spar)}html.ny.ui5.skog #main .ha-kseg button{height:32px;font-weight:600;color:var(--ink)}
-html.ny.ui5.skog #main .ha-kseg button[aria-selected="true"]{background:var(--sk-gronl);box-shadow:none;color:var(--sk-gron2)}
-html.ny.ui5.skog #main .ot-flik{padding:2px}html.ny.ui5.skog #main .ot-flik>i{border-radius:999px}html.ny.ui5.skog #main .ot-flik button{height:32px}
+html.ny.ui5.skog :is(#main,.u5-lager>.wrap) .ha-kseg{padding:2px;background:var(--sk-spar)}html.ny.ui5.skog :is(#main,.u5-lager>.wrap) .ha-kseg button{height:32px;font-weight:600;color:var(--ink)}
+html.ny.ui5.skog :is(#main,.u5-lager>.wrap) .ha-kseg button[aria-selected="true"]{background:var(--sk-gronl);box-shadow:none;color:var(--sk-gron2)}
+html.ny.ui5.skog :is(#main,.u5-lager>.wrap) .ot-flik{padding:2px}html.ny.ui5.skog :is(#main,.u5-lager>.wrap) .ot-flik>i{border-radius:999px}html.ny.ui5.skog :is(#main,.u5-lager>.wrap) .ot-flik button{height:32px}
 html.ny.ui5.skog .segc button{font-size:15px}
 /* Profilknappen lika stor som plus */
-html.ny.ui5.skog #main .me-av span{width:44px;height:44px}
+html.ny.ui5.skog :is(#main,.u5-lager>.wrap) .me-av span{width:44px;height:44px}
 /* Födelsedagar: filtret bredvid väljaren så att rubrikraden är som på alla andra sidor */
-html.ny.ui5.skog #main .fod-rad{display:flex;align-items:center;gap:8px;padding-right:16px}html.ny.ui5.skog #main .fod-rad>.segc{flex:1;margin-top:0;margin-bottom:0;margin-right:0}
-html.ny.ui5.skog #main>.head+.group{margin-top:12px}
+html.ny.ui5.skog :is(#main,.u5-lager>.wrap) .fod-rad{display:flex;align-items:center;gap:8px;padding-right:16px}html.ny.ui5.skog :is(#main,.u5-lager>.wrap) .fod-rad>.segc{flex:1;margin-top:0;margin-bottom:0;margin-right:0}
+html.ny.ui5.skog :is(#main,.u5-lager>.wrap)>.head+.group{margin-top:12px}
 /* Dammsugaren: stor rubrik */
-html.ny.ui5.skog #main .rob-hd h1{font-size:34px;line-height:41px;letter-spacing:-.4px}
-html.ny.ui5.skog body:not(.wall) #main .rob-hd{padding-top:2px}
+html.ny.ui5.skog :is(#main,.u5-lager>.wrap) .rob-hd h1{font-size:34px;line-height:41px;letter-spacing:-.4px}
+html.ny.ui5.skog body:not(.wall) :is(#main,.u5-lager>.wrap) .rob-hd{padding-top:2px}
 /* Hörn */
-html.ny.ui5.skog #main :is(.wx-tile,.sx-ringar,.sx-mer,.sx-hero,.ha-karta,.ha-dkk,.hus-sc .ha-st){border-radius:var(--r5)}
-html.ny.ui5.skog #main .bq{border-radius:16px}
-html.ny.ui5.skog:not(.glas) #main :is(.wx-tile,.sx-ringar,.sx-mer,.sx-hero){border:1px solid var(--sk-kb);box-shadow:var(--sk-skugga)}
+html.ny.ui5.skog :is(#main,.u5-lager>.wrap) :is(.wx-tile,.sx-ringar,.sx-mer,.sx-hero,.ha-karta,.ha-dkk,.hus-sc .ha-st){border-radius:var(--r5)}
+html.ny.ui5.skog :is(#main,.u5-lager>.wrap) .bq{border-radius:16px}
+html.ny.ui5.skog:not(.glas) :is(#main,.u5-lager>.wrap) :is(.wx-tile,.sx-ringar,.sx-mer,.sx-hero){border:1px solid var(--sk-kb);box-shadow:var(--sk-skugga)}
 /* Kantlinjer i korten */
-html.ny.ui5.skog #main .bt-sec>.gh{padding-left:16px;padding-right:16px}html.ny.ui5.skog #main .bt-g{padding-left:16px;padding-right:16px}html.ny.ui5.skog #main .bn{padding-left:0;padding-right:0}
-html.ny.ui5.skog #main .sx-row{padding-left:20px;padding-right:20px}
-html.ny.ui5.skog #main .kh-r:not(.kh-fold)>.val{margin-right:24px}
-html.ny.ui5.skog #main :is(.rc-price,.rc-draft-status){margin-left:0;margin-right:0}html.ny.ui5.skog #main .bcard .rc-price{margin-top:0;margin-bottom:0}
-html.ny.ui5.skog #main .rc-prisnot{padding-left:16px;padding-right:16px}
+html.ny.ui5.skog :is(#main,.u5-lager>.wrap) .bt-sec>.gh{padding-left:16px;padding-right:16px}html.ny.ui5.skog :is(#main,.u5-lager>.wrap) .bt-g{padding-left:16px;padding-right:16px}html.ny.ui5.skog :is(#main,.u5-lager>.wrap) .bn{padding-left:0;padding-right:0}
+html.ny.ui5.skog :is(#main,.u5-lager>.wrap) .sx-row{padding-left:20px;padding-right:20px}
+html.ny.ui5.skog :is(#main,.u5-lager>.wrap) .kh-r:not(.kh-fold)>.val{margin-right:24px}
+html.ny.ui5.skog :is(#main,.u5-lager>.wrap) :is(.rc-price,.rc-draft-status){margin-left:0;margin-right:0}html.ny.ui5.skog :is(#main,.u5-lager>.wrap) .bcard .rc-price{margin-top:0;margin-bottom:0}
+html.ny.ui5.skog :is(#main,.u5-lager>.wrap) .rc-prisnot{padding-left:16px;padding-right:16px}
 /* Översiktens rutor: pilen alltid i högerkanten */
-html.ny.ui5.skog #main .ot-c .ot-h>.ot-lnk{margin-left:auto;padding-right:0}
-html.ny.ui5.skog #main .ot-c .ot-h>.ot-pr+.ot-lnk,html.ny.ui5.skog #main .ot-c .ot-h>.num+.ot-lnk{margin-left:0}
-html.ny.ui5.skog #main .ot-gora .ot-tl b,html.ny.ui5.skog #main .ot-stad .ot-tl b{font-size:17px}
+html.ny.ui5.skog :is(#main,.u5-lager>.wrap) .ot-c .ot-h>.ot-lnk{margin-left:auto;padding-right:0}
+html.ny.ui5.skog :is(#main,.u5-lager>.wrap) .ot-c .ot-h>.ot-pr+.ot-lnk,html.ny.ui5.skog :is(#main,.u5-lager>.wrap) .ot-c .ot-h>.num+.ot-lnk{margin-left:0}
+html.ny.ui5.skog :is(#main,.u5-lager>.wrap) .ot-gora .ot-tl b,html.ny.ui5.skog :is(#main,.u5-lager>.wrap) .ot-stad .ot-tl b{font-size:17px}
 /* Väggen: Städ ligger i linje med Att göra, Födelsedagar och Scener har samma rubrik som de andra rutorna */
-html.ny.ui5.skog body.wall #main .ot-c .ot-pr{flex-direction:row;align-items:center;gap:8px}html.ny.ui5.skog body.wall #main .ot-c .ot-pr i{width:72px;height:6px}
-html.ny.ui5.skog body.wall #main :is(.ot-fk .ot-fh b,.ot-hus .ot-scl){font-size:13px;line-height:18px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--ot-i2)}
-html.ny.ui5.skog body.wall #main .ot-hus .ot-scl{padding-top:8px;margin-bottom:8px}
-html.ny.ui5.skog body.wall #main .ot-r6.fit-kompakt .ot-r6b{padding:4px 8px 6px;column-gap:6px;min-height:52px}html.ny.ui5.skog body.wall #main .ot-r6.fit-kompakt .ot-r6b>b{font-size:13px}
-html.ny.ui5.skog body.wall #main .ot-r6.fit-kompakt .ot-r6i,html.ny.ui5.skog body.wall #main .ot-r6.fit-kompakt .ot-r6i svg{width:20px;height:20px}
-html.ny.ui5.skog body.wall #main .ot-fk .ot-fh>svg{width:14px;height:14px;color:var(--accent)}
+html.ny.ui5.skog body.wall :is(#main,.u5-lager>.wrap) .ot-c .ot-pr{flex-direction:row;align-items:center;gap:8px}html.ny.ui5.skog body.wall :is(#main,.u5-lager>.wrap) .ot-c .ot-pr i{width:72px;height:6px}
+html.ny.ui5.skog body.wall :is(#main,.u5-lager>.wrap) :is(.ot-fk .ot-fh b,.ot-hus .ot-scl){font-size:13px;line-height:18px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--ot-i2)}
+html.ny.ui5.skog body.wall :is(#main,.u5-lager>.wrap) .ot-hus .ot-scl{padding-top:8px;margin-bottom:8px}
+html.ny.ui5.skog body.wall :is(#main,.u5-lager>.wrap) .ot-r6.fit-kompakt .ot-r6b{padding:4px 8px 6px;column-gap:6px;min-height:52px}html.ny.ui5.skog body.wall :is(#main,.u5-lager>.wrap) .ot-r6.fit-kompakt .ot-r6b>b{font-size:13px}
+html.ny.ui5.skog body.wall :is(#main,.u5-lager>.wrap) .ot-r6.fit-kompakt .ot-r6i,html.ny.ui5.skog body.wall :is(#main,.u5-lager>.wrap) .ot-r6.fit-kompakt .ot-r6i svg{width:20px;height:20px}
+html.ny.ui5.skog body.wall :is(#main,.u5-lager>.wrap) .ot-fk .ot-fh>svg{width:14px;height:14px;color:var(--accent)}
 /* Tryckytor: minst 44 px även när knappen ser mindre ut */
-html.ny.ui5.skog #main :is(.bc-gl,.bq-p,.dr-more,.segc button){overflow:visible}
-html.ny.ui5.skog #main :is(.bc-gl,.bq-p,.dr-more)::after{content:"";position:absolute;inset:-6px -4px}
-html.ny.ui5.skog #main .segc button::after{content:"";position:absolute;inset:-6px 0}
+html.ny.ui5.skog :is(#main,.u5-lager>.wrap) :is(.bc-gl,.bq-p,.dr-more,.segc button){overflow:visible}
+html.ny.ui5.skog :is(#main,.u5-lager>.wrap) :is(.bc-gl,.bq-p,.dr-more)::after{content:"";position:absolute;inset:-6px -4px}
+html.ny.ui5.skog :is(#main,.u5-lager>.wrap) .segc button::after{content:"";position:absolute;inset:-6px 0}
 /* Nattläget (skärmsläckaren): ingen bakgrund alls, så att inget landskap eller ljus bränns in (Henrik 22/12). Slår Aerial/Glas/Skog. */
 html body.is-night{background:#000!important}
 html body.is-night::before,html body.is-night::after{display:none!important}
