@@ -5714,7 +5714,7 @@ if(k==='vara'){const n=S.varaK||'',ing=S.varaTyp==='ing',R=regGet(),F=parseJ(set
   const av=x.K?x.v-sumMonth(x.K.map(y=>y[0])):x.avr||0,st=ovKst(x),rad=(n,v,act,meta)=>'<button type="button" class="cell link"'+act+'><span class="grow">'+n+(meta?'<span class="meta num">'+meta+'</span>':'')+'</span><span class="val num">'+(v<0?'−'+kr(-v):kr(v))+'</span></button>';
   const body='<div class="ovk-s"><b class="num">'+kr(x.v)+'</b><small>'+(x.o==='shared'?'<span class="pdot kh-g"></span>Gemensamt':khPd(x.o)+esc(personLabel(x.o)))+' · '+x.d+' '+MON3[+m.slice(5,7)-1]+'</small></div>'+
    group(x.K?x.K.map(([c,l])=>rad(esc(c.name),perMonth(c),' data-act="ekoCost" data-id="'+esc(c.id)+'" data-list="'+esc(l)+'"',tdNr(ovTday(c),m)+' '+MON3[+m.slice(5,7)-1])).join('')+rad('Avrundning',av,' data-act="ekoAvr"'):
-    x.t==='lek'?(x.ut?rad('Egna fasta utgifter',x.ut,' data-act="ovKonto" data-id="lf|'+esc(x.o)+'|'+esc(x.o)+'"'):'')+(av>=.5?rad('Avrundning',av,' data-act="ekoAvr"'):'')+rad('Kvar av lekpengen',x.kvar,x.act):
+    x.t==='lek'?ovLekF(ovKonton(pottCalc(m),m),x.o).map(y=>rad(y.n,y.v,' data-act="ovKonto" data-id="'+esc(y.k)+'"')).join('')+rad('Kvar av lekpengen',x.kvar,x.act):
     x.t==='mat'?[['Mat',matBudget(m)],['Husgeråd',husBudget(m)]].filter(y=>y[1]&&y[1].b).map(y=>rad(y[0],y[1].b,x.act)).join(''):rad(esc(x.t==='pres'?'Snitt per månad':x.n),x.v,x.act))+
    (m<thisMonth()?'':group('<div class="cell"><span class="grow">'+(st==='ok'?'Överföringen är inlagd':st==='andrad'?'Överföringen behöver ändras':'Överföringen är inte inlagd')+'</span>'+(st==='ok'?'<button type="button" class="linkbtn" data-act="ovKAngra" data-id="'+esc(x.k)+'">Ångra</button>':'')+'</div>'));
   o.innerHTML=sheetHtml('ovkonto',esc(x.n),'<button type="button" class="tb strong" data-act="sheetClose">Klar</button>',body,enter,'<span class="tb" aria-hidden="true"></span>');return}
@@ -7532,6 +7532,8 @@ function ovKort(m){const G=ovLage(),L=ovgKo(),x=L[0];if(!x)return'';
   (c?sida('Från','Fasta utgifter',ic('fasta'),ovgAg(x.o)):x.fr?sida('Från','Lekpeng',ic('lek'),ovgAg(x.fr)):sida('Från',OV_FR,ic('kvar',EK_F.ovr),''))+'<i class="kbu-p" aria-hidden="true">'+I.chev+'</i>'+(c?sida('Till',ovTo,ic('kvar',EK_F.ovr),ovgAg('',x.n)):sida('Till',x.n,ic(x.t),ovgAg(x.o)))+
   '<button type="button" class="kbu-s" '+(c?'data-act="ekoCost" data-id="'+esc(x.id)+'" data-list="'+esc(x.l)+'"':'data-act="ovKonto" data-id="'+esc(x.k)+'"')+'><b class="num">'+kr(x.v)+'</b><small class="num">'+esc(ovNar(x))+'</small></button>'+
   '<div class="kbu-kn">'+(S.wall?'':'<button type="button" class="kbu-c" data-act="copy" data-id="'+String(x.v).replace('.',',')+'">Kopiera</button>')+'<button type="button" class="kbu-d" data-act="ovgKlar" data-id="'+esc(x.k)+'">Klar</button></div></div></div>'}
+// Lekpengens fasta utgifter, en rad per överföring, så att varje rad kan hänvisa till exakt rätt konto (Henrik 23/12 kväll)
+const ovLekF=(R,p)=>R.filter(y=>y.fr===p).map(y=>({k:y.k,v:y.v,n:y.o===p?'Egna fasta utgifter':y.o==='shared'?'Gemensamma fasta utgifter':esc(personLabel(y.o))+'s fasta utgifter'}));
 // Kontolistan är Ekonomis enda lista i Gemensam (Henrik 23/12 em): kontot fälls ut i sina poster (pil, samma som ekoX), bocken = inlagd i banken
 function ovLista(m){const P=pottCalc(m),R=ovKonton(P,m),gammal=m<thisMonth(),B=budNu(m),sak=malSak(B),mon=ovMon(m);
  // konton utan överföring visas ändå, så att beloppet går att ändra: lekpeng som är slut, sparkonton på 0 kr och övrigt
@@ -7544,7 +7546,7 @@ function ovLista(m){const P=pottCalc(m),R=ovKonton(P,m),gammal=m<thisMonth(),B=b
   rad=(n,v,act,cls)=>'<'+(act?'button type="button"':'div')+' class="ovl-u'+(cls?' '+cls:'')+'"'+act+'><span class="grow">'+n+'</span>'+(v==null?'':'<span class="num">'+bel(v)+'</span>')+'</'+(act?'button':'div')+'>',ny=(n,act)=>rad(n,null,act,'ny'),
   barn=x=>x.t==='fasta'?x.K.map(([c,l])=>rad(esc(c.name),perMonth(c),' data-act="ekoCost" data-id="'+esc(c.id)+'" data-list="'+esc(l)+'"')).join('')+(x.v-sumMonth(x.K.map(y=>y[0]))>=.5?rad('Avrundning',x.v-sumMonth(x.K.map(y=>y[0])),' data-act="ekoAvr"'):'')+ny('Lägg till fast utgift',' data-act="ekoCost" data-list="'+esc(x.o)+'"'+(x.fr||x.o!=='shared'&&x.tom?'':' data-bet="potten"')):
    x.t==='mat'?rad('Mat',B.mat,' data-act="ekoMat"')+rad('Husgeråd',B.hus,' data-act="ekoMat"'):
-   x.t==='lek'&&x.ut?rad('Egna fasta utgifter',x.ut+(x.avr||0),'')+rad('Kvar av lekpengen',x.kvar,'',x.kvar<-.5?'red':'')+ny('Ändra lekpeng',' data-act="ekoMp" data-id="'+esc(x.o)+'"'):'';
+   x.t==='lek'&&x.ut?ovLekF(R,x.o).map(y=>rad(y.n,y.v,' data-act="ovTill" data-id="'+esc(y.k)+'"')).join('')+rad('Kvar av lekpengen',x.kvar,'',x.kvar<-.5?'red':'')+ny('Ändra lekpeng',' data-act="ekoMp" data-id="'+esc(x.o)+'"'):'';
  return['shared'].concat(people()).map(o=>{const L=R.filter(x=>x.o===o).map((x,i)=>[x,i]).sort((a,b)=>ordn(a[0])-ordn(b[0])||a[1]-b[1]).map(x=>x[0]);
   return sh(sparVem(o),'<span class="ovl-s num">'+kr(L.reduce((a,x)=>a+(x.tom||x.fr?0:x.v),0))+'</span>','ovl-h')+'<div class="group ovl"'+RF('E12')+'>'+L.map(x=>{const st=x.tom?'':ovKst(x),ok=st==='ok',w=ovKv(x.k),k='ov|'+x.k,b=barn(x),op=!!b&&!!(S.ekoX||{})[k],id='ov-'+x.k.replace(/[^\w-]/g,c=>'_'+c.charCodeAt(0)),a=x.t==='spar'&&B.SP.find(y=>'spar|'+y.id===x.k),mal=a&&!sparLast(a)?Number(a.mal)||0:0,ur=x.t!=='fasta'||x.tom?'':x.fr?' · ur '+(x.o===x.fr?'lekpengen':esc(personLabel(x.fr))+'s lekpeng'):R.some(y=>y.fr&&y.o===o)?' · ur potten':'',brist=mal-(a?perMonth(a):0),
     under=!gammal&&st==='andrad'?'<small class="num nytt">'+(Number(w.a)!==x.v?'Ändra från '+kr(w.a):'Ändra till '+x.d+' '+mon)+ur+'</small>':x.t==='lek'&&x.kvar<-.5?'<small class="num nytt rod">Räcker inte, '+kr(-x.kvar)+' saknas</small>':sak&&brist>=1?'<small class="num nytt">'+kr(brist)+' till målet</small>':x.tom?'':'<small class="num">'+x.d+' '+mon+(mal?' · mål '+kr(mal):'')+ur+'</small>';
@@ -8717,6 +8719,9 @@ const ACT={
  budForslag(){S.sheet='budf';render()},
  ekoPottVal(id){S.pottValP=id;S.sheet='pottval';render()},
  ekoSida(id){if(S.sheet)closeSheets();S.ekoSida=id||null;S.fd=null;S.ovG=null;render();if(id)scrollTo(0,0)},
+ // en rad som hänvisar till en annan post: fäll ut den posten, rulla dit och låt den lysa till
+ ovTill(id){const k='ov|'+id;S.ekoX=Object.assign({},S.ekoX,{[k]:true});doRender();const e=[...document.querySelectorAll('#main .ovl-i[data-act="ekoX"]')].find(e=>e.dataset.id===k),r=e&&e.closest('.ovl-r');if(!r)return;const mjuk=motionOn()&&!calm();r.scrollIntoView({block:'center',behavior:mjuk?'smooth':'auto'});e.focus({preventScroll:true});
+  if(r.animate)r.animate([{backgroundColor:'color-mix(in srgb,var(--accent) 28%,transparent)'},{backgroundColor:'color-mix(in srgb,var(--accent) 28%,transparent)',offset:.5},{backgroundColor:'transparent'}],{duration:1800,easing:'ease-out'})},
  ekoX(id,el){const open=!(S.ekoX||{})[id];S.ekoX=Object.assign({},S.ekoX,{[id]:open});if(!motionOn()||!el||!el.nextElementSibling){render();return}el.classList.toggle('open',open);el.setAttribute('aria-expanded',String(open));motionPanel(el.nextElementSibling,open)},
  // målet räknas före updJSON: funktionen körs igen på nyhämtad data och ska då ge samma värde
  budSteg(id,el){const d=Number(el.dataset.d)||0,R=budRegler(),n={del:R.del,spar:R.spar,lek:R.lek};if(ekoPott())n.ofo=R.ofo;if(!(id in n))return;
