@@ -13,7 +13,7 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  await klick('[data-act="nav"][data-id="hemmet"]');await klick('.hem-kort button[data-id="ekonomi"]');
  await rd(`(updJSON('onskelista',[],L=>(L||[]).filter(x=>!x.fod).concat([{fod:1,del:[],add:[1,2,3,4,5,6,7,8,9].map(i=>({namn:'Testbarn'+i,datum:'0'+i+'-12',ar:2012+i}))}])),1)`);await h.waitFlush();
  await rd(`(updJSON('ekonomi',{},o=>{o.ofo={hist:[[thisMonth(),2000]],kop:[]};o.personal['${ps[0]}'].find(x=>x.id==='m0').gem=1;o.shared[0].tday='27';o.shared[1].tday='25';o.spar.find(x=>x.id==='a1').tday='26';return o}),1)`);await h.waitFlush();await h.idle(300);
- await klick('.ek-r[data-id="over"]');await h.idle(500);await h.shot('fd-1-start');
+ await klick('.ek-r[data-id="over"]');await h.idle(500);await klick('[data-act="ovVy"][data-id="fordela"]');await h.shot('fd-1-start');
  const kort=()=>pg.evaluate(()=>Object.fromEntries([...document.querySelectorAll('.fd-l>*')].map(e=>[e.dataset.k,[parseInt(e.querySelector('b').textContent),Number(e.querySelector('em').textContent.replace(/[^\d−]/g,'').replace('−','-'))]])));
  const B0=await J('budNu(thisMonth())'),k0=await kort(),fri=B0.ofo+B0.spar+B0.lekT+B0.kvar;console.log('START',JSON.stringify(k0));
  assert.equal(k0.ofo[1],2000);assert.equal(k0.spar[1],5600);assert.equal(k0.lek[1],6000);assert.equal(Object.values(k0).reduce((a,x)=>a+x[0],0),100);assert.ok(await pg.locator('.fd-k').isHidden());
@@ -25,15 +25,14 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  await dra(2,10);const k2=await kort();await klick('[data-act="fdAnvand"]');await h.waitFlush();const B1=await J('budNu(thisMonth())');console.log('ANVAND',JSON.stringify([k2,B1.lekB,B1.spar,B1.ofo,B1.kvar]));
  assert.equal(B1.lekT,k2.lek[1]);assert.equal(B1.lekB[ps[0]],B1.lekB[ps[1]],'lekpengen ska vara lika');assert.equal(B1.spar,5600,'sparet rördes inte');assert.equal(B1.ofo,2000);assert.equal(Math.round(B1.fasta+B1.mh+B1.ofo+B1.spar+B1.lekT+B1.kvar),59000);
  assert.ok(await pg.locator('.fd-k').isHidden());
- // datum: gruppen visar spannet, raderna sitt eget när de skiljer sig
- const dt=k=>pg.evaluate(k=>{const b=document.querySelector('.kh-ov [data-act="ekoX"][data-id="'+k+'"]'),t=e=>e.querySelector('.kh-dt')?.textContent||'';return[t(b),[...b.nextElementSibling.querySelectorAll(':scope>.kh-r')].map(t)]},k);
- const D=[await dt('ov|shared'),await dt('ov|'+ps[0]),await dt('ov|lek:'+ps[1]),await dt('ov|spar|'+ps[0])];console.log('DATUM',JSON.stringify(D));
- assert.deepEqual(D[0],['25–27 okt',['27 okt','25 okt','','']]);assert.equal(D[1][0],'28 okt');assert.ok(D[1][1].every(x=>!x));assert.equal(D[2][0],'28 okt');assert.equal(D[3][0],'26–28 okt');
+ // datum per konto; kontot för fasta utgifter fylls på till den tidigaste utgiften
+ const dag=async()=>Object.fromEntries((await J("ovKonton(pottCalc(thisMonth()),thisMonth())")).map(x=>[x.k,x.d])),D=await dag();console.log('DATUM',JSON.stringify(D));
+ assert.equal(D['fasta|shared'],25);assert.equal(D['fasta|'+ps[0]],28);assert.equal(D['spar|a1'],26);assert.equal(D['lek|'+ps[1]],28);
  // ändra dagen för lekpengen i bladet
  await rd(`(ACT.ekoMp('${ps[1]}'),1)`);await h.idle(500);await pg.fill('#overlay input[name="td"]','25');await h.shot('fd-3-blad');await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(500);
- assert.equal((await dt('ov|lek:'+ps[1]))[0],'25 okt');assert.equal((await J('budNu(thisMonth())')).lekT,B1.lekT);
- await klick('.kh-ov [data-act="ekoX"][data-id="ov|shared"]');await h.idle(3500);await h.shot('fd-4-utfallt');
- await rd(`(ACT.ekoSida(null),1)`);await h.idle(300);await rd(`(ACT.ekoSida('over'),1)`);await h.idle(500); // tryck på en andel och skriv procenten: tar från Kvar, de andra rörs inte, för mycket går inte
+ assert.equal((await dag())['lek|'+ps[1]],25);assert.equal((await J('budNu(thisMonth())')).lekT,B1.lekT);
+ await rd(`(ACT.ekoSida(null),1)`);await h.idle(300);await rd(`(ACT.ekoSida('over'),ACT.ovVy('fordela'),1)`);await h.idle(500);
+ // tryck på en andel och skriv procenten: tar från Kvar, de andra rörs inte, för mycket går inte
  {const f=await kort();await klick('.fd-l [data-act="fdAndel"][data-id="spar"]');assert.equal(await rd('S.sheet'),'andel');assert.ok(await pg.evaluate(()=>document.activeElement.name==='p'),'fältet är inte markerat');await h.shot('fd-7-andel');
   const klar=async v=>{await pg.fill('#overlay input[name="p"]',v);await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(500);return rd('S.sheet')};
   assert.equal(await klar('99'),'andel','99 % godtogs');assert.equal(await klar('0'),'andel','under pensionen godtogs');assert.equal(await klar('abc'),'andel');assert.ok(!(await klar('30')));

@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-// Överföringar (Henrik 21/12): samma utfällbara lista som sammanfattningen, prick = stående överföring saknas
+// Överföringar i Gemensam (Henrik 23/12 kväll): flödet är en ren sammanfattning med en rad per bankkonto, kortbunten gör en överföring i taget
 module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async s=>JSON.parse(await rd('JSON.stringify('+s+')')),ps=await J('people()');
  const klick=async s=>{await pg.evaluate(s=>{window.__d('A.user=A.touch=Date.now()');const e=document.querySelector(s);if(!e)throw new Error('saknas '+s);e.scrollIntoView({block:'center'});e.click()},s);await h.idle(650)};
  await rd(`(()=>{const ps=people(),m=thisMonth();
@@ -12,18 +12,30 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  await h.waitFlush();
  await klick('[data-act="nav"][data-id="hemmet"]');await klick('.hem-kort button[data-id="ekonomi"]');
  await rd("(ACT.ekoSida('over'),1)");await h.idle(800);await h.shot('over-0');
- await rd(`(S.ekoX=Object.assign({},S.ekoX,{'ov|shared':true,'ov|${ps[0]}':true,'ov|lek:${ps[0]}':true}),render(),1)`);await h.idle(600);
- for(let i=0;i<3;i++){await pg.evaluate(y=>scrollTo(0,y),i*800);await h.idle(300);await h.shot('over-x'+i)}
- // Henrik 23/12: lekpengen är lika stor och minskas inte av spar; spar står bara i kortet Spar; allt summerar till inkomsten
- const B=await J('budNu(thisMonth())');assert.deepEqual(ps.map(p=>B.lekB[p]),[3000,3000]);
- // samma hierarki som sammanfattningen: post → person → innehåll, Gemensamt först; allt summerar
- const niv=k=>pg.evaluate(k=>[...(k?document.querySelector('[data-act="ekoX"][data-id="'+k+'"]').nextElementSibling:document.querySelector('[data-ref="E11"]')).querySelectorAll(':scope>.kh-r')].map(e=>[e.querySelector('.grow').firstChild.nodeType===3?e.querySelector('.grow').firstChild.data:e.querySelector('.grow').childNodes[1].data,e.querySelector('.val').innerText]),k);
- const tal=t=>Number(t.replace(/[^\d−]/g,'').replace('−','-')),sum=L=>L.reduce((a,y)=>a+tal(y[1]),0),K=await niv('');console.log('POSTER',JSON.stringify(K));
- assert.deepEqual(K.map(y=>y[0]),['Fasta utgifter','Mat och husgeråd','Spar','Lekpeng','Kvar i potten']);assert.equal(sum(K),59000);
- for(const [k,n,L] of [['ov|fasta','Fasta utgifter',['Gemensamt']],['ov|spar','Spar',['Gemensamt','Henrik','Cornelia']],['ov|lek','Lekpeng',['Henrik','Cornelia']]]){const x=await niv(k);assert.deepEqual(x.map(y=>y[0]),L);assert.equal(sum(x),tal(K.find(y=>y[0]===n)[1]),k)}
- // ett belopp gäller båda
- await rd(`(ACT.ekoMp('${ps[1]}'),1)`);await h.idle(500);await pg.fill('#overlay input[name="p1"]','3500');await h.shot('over-blad');await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(500);
- assert.deepEqual(await J(`mpeng(thisMonth()).v`),{[ps[0]]:3500,[ps[1]]:3500});
- // pricken bekräftar
- await klick('.ov-pr[data-id="h"]');await h.waitFlush();assert.equal(await rd("ovState(ekoList('shared').find(x=>x.id==='h'),'shared')"),'ok');
+ const m=await rd('thisMonth()'),konton=async()=>(await J(`ovKonton(pottCalc('${m}'),'${m}')`)).map(x=>[x.k,x.v,x.d]),ant=()=>rd(`ovGora('${m}').length`),upp=x=>Math.ceil(x*1.02/100-1e-9)*100;
+ // allt som lämnar potten finns på exakt ett konto, och bara det som är knappen i kortet är en åtgärd
+ const K=await konton(),B=await J('budNu(thisMonth())');console.log('KONTON',JSON.stringify(K));
+ assert.equal(K.reduce((a,x)=>a+x[1],0),59000-B.kvar,'flödet går inte ihop med budgeten');
+ const v=Object.fromEntries(K);assert.equal(v['fasta|shared'],upp(14900));assert.equal(v['fasta|'+ps[0]],1749);assert.equal(v['lek|'+ps[0]],3000-1749);assert.equal(v['lek|'+ps[1]],1900);assert.equal(v['spar|a1'],1500);
+ assert.equal(await pg.locator('.ovf-l button').count(),K.length);assert.equal(await pg.locator('.ovf .ov-pr,.ovf [data-act="ovDone"],.ovf input').count(),0,'sammanfattningen har bockar');
+ // namnen får plats och överlappar inte beloppen
+ assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('.ovf-l button')].filter(e=>{const b=e.querySelector('b'),t=e.querySelector('small'),v=e.querySelector('.val').getBoundingClientRect();return b.scrollWidth>b.clientWidth||t.getBoundingClientRect().left+t.scrollWidth>v.left}).map(e=>e.innerText)),[],'text klipps');
+ // kontobladet: innehållet
+ await klick('.ovf-l [data-id="fasta|shared"]');assert.ok(/Hyra/.test(await pg.locator('#overlay').innerText())&&/Avrundning/.test(await pg.locator('#overlay').innerText()));await h.shot('over-konto');await klick('#overlay .tb.strong');
+ // kortbunten. Den andras egna utgifter visas inte (dem når bara ägaren)
+ const n0=await ant();assert.equal(await pg.locator('.ovf-go').innerText(),n0+' att göra');
+ const me=await rd('S.me');assert.equal(n0,K.length+2+(ps.includes(me)?(me===ps[0]?2:1):3));
+ await klick('.ovf-go');await h.shot('over-bunt');assert.equal(await pg.locator('.kbu-ko').count(),4);assert.equal(await pg.locator('.kbu-t .num').innerText(),'1 av '+n0);
+ await klick('.kbu-d');await h.waitFlush();assert.equal(await ant(),n0-1);assert.equal(await rd(`ovKv('${K[0][0]}').a`),K[0][1]);assert.equal(await pg.locator('.kbu-ko').count(),4,'kortet ligger kvar');assert.equal(await pg.locator('.kbu-t .num').innerText(),'2 av '+n0);
+ await klick('.kbu-an');await h.waitFlush();assert.equal(await ant(),n0,'Ångra återställer inte');await klick('.kbu-d');await klick('.kbu-h');assert.equal(await ant(),n0-1);assert.equal(await pg.locator('.kbu-t .num').innerText(),'3 av '+n0);
+ // resten; en utgift dras från kontot för fasta utgifter till Betalkontot
+ let sett=0;for(let i=0;i<40&&await pg.locator('.kbu-d').count();i++){if(!sett&&/Betalkontot/.test(await pg.locator('.kbu-ko.k0').innerText())){sett=1;await h.shot('over-utgift')}await klick('.kbu-d')}
+ await h.waitFlush();assert.ok(sett,'utgifternas överföringar saknas');assert.equal(await ant(),1);assert.ok(/1 kvar/.test(await pg.locator('.kbu-slut').innerText()));await h.shot('over-slut');
+ await klick('.kbu .btn-fill');assert.equal(await pg.locator('.kbu').count(),0);assert.equal(await rd("ovState(ekoList('shared').find(x=>x.id==='h'),'shared')"),'ok');
+ await klick('.ovf-go');await klick('.kbu-d');await klick('.kbu .btn-fill');await h.waitFlush();assert.ok(/Allt är inlagt/.test(await pg.locator('.ovf').innerText()));
+ // ändras ett belopp kommer överföringen tillbaka med det gamla beloppet
+ await rd(`(updJSON('ekonomi',{},o=>{o.spar=o.spar.map(x=>x.id==='a1'?Object.assign({},x,{amount:2000}):x);return o}),render(),1)`);await h.waitFlush();await h.idle(400);
+ assert.equal(await pg.locator('.ovf-go').innerText(),'1 att göra');await klick('.ovf-go');assert.ok(/Ändra från 1.500 kr/.test(await pg.locator('.kbu-s').innerText()));await h.shot('over-andrad');await klick('.kbu-x');
+ // Fördela ligger i egen flik
+ await pg.evaluate(()=>document.querySelector('[data-act="ovVy"][data-id="fordela"]').click());await h.idle(600);assert.equal(await pg.locator('.fd').count(),1);assert.equal(await pg.locator('.ovf').count(),0);
  console.log('PASS eko-overforingar')};
