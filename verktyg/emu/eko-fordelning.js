@@ -33,4 +33,20 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  await rd(`(ACT.ekoMp('${ps[1]}'),1)`);await h.idle(500);await pg.fill('#overlay input[name="td"]','25');await h.shot('fd-3-blad');await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(500);
  assert.equal((await dt('ov|lek:'+ps[1]))[0],'25 okt');assert.equal((await J('budNu(thisMonth())')).lekT,B1.lekT);
  await klick('.kh-ov [data-act="ekoX"][data-id="ov|shared"]');await h.idle(3500);await h.shot('fd-4-utfallt');
+ await rd(`(ACT.ekoSida(null),1)`);await h.idle(300);await rd(`(ACT.ekoSida('over'),1)`);await h.idle(500); // Fasta utgifter är låsta: hur man än drar blir summan aldrig större än det som är kvar
+ const X=await J('budNu(thisMonth())');
+ const prov=await J(`(()=>{const m=thisMonth(),ut=[];let n=0;for(const las of [0,1000,9000])for(const ofo of [0,1950,2049])for(const inc of [59000,30050,26000]){
+   updJSON('ekonomi',{},o=>{o.spar.find(x=>x.id==='p0').amount=las;o.ofo={hist:[[m,ofo]],kop:[]};return o});updJSON('ekonomi_inkomst',{},o=>{o[m]={[people()[0]]:inc,[people()[1]]:0};return o});
+   const N=fdNu(m);if(!(N.fri>0))continue;for(const seq of [[[2,100]],[[0,100],[2,100]],[[1,0],[2,100]],[[0,0],[1,0],[2,100]],[[2,100],[1,100]],[[2,63],[1,47],[0,13]]]){S.fd=null;for(const [i,v] of seq)fdSatt(i,v);const x=fdRakna(m);n++;
+    const sum=x.v.ofo+x.v.spar+x.v.lek;if(sum>N.fri+.01&&sum>N.kr0.ofo+N.kr0.spar+N.kr0.lek-.01||x.F&&x.F.kvar<-.01&&las<=N.fri)ut.push({las,ofo,inc,seq,fri:N.fri,v:x.v})}
+   for(const R of [{spar:0,lek:100,ofo:0},{spar:0,lek:50,ofo:50},{spar:100,lek:0,ofo:0}]){const F=budForslag(m,Object.assign({del:'lika'},R));n++;if(F.kvar<-.01&&las<=F.fri)ut.push({R,las,inc,kvar:F.kvar})}}
+  S.fd=null;return{n,ut}})()`);console.log('GRANSFALL',prov.n,JSON.stringify(prov.ut.slice(0,4)));assert.ok(prov.n>60);assert.equal(prov.ut.length,0,'fördelningen kan bli för stor');
+ // redan för stor budget: kortet visar minus i rött, ett drag gör att allt ryms och Använd sparar det
+ await rd(`(updJSON('ekonomi',{},o=>{o.spar.find(x=>x.id==='p0').amount=1000;return o}),updJSON('ekonomi_inkomst',{},o=>{o[thisMonth()]={[people()[0]]:33000,[people()[1]]:0};return o}),render(),1)`);await h.waitFlush();await h.idle(400);
+ assert.ok((await J('budNu(thisMonth())')).kvar<0,'testet behöver minus');await pg.evaluate(()=>scrollTo(0,0));await h.shot('fd-5-minus');await dra(2,-3);await h.shot('fd-6-ryms');await klick('[data-act="fdAnvand"]');await h.waitFlush();const Bm=await J('budNu(thisMonth())');console.log('MINUS',Bm.kvar,Bm.fasta);assert.ok(Bm.kvar>=0,'fortfarande minus');
+ // bladen: för hög lekpeng, övrigt, spar eller mat sparas inte; en sänkning går alltid
+ await rd(`(updJSON('ekonomi',{},o=>{o.spar.find(x=>x.id==='p0').amount=1000;o.ofo={hist:[[thisMonth(),2000]],kop:[]};return o}),updJSON('ekonomi_inkomst',{},o=>{o[thisMonth()]={[people()[0]]:32000,[people()[1]]:27000};return o}),render(),1)`);await h.waitFlush();await h.idle(300);
+ const prova=async(oppna,falt,v)=>{await rd('('+oppna+',1)');await h.idle(500);await pg.fill('#overlay input[name="'+falt+'"]',v);await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(400);const kvar=await rd('S.sheet');await rd('(S.sheet=null,render(),1)');await h.idle(300);return kvar};
+ for(const [a,f] of [["ACT.ekoMp()","p0"],["ACT.ekoOfo()","m"],["ACT.ekoSpar('a1')","amount"],["ACT.ekoMat()","b"]]){assert.ok(await prova(a,f,'90000'),a+' sparade för mycket');assert.ok(!(await prova(a,f,'100')),a+' gick inte att sänka')}
+ assert.ok((await J('budNu(thisMonth())')).kvar>0);
  console.log('PASS eko-fordelning')};
