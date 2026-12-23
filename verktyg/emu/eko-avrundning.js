@@ -28,9 +28,9 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  await rd(`(ACT.ekoSida('over'),1)`);await h.idle(800);
  const K=await J("ovKonton(pottCalc(thisMonth()),thisMonth()).map(x=>[x.k,x.v])");assert.equal(K.find(x=>x[0]==='fasta|shared')[1],upp(gem,2,100));assert.ok(Math.abs(K.reduce((a,x)=>a+x[1],0)-(59000-(await J('budNu(thisMonth())')).kvar))<=K.length/2,'Överföringar går inte ihop');await h.shot('av-2-overforingar');
  // tryck på Avrundning i kontots blad: ändra regeln
- await klick('.ovf-l [data-id="fasta|shared"]');await klick('#overlay [data-act="ekoAvr"]');assert.equal(await rd('S.sheet'),'avr');await h.shot('av-3-blad');
+ await klick('.ovl-i[data-id="fasta|shared"]');await klick('#overlay [data-act="ekoAvr"]');assert.equal(await rd('S.sheet'),'avr');await h.shot('av-3-blad');
  await pg.fill('#overlay input[name="b"]','2,5');await pg.fill('#overlay input[name="r"]','50');await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(500);await h.waitFlush();
  B=await J('budNu(thisMonth())');assert.equal(Math.round(gem+B.P.avr.shared),upp(gem,2.5,50));assert.equal(sum(B),59000);
  // utan buffert och avrundning blir det exakt, och raden finns kvar så att regeln går att slå på igen
- await rd(`(updJSON('ekonomi',{},o=>{o.buffer=0;o.round=1;return o}),1)`);await h.idle(500);B=await J('budNu(thisMonth())');assert.ok(B.P.avr.sum<2);await klick('.ovf-l [data-id="fasta|shared"]');assert.ok(await pg.locator('#overlay [data-act="ekoAvr"]').count());
+ await rd(`(updJSON('ekonomi',{},o=>{o.buffer=0;o.round=1;return o}),1)`);await h.idle(500);B=await J('budNu(thisMonth())');assert.ok(B.P.avr.sum<2);await klick('.ovl-i[data-id="fasta|shared"]');assert.ok(await pg.locator('#overlay [data-act="ekoAvr"]').count());
  console.log('PASS eko-avrundning')};

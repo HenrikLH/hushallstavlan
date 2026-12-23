@@ -43,7 +43,7 @@ module.exports=async(pg,h)=>{const c=async s=>{await pg.locator(s).first().click
  assert.equal(await rd(`ovState(ekoList('shared')[0],'shared')`),'ok');
  const P=await J('pottCalc(thisMonth())');
  console.log('pott',JSON.stringify({tot:P.c.tot,fasta:P.fasta,pres:P.pres,mat:P.mat,spG:P.spG,mp:P.mpTot,kvar:P.kvar,per:P.per.map(x=>[x.p,x.peng,x.ut,x.kvar])}));
- assert.equal(P.per[0].kvar,4500-129-299);assert.equal(P.per[1].kvar,4000-149);
+ {const u=x=>Math.ceil(x*1.02/100-1e-9)*100,L=P.L;P.per.forEach((x,i)=>{const g={};L[x.p].forEach(([c,l])=>g[l]=(g[l]||0)+c.amount);assert.equal(Math.round(x.kvar),[4500,4000][i]-Object.values(g).reduce((a,v)=>a+u(v),0))})}
  // procentuell påverkas inte av placeringen, men beloppet följer med
  await rd("ACT.ekoLage('proc')");await h.idle(300);
  assert.equal(await rd(`ovState(ekoList('${ps[0]}').find(x=>x.id==='c0'),'${ps[0]}')`),'ok','procentuell fick notis från gemensam');
