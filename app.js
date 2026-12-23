@@ -7363,10 +7363,21 @@ function budSpara(m,F,bara){const har=k=>!bara||bara.includes(k),pott=ekoPott();
   if(pott&&har('lek'))o.mpM=Object.assign({},o.mpM,{[m]:Object.assign({},F.lek)});
   if(pott&&har('ofo')){const f=Object.assign({hist:[],kop:[]},o.ofo);f.hist=f.hist.filter(h=>h[0]<m).concat([[m,F.ofo]]);o.ofo=f}return o})}
 /* Fördelning i kortet Kvar i potten på Ekonomi (Henrik 23/12): det som är kvar efter fasta utgifter och mat delas mellan övrigt, spar, lekpeng och
-   kvar i potten. Handtagen dras, andelen eller beloppet skrivs i bladet andel, eller så lägger Förslag in BUD0:s delar (Henrik 23/12 em).
+   kvar i potten. Handtagen dras, andelen eller beloppet skrivs i bladet andel, eller så fyller Auto i (budAuto, Henrik 23/12 em).
    S.fd = {m,v:{ofo,spar,lek}} i kronor är utkastet tills Använd. Poster som inte rörts behåller sitt belopp, utom när budgeten redan
    är för stor: då börjar utkastet från belopp som ryms */
 const FD=['ofo','spar','lek'];
+/* Auto (Henrik 23/12 em): fasta utgifter och mat är redan dragna. I tur och ordning: 1 pension och fasta sparbelopp, 2 lekpeng så att den
+   räcker till den av er som har mest egna fasta utgifter, lika för båda, 3 fem procent lämnas i potten, 4 övrigt = snittet av köpen de
+   senaste sex månaderna (fem procent om inget är inlagt), 5 spar och lekpeng får lika mycket var, krona för krona, tills sparmålen är
+   nådda (konton utan mål räknas med dagens belopp). Resten stannar i potten. tips = varför Auto är värd att trycka på just nu */
+function budAuto(m){const F=budForslag(m),P=pottCalc(m),o=ekoData(),n=P.per.length||1,q=100*n,T=Math.max(0,F.fri),las=Math.min(F.las,T);let left=T-las;const tar=(x,st)=>{const v=Math.max(0,Math.floor(Math.min(x,left)/st+1e-9)*st);left-=v;return v};
+ const egna=P.per.map(x=>['shared'].concat(people()).reduce((a,l)=>{const v=sumMonth(P.L[x.p].filter(y=>y[1]===l).map(y=>y[0]));return a+(v>0?avrUpp(v,o):0)},0)),behov=Math.ceil(Math.max(0,...egna)/100)*q;
+ let lek=tar(behov,q);const marg=Math.min(left,T*.05);left-=marg;
+ const fr=Array.from({length:6},(_,i)=>{const d=new Date(m+'-15T12:00');d.setMonth(d.getMonth()-i);return d.toISOString().slice(0,7)}),K=(ofoD().kop||[]).filter(x=>fr.includes(String(x.d).slice(0,7))),sn=K.length?K.reduce((a,x)=>a+(Number(x.kr)||0),0)/new Set(fr.filter(k=>k>=K.map(x=>String(x.d).slice(0,7)).sort()[0])).size:T*.05,ofo=tar(Math.ceil(sn/100)*100,100);
+ const mal=F.rorl.reduce((a,x)=>a+(Number(x.mal)||perMonth(x)),0),half=left/2,sp=mal>0?tar(Math.min(half,mal),100):0;lek+=tar(mal>0?sp:half,q);
+ const v={ofo,spar:las+sp,lek},B=budNu(m);
+ return{v,egna,behov,mal,marg,tips:B.kvar<-.5?'potten':P.per.some(x=>x.kvar<-.5)?'lekpeng':B.spar+99<v.spar&&B.kvar>=v.spar-B.spar?'mal':''}}
 // procent av kronorna, kvar är resten
 const fdPct=(v,fri)=>{const p={};let kvar=100;FD.forEach(k=>{p[k]=fri>0?Math.min(kvar,Math.round(v[k]/fri*100)):0;kvar-=p[k]});p.kvar=kvar;return p};
 function fdNu(m){const B=budNu(m),fri=B.ofo+B.spar+B.lekT+B.kvar,kr0={ofo:B.ofo,spar:B.spar,lek:B.lekT},las=sumMonth(B.SP.filter(sparLast)),n=people().length||1;
@@ -7409,7 +7420,7 @@ function fdRita(m,glid){const k=document.querySelector('#main .fd');if(!k)return
  if(glid&&motionOn()&&!calm()){k.classList.add('glid');setTimeout(()=>k.classList.remove('glid'),500)}
  k.querySelectorAll('.fd-b>i').forEach((e,j)=>{e.style.flexGrow=t.querySelectorAll('.fd-b>i')[j].style.flexGrow});
  k.querySelectorAll('.fd-g').forEach((e,j)=>{const n=t.querySelectorAll('.fd-g')[j];e.style.left=n.style.left;['aria-valuenow','aria-valuetext'].forEach(a=>e.setAttribute(a,n.getAttribute(a)))});
- k.querySelector('.fd-l').innerHTML=t.querySelector('.fd-l').innerHTML;k.querySelector('.fd-k').hidden=t.querySelector('.fd-k').hidden}
+ {const i=k.querySelector('.fd-ti');if(i)i.hidden=!!S.fd}k.querySelector('.fd-l').innerHTML=t.querySelector('.fd-l').innerHTML;k.querySelector('.fd-k').hidden=t.querySelector('.fd-k').hidden}
 // fångas på window så att svepet bakåt inte tar draget
 window.addEventListener('touchstart',e=>{if(e.target.closest&&e.target.closest('[data-fd-grip]'))e.stopPropagation()},{capture:true,passive:true});
 window.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.closest('[data-fd-grip]');if(!g||e.button>0)return;e.preventDefault();e.stopPropagation();try{g.setPointerCapture(e.pointerId)}catch(_){}
@@ -7553,7 +7564,7 @@ function ekoKorthet(m){const B=budNu(m),c=B.c,ps=people();
  const avv=Math.abs(F.spar-F.cur)>=100||B.pott&&Math.abs(F.ofo-B.ofo)>=100||B.pott&&ps.some(p=>Math.abs(F.lek[p]-B.lekB[p])>=100);
  const lekT=B.pott&&F.R.del==='lika'&&ps.length>1?kr(F.lek[ps[0]])+' var':ps.map(p=>kr(F.lek[p])).join(' / ');
  const fd=B.pott&&c.tot?fdKort(m):'',ut=fd&&S.fd&&S.fd.m===m?fdRakna(m).v.kvar:null,hv=ut!==null?ut:hv0;
- let h='';if(c.tot){h+='<div class="group ek-hero'+(fd?' fd':'')+'"'+RF('E13')+'>'+(fd?'<button type="button" class="fd-f" data-act="fdForslag">'+I.sparkles+'Förslag</button>':'')+'<div class="cell"><span class="ek-eye">'+(B.pott?'Kvar i potten':'Lekpeng')+'</span><b class="ek-tal num'+(hv<0?' red':'')+'">'+(hv<0||ut!==null?fdTal(hv):nv('e-hero',hv,'kr'))+'</b>'+
+ let h='';if(c.tot){h+='<div class="group ek-hero'+(fd?' fd':'')+'"'+RF('E13')+'>'+(fd?'<button type="button" class="fd-f" data-act="fdForslag">'+I.sparkles+'Auto'+(budAuto(m).tips&&!S.fd?'<i class="fd-ti" role="img" aria-label="Fördelningen kan bli bättre"></i>':'')+'</button>':'')+'<div class="cell"><span class="ek-eye">'+(B.pott?'Kvar i potten':'Lekpeng')+'</span><b class="ek-tal num'+(hv<0?' red':'')+'">'+(hv<0||ut!==null?fdTal(hv):nv('e-hero',hv,'kr'))+'</b>'+
   (B.fel.length?(B.pott?'<button type="button" class="ek-fel link" data-act="ekoMp">':'<span class="ek-fel">')+EK_VARN+'<span>'+B.fel.join('. ')+'</span>'+(B.pott?'</button>':'</span>'):'')+
   (fd?'</div>'+fd+'</div>':'<div class="stack pott-bar ek-bar" role="img" aria-label="'+esc(seg.map(x=>({fasta:'Fasta utgifter',fspar:'Fast sparande',mat:'Mat och husgeråd',ofo:'Övrigt',spar:'Spar',lek:'Lekpeng',kvar:B.pott?'Kvar i potten':'Över'}[x[0]])+' '+kr(x[1])).join(', '))+'">'+seg.map(x=>'<i class="'+(x[0]==='kvar'?'k-buf':'')+'" style="width:'+x[1]/t*100+'%'+(x[0]==='kvar'?'':';background:'+EK_F[x[0]])+'"></i>').join('')+'</div></div></div>');
  if(!fd)h+='<div class="group"><button type="button" class="cell link kh-forslag" data-act="budForslag"><span class="kh-fi">'+I.sparkles+'</span><span class="grow"><span class="title">Förslag</span><span class="meta">'+(F.fri<0?'Inkomsten räcker inte till det låsta':avv?'Spar '+kr(F.spar+F.las)+' · lekpeng '+lekT:'Budgeten följer förslaget')+'</span></span>'+chevron+'</button></div>';}
@@ -8694,8 +8705,8 @@ const ACT={
  fdAndel(id){if(!FD.includes(id))return;S.fdK=id;S.sheet='andel';doRender();if(!S.wall){const i=document.querySelector('#overlay input[name="b"]');if(i){i.focus();i.select()}}},
  fdSteg(id,el){const i=el.parentElement.querySelector('input'),f=el.closest('form'),G=fdGrans(S.ekoMonth||thisMonth(),S.fdK),pc=x=>x*G.d/G.N.fri*100;i.value=Math.max(Math.ceil(pc(G.min)-.01),Math.min(Math.floor(pc(G.max)+.01),(parseInt(i.value,10)||0)+Number(el.dataset.d)));fdFalt(f,'p')},
  fdAngra(){S.fd=null;fdRita(S.ekoMonth||thisMonth(),1)},
- // Förslaget läggs in som utkast i stapeln och kan sedan dras eller skrivas om (Henrik 23/12 em)
- fdForslag(){const m=S.ekoMonth||thisMonth(),F=budForslag(m,Object.assign({},BUD0,{del:budRegler().del}));A.user=Date.now();S.fd={m,v:{ofo:F.ofo,spar:F.spar+F.las,lek:F.lekT}};fdRita(m,1);if(!fdRakna(m).bara.length){S.fd=null;toast('Fördelningen följer redan förslaget')}},
+ // Auto läggs in som utkast i stapeln och kan sedan dras eller skrivas om (Henrik 23/12 em)
+ fdForslag(){const m=S.ekoMonth||thisMonth(),v=budAuto(m).v;A.user=Date.now();S.fd={m,v};fdRita(m,1);if(!fdRakna(m).bara.length){S.fd=null;toast('Fördelningen är redan som Auto föreslår')}},
  fdAnvand(){const m=S.ekoMonth||thisMonth(),X=fdRakna(m);if(!X.F)return;if(X.v.kvar<0&&X.v.kvar<=X.N.kvarKr){toast('Det räcker inte till de fasta utgifterna');return}S.fd=null;budSpara(m,X.F,X.bara);render();toast('Fördelningen gäller från '+monthName(m))},
  budDel(id){if(!['lika','inkomst'].includes(id))return;const R=budRegler(),n={spar:R.spar,lek:R.lek,del:id};A.user=Date.now();updJSON('ekonomi',{},o=>{o.bud=Object.assign({},o.bud,n);return o});render()},
  sparDel(){const id=S.sparEdit;if(!id)return;closeSheets();A.user=Date.now();updJSON('ekonomi',{},o=>{o.spar=(o.spar||[]).filter(y=>y.id!==id);return o});S.sparEdit=null;render();toast('Sparandet är borttaget')},

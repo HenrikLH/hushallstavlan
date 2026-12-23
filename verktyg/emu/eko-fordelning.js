@@ -22,10 +22,10 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  await dra(1,8);const k1=await kort();console.log('DRAGEN',JSON.stringify(k1));assert.ok(Math.abs(k1.spar[0]-k0.spar[0]-8)<=1&&Math.abs(k1.lek[0]-k0.lek[0]+8)<=1);assert.equal(k1.lek[1]%200,0);assert.equal(k1.kvar[1],k0.kvar[1],'kvar ändrades av drag mellan spar och lekpeng');assert.deepEqual(k1.ofo,k0.ofo);assert.equal(Math.round(Object.values(k1).reduce((a,x)=>a+x[1],0)),Math.round(fri));
  assert.equal((await J('budNu(thisMonth())')).lekT,6000);assert.ok(await pg.locator('.fd-k').isVisible());await h.shot('fd-2-dragen');
  await klick('[data-act="fdAngra"]');assert.deepEqual(await kort(),k0);assert.ok(await pg.locator('.fd-k').isHidden());
- // Förslag läggs in som utkast i stapeln, sparas inte, och går att dra vidare
+ // Auto läggs in som utkast i stapeln, sparas inte, och går att dra vidare
  assert.equal(await pg.locator('#main .kh-forslag').count(),0,'förslaget visas två gånger');
- {const F=await J("budForslag(thisMonth(),Object.assign({},BUD0,{del:'lika'}))");await klick('[data-act="fdForslag"]');await h.idle(500);const f=await kort();console.log('FORSLAG',JSON.stringify(f));
-  assert.equal(f.spar[1],F.spar+F.las);assert.equal(f.lek[1],F.lekT);assert.equal(f.ofo[1],F.ofo);assert.equal((await J('budNu(thisMonth())')).lekT,6000);assert.ok(await pg.locator('.fd-k').isVisible());await h.shot('fd-9-forslag');
+ {const a=await J("budAuto(thisMonth())");console.log('AUTO',JSON.stringify(a));await klick('[data-act="fdForslag"]');await h.idle(500);const f=await kort();console.log('FORSLAG',JSON.stringify(f));
+  for(const k of ['ofo','spar','lek'])assert.equal(f[k][1],a.v[k]);assert.ok(a.v.lek/2>=Math.max(...a.egna),'lekpengen täcker inte egna utgifter');assert.equal(a.v.spar,1000+a.mal,'målen nås');assert.equal((await J('budNu(thisMonth())')).lekT,6000);assert.ok(await pg.locator('.fd-k').isVisible());await h.shot('fd-9-forslag');
   await dra(2,-5);assert.ok((await kort()).lek[1]<f.lek[1]);assert.equal((await kort()).spar[1],f.spar[1]);await klick('[data-act="fdAngra"]');assert.deepEqual(await kort(),k0)}
  await dra(2,10);const k2=await kort();assert.equal(await tal(),k2.kvar[1],'stora talet följer inte med');await klick('[data-act="fdAnvand"]');await h.waitFlush();const B1=await J('budNu(thisMonth())');console.log('ANVAND',JSON.stringify([k2,B1.lekB,B1.spar,B1.ofo,B1.kvar]));
  assert.equal(B1.lekT,k2.lek[1]);assert.equal(B1.lekB[ps[0]],B1.lekB[ps[1]],'lekpengen ska vara lika');assert.equal(B1.spar,5600,'sparet ändrades');assert.equal(B1.ofo,2000);assert.equal(Math.round(B1.fasta+B1.mh+B1.ofo+B1.spar+B1.lekT+B1.kvar),59000);
