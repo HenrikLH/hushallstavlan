@@ -5728,7 +5728,7 @@ if(k==='vara'){const n=S.varaK||'',ing=S.varaTyp==='ing',R=regGet(),F=parseJ(set
   const body=sh('Låst')+group(rad('Inkomster',kr(F.tot),F.src&&F.src!==m?'Som i '+esc(monthName(F.src)):'')+rad('Fasta utgifter','−'+kr(F.kost),F.c&&F.c.pres?'Med presenter':'')+(F.las?rad('Pension och fast sparande','−'+kr(F.las),'Ändras inte av förslaget'):'')+rad('Mat och husgeråd','−'+kr(F.mh),'Er egen budget')+(F.ofo?rad('Övrigt','−'+kr(F.ofo)):'')+
     rad('Att fördela',(F.fri<0?'−'+kr(-F.fri):kr(F.fri)),'',F.fri<0?'kh-tot bf-red':'kh-tot'))+
    (F.fri<0?'<div class="foot bf-varn">Inkomsten räcker inte till det som är låst, '+kr(-F.fri)+' saknas. Sänk mat och husgeråd eller ett fast belopp.</div>':'')+
-   sh('Förslag för '+monthName(m))+group((F.rorl.length?ps.concat(['shared']).filter(w=>F.rorl.some(x=>x.who===w)).map(w=>{const L=F.rorl.filter(x=>x.who===w),v=L.reduce((a,x)=>a+F.konto[x.id],0);return rad('<span class="sw k-spar"></span>Spar '+(w==='shared'?'gemensamt':esc(personLabel(w))),kr(v),nu(v,sumMonth(L)))}).join(''):rad('<span class="sw k-spar"></span>Spar',kr(0),sparList().length?'Alla konton är låsta':'Lägg till ett sparkonto för att få ett sparförslag'))+
+   sh('Förslag för '+monthName(m))+group((F.rorl.length?['shared'].concat(ps).filter(w=>F.rorl.some(x=>x.who===w)).map(w=>{const L=F.rorl.filter(x=>x.who===w),v=L.reduce((a,x)=>a+F.konto[x.id],0);return rad('<span class="sw k-spar"></span>Spar '+(w==='shared'?'gemensamt':esc(personLabel(w))),kr(v),nu(v,sumMonth(L)))}).join(''):rad('<span class="sw k-spar"></span>Spar',kr(0),sparList().length?'Alla konton är låsta':'Lägg till ett sparkonto för att få ett sparförslag'))+
     ps.map(p=>rad('<span class="sw k-lek"></span>Lekpeng '+esc(personLabel(p)),(F.lek[p]<0?'−'+kr(-F.lek[p]):kr(F.lek[p])),nu(F.lek[p],B.pott?B.lekB[p]:B.lek[p]))).join('')+
     (B.pott?rad('<span class="sw k-buf"></span>Kvar i potten',kr(Math.max(0,F.kvar)),''):''))+
    (B.pott?sh('Så fördelas '+kr(Math.max(0,F.fri)))+group(steg('spar',R.spar,'Spar',kr(F.spar),!F.rorl.length?'Alla konton är låsta':F.malOver>0?'Målen nås, '+kr(F.malOver)+' blir kvar':'')+steg('lek',R.lek,'Lekpeng',kr(F.lekT),ps.length<2?'':R.del==='lika'?kr(F.lek[ps[0]])+' var':ps.map(p=>esc(personLabel(p))+' '+kr(F.lek[p])).join(' · '))+
@@ -7306,8 +7306,8 @@ const ned100=x=>Math.max(0,Math.floor(x/100+1e-9)*100);
 const sparLast=x=>!!x.fast||sparTyp(x)==='pension';
 function sparTypOrd(){const o=(ekoData().sparOrd||[]).filter(t=>SPAR_TYPN[t]&&t!=='pension'),d=SPAR_TYP.map(t=>t[0]).concat(['annat']).filter(t=>t!=='pension');return o.concat(d.filter(t=>!o.includes(t)))}
 function sparOrdning(L){const o=sparTypOrd(),i=x=>{const k=o.indexOf(sparTyp(x));return(k<0?99:k)*1e3+L.indexOf(x)};return L.slice().sort((a,b)=>i(a)-i(b))}
-// Sparkontona per ägare [[ägare, konton]…], personerna först; pension överst och sedan i typernas ordning
-const sparAgare=L=>people().concat(['shared']).map(w=>{const K=sparOrdning(L.filter(x=>x.who===w)),P=x=>sparTyp(x)==='pension';return[w,K.filter(P).concat(K.filter(x=>!P(x)))]});
+// Sparkontona per ägare [[ägare, konton]…], Gemensamt först som i alla Ekonomivyer; pension överst och sedan i typernas ordning
+const sparAgare=L=>['shared'].concat(people()).map(w=>{const K=sparOrdning(L.filter(x=>x.who===w)),P=x=>sparTyp(x)==='pension';return[w,K.filter(P).concat(K.filter(x=>!P(x)))]});
 const sparVem=w=>w==='shared'?'<span class="pdot kh-g"></span>Gemensamt':khPd(w)+esc(personLabel(w));
 function budForslag(m){const c=ekoCalc(m),o=c.o,R=budRegler(),ps=people(),SP=sparList();
  // Gemensam: bara det potten betalar; utgifter på lekpengen ryms i lekpengen, så den blir lika för båda
@@ -7345,7 +7345,7 @@ function budNu(m){const pott=ekoPott(),c=ekoCalc(m),o=c.o,ps=people(),mat=(matBu
  return{pott,P,c,m,mat,hus,mh,ofo:pott?P.ofo:0,kost,fasta,SP,spar:sumMonth(SP),lek,lekB,mp,lekT:pott?ps.reduce((a,p)=>a+(lekB[p]||0),0):ps.reduce((a,p)=>a+Math.max(0,lek[p]),0),kvar,fel}}
 const khPd=p=>'<span class="pdot '+pcls(p)+'"></span>';
 // Ikonplattor i Ekonomi (A, Henrik 20/12): vit linjeikon på kategorifärgen, samma färger som stapeln i E13
-const EK_IC={pres:'<path d="M4 11h16v9H4zM3 7.5h18V11H3zM12 7.5V20M12 7.5C9.5 7.5 7.5 6.6 7.5 5.2S10.8 3.6 12 7.5c1.2-3.9 4.5-3.7 4.5-2.3S14.5 7.5 12 7.5z"/>',hus:'<path d="M4 11l8-6.5 8 6.5M6 9.5V19h12V9.5"/>',las:'<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/>',mat:'<path d="M5 7h14l-1.5 11h-11z"/><path d="M9 7a3 3 0 016 0"/>',
+const EK_IC={hus:'<path d="M4 11l8-6.5 8 6.5M6 9.5V19h12V9.5"/>',las:'<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/>',mat:'<path d="M5 7h14l-1.5 11h-11z"/><path d="M9 7a3 3 0 016 0"/>',
  spar:'<path d="M4 17l5-5 4 3 7-8"/><path d="M15 7h5v5"/>',lek:'<circle cx="12" cy="12" r="7.5"/><path d="M12 8v8M9.5 10.3h3.7a1.6 1.6 0 010 3.2H10.5"/>',over:'<path d="M5 9h13l-3.5-3.5M19 15H6l3.5 3.5"/>',hist:'<path d="M5 19V11M10 19V6M15 19v-5M20 19V9"/>',ofo:'<path d="M3.5 12a8.5 8.5 0 0117 0z"/><path d="M12 12v5.5a2 2 0 01-4 0M12 3.5v-1"/>',kvar:'<rect x="4" y="6" width="16" height="13" rx="2.5"/><path d="M4 10h16"/><circle cx="16" cy="14.5" r="1"/>'};
 const ekIc=(k,f)=>'<span class="ek-ic" style="background:'+f+'" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+EK_IC[k]+'</svg></span>';
 const EK_F={fasta:'var(--accent)',fspar:'#7A8F9E',mat:'#8FA886',ofo:'#D9A441',spar:'#5E8FD6',lek:'#30B0C7',kvar:'var(--fill)',ovr:'#8E8E93'};
@@ -7361,7 +7361,7 @@ function budTrad(B){const ps=people(),pc=v=>B.c.tot?Math.round(Math.max(0,v)/B.c
   if(G.length)kids.push({n:'Betalas med lekpeng',lank:1,act:' data-act="ekoTillLek" data-id="'+esc(l)+'"'});
   kids.push(...avrRad(B.P,l));
   kids.push(ny('Lägg till fast utgift',' data-act="ekoCost" data-bet="potten" data-list="'+esc(l)+'"'));
-  return{k:'fasta|'+l,n:l==='shared'?'<span class="pdot kh-g"></span>Gemensamma':khPd(l)+esc(personLabel(l)),v:sumMonth(L)+(B.P?B.P.avr[l]:0),kids}});
+  return{k:'fasta|'+l,n:l==='shared'?'<span class="pdot kh-g"></span>Gemensamt':khPd(l)+esc(personLabel(l)),v:sumMonth(L)+(B.P?B.P.avr[l]:0),kids}});
  // Presenter har eget konto (Henrik 23/12) och är därför en egen rad, inte en del av Gemensamma
  if(bdays().length)fasta.push({k:'fasta|pres',n:'<span class="pdot kh-g"></span>Presenter',v:B.c.pres+(B.P?B.P.avr.pres:0),act:' data-act="presBud"',kids:B.P&&B.c.pres?presKids(B.P):[]});
  const mat=[{n:'Mat',v:B.mat,act:' data-act="ekoMat"'},{n:'Husgeråd',v:B.hus,meta:'Städ, tvätt och papper',act:' data-act="ekoMat"'}];
@@ -7390,16 +7390,19 @@ const presKids=P=>[{n:'Presentbudget',v:P.pres,act:' data-act="presBud"'}].conca
 function ovTrad(P,m){const ps=people(),miss=a=>a.filter(([c,l])=>ovState(c,l)!=='ok').length,bd=n=>n?'<span class="ek-miss">'+n+'</span>':'';
  const kost=([c,l])=>{const ov=ovState(c,l);return{n:esc(c.name)+(ov!=='ok'?'<span class="ov-pr" data-act="ovDone" data-id="'+esc(c.id)+'" data-list="'+esc(l)+'" role="button" aria-label="'+(ov==='andrad'?'Bekräfta att överföringen är ändrad':'Bekräfta att stående överföring är inlagd')+'"></span>':''),v:perMonth(c),act:' data-act="ekoCost" data-id="'+esc(c.id)+'" data-list="'+esc(l)+'"'}};
  const ny=(t,act)=>({ny:1,n:t,act}),G=P.L.shared.filter(x=>x[1]==='shared');
- // Henrik 23/12: en rad per konto i banken, i ett kort per ägare och ett för allt spar. Fasta utgifter, presenter och lekpeng ligger på olika konton
- const fk=(l,n)=>{const F=P.L.shared.filter(x=>x[1]===l);return F.length||l==='shared'?[{k:'ov|'+l,ic:'hus',f:EK_F.fasta,n:n+bd(miss(F)),v:sumMonth(F.map(x=>x[0]))+P.avr[l],kids:F.map(kost).concat(avrRad(P,l),[ny('Lägg till fast utgift',' data-act="ekoCost" data-bet="potten" data-list="'+esc(l)+'"')])}]:[]};
- const gem=fk('shared','Fasta utgifter');
- if(P.pres)gem.push({k:'ov|pres',ic:'pres',f:'#C9706B',n:'Presenter',v:P.pres+P.avr.pres,kids:presKids(P)});
- if(P.mat)gem.push({ic:'mat',f:EK_F.mat,n:'Matkontot',v:P.mat,act:' data-act="ekoMat"'});
- if(P.ofo)gem.push({ic:'ofo',f:EK_F.ofo,n:'Övrigt',v:P.ofo,act:' data-act="ekoOfo"'});
- const per=P.per.map(x=>{const Lk=P.L[x.p]||[];return[khPd(x.p)+esc(personLabel(x.p)),fk(x.p,'Fasta utgifter').concat([{k:'ov|lek:'+x.p,ic:'lek',f:EK_F.lek,n:'Lekpeng'+bd(miss(Lk)),v:x.peng,vAct:'ekoMp',vId:x.p,kids:Lk.map(y=>Object.assign(kost(y),{v:-perMonth(y[0])})).concat([Object.assign({n:'Kvar',v:x.kvar,act:' data-act="ekoMp" data-id="'+esc(x.p)+'"'},{red:x.kvar<0,tot:1})])}])]});
- // Pension, Avanza, Lysa och buffert står bara under Spar, oavsett ägare
- const spar=sparAgare(P.SP.filter(a=>perMonth(a)>0)).filter(x=>x[1].length).map(([w,K])=>({k:'ov|spar|'+w,ic:'spar',f:EK_F.spar,n:sparVem(w),v:sumMonth(K),kids:K.map(a=>({n:esc(a.name),v:perMonth(a),act:' data-act="ekoSpar" data-id="'+esc(a.id)+'"'}))}));
- return[['Gemensamt',gem]].concat(per,spar.length?[['Spar',spar]]:[],[['',[{ic:'kvar',f:EK_F.ovr,n:'Kvar i potten',v:P.kvar,red:P.kvar<0}]]])}
+ // Henrik 23/12: samma hierarki som sammanfattningen, post → person → det beloppet består av, alltid Gemensamt först. Varje rad
+ // på personnivån är ett eget konto i banken (fasta utgifter, presenter och lekpeng ligger på olika konton)
+ const fk=l=>{const F=P.L.shared.filter(x=>x[1]===l);return F.length||l==='shared'?[{k:'ov|'+l,n:sparVem(l)+bd(miss(F)),v:sumMonth(F.map(x=>x[0]))+P.avr[l],kids:F.map(kost).concat(avrRad(P,l),[ny('Lägg till fast utgift',' data-act="ekoCost" data-bet="potten" data-list="'+esc(l)+'"')])}]:[]};
+ const sum=L=>L.reduce((a,x)=>a+x.v,0),lkM=P.per.reduce((a,x)=>a+miss(P.L[x.p]||[]),0);
+ const fasta=['shared'].concat(ps).flatMap(l=>fk(l));if(P.pres)fasta.push({k:'ov|pres',n:'<span class="pdot kh-g"></span>Presenter',v:P.pres+P.avr.pres,kids:presKids(P)});
+ const spar=sparAgare(P.SP.filter(a=>perMonth(a)>0)).filter(x=>x[1].length).map(([w,K])=>({k:'ov|spar|'+w,n:sparVem(w),v:sumMonth(K),kids:K.map(a=>({n:esc(a.name),v:perMonth(a),act:' data-act="ekoSpar" data-id="'+esc(a.id)+'"'}))}));
+ const lek=P.per.map(x=>{const Lk=P.L[x.p]||[];return{k:'ov|lek:'+x.p,n:sparVem(x.p)+bd(miss(Lk)),v:x.peng,vAct:'ekoMp',vId:x.p,kids:Lk.map(y=>Object.assign(kost(y),{v:-perMonth(y[0])})).concat([Object.assign({n:'Kvar',v:x.kvar,act:' data-act="ekoMp" data-id="'+esc(x.p)+'"'},{red:x.kvar<0,tot:1})])}});
+ const ut=[{k:'ov|fasta',ic:'hus',f:EK_F.fasta,n:'Fasta utgifter'+bd(miss(P.L.shared)),v:sum(fasta),kids:fasta}];
+ if(P.mat)ut.push({ic:'mat',f:EK_F.mat,n:'Mat och husgeråd',v:P.mat,act:' data-act="ekoMat"'});
+ if(P.ofo)ut.push({ic:'ofo',f:EK_F.ofo,n:'Övrigt',v:P.ofo,act:' data-act="ekoOfo"'});
+ if(spar.length)ut.push({k:'ov|spar',ic:'spar',f:EK_F.spar,n:'Spar',v:P.spG,kids:spar});
+ ut.push({k:'ov|lek',ic:'lek',f:EK_F.lek,n:'Lekpeng'+bd(lkM),v:P.mpTot,kids:lek},{ic:'kvar',f:EK_F.ovr,n:'Kvar i potten',v:P.kvar,red:P.kvar<0});
+ return ut}
 // Övrigt fälls ut i de senaste köpen; utan belopp blir posten en Lägg till-rad
 function ofoBarn(){const o=ofoD(),dag=d=>{const t=new Date(d+'T12:00');return isNaN(t)?'':t.toLocaleDateString('sv-SE',{day:'numeric',month:'short'})};
  if(!o.hist.length&&!o.kop.length)return[{ny:1,n:'Ange belopp',act:' data-act="ekoOfo"'}];
@@ -7533,7 +7536,7 @@ V.ekonomi=function(){if(ekoLocked())return hemTop()+ekoLock();const m=S.ekoMonth
    return h}
   // Överföringar: vad som ska föras över den här månaden
   h+=head('Överföringar',{sub:cap(monthName(m)),tools:'<button class="ib plus" data-act="ekoCost" data-list="shared" aria-label="Ny utgift">'+I.plus+'</button>'});
-  if(pott){const nMiss=['shared'].concat(people()).reduce((a,l)=>a+ovOpen(l).length,0);return h+'<div'+RF('E11')+'>'+ovTrad(P,m).map(([t,L])=>(t?sh(t):'')+'<div class="group korthet">'+L.map(x=>khNod(x,0)).join('')+'</div>').join('')+'</div>'+(nMiss?'<div class="foot"><span class="ov-pr" style="margin:0 6px 0 0"></span>Stående överföring saknas. Tryck på pricken när den är inlagd.</div>':'')}
+  if(pott){const nMiss=['shared'].concat(people()).reduce((a,l)=>a+ovOpen(l).length,0);return h+'<div class="group korthet"'+RF('E11')+'>'+ovTrad(P,m).map(x=>khNod(x,0)).join('')+'</div>'+(nMiss?'<div class="foot"><span class="ov-pr" style="margin:0 6px 0 0"></span>Stående överföring saknas. Tryck på pricken när den är inlagd.</div>':'')}
  h+=sh('Att sätta in varje månad')+'<div class="eko-people"'+RF('E3')+'>'+c.per.map(x=>{const w=v=>x.inc?Math.max(0,v/x.inc*100):0;
   return'<div class="group eko-card pc '+pcls(x.p)+'"><div class="eko-name"><span class="pdot '+pcls(x.p)+'"></span>'+esc(personLabel(x.p))+'</div>'+
    '<div class="eko-left"><span class="fn">Kvar efter fasta</span><b class="num'+(x.left<0?' red':'')+'">'+nv('e-left-'+x.p,x.left,'kr')+'</b></div>'+
@@ -8548,7 +8551,7 @@ const ACT={
  // Sammanfattningens poster fälls ut och ihop; valet gäller tills appen stängs
  budForslag(){S.sheet='budf';render()},
  ekoPottVal(id){S.pottValP=id;S.sheet='pottval';render()},
- ekoSida(id){if(S.sheet)closeSheets();S.ekoSida=id||null;render();if(id)scrollTo(0,0)},
+ ekoSida(id){if(S.sheet)closeSheets();S.ekoSida=id||null;if(id==='over')S.ekoX=Object.assign({'ov|fasta':true,'ov|spar':true,'ov|lek':true},S.ekoX);render();if(id)scrollTo(0,0)},
  ekoTillLek(id){S.ekoX=Object.assign({},S.ekoX,{lek:true},id&&id!=='shared'?{['lek|'+id]:true}:{});render();requestAnimationFrame(()=>{const e=document.querySelector('[data-act="ekoX"][data-id="'+(id&&id!=='shared'?'lek|'+id:'lek')+'"]');if(e)e.scrollIntoView({block:'center',behavior:motionOn()?'smooth':'auto'})})},
  ekoX(id,el){const open=!(S.ekoX||{})[id];S.ekoX=Object.assign({},S.ekoX,{[id]:open});if(!motionOn()||!el||!el.nextElementSibling){render();return}el.classList.toggle('open',open);el.setAttribute('aria-expanded',String(open));motionPanel(el.nextElementSibling,open)},
  // målet räknas före updJSON: funktionen körs igen på nyhämtad data och ska då ge samma värde

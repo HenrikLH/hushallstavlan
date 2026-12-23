@@ -49,7 +49,7 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  assert.equal(await rd(`sparAlla().find(x=>x.id==='a2').amount`),700);
  // fasta utgifter och mat och husgeråd
  await klick('[data-act="ekoX"][data-id="fasta"]');await klick('[data-act="ekoX"][data-id="fasta|shared"]');
- assert.ok(await pg.locator('[data-act="ekoCost"][data-id="bb"]').count(),'Bredband syns inte under Gemensamma');
+ assert.ok(await pg.locator('[data-act="ekoCost"][data-id="bb"]').count(),'Bredband syns inte under Gemensamt');
  await klick('[data-act="ekoX"][data-id="mat"]');await klick('.kh-sub [data-act="ekoMat"]');
  await pg.fill('#overlay input[name="hg"]','800');await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(600);
  assert.equal(await rd('husBudget(thisMonth()).b'),800);

@@ -59,7 +59,7 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  // Spar: konton per ägare (Henrik 23/12); typernas ordning med draghandtag i Prioritet, Pension först med lås
  await klick('[data-act="ekoX"][data-id="spar"]');
  const barn=k=>pg.evaluate(k=>[...document.querySelector('[data-act="ekoX"][data-id="'+k+'"]').nextElementSibling.querySelectorAll(':scope>.kh-r,:scope>.sp-item>.kh-r')].map(e=>e.innerText.replace(/\s+/g,' ').trim()),k);
- const ag=await barn('spar');console.log('AGARE',JSON.stringify(ag));assert.deepEqual(ag.map(t=>t.replace(/ [\d ]+kr$/,'')),['Henrik','Cornelia','Gemensamt','Prioritet']);
+ const ag=await barn('spar');console.log('AGARE',JSON.stringify(ag));assert.deepEqual(ag.map(t=>t.replace(/ [\d ]+kr$/,'')),['Gemensamt','Henrik','Cornelia','Prioritet']);
  await klick('[data-act="ekoX"][data-id="spar|'+ps[0]+'"]');await klick('[data-act="ekoX"][data-id="spar|'+ps[1]+'"]');
  const a0=await barn('spar|'+ps[0]),a1=await barn('spar|'+ps[1]);console.log('KONTON',JSON.stringify([a0,a1]));
  assert.ok(/^Privat pension/.test(a0[0])&&a0.some(t=>/^Avanza ISK/.test(t))&&!a0.some(t=>/Cornelia|Lysa/.test(t))&&a1.some(t=>/^Lysa/.test(t))&&a1.some(t=>/^Avanza Cornelia/.test(t)),'fel ägare');
