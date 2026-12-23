@@ -11,18 +11,18 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
    o.sparOrd=['buffert','avanza','lysa'];o.matM={[m]:7000};o.mpM={[m]:{[ps[0]]:3000,[ps[1]]:3000}};delete o.bud;return o});return 1})()`);
  await h.waitFlush();
  await klick('[data-act="nav"][data-id="hemmet"]');await klick('.hem-kort button[data-id="ekonomi"]');
- await rd("(ACT.ekoSida('over'),1)");await h.idle(800);await h.shot('over-0');
+ await rd("(ACT.ekoSida('over'),1)");await h.idle(800);assert.equal(await pg.locator('#main .ek-hero.fd').count(),1,'Överföringar är samma vy som Ekonomi');await h.shot('over-0');
  const m=await rd('thisMonth()'),konton=async()=>(await J(`ovKonton(pottCalc('${m}'),'${m}')`)).map(x=>[x.k,x.v,x.d]),ant=()=>rd(`ovGora('${m}').length`),upp=x=>Math.ceil(x*1.02/100-1e-9)*100;
  // allt som lämnar potten finns på exakt ett konto; avrundningen gäller varje konto för fasta utgifter, även det lekpengen betalar
  const K=await konton(),B=await J('budNu(thisMonth())');console.log('KONTON',JSON.stringify(K));
  assert.equal(K.reduce((a,x)=>a+x[1],0),59000-B.kvar,'kontona går inte ihop med budgeten');
  const v=Object.fromEntries(K);assert.equal(v['fasta|shared'],upp(14900));assert.equal(v['fasta|'+ps[0]],upp(1749));assert.equal(v['fasta|'+ps[1]],upp(1100));assert.equal(v['lek|'+ps[0]],3000-upp(1749));assert.equal(v['lek|'+ps[1]],3000-upp(1100));assert.equal(v['spar|a1'],1500);
- assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('.ovl-h')].map(e=>e.innerText.split('\n')[0].trim())),['Gemensamt','Henrik','Cornelia']);assert.equal(await pg.locator('.ovl-r').count(),K.length);
- assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('.ovl-i b,.kbu-k b')].filter(b=>b.scrollWidth>b.clientWidth).map(e=>e.innerText)),[],'text klipps');
+ assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('.ovl-h')].map(e=>e.innerText.split('\n')[0].trim())),['Gemensamt','Henrik','Cornelia']);assert.equal(await pg.locator('.ovl-b').count(),K.length);
+ assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('.ovl-i b,.kbu-s b')].filter(b=>b.scrollWidth>b.clientWidth).map(e=>e.innerText)),[],'text klipps');
  // tryck på summan: posterna i bladet blir summan
  const tal=t=>Number(t.replace(/[^\d−]/g,'').replace('−','-')),blad=async n=>{const b=await pg.evaluate(()=>[document.querySelector('.ovk-s b').innerText,[...document.querySelectorAll('#overlay .group:first-of-type .val,#overlay .ovk-s+.group .val')].map(e=>e.innerText)]);assert.equal(b[1].reduce((a,t)=>a+tal(t),0),tal(b[0]),n+' summerar inte '+JSON.stringify(b));return b};
  await klick('.kbu-s');assert.equal((await blad('kortet'))[0].replace(/\D/g,''),String(K[0][1]));assert.ok(/Hyra[\s\S]*Avrundning/.test(await pg.locator('#overlay').innerText()));await h.shot('over-poster');await klick('#overlay .tb.strong');
- for(const k of K){await klick('.ovl-i[data-id="'+k[0]+'"]');await blad(k[0]);if(k[0]==='lek|'+ps[0])await h.shot('over-lek');await klick('#overlay .tb.strong')}
+ for(const k of K){await rd("(ACT.ovKonto('"+k[0]+"'),1)");await h.idle(400);await blad(k[0]);if(k[0]==='lek|'+ps[0])await h.shot('over-lek');await klick('#overlay .tb.strong')}
  // korten: Klar bockar av i listan, Ångra tar tillbaka, Hoppa över lägger kortet sist
  const n0=await ant(),me=await rd('S.me');assert.equal(n0,K.length+2+(ps.includes(me)?(me===ps[0]?2:1):3));const pos=()=>pg.locator('.kbu-t b').innerText(),bock=k=>pg.locator('.ovl-b[data-id="'+k+'"]').getAttribute('aria-checked');
  assert.equal(await pos(),'1 av '+n0);assert.equal(await bock(K[0][0]),'false');await klick('.kbu-d');await h.waitFlush();assert.equal(await bock(K[0][0]),'true');assert.equal(await ant(),n0-1);assert.equal(await pos(),'2 av '+n0);assert.equal(await pg.locator('.kbu-ko').count(),1,'kortet ligger kvar');
@@ -30,7 +30,7 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  const nasta=()=>pg.locator('.kbu-d').getAttribute('data-id'),k1=await nasta();await klick('.kbu-t [data-act="ovgHopp"]');assert.notEqual(await nasta(),k1);assert.equal(await ant(),n0);
  // svep åt vänster = hoppa över; ett kort svep fjädrar tillbaka
  {const cdp=await pg.context().newCDPSession(pg),T=(type,q)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:q?[q]:[]}),svep=async d=>{await pg.evaluate(()=>scrollTo(0,0));await h.idle(200);const b=await pg.locator('.kbu-ko').boundingBox(),x=b.x+b.width*.7,y=b.y+30;await T('touchStart',{x,y});for(let i=1;i<=8;i++){await T('touchMove',{x:x-d*i/8,y});await pg.waitForTimeout(16)}await T('touchEnd');await h.idle(700)};
-  const a=await nasta();await svep(40);assert.equal(await nasta(),a,'kort svep hoppade över');await svep(160);assert.notEqual(await nasta(),a,'svep hoppade inte över');assert.equal(await ant(),n0);assert.equal(await rd('S.ekoSida'),'over')}
+  const a=await nasta();await svep(40);assert.equal(await nasta(),a,'kort svep hoppade över');await svep(160);assert.notEqual(await nasta(),a,'svep hoppade inte över');assert.equal(await ant(),n0);}
  // bocken i listan gör samma sak åt båda hållen
  await klick('.ovl-b[data-id="mat"]');await h.waitFlush();assert.equal(await bock('mat'),'true');await klick('.ovl-b[data-id="mat"]');await h.waitFlush();assert.equal(await bock('mat'),'false');for(const k of ['mat','spar|b0','fasta|'+ps[0]])await klick('.ovl-b[data-id="'+k+'"]');await h.waitFlush();await pg.evaluate(()=>scrollTo(0,0));await h.idle(500);await h.shot('over-delvis');
  // resten; en utgift dras från kontot för fasta utgifter till Betalkontot. Det överhoppade kommer sist
@@ -38,9 +38,7 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  await h.waitFlush();assert.ok(sett,'utgifternas överföringar saknas');assert.equal(sist,k1);assert.equal(await ant(),0);assert.equal(await pg.locator('.kbu').count(),0,'korten ska försvinna');assert.equal(await pg.locator('.ovl-b[aria-checked="false"]').count(),0);await pg.evaluate(()=>scrollTo(0,0));await h.shot('over-klart');
  // ändras ett belopp kommer kortet tillbaka med det gamla beloppet
  await rd(`(updJSON('ekonomi',{},o=>{o.spar=o.spar.map(x=>x.id==='a1'?Object.assign({},x,{amount:2000}):x);return o}),render(),1)`);await h.waitFlush();await h.idle(400);
- assert.equal(await ant(),1);assert.ok(/Ändra från 1.500 kr/.test(await pg.locator('.kbu-s').innerText()));assert.ok(/Ändra från 1.500 kr/.test(await pg.locator('.ovl-i[data-id="spar|a1"]').innerText()));
+ assert.equal(await ant(),1);assert.ok(/Ändra från 1.500 kr/.test(await pg.locator('.kbu-n').innerText()));assert.ok(/Ändra från 1.500 kr/.test(await pg.locator('.ovl-r:has([data-act="ekoSpar"][data-id="a1"])').innerText()));
  // avrundningen tar aldrig mer än det som är kvar av lekpengen
  await rd(`(updJSON('ekonomi',{},o=>{o.mpM={[thisMonth()]:{[people()[0]]:1760,[people()[1]]:1760}};return o}),1)`);const T=await J('pottCalc(thisMonth()).per');assert.equal(Math.round(T[0].avr),11);assert.equal(Math.round(T[0].kvar),0);await rd(`(updJSON('ekonomi',{},o=>{o.mpM={[thisMonth()]:{[people()[0]]:3000,[people()[1]]:3000}};return o}),render(),1)`);await h.waitFlush();
- // Fördela ligger i Kvar i potten på Ekonomi, inte här
- assert.equal(await pg.locator('#main .fd,#main .seg-wrap').count(),0);assert.equal(await pg.locator('.kbu,.kbu-klar').count()>0||await pg.locator('.ovl').count()>0,true);await rd("(ACT.ekoSida(null),1)");await h.idle(700);assert.equal(await pg.locator('#main .ek-hero.fd').count(),1);
  console.log('PASS eko-overforingar')};

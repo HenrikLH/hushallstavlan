@@ -13,14 +13,14 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  await klick('[data-act="nav"][data-id="hemmet"]');await klick('.hem-kort button[data-id="ekonomi"]');
  const p=ps[1],spara=async(n,b)=>{await pg.fill('#overlay input[name="name"]',n);await pg.fill('#overlay input[name="amount"]',b);await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(600);if(await rd('S.sheet')==='ov')await rd('(ACT.ovLater(),1)');await h.idle(400);await h.waitFlush()};
  const k0=(await J('budNu(thisMonth())')).lek[p];
- await klick('[data-act="ekoX"][data-id="lek"]');await klick('[data-act="ekoX"][data-id="lek|'+p+'"]');await h.shot('lu-1-lista');
- const lagg='.kh-nyr[data-act="ekoCost"][data-list="'+p+'"]:not([data-bet])';await klick(lagg);
+ await klick('[data-act="ekoX"][data-id="ov|fasta|'+p+'"]');await klick('[data-act="ekoX"][data-id="ov|lek|'+p+'"]');await h.shot('lu-1-lista');
+ const lagg='.ovl-u[data-act="ekoCost"][data-list="'+p+'"]:not([data-id])';await klick(lagg);
  assert.equal(await pg.evaluate(p=>document.querySelector('#overlay input[name="bm_'+p+'"]:checked').value,p),'lek');await h.shot('lu-2-ny');await spara('Kläder','300');
  let c=(await J(`ekoList('${p}')`)).find(x=>x.name==='Kläder');assert.ok(c&&!c.gem);assert.equal(Math.round(k0-(await J('budNu(thisMonth())')).lek[p]),300);
  // samma sak från bladet
- await klick('.val[data-act="ekoMp"][data-id="'+p+'"]');await h.shot('lu-3-blad');await klick('#overlay [data-act="ekoCost"][data-list="'+p+'"]:not([data-id])');assert.equal(await rd('S.sheet'),'cost');await spara('Smink','100');
+ await klick('.ovl-u[data-act="ekoMp"][data-id="'+p+'"]');await h.shot('lu-3-blad');await klick('#overlay [data-act="ekoCost"][data-list="'+p+'"]:not([data-id])');assert.equal(await rd('S.sheet'),'cost');await spara('Smink','100');
  assert.equal(Math.round(k0-(await J('budNu(thisMonth())')).lek[p]),400);
- // från Fasta hamnar utgiften under Fasta
- await klick('[data-act="ekoX"][data-id="fasta"]');await klick('[data-act="ekoX"][data-id="fasta|'+p+'"]');await klick('[data-bet="potten"][data-list="'+p+'"]');await spara('Gym','250');
- c=(await J(`ekoList('${p}')`)).find(x=>x.name==='Gym');assert.equal(c.gem,1);
+ // betalas den ur potten i stället minskar inte lekpengen
+ const k1=(await J('budNu(thisMonth())')).lek[p];await klick(lagg);await pg.fill('#overlay input[name="name"]','Gym');await pg.evaluate(p=>document.querySelector('#overlay input[name="bm_'+p+'"][value="potten"]').click(),p);await spara('Gym','250');
+ const c2=(await J(`ekoList('${p}')`)).find(x=>x.name==='Gym');assert.equal(c2.gem,1);assert.equal((await J('budNu(thisMonth())')).lek[p],k1);
  console.log('PASS eko-lekutgift')};

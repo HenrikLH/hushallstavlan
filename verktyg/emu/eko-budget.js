@@ -18,25 +18,26 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  // ordningen: månad, inkomst, sammanfattning
  const ord=await pg.evaluate(()=>['E1','E2','E13'].map(r=>{const e=document.querySelector('[data-ref="'+r+'"]');return e?e.getBoundingClientRect().top:null}));
  assert.ok(ord.every(x=>x!=null)&&ord[0]<ord[1]&&ord[1]<ord[2],'ordningen är fel: '+ord);
- assert.equal(await pg.locator('[data-ref="E10"],[data-ref="E11"],[data-ref="E14"],[data-ref="E4"]').count(),0,'undersidornas rutor ligger på huvudsidan');
- assert.ok(await pg.locator('[data-ref="E13"] .ek-tal').count(),'stora talet saknas');assert.equal(await pg.locator('.korthet .kh-d0 .ek-ic').count(),PROC?5:6,'ikonerna saknas');
- const rader=await pg.evaluate(()=>[...document.querySelectorAll('#main .korthet .kh-d0')].map(r=>({t:r.querySelector('.grow').textContent,pil:!!r.querySelector('.eko-chev')})));
- console.log('POSTER',JSON.stringify(rader));
- assert.deepEqual(rader.map(r=>r.t),PROC?['Fasta utgifter','Mat och husgeråd','Spar','Lekpeng','Buffert']:['Fasta utgifter','Mat och husgeråd','Övrigt','Spar','Lekpeng','Kvar i potten']);
- assert.deepEqual(rader.map(r=>r.pil),PROC?[true,true,true,true,false]:[true,true,false,true,true,false],'pilarna stämmer inte');
+ assert.equal(await pg.locator('[data-ref="E10"],[data-ref="E14"],[data-ref="E4"]').count(),0,'undersidornas rutor ligger på huvudsidan');
+ assert.ok(await pg.locator('[data-ref="E13"] .ek-tal').count(),'stora talet saknas');
+ if(PROC){const rader=await pg.evaluate(()=>[...document.querySelectorAll('#main .korthet .kh-d0')].map(r=>({t:r.querySelector('.grow').textContent,pil:!!r.querySelector('.eko-chev'),ic:!!r.querySelector('.ek-ic')})));console.log('POSTER',JSON.stringify(rader));
+  assert.deepEqual(rader.map(r=>r.t),['Fasta utgifter','Mat och husgeråd','Spar','Lekpeng','Buffert']);assert.deepEqual(rader.map(r=>r.pil),[true,true,true,true,false],'pilarna stämmer inte');assert.ok(rader.every(r=>r.ic))}
+ else{// Gemensam: en vy med korten och kontolistan per ägare, ingen egen Överföringar-sida
+  assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('.ovl-h')].map(e=>e.innerText.split('\n')[0].trim())),['Gemensamt','Henrik','Cornelia']);assert.equal(await pg.locator('.ek-r[data-id="over"]').count(),0);assert.equal(await pg.locator('.kbu-ko').count(),1);assert.ok(await pg.evaluate(()=>[...document.querySelectorAll('.ovl-r')].every(r=>!!r.querySelector('.eko-chev')===!!r.querySelector('[data-act="ekoX"]'))),'pil utan utfällning')}
  // summorna går ihop med inkomsten
  const B=await J('budNu(thisMonth())');
  if(!PROC)assert.equal(Math.round(B.fasta+B.mh+B.spar+B.lekT+B.kvar),59000,'posterna blir inte inkomsten');
  await h.shot('eko-b-1-sammanfattning');await pg.evaluate(()=>scrollTo(0,9999));await h.idle(900);await h.shot('eko-b-1b-nere');await pg.evaluate(()=>scrollTo(0,0));await h.idle(300);
  // fäll ut Spar: ett led per ägare, Henrik har sina konton
- await klick('[data-act="ekoX"][data-id="spar"]');
- await klick('[data-act="ekoX"][data-id="spar|prio"]');assert.equal(await pg.locator('.sp-item [data-sp-grip]').count(),3,'draghandtagen saknas');await klick('[data-act="ekoX"][data-id="spar|prio"]');
- await klick('[data-act="ekoX"][data-id="spar|'+ps[0]+'"]');
- const konton=await pg.evaluate(k=>[...document.querySelector('[data-id="'+k+'"]').nextElementSibling.querySelectorAll('.kh-r')].map(e=>e.innerText.replace(/\s+/g,' ').trim()),'spar|'+ps[0]);
- console.log('AVANZA',JSON.stringify(konton));
- assert.ok(konton.some(t=>/Avanza ISK.*1 500/.test(t))&&konton.some(t=>/Avanza KF.*500/.test(t)),'kontona syns inte');
- await pg.evaluate(k=>{document.querySelector('[data-id="'+k+'"]').scrollIntoView({block:'center'})},'spar|'+ps[0]);await h.idle(400);
- await h.shot('eko-b-2-spar-utfallt');
+ if(!PROC){await klick('[data-act="ekoX"][data-id="spar|prio"]');assert.equal(await pg.locator('.sp-item [data-sp-grip]').count(),3,'draghandtagen saknas');assert.ok(await pg.locator('.ovl-i[data-act="ekoSpar"]').count()>4,'kontona syns inte')}
+ else{ await klick('[data-act="ekoX"][data-id="spar"]');
+   await klick('[data-act="ekoX"][data-id="spar|prio"]');assert.equal(await pg.locator('.sp-item [data-sp-grip]').count(),3,'draghandtagen saknas');await klick('[data-act="ekoX"][data-id="spar|prio"]');
+   await klick('[data-act="ekoX"][data-id="spar|'+ps[0]+'"]');
+   const konton=await pg.evaluate(k=>[...document.querySelector('[data-id="'+k+'"]').nextElementSibling.querySelectorAll('.kh-r')].map(e=>e.innerText.replace(/\s+/g,' ').trim()),'spar|'+ps[0]);
+   console.log('AVANZA',JSON.stringify(konton));
+   assert.ok(konton.some(t=>/Avanza ISK.*1 500/.test(t))&&konton.some(t=>/Avanza KF.*500/.test(t)),'kontona syns inte');
+   await pg.evaluate(k=>{document.querySelector('[data-id="'+k+'"]').scrollIntoView({block:'center'})},'spar|'+ps[0]);await h.idle(400);
+   await h.shot('eko-b-2-spar-utfallt');}
  // lägg till ett Lysakonto för Henrik från raden
  await pg.evaluate(p=>document.querySelector('[data-act="ekoSpar"][data-who="'+p+'"]').click(),ps[0]);await h.idle(500);
  await pg.evaluate(()=>document.querySelector('#overlay input[name="typ"][value="lysa"]').click());
@@ -48,17 +49,17 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  await klick('[data-act="ekoSpar"][data-id="a2"]');await pg.fill('#overlay input[name="amount"]','700');await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(600);
  assert.equal(await rd(`sparAlla().find(x=>x.id==='a2').amount`),700);
  // fasta utgifter och mat och husgeråd
- await klick('[data-act="ekoX"][data-id="fasta"]');await klick('[data-act="ekoX"][data-id="fasta|shared"]');
+ const O=PROC?'':'ov|';if(PROC)await klick('[data-act="ekoX"][data-id="fasta"]');await klick('[data-act="ekoX"][data-id="'+O+'fasta|shared"]');
  assert.ok(await pg.locator('[data-act="ekoCost"][data-id="bb"]').count(),'Bredband syns inte under Gemensamt');
- await klick('[data-act="ekoX"][data-id="mat"]');await klick('.kh-sub [data-act="ekoMat"]');
+ await klick('[data-act="ekoX"][data-id="'+O+'mat"]');await klick(PROC?'.kh-sub [data-act="ekoMat"]':'.ovl-u[data-act="ekoMat"]');
  await pg.fill('#overlay input[name="hg"]','800');await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(600);
  assert.equal(await rd('husBudget(thisMonth()).b'),800);
- await pg.evaluate(()=>{document.querySelector('[data-act="ekoX"][data-id="mat"]').scrollIntoView({block:'start'});scrollBy(0,-120)});await h.idle(400);
+ await pg.evaluate(()=>{document.querySelector('[data-act="ekoX"][data-id$="mat"]').scrollIntoView({block:'start'});scrollBy(0,-120)});await h.idle(400);
  await h.shot('eko-b-4-fasta-mat');
  // Överföringar-sidan: överföringarna och de fasta listorna med bekräftelser
- await klick('.ek-r[data-id="over"]');
+ if(PROC)await klick('.ek-r[data-id="over"]');
  assert.ok(await pg.locator(PROC?'[data-ref="E3"]':'[data-ref="E11"]').count(),'överföringarna saknas');assert.ok(!PROC||await pg.locator('[data-ref="E4"]').count(),'fasta listan saknas');
- await h.shot('eko-b-4b-overforingar');await klick('.rcp-top [data-act="ekoSida"]');
+ await h.shot('eko-b-4b-overforingar');if(PROC)await klick('.rcp-top [data-act="ekoSida"]');
  // förslaget
  // i Gemensam ligger Förslag i kortet Kvar i potten (eko-fordelning.js); bladet används när inget finns att fördela
  if(PROC)await klick('[data-act="budForslag"]');else{await rd('(ACT.budForslag(),1)');await h.idle(500)}
@@ -82,8 +83,8 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  await pg.evaluate(()=>{document.querySelector('[data-ref="E1"]').scrollIntoView({block:'start'});scrollBy(0,-60)});await h.idle(400);
  await h.shot('eko-b-6-efter');
  // stäng och öppna en post: Kvar i potten är inte tryckbar
- assert.equal(await pg.locator('.kh-d0:not(button)').count(),1);
+ if(PROC)assert.equal(await pg.locator('.kh-d0:not(button)').count(),1);
  // lekpengen (Gemensam): tryck på personen → bladet för personen; lekpengen minskas inte av spar
- if(!PROC){await klick('[data-act="ekoX"][data-id="lek"]');await klick('.kh-sub .val[data-act="ekoMp"][data-id="'+ps[0]+'"]');assert.equal(await rd('S.sheet'),'mpeng','beloppet öppnar bladet');assert.equal(await rd('S.mpP'),ps[0]);await pg.fill('#overlay input[name="p0"]','5000');await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(600);
+ if(!PROC){await klick('[data-act="ekoX"][data-id="ov|lek|'+ps[0]+'"]');await klick('.ovl-u[data-act="ekoMp"][data-id="'+ps[0]+'"]');assert.equal(await rd('S.sheet'),'mpeng','beloppet öppnar bladet');assert.equal(await rd('S.mpP'),ps[0]);await pg.fill('#overlay input[name="p0"]','5000');await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(600);
   assert.equal(Math.round(await rd(`budNu(thisMonth()).lekB['${ps[0]}']`)),5000,'lekpengen blev inte 5000')}
  console.log('PASS eko-budget')};

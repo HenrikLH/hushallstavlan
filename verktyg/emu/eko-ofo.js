@@ -13,21 +13,14 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  await klick('[data-act="nav"][data-id="hemmet"]');await klick('.hem-kort button[data-id="ekonomi"]');
  const m=await rd('thisMonth()'),B0=await J('budNu(thisMonth())');
  // utan belopp: posten är en Lägg till-rad
- assert.equal(await pg.locator('.kh-d0[data-act="ekoOfo"]').count(),1,'Övrigt utan belopp');await h.shot('of-0-tom');
- await klick('.kh-d0[data-act="ekoOfo"]');assert.equal(await rd('S.sheet'),'ofo');
+ assert.equal(await pg.locator('.ovl-i[data-act="ekoOfo"]').count(),1,'Övrigt utan belopp');await h.shot('of-0-tom');
+ await klick('.ovl-i[data-act="ekoOfo"]');assert.equal(await rd('S.sheet'),'ofo');
  await pg.fill('#overlay input[name="m"]','1500');assert.equal(await pg.locator('#overlay input[name="s"]').count(),0);await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(600);await h.waitFlush();
  assert.equal(await rd('ofoM(thisMonth())'),1500);
  const B1=await J('budNu(thisMonth())');assert.equal(Math.round(B0.kvar-B1.kvar),1500,'potten minskar');assert.equal(Math.round(B1.fasta+B1.mh+B1.ofo+B1.spar+B1.lekT+B1.kvar),59000);
  const F=await J('budForslag(thisMonth())');assert.equal(F.ofo,Math.floor(F.fri*.15/100)*100,'Övrigt är en andel av det som fördelas (Henrik 23/12)');
- assert.equal(await pg.locator('.kh-d0[data-act="ekoX"][data-id="ofo"]').count(),1,'går inte att fälla ut utan köp');
- // köp
- await klick('[data-act="ekoX"][data-id="ofo"]');await klick('.kh-sub [data-act="ekoOfoKop"]:not([data-id])');assert.equal(await rd('S.sheet'),'ofokop');
- await pg.fill('#overlay input[name="n"]','Tvättmaskin');await pg.fill('#overlay input[name="kr"]','3200');await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(600);await h.waitFlush();
- const rader=await pg.evaluate(()=>[...document.querySelector('.kh-d0[data-act="ekoX"][data-id="ofo"]').nextElementSibling.querySelectorAll('.kh-r')].map(e=>e.innerText.replace(/\s+/g,' ').trim()));console.log('RADER',JSON.stringify(rader));
- assert.ok(!rader.some(t=>/Saldo/.test(t))&&/^Tvättmaskin.* 3 200/.test(rader[0])&&(await J('budNu(thisMonth())')).ofo===1500,'raderna');
- await pg.evaluate(()=>document.querySelector('.kh-d0[data-act="ekoX"][data-id="ofo"]').scrollIntoView({block:'start'}));await pg.evaluate(()=>scrollBy(0,-90));await h.idle(400);await h.shot('of-1-post');
- // beloppet öppnar bladet
- await klick('.kh-d0 .val[data-act="ekoOfo"]');assert.equal(await rd('S.sheet'),'ofo');await h.shot('of-2-blad');await rd('(closeSheets(),render(),1)');await h.idle(400);
- // ta bort köpet
- const id=await rd('ofoD().kop[0].id');await rd(`(ACT.ekoOfoKop('${id}'),1)`);await h.idle(500);await h.shot('of-3-kop');await klick('#overlay [data-act="ofoKopDel"]');await h.waitFlush();assert.equal(await rd('ofoD().kop.length'),0);
+ // köp registreras inte i appen (Henrik 23/12 em): raden är bara beloppet
+ assert.equal(await pg.locator('.ovl-r:has([data-act="ekoOfo"]) .eko-chev').count(),0);assert.ok(/1.500 kr/.test(await pg.locator('.ovl-i[data-act="ekoOfo"]').innerText()));await h.shot('of-1-post');
+ // Auto använder beloppet ni angett
+ assert.equal((await J('budAuto(thisMonth())')).v.ofo,1500);
  console.log('PASS eko-ofo')};

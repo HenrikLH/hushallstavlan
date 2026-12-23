@@ -19,18 +19,15 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  assert.equal(Math.round(gem+B.P.avr.shared),upp(gem,2,100));assert.equal(Math.round(299+B.P.avr[ps[0]]),400);assert.equal(Math.round(B.P.avr[ps[1]]),0);assert.equal(sum(B),59000,'summan går inte ihop');assert.ok(pres>0&&pres%100,'testet behöver ett ojämnt presentbelopp');
  const F=await J('budForslag(thisMonth())');assert.equal(Math.round(F.kost),upp(gem,2,100)+400+Math.round(pres));
  const tal=t=>Number(t.replace(/[^\d−]/g,'').replace('−','-'));
- // raderna under varje post ska summera till posten, i sammanfattningen och i Överföringar
- const koll=async k=>{const x=await pg.evaluate(k=>{const b=document.querySelector('[data-act="ekoX"][data-id="'+k+'"]'),v=e=>e.querySelector('.val')?.innerText||'0';return{p:v(b),n:b.innerText.replace(/\s+/g,' '),r:[...b.nextElementSibling.children].filter(e=>e.classList.contains('kh-r')).map(e=>[e.innerText.replace(/\s+/g,' '),v(e)])}},k);
-  console.log('RADER',JSON.stringify(x));assert.equal(x.r.reduce((a,y)=>a+tal(y[1]),0),tal(x.p),k+' summerar inte');return x};
- await rd(`(S.ekoX={fasta:true,'fasta|shared':true,'fasta|${ps[0]}':true},render(),1)`);await h.idle(500);
- assert.equal(tal((await koll('fasta')).p),upp(gem,2,100)+400+Math.round(pres));assert.ok((await koll('fasta|shared')).r.some(y=>/^Avrundning/.test(y[0])));await koll('fasta|'+ps[0]);
- await pg.evaluate(()=>document.querySelector('[data-id="fasta"]').scrollIntoView({block:'start'}));await pg.evaluate(()=>scrollBy(0,-90));await h.idle(300);await h.shot('av-1-sammanfattning');
- await rd(`(ACT.ekoSida('over'),1)`);await h.idle(800);
+ // posterna under varje konto summerar till det som förs över
+ await rd(`(S.ekoX={'ov|fasta|shared':true,'ov|fasta|${ps[0]}':true,'ov|lek|${ps[0]}':true},render(),1)`);await h.idle(500);
+ for(const k of ['fasta|shared','fasta|'+ps[0],'lek|'+ps[0]]){const x=await pg.evaluate(k=>{const b=document.querySelector('[data-act="ekoX"][data-id="ov|'+k+'"]');return{p:b.querySelector('.ovl-v').innerText,r:[...b.nextElementSibling.querySelectorAll('.ovl-u .num')].map(e=>e.innerText),t:b.nextElementSibling.innerText}},k);console.log('RADER',k,JSON.stringify(x));assert.equal(x.r.reduce((a,y)=>a+tal(y),0),tal(x.p),k+' summerar inte');if(/^fasta/.test(k))assert.ok(/Avrundning/.test(x.t))}
+ await pg.evaluate(()=>document.querySelector('.ovl-h').scrollIntoView({block:'start'}));await pg.evaluate(()=>scrollBy(0,-90));await h.idle(300);await h.shot('av-1-sammanfattning');
  const K=await J("ovKonton(pottCalc(thisMonth()),thisMonth()).map(x=>[x.k,x.v])");assert.equal(K.find(x=>x[0]==='fasta|shared')[1],upp(gem,2,100));assert.ok(Math.abs(K.reduce((a,x)=>a+x[1],0)-(59000-(await J('budNu(thisMonth())')).kvar))<=K.length/2,'Överföringar går inte ihop');await h.shot('av-2-overforingar');
  // tryck på Avrundning i kontots blad: ändra regeln
- await klick('.ovl-i[data-id="fasta|shared"]');await klick('#overlay [data-act="ekoAvr"]');assert.equal(await rd('S.sheet'),'avr');await h.shot('av-3-blad');
+ await klick('.ovl-p [data-act="ekoAvr"]');assert.equal(await rd('S.sheet'),'avr');await h.shot('av-3-blad');
  await pg.fill('#overlay input[name="b"]','2,5');await pg.fill('#overlay input[name="r"]','50');await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(500);await h.waitFlush();
  B=await J('budNu(thisMonth())');assert.equal(Math.round(gem+B.P.avr.shared),upp(gem,2.5,50));assert.equal(sum(B),59000);
  // utan buffert och avrundning blir det exakt, och raden finns kvar så att regeln går att slå på igen
- await rd(`(updJSON('ekonomi',{},o=>{o.buffer=0;o.round=1;return o}),1)`);await h.idle(500);B=await J('budNu(thisMonth())');assert.ok(B.P.avr.sum<2);await klick('.ovl-i[data-id="fasta|shared"]');assert.ok(await pg.locator('#overlay [data-act="ekoAvr"]').count());
+ await rd(`(updJSON('ekonomi',{},o=>{o.buffer=0;o.round=1;return o}),1)`);await h.idle(500);B=await J('budNu(thisMonth())');assert.ok(B.P.avr.sum<2);await rd("(updJSON('ekonomi',{},o=>{delete o.buffer;delete o.round;return o}),1)");await h.idle(300);assert.ok((await J('budNu(thisMonth())')).P.avr.sum>1);
  console.log('PASS eko-avrundning')};

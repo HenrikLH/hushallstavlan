@@ -22,11 +22,21 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  await dra(1,8);const k1=await kort();console.log('DRAGEN',JSON.stringify(k1));assert.ok(Math.abs(k1.spar[0]-k0.spar[0]-8)<=1&&Math.abs(k1.lek[0]-k0.lek[0]+8)<=1);assert.equal(k1.lek[1]%200,0);assert.equal(k1.kvar[1],k0.kvar[1],'kvar ändrades av drag mellan spar och lekpeng');assert.deepEqual(k1.ofo,k0.ofo);assert.equal(Math.round(Object.values(k1).reduce((a,x)=>a+x[1],0)),Math.round(fri));
  assert.equal((await J('budNu(thisMonth())')).lekT,6000);assert.ok(await pg.locator('.fd-k').isVisible());await h.shot('fd-2-dragen');
  await klick('[data-act="fdAngra"]');assert.deepEqual(await kort(),k0);assert.ok(await pg.locator('.fd-k').isHidden());
- // Auto läggs in som utkast i stapeln, sparas inte, och går att dra vidare
+ // Auto: reglaget räknar fram beloppen direkt utan att skriva över de egna; av ger tillbaka dem (Henrik 23/12 em)
  assert.equal(await pg.locator('#main .kh-forslag').count(),0,'förslaget visas två gånger');
- {const a=await J("budAuto(thisMonth())");console.log('AUTO',JSON.stringify(a));await klick('[data-act="fdForslag"]');await h.idle(500);const f=await kort();console.log('FORSLAG',JSON.stringify(f));
-  for(const k of ['ofo','spar','lek'])assert.equal(f[k][1],a.v[k]);assert.ok(a.v.lek/2>=Math.max(...a.egna),'lekpengen täcker inte egna utgifter');assert.equal(a.v.spar,1000+a.mal,'målen nås');assert.equal((await J('budNu(thisMonth())')).lekT,6000);assert.ok(await pg.locator('.fd-k').isVisible());await h.shot('fd-9-forslag');
-  await dra(2,-5);assert.ok((await kort()).lek[1]<f.lek[1]);assert.equal((await kort()).spar[1],f.spar[1]);await klick('[data-act="fdAngra"]');assert.deepEqual(await kort(),k0)}
+ {const pa=()=>pg.evaluate(()=>document.querySelector('.fd-f .switch').checked),raa=()=>J("({s:ekoData().spar,m:ekoData().mpM,o:ekoData().ofo})"),r0=await raa(),a=await J("budAuto(thisMonth())");console.log('AUTO',JSON.stringify(a));
+  assert.ok(!(await pa()));assert.ok(/Sparmålen nås inte/.test(await pg.locator('.ek-fel').innerText()));assert.equal(await pg.locator('.fd-l [data-k="spar"] .ek-varn').count(),1,'utropstecknet står inte vid Spar');assert.ok(/1.000 kr till målet/.test(await pg.locator('.ovl-i[data-id="b0"]').innerText()));
+  await klick('[data-act="ekoAuto"]');await h.waitFlush();await h.idle(500);const f=await kort();assert.ok(await pa());assert.deepEqual(await raa(),r0,'Auto skrev över de egna beloppen');
+  for(const k of ['ofo','spar','lek'])assert.equal(f[k][1],a.v[k],k);assert.equal(a.v.ofo,2000);assert.ok(a.v.lek/2>=Math.max(...a.egna),'lekpengen täcker inte egna utgifter');assert.equal(a.v.spar,1000+a.mal,'målen nås');assert.equal(await tal(),f.kvar[1]);assert.equal(await pg.locator('.ek-fel').count(),0);assert.ok(await pg.locator('.fd-k').isHidden());
+  const b=await J('budNu(thisMonth())');assert.equal(b.lekB[ps[0]],b.lekB[ps[1]]);assert.equal(Math.round(b.fasta+b.mh+b.ofo+b.spar+b.lekT+b.kvar),59000);await h.shot('fd-9-auto');
+  // en ny utgift: Auto räknar om
+  await rd("(updJSON('ekonomi',{},o=>{o.shared.push({id:'xx',name:'Lån',amount:22000,period:'månad'});return o}),render(),1)");await h.idle(400);const g=await J('budNu(thisMonth())');assert.ok(g.kvar>=0&&g.spar+g.lekT<b.spar+b.lekT,'Auto följer inte med');await rd("(updJSON('ekonomi',{},o=>{o.shared=o.shared.filter(x=>x.id!=='xx');return o}),render(),1)");await h.idle(400);
+  // dra för hand: reglaget slår av, Ångra slår på det igen, Använd sparar det som syns
+  await dra(2,-5);assert.ok(!(await pa()));await klick('[data-act="fdAngra"]');assert.ok(await pa());assert.deepEqual(await kort(),f);
+  await klick('[data-act="ekoAuto"]');await h.waitFlush();await h.idle(400);assert.ok(!(await pa()));assert.deepEqual(await kort(),k0,'de egna beloppen kom inte tillbaka');
+  await klick('[data-act="ekoAuto"]');await h.idle(500);await dra(2,-5);const d=await kort();await klick('[data-act="fdAnvand"]');await h.waitFlush();await h.idle(300);assert.ok(!(await pa()));assert.deepEqual(await kort(),d,'Använd sparade inte det som syntes');
+  // tillbaka till utgångsläget
+  await rd("(updJSON('ekonomi',{},o=>{const r="+JSON.stringify(r0).replace(/</g,'')+";o.spar=r.s;o.mpM=r.m;o.ofo=r.o;return o}),render(),1)");await h.waitFlush();await h.idle(400);assert.deepEqual(await kort(),k0)}
  await dra(2,10);const k2=await kort();assert.equal(await tal(),k2.kvar[1],'stora talet följer inte med');await klick('[data-act="fdAnvand"]');await h.waitFlush();const B1=await J('budNu(thisMonth())');console.log('ANVAND',JSON.stringify([k2,B1.lekB,B1.spar,B1.ofo,B1.kvar]));
  assert.equal(B1.lekT,k2.lek[1]);assert.equal(B1.lekB[ps[0]],B1.lekB[ps[1]],'lekpengen ska vara lika');assert.equal(B1.spar,5600,'sparet ändrades');assert.equal(B1.ofo,2000);assert.equal(Math.round(B1.fasta+B1.mh+B1.ofo+B1.spar+B1.lekT+B1.kvar),59000);
  assert.ok(await pg.locator('.fd-k').isHidden());

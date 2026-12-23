@@ -15,20 +15,17 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  if(await pg.locator('.pin').count())for(const k of '1912')await klick('[data-act="pin"][data-id="'+k+'"]');
  // lekpengen: Henrik har 1000 i lekpeng men CSN och mobil på den → minus, och raderna förklarar varför
  const B=await J('budNu(thisMonth())');console.log('LEK',JSON.stringify(B.lek));assert.ok(B.lek[ps[0]]<0);
- await klick('[data-act="ekoX"][data-id="lek"]');assert.equal(await pg.locator('[data-act="ekoX"][data-id="lek|'+ps[0]+'"] .ek-varn').count(),1);
- await klick('[data-act="ekoX"][data-id="lek|'+ps[0]+'"]');const lr=await pg.evaluate(k=>[...document.querySelector('[data-id="'+k+'"]').nextElementSibling.querySelectorAll('.kh-r')].map(e=>e.innerText.replace(/\s+/g,' ').trim()),'lek|'+ps[0]);console.log('LEKRADER',JSON.stringify(lr));
- assert.ok(/^CSN −1 450/.test(lr[0])&&lr.some(t=>/^Kvar −749/.test(t)),'utfällt under personen');assert.equal(await pg.locator('button.ek-fel[data-act="ekoMp"]').count(),1);
- await klick('[data-act="ekoX"][data-id="lek|'+ps[0]+'"] .val[data-act="ekoMp"]');assert.ok(await rd(`!!S.ekoX['lek|${ps[0]}']`),'beloppet fäller inte ihop');assert.equal(await rd('S.sheet'),'mpeng');
+ assert.equal(await pg.locator('.fd-l [data-k="lek"] .ek-varn').count(),1,'utropstecknet står inte vid Lekpeng');assert.equal(await pg.locator('button.ek-fel[data-act="ekoMp"]').count(),1);
+ const lr=await pg.locator('.ovl-r:has([data-id="ov|lek|'+ps[0]+'"])').innerText();assert.ok(/−749/.test(lr.replace(/\s/g,'')),'minus syns inte i listan: '+lr);
+ await klick('[data-act="ekoX"][data-id="ov|lek|'+ps[0]+'"]');await klick('.ovl-u[data-act="ekoMp"][data-id="'+ps[0]+'"]');assert.equal(await rd('S.sheet'),'mpeng');
  const rader=await pg.evaluate(()=>[...document.querySelectorAll('#overlay .cell')].map(e=>e.innerText.replace(/\s+/g,' ').trim()));console.log('RADER',JSON.stringify(rader));
  assert.ok(rader.some(t=>/^CSN −1 450/.test(t))&&rader.some(t=>/^Kvar −749/.test(t))&&!rader.some(t=>/pension|Avanza/.test(t))&&await pg.locator('#overlay input[name^="p"]:not([type=hidden])').count()===1,'lekpengens blad');
- await h.shot('sm-1e-lekblad');await rd('(S.sheet=null,render(),1)');await h.idle(400);await klick('.kh-d0 .val[data-act="ekoMat"]');assert.equal(await rd('S.sheet'),'matb','beloppet öppnar mat');assert.ok(!(await rd('(S.ekoX||{}).mat')),'fälls inte ut');await pg.evaluate(()=>bladStang?bladStang():0).catch(()=>{});await rd('(S.sheet=null,render(),1)');await h.idle(500);
- // fasta privata utgifter som lekpengen betalar står gråa under Fasta, utanför summan
- await klick('[data-act="ekoX"][data-id="fasta"]');await klick('[data-act="ekoX"][data-id="fasta|'+ps[0]+'"]');
- assert.equal(await pg.locator('.kh-gra').count(),0,'inga gråa dubbletter');const fr=await pg.evaluate(k=>[...document.querySelector('[data-id="'+k+'"]').nextElementSibling.querySelectorAll('.kh-r')].map(e=>e.innerText.replace(/\s+/g,' ').trim()),'fasta|'+ps[0]);console.log('FASTA',JSON.stringify(fr));assert.ok(!fr.some(t=>/^CSN/.test(t))&&fr.some(t=>/^Betalas med lekpeng$/.test(t)),'länk till lekpengen');
- await h.shot('sm-1c-fasta-gra');await klick('[data-act="ekoTillLek"][data-id="'+ps[0]+'"]');await h.idle(800);assert.equal(await rd(`!!S.ekoX['lek|${ps[0]}']`),true);await rd('(S.sheet=null,render(),1)');await h.idle(500);
+ await h.shot('sm-1e-lekblad');await rd('(S.sheet=null,render(),1)');await h.idle(400);
+ // varje utgift syns på exakt ett konto i listan
+ await klick('[data-act="ekoX"][data-id="ov|fasta|'+ps[0]+'"]');assert.equal(await pg.locator('.ovl-u[data-act="ekoCost"][data-id="c0"]').count(),1);assert.equal(await pg.locator('.ovl-u[data-act="ekoCost"][data-id="m0"]').count(),1);
  // varje utgift syns en gång: CSN står inte under Fasta utgifter, summan går ihop med inkomsten
  const Bs=await J('budNu(thisMonth())');assert.ok(!Bs.kost[ps[0]].some(x=>x.id==='c0'),'CSN dubbelt');assert.equal(Math.round(Bs.fasta+Bs.mh+Bs.spar+Bs.lekT+Bs.kvar),59000);
- await pg.evaluate(k=>document.querySelector('[data-id="'+k+'"]').scrollIntoView({block:'start'}),'lek');await pg.evaluate(()=>scrollBy(0,-80));await h.idle(400);
+ await pg.evaluate(k=>document.querySelector('[data-id="'+k+'"]').scrollIntoView({block:'start'}),'ov|lek|'+ps[0]);await pg.evaluate(()=>scrollBy(0,-80));await h.idle(400);
  await h.shot('sm-1-lekpeng');
  // gymmet/CSN dras från Henriks konto men betalas ur potten: lekpengen växer med beloppet
  await rd(`(ACT.ekoPottVal('${ps[0]}'),1)`);await h.idle(500);assert.equal(await rd('S.sheet'),'pottval');await h.shot('sm-1b-ur-potten');
@@ -57,16 +54,10 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  assert.ok(Fl.konto.b0===2000&&Fl.konto.a1===Fl.konto.a3&&Fl.konto.a1<1500&&!Fl.konto.l1,'Avanza delas inte lika');
  await rd(`(updJSON('ekonomi',{},o=>{delete o.bud;return o}),1)`);await h.idle(300);
  // Spar: konton per ägare (Henrik 23/12); typernas ordning med draghandtag i Prioritet, Pension först med lås
- await klick('[data-act="ekoX"][data-id="spar"]');
  const barn=k=>pg.evaluate(k=>[...document.querySelector('[data-act="ekoX"][data-id="'+k+'"]').nextElementSibling.querySelectorAll(':scope>.kh-r,:scope>.sp-item>.kh-r')].map(e=>e.innerText.replace(/\s+/g,' ').trim()),k);
- const ag=await barn('spar');console.log('AGARE',JSON.stringify(ag));assert.deepEqual(ag.map(t=>t.replace(/ [\d ]+kr$/,'')),['Gemensamt','Henrik','Cornelia','Prioritet']);
- await klick('[data-act="ekoX"][data-id="spar|'+ps[0]+'"]');await klick('[data-act="ekoX"][data-id="spar|'+ps[1]+'"]');
- const a0=await barn('spar|'+ps[0]),a1=await barn('spar|'+ps[1]);console.log('KONTON',JSON.stringify([a0,a1]));
- assert.ok(/^Privat pension/.test(a0[0])&&a0.some(t=>/^Avanza ISK/.test(t))&&!a0.some(t=>/Cornelia|Lysa/.test(t))&&a1.some(t=>/^Lysa/.test(t))&&a1.some(t=>/^Avanza Cornelia/.test(t)),'fel ägare');
- await pg.evaluate(()=>{document.querySelector('[data-id="spar"]').scrollIntoView({block:'start'});scrollBy(0,-90)});await h.idle(400);await h.shot('sm-2a-agare');
+ const kt=await pg.evaluate(()=>[...document.querySelectorAll('.group.ovl')].map(g=>[...g.querySelectorAll('.ovl-i[data-act="ekoSpar"][data-id] b')].map(b=>b.innerText)));console.log('KONTON',JSON.stringify(kt));assert.deepEqual(kt,[['Buffert'],['Privat pension','Avanza ISK','Avanza KF'],['Avanza Cornelia','Lysa']],'fel ägare');
  await klick('[data-act="ekoX"][data-id="spar|prio"]');assert.deepEqual(await barn('spar|prio'),['Pension','Buffert','Avanza','Lysa']);
- await pg.evaluate(()=>{document.querySelector('[data-id="spar"]').scrollIntoView({block:'start'});scrollBy(0,-90)});await h.idle(400);
- await pg.evaluate(()=>{document.querySelector('[data-id="spar|prio"]').scrollIntoView({block:'start'});scrollBy(0,-200)});await h.idle(400);
+ await pg.evaluate(()=>scrollTo(0,99999));await h.idle(400);
  await h.shot('sm-2-spar');
  // dra Lysa överst (förbi Avanza och Buffert)
  const g=await pg.locator('.sp-item[data-typ="lysa"] [data-sp-grip]').boundingBox();
