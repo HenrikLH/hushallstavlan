@@ -50,7 +50,7 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  assert.equal((await dag())['lek|'+ps[1]],25);assert.equal((await J('budNu(thisMonth())')).lekT,B1.lekT);
  await rd(`(ACT.ekoSida(null),1)`);await h.idle(500);
  // tryck på en andel och skriv procenten: tar från Kvar, de andra rörs inte, för mycket går inte
- {const f=await kort();await klick('.fd-l [data-act="fdAndel"][data-id="spar"]');assert.equal(await rd('S.sheet'),'andel');assert.ok(await pg.evaluate(()=>document.activeElement.name==='b'),'fältet är inte markerat');await h.shot('fd-7-andel');
+ {const f=await kort();await klick('.fd-l [data-act="fdAndel"][data-id="spar"]');assert.equal(await rd('S.sheet'),'andel');await h.shot('fd-7-andel');
   const klar=async v=>{await pg.fill('#overlay input[name="p"]',v);await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(500);return rd('S.sheet')};
   assert.equal(await klar('99'),'andel','99 % godtogs');assert.equal(await klar('0'),'andel','under pensionen godtogs');assert.equal(await klar('abc'),'andel');assert.ok(!(await klar('30')));
   const e=await kort();console.log('ANDEL',JSON.stringify([f,e]));assert.equal(e.spar[0],30);assert.equal(e.lek[0],f.lek[0]);assert.equal(e.ofo[0],f.ofo[0]);assert.equal(e.kvar[0],f.kvar[0]+f.spar[0]-30);assert.ok(await pg.locator('.fd-k').isVisible());await h.shot('fd-8-efter');
@@ -63,6 +63,19 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
   await klick('[data-act="fdAnvand"]');await h.waitFlush();const X2=await J('budNu(thisMonth())');console.log('EXAKT',JSON.stringify([X2.lekB,X2.spar,X2.ofo,X2.kvar]));assert.equal(X2.lekB[ps[0]],3333);assert.equal(X2.lekB[ps[1]],3333);assert.equal(X2.spar,9555);assert.equal(X2.ofo,1234);
   // sänkt spar under målen blir också exakt
   assert.ok(!(await skriv('spar','3 217')));await klick('[data-act="fdAnvand"]');await h.waitFlush();assert.equal((await J('budNu(thisMonth())')).spar,3217)}
+ // bladet Spar: ett fält per konto, totalen räknas ihop, Använd sparar exakt det man skrev (Henrik 23/12 kväll)
+ {const las=()=>pg.evaluate(()=>[document.querySelector('#overlay input[name="b"]').value,Object.fromEntries([...document.querySelectorAll('#overlay input[data-sk]')].map(i=>[i.dataset.sk,+i.value]))]),sum=o=>Object.values(o).reduce((a,x)=>a+x,0),klar=async()=>{await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(500);return rd('S.sheet')},opp=async()=>{await klick('.fd-l [data-act="fdAndel"][data-id="spar"]')},konto=async()=>Object.fromEntries((await J('sparList()')).map(x=>[x.id,x.amount]));
+  await opp();const a=await las(),k=await konto();console.log('KONTON',JSON.stringify(a));assert.deepEqual(a[1],k);assert.equal(+a[0],sum(k));await h.shot('fd-11-konton');
+  // två konton mot varandra: samma total men andra belopp räknas också som en ändring; pensionen går att skriva
+  await pg.fill('#overlay input[data-sk="a1"]',String(k.a1+150));await pg.fill('#overlay input[data-sk="p0"]',String(k.p0-150));assert.equal(+(await las())[0],sum(k));assert.ok(!(await klar()));assert.ok(await pg.locator('.fd-k').isVisible(),'Använd syns inte');
+  await opp();assert.equal((await las())[1].a1,k.a1+150,'utkastet glömdes');await pg.fill('#overlay input[data-sk="a2"]','777');const c=await las();assert.equal(+c[0],sum(c[1]));assert.ok(!(await klar()));
+  // lekpengen dras: sparbeloppen ligger kvar
+  await dra(2,4);await klick('[data-act="fdAnvand"]');await h.waitFlush();assert.deepEqual(await konto(),c[1]);assert.equal((await J('budNu(thisMonth())')).spar,sum(c[1]));
+  // totalen fördelas på kontona, låsta ligger still, för mycket går inte
+  await opp();await pg.fill('#overlay input[name="b"]','4000');const g=await las();console.log('TOTAL',JSON.stringify(g));assert.equal(sum(g[1]),4000);assert.equal(g[1].p0,c[1].p0);await pg.fill('#overlay input[data-sk="a1"]','99999');assert.equal(await klar(),'andel');await pg.fill('#overlay input[data-sk="a1"]','x');assert.equal(await klar(),'andel');await rd('(closeSheets(),1)');await h.idle(400);
+  // med Auto på: det skrivna blir egna belopp
+  await klick('[data-act="ekoAuto"]');await h.waitFlush();await h.idle(400);await opp();await pg.fill('#overlay input[data-sk="p0"]','1200');const u=await las();assert.ok(!(await klar()));await klick('[data-act="fdAnvand"]');await h.waitFlush();await h.idle(300);assert.deepEqual(await konto(),u[1]);assert.ok(!(await rd('autoPa(thisMonth())')));assert.ok((await J('budNu(thisMonth())')).kvar>=0);
+  await rd("(updJSON('ekonomi',{},o=>{o.spar.find(x=>x.id==='p0').amount="+k.p0+";return o}),render(),1)");await h.waitFlush();await h.idle(300)}
  // Fasta utgifter är låsta: hur man än drar blir summan aldrig större än det som är kvar
  const X=await J('budNu(thisMonth())');
  const prov=await J(`(()=>{const m=thisMonth(),ut=[];let n=0;for(const las of [0,1000,9000])for(const ofo of [0,1950,2049])for(const inc of [59000,30050,26000]){
