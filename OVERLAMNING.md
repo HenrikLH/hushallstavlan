@@ -26,6 +26,7 @@ Ekonomi: buffert och avrundning uppåt gäller även fasta utgifter i Gemensam (
 Ekonomi: spar dras från potten (inte lekpengen), lekpengen är lika för båda, Överföringar har en rad per bankkonto (presenter för sig).
 Ekonomi: Överföringar och sammanfattningen har samma hierarki (post, person, konto; Gemensamt först), Spar per person, typernas ordning i raden Prioritet.
 Ekonomi: presenter i Gemensam avrundas inte, bara fasta utgifter per konto.
+Presentbladet räknar på månaden som visas i Ekonomi (test eko-presenter.js).
 ## Samma mått överallt (publicerad ht-v566, ångra-gren `version-fore-samma-matt`, PR #159)
 - Henrik 23/12: designgranskning av luft, hörn och layout i hela appen. CSS-blocket "Samma mått överallt" sist i index.html (Skog/Glas/Aerial), regler i skill apple-design, mätverktyg verktyg/emu/designmatt.js. Väggens flikmarkering mäts om när profilknappen läggs till (navLins.stor).
 - Kvar att föreslå: apparaternas mörka blad, "Ny syssla" som egen ruta per tomt rum, filtren i Recept.
