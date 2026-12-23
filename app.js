@@ -1114,7 +1114,7 @@ const spSlapp=e=>{const d=SPDRAG;if(!d||e.pointerId!==d.id)return;SPDRAG=null;co
  if(ord.join()!==sparTypOrd().filter(t=>ord.includes(t)).join())updJSON('ekonomi',{},o=>{o.sparOrd=ord.concat(sparTypOrd().filter(t=>!ord.includes(t)));return o});
  if(pendingRender){pendingRender=false;render()}};
 document.addEventListener('pointerup',spSlapp);document.addEventListener('pointercancel',spSlapp);
-function doRender(){if(aerOn())aerBild();if(H3ACT&&Date.now()-H3ACT<6e3){pendingRender=true;return}if(SPDRAG||FDD||motionDrag||sheetDrag||bladDrag||haDragT&&Date.now()-haDragT<15e3||OTSC_T&&Date.now()-OTSC_T<15e3){pendingRender=true;return}applyPersonColors();applyAccent();
+function doRender(){lonUpg();if(aerOn())aerBild();if(H3ACT&&Date.now()-H3ACT<6e3){pendingRender=true;return}if(SPDRAG||FDD||motionDrag||sheetDrag||bladDrag||haDragT&&Date.now()-haDragT<15e3||OTSC_T&&Date.now()-OTSC_T<15e3){pendingRender=true;return}applyPersonColors();applyAccent();
  if(!S.key||!S.data)document.getElementById('create-dock')?.remove();
  document.body.classList.toggle('wall',S.wall);document.body.classList.toggle('t3',ovNy()==='h'||document.documentElement.classList.contains('skog'));document.body.classList.toggle('sido',sidoOn());document.body.classList.toggle('sido-ut',sidoOn()&&VSIDO);document.body.classList.toggle('sido-over',VSIDOL==='over');document.body.classList.toggle('is-night',S.view==='oversikt'&&nightOn());document.body.dataset.view=S.view;document.documentElement.classList.toggle('rv',MOTION&&!S.wall&&(['mat','kalender','uppgifter','stad','vader','fod','ekonomi','familj'].includes(S.view)&&!(S.view==='mat'&&S.matTab==='inkop'&&!S.recipe)));
  document.body.classList.toggle('cook-open',!!S.cook);
@@ -2666,6 +2666,8 @@ function pushPlan(){const P=[],n=Date.now(),kl=(d,h,m)=>{const x=parse(d);x.setH
  VEM.forEach(p=>{const V=[];for(let j=1;j<=7;j++){const d=addDays(sd,j),E=evs(d).filter(x=>p==='*'||min(x.e.who,p)),bb=B.filter(b=>addDays(t0,b.days)===d).map(b=>'🎂 '+b.name);
   if(E.length||bb.length)V.push(dag(d).slice(0,3)+': '+kort(bb.concat(E.map(evTxt)),2))}
   P.push({id:'vecka-'+sd+(p?'-'+p:''),typ:'vecka',d:sd,t:kl(sd,9),vem:p,titel:'📅 Veckan som kommer',text:V.length?V.slice(0,4).join('\n')+(V.length>4?'\n+'+(V.length-4)+' dagar till':''):'Inget i kalendern än.',url:'./#kalender'})});
+ // lönedagen kl. 8, till båda
+ [t0,addDays(t0,1)].forEach(d=>{const m=addMonths(ymKey(d),1);if(d===lonDag(ymKey(d))&&m>='2027-01'&&Object.keys(ekoData()).length&&!(ekoData().lonK>=m))P.push({id:'lon-'+m,typ:'att',t:kl(d,8),vem:'',titel:'💰 Pengarna är här',text:'Fördela '+MON[+m.slice(5,7)-1].toLowerCase()+' och gör överföringarna.',url:'./#ekonomi'})});
  // överföringar som den andra bett om (ekonomi.ovN). Skickas direkt, typ att. En äldre tjänst förstår inte vem: då går den till alla, med namnet först
  if(per||pushPlanTick.ok)Object.entries(ekoData().ovN||{}).forEach(([k,y])=>{if(y&&PE.includes(y.vem)&&n-y.t<6e5)P.push({id:'ov-'+Math.round(y.t/1000)+'-'+k.slice(0,60),typ:'att',t:Math.round(y.t/1000),vem:y.vem,titel:(per?'':personLabel(y.vem)+': ')+y.ti,text:y.tx||'',url:'./#ekonomi'})});
  const L=P.filter(x=>x.d?x.d>=t0:x.t>n/1000-600),B8=new TextEncoder();
@@ -5717,8 +5719,8 @@ if(k==='vara'){const n=S.varaK||'',ing=S.varaTyp==='ing',R=regGet(),F=parseJ(set
  // Tryck på en summa i Överföringar: vad beloppet består av, och om överföringen är inlagd
  if(k==='ovkonto'){const m=S.ekoMonth||thisMonth(),x=ovKonton(pottCalc(m),m).find(y=>y.k===S.ovKo);if(!x){closeSheets();o.innerHTML='';o.dataset.k='';return}
   const av=x.K?x.v-sumMonth(x.K.map(y=>y[0])):x.avr||0,st=ovKst(x),rad=(n,v,act,meta)=>'<button type="button" class="cell link"'+act+'><span class="grow">'+n+(meta?'<span class="meta num">'+meta+'</span>':'')+'</span><span class="val num">'+(v<0?'−'+kr(-v):kr(v))+'</span></button>';
-  const body='<div class="ovk-s"><b class="num">'+kr(x.v)+'</b><small>'+(x.o==='shared'?'<span class="pdot kh-g"></span>Gemensamt':khPd(x.o)+esc(personLabel(x.o)))+' · '+x.d+' '+MON3[+m.slice(5,7)-1]+'</small></div>'+
-   group(x.K?x.K.map(([c,l])=>rad(esc(c.name),perMonth(c),' data-act="ekoCost" data-id="'+esc(c.id)+'" data-list="'+esc(l)+'"',tdNr(ovTday(c),m)+' '+MON3[+m.slice(5,7)-1])).join('')+rad('Avrundning',av,' data-act="ekoAvr"'):
+  const body='<div class="ovk-s"><b class="num">'+kr(x.v)+'</b><small>'+(x.o==='shared'?'<span class="pdot kh-g"></span>Gemensamt':khPd(x.o)+esc(personLabel(x.o)))+' · '+ovDatum(x,m)+'</small></div>'+
+   group(x.K?x.K.map(([c,l])=>rad(esc(c.name),perMonth(c),' data-act="ekoCost" data-id="'+esc(c.id)+'" data-list="'+esc(l)+'"',datKort(ekoDat(ovTday(c),m)))).join('')+rad('Avrundning',av,' data-act="ekoAvr"'):
     x.t==='lek'?ovLekF(ovKonton(pottCalc(m),m),x.o).map(y=>rad(y.n,y.v,' data-act="ovKonto" data-id="'+esc(y.k)+'"')).join('')+rad('Kvar av lekpengen',x.kvar,x.act):
     x.t==='mat'?[['Mat',matBudget(m)],['Husgeråd',husBudget(m)]].filter(y=>y[1]&&y[1].b).map(y=>rad(y[0],y[1].b,x.act)).join(''):rad(esc(x.t==='pres'?'Snitt per månad':x.n),x.v,x.act))+
    (m<thisMonth()?'':group('<div class="cell"><span class="grow">'+(st==='ok'?'Överföringen är inlagd':st==='andrad'?'Överföringen behöver ändras':'Överföringen är inte inlagd')+'</span>'+(st==='ok'?'<button type="button" class="linkbtn" data-act="ovKAngra" data-id="'+esc(x.k)+'">Ångra</button>':'')+'</div>'));
@@ -5879,7 +5881,7 @@ if(k==='vara'){const n=S.varaK||'',ing=S.varaTyp==='ing',R=regGet(),F=parseJ(set
  if(k==='otRum'){o.innerHTML=otRumSheet(enter);const sh0=o.querySelector('.sheet');if(sh0)sh0.classList.add('ha-hel','ot-zoom');if(enter){const t=otRumEl();if(t)haZoom(true,null,t)}return}
  if(k==='haMedia'){o.innerHTML=haMedSheet(enter);return}
  if(k==='stadRum'){o.innerHTML=stadRumSheet(enter);return}
- if(k==='presBud'){const P=presBud(),Y=presAr(),ty=+thisMonth().slice(0,4),SN=presSnitt(ty,P.ar),YK=presAr(ty+'-01'),nu=new Date().getMonth(),mx=Math.max(1,SN.jamn,...YK.M.map(x=>x.kr)),
+ if(k==='presBud'){const P=presBud(),Y=presAr(ymKey(today())),ty=+thisMonth().slice(0,4),SN=presSnitt(ty,P.ar),YK=presAr(ty+'-01'),nu=+thisMonth().slice(5,7)-1,mx=Math.max(1,SN.jamn,...YK.M.map(x=>x.kr)),
    st=(id,lab,sub,v)=>'<div class="cell pb-st"><div class="grow"><div>'+lab+'</div><div class="meta">'+sub+'</div></div><span class="stepper"><button type="button" data-act="presStep" data-id="'+id+'" data-d="-50" aria-label="Minska '+lab+'">−</button><span class="num"><b>'+v+'</b> kr</span><button type="button" data-act="presStep" data-id="'+id+'" data-d="50" aria-label="Öka '+lab+'">+</button></span></div>';
   const body='<div class="pb-hero"><div class="pb-big num">'+kr(SN.jamn)+'</div><div class="pb-sub">att lägga undan varje månad</div></div><div style="height:16px"></div>'+
    group('<div class="cell pb-st"><div class="grow"><div>Snitt över</div><div class="meta">'+(P.ar>1?ty+'–'+(ty+P.ar-1):ty)+' · '+kr(SN.tot)+'</div></div><span class="stepper"><button type="button" data-act="presStep" data-id="ar" data-d="-1" aria-label="Färre år">−</button><span class="num"><b>'+P.ar+'</b> år</span><button type="button" data-act="presStep" data-id="ar" data-d="1" aria-label="Fler år">+</button></span></div>'+
@@ -7250,7 +7252,17 @@ function wxDaySum(W,D,H,idag){const dt=parse(D.date),DH=H.filter(x=>ymd(x.d)===D
    Ersätter kalkylarket Ekonomikalkyl. Utgifterna ligger i raden ekonomi och inkomsterna per månad
    i raden ekonomi_inkomst i fliken Inställningar. Räknas som i kalkylen: de gemensamma utgifterna
    delas efter inkomst, och det som sätts in avrundas uppåt med en buffert. */
-const thisMonth=()=>today().slice(0,7);
+/* Lönedagen (Henrik 23/12 kväll): den 27:e, eller bankdagen före om det är helg eller röd dag. Den dagen byter Ekonomi till nästa månad:
+   pengarna som kommer 27 januari är februaris. Bankerna har stängt även på julafton, nyårsafton och midsommarafton */
+const LONDAG='27',bankStangd=d=>{const v=parse(d).getDay();return v===0||v===6||!!helgdag(d)||/-12-(24|31)$/.test(d)||helgdag(addDays(d,1))==='Midsommardagen'};
+const lonDag=m=>{let d=m+'-'+LONDAG;while(bankStangd(d))d=addDays(d,-1);return d};
+let TMC={};const thisMonth=()=>{const t=today();if(TMC.t!==t){const m=t.slice(0,7);TMC={t,m:t>=lonDag(m)?addMonths(m,1):m}}return TMC.m};
+// Datumet i ekonomimånaden m (från lönedagen månaden före till dagen före nästa): den 28:e i januari är 28 december
+const ekoDat=(d,m)=>{const c=addMonths(m,-1),f=c+'-'+pad(tdNr(d,c));return f>=lonDag(c)?f:m+'-'+pad(tdNr(d,m))};
+const datKort=d=>+d.slice(8)+' '+MON3[+d.slice(5,7)-1];
+// Att göra-punkten på lönedagen, gemensam och en gång per månad (ekonomi.lonK = senast bockade månad). Den finns bara i appen, inte i arket
+function lonUpg(){if(!S.data||!Array.isArray(S.data.tasks))return;const m=thisMonth(),har=S.data.tasks.filter(x=>/^lon-/.test(x.id)),o=ekoData(),vill=m>='2027-01'&&Object.keys(o).length>0&&!(o.lonK>=m),id='lon-'+m;
+ if(vill?har.length===1&&har[0].id===id:!har.length)return;S.data.tasks=S.data.tasks.filter(x=>!/^lon-/.test(x.id));if(vill)S.data.tasks.push({id,done:false,title:'Pengarna är här: fördela '+MON[+m.slice(5,7)-1].toLowerCase(),due:lonDag(addMonths(m,-1)),who:'',note:'',source:'lon',repeat:''})}
 const addMonths=(m,n)=>{const[y,mo]=m.split('-').map(Number),d=new Date(y,mo-1+n,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
 const monthName=m=>{const[y,mo]=m.split('-').map(Number);return MON[mo-1]+(y!==new Date().getFullYear()?' '+y:'')};
 const ekoData=()=>parseJ(settings().ekonomi,{});
@@ -7519,7 +7531,7 @@ function budTrad(B){const ps=people(),pc=v=>B.c.tot?Math.round(Math.max(0,v)/B.c
    {nyckel:{a,d,t}}) och kontot för fasta utgifter → Betalkontot per utgift (c.ovP). Ändras belopp eller dag kommer kortet tillbaka.
    */
 const OV_FR='Gemensamma kontot',OV_IC={fasta:'hus',pres:'pres',mat:'mat',ofo:'ofo',spar:'spar',lek:'lek'},ovF=t=>EK_F[t==='pres'?'fasta':t];
-function ovKonton(P,m){const R=[],ps=people(),tid=K=>K.map(x=>ovTday(x[0])).sort((a,b)=>tdNr(a,m)-tdNr(b,m))[0]||'28',
+function ovKonton(P,m){const R=[],ps=people(),tid=K=>K.map(x=>ovTday(x[0])).sort((a,b)=>ekoDat(a,m).localeCompare(ekoDat(b,m)))[0]||'28',
  add=(k,t,n,o,v,dr,x)=>{v=Math.round(v);if(v>0)R.push(Object.assign({k,t,n,o,v,dr:String(dr),d:tdNr(dr,m)},x))};
  // Fasta utgifter delas efter vem som betalar (Henrik 23/12 kväll): det potten betalar går från gemensamma kontot, det lekpengen betalar från lekpengskontot
  ['shared'].concat(ps).forEach(l=>{const K=P.L.shared.filter(x=>x[1]===l);add('fasta|'+l,'fasta','Fasta utgifter',l,sumMonth(K.map(x=>x[0]))+P.avr[l],tid(K),{K})});
@@ -7547,7 +7559,8 @@ const ovAnnan=x=>people().includes(S.me)&&people().includes(x.o)&&x.o!==S.me,
 const ovgKo=()=>{const k=ovLage().skip,L=ovGora(S.ekoMonth||thisMonth());
  // det som väntar på den andra ligger sist
  const R=L.filter(x=>!k.includes(x.k)).concat(k.map(y=>L.find(x=>x.k===y)).filter(Boolean));return R.filter(x=>!ovNot(x)).concat(R.filter(ovNot))};
-const ovMon=m=>MON3[+m.slice(5,7)-1];
+// har dagen redan varit och överföringen inte är inlagd gäller nästa gång den dagen kommer
+const ovDatum=(x,m)=>{const d=ekoDat(x.dr,m);return datKort(m===thisMonth()&&d<today()&&ovKst(x)!=='ok'?ekoDat(x.dr,addMonths(m,1)):d)};
 const ovNar=x=>(x.was?(Number(x.was.a)!==x.v?'Ändra från '+kr(x.was.a):'Ändra dagen')+' · ':'')+(ovEvery[x.p]||'Varje månad')+' den '+dayTxt(x.dr);
 const ovgAg=(o,t)=>'<span class="kbu-ag">'+(t?esc(t):sparVem(o))+'</span>';
 function ovKort(m){const G=ovLage(),L=ovgKo(),x=L[0];if(!x)return'';
@@ -7561,7 +7574,7 @@ function ovKort(m){const G=ovLage(),L=ovgKo(),x=L[0];if(!x)return'';
 // Lekpengens fasta utgifter, en rad per överföring, så att varje rad kan hänvisa till exakt rätt konto (Henrik 23/12 kväll)
 const ovLekF=(R,p)=>R.filter(y=>y.fr===p).map(y=>({k:y.k,v:y.v,n:y.o===p?'Egna fasta utgifter':y.o==='shared'?'Gemensamma fasta utgifter':esc(personLabel(y.o))+'s fasta utgifter'}));
 // Kontolistan är Ekonomis enda lista i Gemensam (Henrik 23/12 em): kontot fälls ut i sina poster (pil, samma som ekoX), bocken = inlagd i banken
-function ovLista(m){const P=pottCalc(m),R=ovKonton(P,m),gammal=m<thisMonth(),B=budNu(m),sak=malSak(B),mon=ovMon(m);
+function ovLista(m){const P=pottCalc(m),R=ovKonton(P,m),gammal=m<thisMonth(),B=budNu(m),sak=malSak(B);
  // konton utan överföring visas ändå, så att beloppet går att ändra: lekpeng som är slut, sparkonton på 0 kr och övrigt
  const tom=(k,t,n,o,v,act,x)=>{if(!R.some(y=>y.k===k))R.push(Object.assign({k,t,n,o,v,act,tom:1},x))};
  if(!P.ofo)tom('ofo','ofo','Övrigt','shared',0,' data-act="ekoOfo"');
@@ -7575,7 +7588,7 @@ function ovLista(m){const P=pottCalc(m),R=ovKonton(P,m),gammal=m<thisMonth(),B=b
    x.t==='lek'&&x.ut?ovLekF(R,x.o).map(y=>rad(y.n,y.v,' data-act="ovTill" data-id="'+esc(y.k)+'"')).join('')+rad('Kvar av lekpengen',x.kvar,'',x.kvar<-.5?'red':'')+ny('Ändra lekpeng',' data-act="ekoMp" data-id="'+esc(x.o)+'"'):'';
  return['shared'].concat(people()).map(o=>{const L=R.filter(x=>x.o===o).map((x,i)=>[x,i]).sort((a,b)=>ordn(a[0])-ordn(b[0])||a[1]-b[1]).map(x=>x[0]);
   return sh(sparVem(o),'<span class="ovl-s num">'+kr(L.reduce((a,x)=>a+(x.tom||x.fr?0:x.v),0))+'</span>','ovl-h')+'<div class="group ovl"'+RF('E12')+'>'+L.map(x=>{const st=x.tom?'':ovKst(x),ok=st==='ok',w=ovKv(x.k),k='ov|'+x.k,b=barn(x),op=!!b&&!!(S.ekoX||{})[k],id='ov-'+x.k.replace(/[^\w-]/g,c=>'_'+c.charCodeAt(0)),a=x.t==='spar'&&B.SP.find(y=>'spar|'+y.id===x.k),mal=a&&!sparLast(a)?Number(a.mal)||0:0,ur=x.t!=='fasta'||x.tom?'':x.fr?' · ur '+(x.o===x.fr?'lekpengen':esc(personLabel(x.fr))+'s lekpeng'):R.some(y=>y.fr&&y.o===o)?' · ur potten':'',brist=mal-(a?perMonth(a):0),
-    under=!gammal&&st==='andrad'?'<small class="num nytt">'+(Number(w.a)!==x.v?'Ändra från '+kr(w.a):'Ändra till '+x.d+' '+mon)+ur+'</small>':x.t==='lek'&&x.kvar<-.5?'<small class="num nytt rod">Räcker inte, '+kr(-x.kvar)+' saknas</small>':sak&&brist>=1?'<small class="num nytt">'+kr(brist)+' till målet</small>':x.tom?'':'<small class="num">'+x.d+' '+mon+(mal?' · mål '+kr(mal):'')+ur+'</small>';
+    under=!gammal&&st==='andrad'?'<small class="num nytt">'+(Number(w.a)!==x.v?'Ändra från '+kr(w.a):'Ändra till '+ovDatum(x,m))+ur+'</small>':x.t==='lek'&&x.kvar<-.5?'<small class="num nytt rod">Räcker inte, '+kr(-x.kvar)+' saknas</small>':sak&&brist>=1?'<small class="num nytt">'+kr(brist)+' till målet</small>':x.tom?'':'<small class="num">'+ovDatum(x,m)+(mal?' · mål '+kr(mal):'')+ur+'</small>';
    return'<div class="ovl-r'+(ok&&!gammal?' ok':'')+(gammal||x.tom?'':' bo')+'"><button type="button" class="ovl-i'+(op?' open':'')+'"'+(b?' data-act="ekoX" data-id="'+esc(k)+'" aria-expanded="'+op+'"'+(motionOn()?' aria-controls="'+id+'"':''):x.act)+'>'+ekIc(OV_IC[x.t],ovF(x.t))+'<span class="grow"><b>'+esc(x.n)+'</b>'+under+'</span>'+(x.tom&&!x.v?'<span class="ovl-ny">'+(x.K?'':'Lägg till')+'</span>':'<span class="num ovl-v'+(x.v<0?' red':'')+'">'+bel(x.v)+'</span>')+(b?'<span class="eko-chev" aria-hidden="true">'+I.chev+'</span>':'<span class="ovl-t"></span>')+'</button>'+
     (b&&(motionOn()||op)?'<div class="ovl-p motion-panel" id="'+id+'"'+(op?'':' hidden inert')+'>'+b+'</div>':'')+
     (gammal||x.tom?'':'<button type="button" class="ovl-b" data-act="ovBock" data-id="'+esc(x.k)+'" role="checkbox" aria-checked="'+ok+'" aria-label="'+esc(x.n)+(o==='shared'?'':' '+esc(personLabel(o)))+' inlagd"><i>'+(ok?I.tick:'')+'</i></button>')+'</div>'}).join('')+
@@ -8925,11 +8938,11 @@ const ACT={
   if(id==='task'){if(S.sheet!=='evNew')return;S.evNy0=S.evNew;closeSheets();S.taskDue=k;S.taskAdd=true;doRender();const x=document.getElementById('task-title');if(x){x.value=v;x.focus()}}
   else{if(!S.taskAdd)return;const o=S.evNy0;S.taskAdd=false;S.evNy0=null;evNyOpen(k,o?o.a:600,o?o.b:660,v)}},
  calAddTask(id){S.taskDue=id;S.taskAdd=true;render();setTimeout(()=>document.getElementById('task-title')?.focus(),30)},
- taskEdit(id){const x=D().tasks.find(t=>t.id===id);if(!x)return;S.edit=Object.assign({},x);S.confirm=null;S.sheet='taskEdit';render()},
- taskSwDel(id){const x=D().tasks.find(t=>t.id===id);if(!x)return;S.edit=Object.assign({},x);if(repName(x.repeat)){S.sheet='taskMenu';S.confirm='delTask';render()}else ACT.taskDel('all')},
+ taskEdit(id){if(/^lon-/.test(id)){ACT.nav('ekonomi');return}const x=D().tasks.find(t=>t.id===id);if(!x)return;S.edit=Object.assign({},x);S.confirm=null;S.sheet='taskEdit';render()},
+ taskSwDel(id){if(/^lon-/.test(id)){ACT.taskToggle(id);return}const x=D().tasks.find(t=>t.id===id);if(!x)return;S.edit=Object.assign({},x);if(repName(x.repeat)){S.sheet='taskMenu';S.confirm='delTask';render()}else ACT.taskDel('all')},
  taskDelAsk(){S.confirm='delTask';render()},
  // Håll in-bladen: tryck på en ruta stänger bladet och gör det som står
- taskMenu(id){const x=D().tasks.find(t=>t.id===id);if(!x)return;S.edit=Object.assign({},x);S.confirm=null;S.sheet='taskMenu';render()},
+ taskMenu(id){if(/^lon-/.test(id)){ACT.nav('ekonomi');return}const x=D().tasks.find(t=>t.id===id);if(!x)return;S.edit=Object.assign({},x);S.confirm=null;S.sheet='taskMenu';render()},
  evMenu(id){const e=D().events[Number(id)];if(!e)return;if(e.ny){ACT.evEdit(id);return}if(e.source==='kalender'&&!e.id){ACT.evEdit(id);return}S.edit=Object.assign({},e);S.confirm=null;S.sheet='evMenu';render()},
  // Raden bär redan utgiftens id; listan letas upp (gemensam eller en persons egna)
  ekoMenu(id){const list=['shared'].concat(people()).find(l=>ekoList(l).some(x=>x.id===id));if(!list)return;S.em={list,id};S.confirm=null;S.sheet='ekoMenu';render()},
@@ -8950,7 +8963,8 @@ const ACT={
   apiPost({action:'eventDelete',id:e.id||'',date:e.date,time:e.time||'',title:e.title,all});
   S.data.events=D().events.filter(x=>!(x.date===e.date&&x.time===e.time&&x.title===e.title)&&!(all&&e.id&&x.id===e.id));render();toast(all&&String(e.flags||'').includes('r')?'Alla gånger är borttagna':'Händelsen är borttagen')},
  taskAdd(){S.taskDue='';S.taskAdd=!S.taskAdd;render();if(S.taskAdd)setTimeout(()=>document.getElementById('task-title')?.focus(),30)},
- taskToggle(id){const x=D().tasks.find(t=>t.id===id);if(!x)return;const done=!x.done;
+ taskToggle(id){if(/^lon-/.test(id)){checkAnim(id,true,()=>{updJSON('ekonomi',{},o=>{o.lonK=id.slice(4);return o});lonUpg();render()});return}
+ const x=D().tasks.find(t=>t.id===id);if(!x)return;const done=!x.done;
   if(done&&repName(x.repeat)){const nd=nextDue(x.due,x.repeat,today());A.user=Date.now();mutate('tasks',id,{due:nd});apiPost({action:'taskToggle',id,done:true});toast('Klart. Nästa gång '+(nd===addDays(today(),1)?'i morgon':dateShort(nd)));return}
  checkAnim(id,done,()=>{mutate('tasks',id,{done});apiPost({action:'taskToggle',id,done})})},
  clearTasks(){S.confirm='clearTasks';render()},
