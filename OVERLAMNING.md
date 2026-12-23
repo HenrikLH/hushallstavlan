@@ -33,6 +33,7 @@ Fördelningen i Överföringar: tryck på en andel och skriv procenten (blad B35
 Undersidor som glider ut har samma bakgrund som sidan (CSS-variabeln --sida, test tillbaka-bakgrund.js).
 Överföringar i Gemensam: fliken Flöde (E11, en rad per bankkonto), kortbunten (B37, bekräftas i ekonomi.ovK) och fliken Fördela.
 Ekonomi (Gemensam) är en vy: Kvar i potten med Auto-reglage och fördelning, överföringskort och kontolista per ägare; sidan Överföringar finns bara i Procentuell
+Ekonomi: överföringskorten har Från/Till-designen igen, fasta utgifter är två överföringar (ur potten, ur lekpengen), låst del längst till höger i Kvar i potten
 ## Samma mått överallt (publicerad ht-v566, ångra-gren `version-fore-samma-matt`, PR #159)
 - Henrik 23/12: designgranskning av luft, hörn och layout i hela appen. CSS-blocket "Samma mått överallt" sist i index.html (Skog/Glas/Aerial), regler i skill apple-design, mätverktyg verktyg/emu/designmatt.js. Väggens flikmarkering mäts om när profilknappen läggs till (navLins.stor).
 - Kvar att föreslå: apparaternas mörka blad, "Ny syssla" som egen ruta per tomt rum, filtren i Recept.
