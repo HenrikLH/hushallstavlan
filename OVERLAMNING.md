@@ -35,6 +35,7 @@ Undersidor som glider ut har samma bakgrund som sidan (CSS-variabeln --sida, tes
 Ekonomi (Gemensam) är en vy: Kvar i potten med Auto-reglage och fördelning, överföringskort och kontolista per ägare; sidan Överföringar finns bara i Procentuell
 Ekonomi: överföringskorten har Från/Till-designen igen, fasta utgifter är två överföringar (ur potten, ur lekpengen), låst del längst till höger i Kvar i potten
 Ekonomi: rader under Lekpeng hänvisar till rätt överföring; reglaget i Kvar i potten visar bara det som går att fördela, det låsta är en smal linje ovanför
+Ekonomi: rutan Spar har ett fält per konto; den andras överföringskort har Skicka notis (ekonomi.ovN, skickas via väggens notisplan)
 ## Samma mått överallt (publicerad ht-v566, ångra-gren `version-fore-samma-matt`, PR #159)
 - Henrik 23/12: designgranskning av luft, hörn och layout i hela appen. CSS-blocket "Samma mått överallt" sist i index.html (Skog/Glas/Aerial), regler i skill apple-design, mätverktyg verktyg/emu/designmatt.js. Väggens flikmarkering mäts om när profilknappen läggs till (navLins.stor).
 - Kvar att föreslå: apparaternas mörka blad, "Ny syssla" som egen ruta per tomt rum, filtren i Recept.
