@@ -19,11 +19,16 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  assert.equal(k0.ofo[1],2000);assert.equal(k0.spar[1],5600);assert.equal(k0.lek[1],6000);assert.equal(Object.values(k0).reduce((a,x)=>a+x[0],0),100);assert.ok(await pg.locator('.fd-k').isHidden());
  const dra=async(i,pct)=>{const b=await pg.locator('.fd-b').boundingBox(),g=await pg.locator('[data-fd-grip="'+i+'"]').boundingBox(),x=g.x+g.width/2,y=g.y+g.height/2;await pg.mouse.move(x,y);await pg.mouse.down();for(let n=1;n<=8;n++)await pg.mouse.move(x+pct/100*b.width*n/8,y);await pg.mouse.up();await h.idle(400)};
  // dra gränsen mellan spar och lekpeng: bara de två ändras, inget sparas före Använd
- await dra(1,8);const k1=await kort();console.log('DRAGEN',JSON.stringify(k1));assert.equal(k1.spar[0],k0.spar[0]+8);assert.equal(k1.lek[0],k0.lek[0]-8);assert.deepEqual(k1.ofo,k0.ofo);assert.equal(Math.round(Object.values(k1).reduce((a,x)=>a+x[1],0)),Math.round(fri));
+ await dra(1,8);const k1=await kort();console.log('DRAGEN',JSON.stringify(k1));assert.ok(Math.abs(k1.spar[0]-k0.spar[0]-8)<=1&&Math.abs(k1.lek[0]-k0.lek[0]+8)<=1);assert.equal(k1.lek[1]%200,0);assert.equal(k1.kvar[1],k0.kvar[1],'kvar ändrades av drag mellan spar och lekpeng');assert.deepEqual(k1.ofo,k0.ofo);assert.equal(Math.round(Object.values(k1).reduce((a,x)=>a+x[1],0)),Math.round(fri));
  assert.equal((await J('budNu(thisMonth())')).lekT,6000);assert.ok(await pg.locator('.fd-k').isVisible());await h.shot('fd-2-dragen');
- await klick('[data-act="fdAngra"]');assert.deepEqual(await kort(),k0);
+ await klick('[data-act="fdAngra"]');assert.deepEqual(await kort(),k0);assert.ok(await pg.locator('.fd-k').isHidden());
+ // Förslag läggs in som utkast i stapeln, sparas inte, och går att dra vidare
+ assert.equal(await pg.locator('#main .kh-forslag').count(),0,'förslaget visas två gånger');
+ {const F=await J("budForslag(thisMonth(),Object.assign({},BUD0,{del:'lika'}))");await klick('[data-act="fdForslag"]');await h.idle(500);const f=await kort();console.log('FORSLAG',JSON.stringify(f));
+  assert.equal(f.spar[1],F.spar+F.las);assert.equal(f.lek[1],F.lekT);assert.equal(f.ofo[1],F.ofo);assert.equal((await J('budNu(thisMonth())')).lekT,6000);assert.ok(await pg.locator('.fd-k').isVisible());await h.shot('fd-9-forslag');
+  await dra(2,-5);assert.ok((await kort()).lek[1]<f.lek[1]);assert.equal((await kort()).spar[1],f.spar[1]);await klick('[data-act="fdAngra"]');assert.deepEqual(await kort(),k0)}
  await dra(2,10);const k2=await kort();assert.equal(await tal(),k2.kvar[1],'stora talet följer inte med');await klick('[data-act="fdAnvand"]');await h.waitFlush();const B1=await J('budNu(thisMonth())');console.log('ANVAND',JSON.stringify([k2,B1.lekB,B1.spar,B1.ofo,B1.kvar]));
- assert.equal(B1.lekT,k2.lek[1]);assert.equal(B1.lekB[ps[0]],B1.lekB[ps[1]],'lekpengen ska vara lika');assert.equal(B1.spar,5600,'sparet rördes inte');assert.equal(B1.ofo,2000);assert.equal(Math.round(B1.fasta+B1.mh+B1.ofo+B1.spar+B1.lekT+B1.kvar),59000);
+ assert.equal(B1.lekT,k2.lek[1]);assert.equal(B1.lekB[ps[0]],B1.lekB[ps[1]],'lekpengen ska vara lika');assert.equal(B1.spar,5600,'sparet ändrades');assert.equal(B1.ofo,2000);assert.equal(Math.round(B1.fasta+B1.mh+B1.ofo+B1.spar+B1.lekT+B1.kvar),59000);
  assert.ok(await pg.locator('.fd-k').isHidden());
  // datum per konto; kontot för fasta utgifter fylls på till den tidigaste utgiften
  const dag=async()=>Object.fromEntries((await J("ovKonton(pottCalc(thisMonth()),thisMonth())")).map(x=>[x.k,x.d])),D=await dag();console.log('DATUM',JSON.stringify(D));
@@ -33,12 +38,19 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  assert.equal((await dag())['lek|'+ps[1]],25);assert.equal((await J('budNu(thisMonth())')).lekT,B1.lekT);
  await rd(`(ACT.ekoSida(null),1)`);await h.idle(500);
  // tryck på en andel och skriv procenten: tar från Kvar, de andra rörs inte, för mycket går inte
- {const f=await kort();await klick('.fd-l [data-act="fdAndel"][data-id="spar"]');assert.equal(await rd('S.sheet'),'andel');assert.ok(await pg.evaluate(()=>document.activeElement.name==='p'),'fältet är inte markerat');await h.shot('fd-7-andel');
+ {const f=await kort();await klick('.fd-l [data-act="fdAndel"][data-id="spar"]');assert.equal(await rd('S.sheet'),'andel');assert.ok(await pg.evaluate(()=>document.activeElement.name==='b'),'fältet är inte markerat');await h.shot('fd-7-andel');
   const klar=async v=>{await pg.fill('#overlay input[name="p"]',v);await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(500);return rd('S.sheet')};
   assert.equal(await klar('99'),'andel','99 % godtogs');assert.equal(await klar('0'),'andel','under pensionen godtogs');assert.equal(await klar('abc'),'andel');assert.ok(!(await klar('30')));
   const e=await kort();console.log('ANDEL',JSON.stringify([f,e]));assert.equal(e.spar[0],30);assert.equal(e.lek[0],f.lek[0]);assert.equal(e.ofo[0],f.ofo[0]);assert.equal(e.kvar[0],f.kvar[0]+f.spar[0]-30);assert.ok(await pg.locator('.fd-k').isVisible());await h.shot('fd-8-efter');
   await klick('.fd-l [data-act="fdAndel"][data-id="lek"]');await klick('#overlay [data-act="fdSteg"][data-d="1"]');assert.equal(Number(await pg.inputValue('#overlay input[name="p"]')),e.lek[0]+1);await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(400);assert.equal((await kort()).lek[0],e.lek[0]+1);
-  await klick('[data-act="fdAngra"]')}
+  await klick('[data-act="fdAngra"]');
+  // exakta kronor: lekpengen per person och sparet blir precis det man skrev, även efter Använd
+  const skriv=async(k,v)=>{await klick('.fd-l [data-act="fdAndel"][data-id="'+k+'"]');await pg.fill('#overlay input[name="b"]',v);if(k==='lek')await h.shot('fd-10-belopp');await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(500);return rd('S.sheet')};
+  const g=await kort();assert.ok(!(await skriv('lek','3 333')));assert.equal((await kort()).lek[1],6666);assert.ok(!(await skriv('spar','9 555')));assert.ok(!(await skriv('ofo','1234')));assert.ok(await skriv('spar','90000'));await rd('(closeSheets(),1)');await h.idle(400);
+  const e2=await kort();assert.equal(Math.round(e2.ofo[1]+e2.spar[1]+e2.lek[1]+e2.kvar[1]),Math.round(g.ofo[1]+g.spar[1]+g.lek[1]+g.kvar[1]));
+  await klick('[data-act="fdAnvand"]');await h.waitFlush();const X2=await J('budNu(thisMonth())');console.log('EXAKT',JSON.stringify([X2.lekB,X2.spar,X2.ofo,X2.kvar]));assert.equal(X2.lekB[ps[0]],3333);assert.equal(X2.lekB[ps[1]],3333);assert.equal(X2.spar,9555);assert.equal(X2.ofo,1234);
+  // sänkt spar under målen blir också exakt
+  assert.ok(!(await skriv('spar','3 217')));await klick('[data-act="fdAnvand"]');await h.waitFlush();assert.equal((await J('budNu(thisMonth())')).spar,3217)}
  // Fasta utgifter är låsta: hur man än drar blir summan aldrig större än det som är kvar
  const X=await J('budNu(thisMonth())');
  const prov=await J(`(()=>{const m=thisMonth(),ut=[];let n=0;for(const las of [0,1000,9000])for(const ofo of [0,1950,2049])for(const inc of [59000,30050,26000]){
