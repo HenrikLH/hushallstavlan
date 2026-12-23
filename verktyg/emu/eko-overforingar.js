@@ -41,6 +41,6 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  assert.equal(await ant(),1);assert.ok(/Ändra från 1.500 kr/.test(await pg.locator('.kbu-s').innerText()));assert.ok(/Ändra från 1.500 kr/.test(await pg.locator('.ovl-i[data-id="spar|a1"]').innerText()));
  // avrundningen tar aldrig mer än det som är kvar av lekpengen
  await rd(`(updJSON('ekonomi',{},o=>{o.mpM={[thisMonth()]:{[people()[0]]:1760,[people()[1]]:1760}};return o}),1)`);const T=await J('pottCalc(thisMonth()).per');assert.equal(Math.round(T[0].avr),11);assert.equal(Math.round(T[0].kvar),0);await rd(`(updJSON('ekonomi',{},o=>{o.mpM={[thisMonth()]:{[people()[0]]:3000,[people()[1]]:3000}};return o}),render(),1)`);await h.waitFlush();
- // Fördela ligger i egen flik
- await pg.evaluate(()=>document.querySelector('[data-act="ovVy"][data-id="fordela"]').click());await h.idle(600);assert.equal(await pg.locator('.fd').count(),1);assert.equal(await pg.locator('.kbu,.ovl').count(),0);
+ // Fördela ligger i Kvar i potten på Ekonomi, inte här
+ assert.equal(await pg.locator('#main .fd,#main .seg-wrap').count(),0);assert.equal(await pg.locator('.kbu,.kbu-klar').count()>0||await pg.locator('.ovl').count()>0,true);await rd("(ACT.ekoSida(null),1)");await h.idle(700);assert.equal(await pg.locator('#main .ek-hero.fd').count(),1);
  console.log('PASS eko-overforingar')};

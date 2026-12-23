@@ -23,9 +23,9 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  // köp
  await klick('[data-act="ekoX"][data-id="ofo"]');await klick('.kh-sub [data-act="ekoOfoKop"]:not([data-id])');assert.equal(await rd('S.sheet'),'ofokop');
  await pg.fill('#overlay input[name="n"]','Tvättmaskin');await pg.fill('#overlay input[name="kr"]','3200');await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(600);await h.waitFlush();
- const rader=await pg.evaluate(()=>[...document.querySelector('[data-id="ofo"]').nextElementSibling.querySelectorAll('.kh-r')].map(e=>e.innerText.replace(/\s+/g,' ').trim()));console.log('RADER',JSON.stringify(rader));
+ const rader=await pg.evaluate(()=>[...document.querySelector('.kh-d0[data-act="ekoX"][data-id="ofo"]').nextElementSibling.querySelectorAll('.kh-r')].map(e=>e.innerText.replace(/\s+/g,' ').trim()));console.log('RADER',JSON.stringify(rader));
  assert.ok(!rader.some(t=>/Saldo/.test(t))&&/^Tvättmaskin.* 3 200/.test(rader[0])&&(await J('budNu(thisMonth())')).ofo===1500,'raderna');
- await pg.evaluate(()=>document.querySelector('[data-id="ofo"]').scrollIntoView({block:'start'}));await pg.evaluate(()=>scrollBy(0,-90));await h.idle(400);await h.shot('of-1-post');
+ await pg.evaluate(()=>document.querySelector('.kh-d0[data-act="ekoX"][data-id="ofo"]').scrollIntoView({block:'start'}));await pg.evaluate(()=>scrollBy(0,-90));await h.idle(400);await h.shot('of-1-post');
  // beloppet öppnar bladet
  await klick('.kh-d0 .val[data-act="ekoOfo"]');assert.equal(await rd('S.sheet'),'ofo');await h.shot('of-2-blad');await rd('(closeSheets(),render(),1)');await h.idle(400);
  // ta bort köpet
