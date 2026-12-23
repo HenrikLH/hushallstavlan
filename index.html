@@ -1138,7 +1138,7 @@ button.day-row{width:100%;background:none;border:0;border-top:.5px solid var(--l
 .eko-rows .tot{border-top:.5px solid var(--line);padding-top:6px;font-weight:600}
 .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:0}
 /* Ekonomi: kategorifärger (E11, E13, Hemmet-kortet) */
-.k-fasta,.pott-gem{background:var(--accent)}.k-mat{background:var(--accent);opacity:.45}.k-pres{background:var(--orange)}.k-spar{background:#5E8FD6}.k-lek{background:#30B0C7}.k-buf,.pott-kv{background:var(--fill);box-shadow:inset 0 0 0 1px var(--line)}
+.k-fasta,.pott-gem{background:var(--accent)}.k-mat{background:var(--accent);opacity:.45}.k-pres{background:var(--orange)}.k-spar{background:#5E8FD6}.k-ofo{background:#D9A441}.k-lek{background:#30B0C7}.k-buf,.pott-kv{background:var(--fill);box-shadow:inset 0 0 0 1px var(--line)}
 .pott-bar{height:10px;border-radius:5px}
 .pott .cell .meta,.korthet .cell .meta{display:block}
 .pott .cell .pdot{margin-right:8px}
@@ -1192,6 +1192,13 @@ button.day-row{width:100%;background:none;border:0;border-top:.5px solid var(--l
 .korthet .kh-d0 .val{min-width:80px;text-align:right}
 .kh-r .pdot{margin-right:8px}
 .korthet .kh-d0+.kh-d0::before,.korthet .kh-sub+.kh-d0::before{left:62px!important}
+/* Överföringar (Henrik 23/12): fördelningen dras i stapeln, överföringsdatum under namnet */
+.fd{padding:16px 20px}.fd-t{display:flex;justify-content:space-between;align-items:baseline;font-size:17px;line-height:22px}.fd-t b{font-weight:600}
+.fd-b{position:relative;display:flex;height:32px;margin:14px 0 14px}.fd-b>i{display:block;flex-basis:0;min-width:0;height:100%}.fd-b>i:first-child{border-radius:10px 0 0 10px}.fd-b>i:nth-of-type(4){border-radius:0 10px 10px 0}
+.fd-g{position:absolute;top:-8px;bottom:-8px;width:36px;margin-left:-18px;touch-action:none;cursor:ew-resize;outline:0}.fd-g::before{content:"";position:absolute;left:14px;top:4px;bottom:4px;width:8px;border-radius:4px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35);transition:transform .15s}.fd-g.drar::before{transform:scale(1.25,1.1)}.fd-g:focus-visible::before{outline:2px solid var(--accent);outline-offset:2px}
+.fd-l{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.fd-l span{display:flex;align-items:center;gap:5px;font-size:13px;line-height:18px;color:var(--ink-2)}.fd-l span i{flex:none;width:8px;height:8px;border-radius:50%}.fd-l b{display:block;font-size:17px;line-height:22px;font-weight:600}.fd-l em{display:block;font-style:normal;font-size:13px;line-height:18px;color:var(--ink-2)}
+.fd-k{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.fd-k[hidden]{display:none}.fd-k button{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;border:0;border-radius:22px;font:inherit;font-size:17px;font-weight:600;cursor:pointer}.fd-a{background:var(--fill,var(--pill));color:var(--ink)}.fd-o{background:var(--accent);color:var(--on-accent,#fff)}
+.korthet .kh-r .kh-dt{display:block}.korthet .kh-r:has(.pdot) .kh-dt{margin-left:18px}
 /* Spar (Henrik 21/12): typerna i prioritetsordning dras i handtaget till vänster; pension har ett lås och ligger först */
 .korthet .kh-r .val.red{color:var(--red)}
 .sp-item{position:relative;background:inherit}

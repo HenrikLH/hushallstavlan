@@ -63,13 +63,13 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  await klick('[data-act="budForslag"]');
  const F=await J('budForslag(thisMonth())');console.log('FORSLAG',JSON.stringify({fri:F.fri,spar:F.spar,lek:F.lek,kvar:F.kvar,konto:F.konto,R:F.R}));
  assert.ok(F.fri>0&&F.spar>0);assert.equal(F.konto.p0,undefined,'fast pension ändrades');
- if(!PROC)assert.ok(Math.abs(F.spar+F.lekT+F.kvar-F.fri)<1,'förslaget går inte ihop');
+ if(!PROC)assert.ok(Math.abs(F.las+F.spar+F.ofo+F.lekT+F.kvar-F.fri)<1,'förslaget går inte ihop');
  await pg.waitForTimeout(2500);await h.shot('eko-b-5-forslag');if(!process.env.VP){await pg.evaluate(()=>{const e=[...document.querySelectorAll('#overlay *')].find(e=>e.scrollHeight>e.clientHeight+10&&/auto|scroll/.test(getComputedStyle(e).overflowY));if(e)e.scrollTop=9999});await h.idle(300);await h.shot('eko-b-5b-forslag-regler');}
  await klick('#overlay [data-act="budSteg"][data-id="spar"][data-d="5"]');
  assert.equal(await rd('budRegler().spar'),45,'steget sparades inte');
  // beloppen i bladet räknas om direkt efter trycket
- const kr2=await pg.evaluate(()=>document.querySelector('#overlay .bf-steg .bf-kr').textContent.replace(/\D/g,''));const F45=await J('budForslag(thisMonth())');
- assert.equal(Number(kr2),F45.spar,'sparbeloppet räknades inte om');
+ const kr2=await pg.evaluate(()=>document.querySelector('#overlay .bf-steg:has([data-id="spar"]) .bf-kr').textContent.replace(/\D/g,''));const F45=await J('budForslag(thisMonth())');
+ assert.equal(Number(kr2),F45.spar+(PROC?0:F45.las),'sparbeloppet räknades inte om');
  if(!process.env.VP){await pg.evaluate(()=>{const e=[...document.querySelectorAll('#overlay *')].find(e=>e.scrollHeight>e.clientHeight+10&&/auto|scroll/.test(getComputedStyle(e).overflowY));if(e)e.scrollTop=9999});await h.idle(300);await h.shot('eko-b-5c-efter-steg')}
  if(!PROC){await klick('#overlay [data-act="budDel"][data-id="inkomst"]');assert.equal(await rd('budRegler().del'),'inkomst')}
  await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(700);await h.waitFlush();

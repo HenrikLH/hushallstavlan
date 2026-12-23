@@ -18,7 +18,7 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  await pg.fill('#overlay input[name="m"]','1500');assert.equal(await pg.locator('#overlay input[name="s"]').count(),0);await pg.evaluate(()=>document.querySelector('#overlay .tb.strong').click());await h.idle(600);await h.waitFlush();
  assert.equal(await rd('ofoM(thisMonth())'),1500);
  const B1=await J('budNu(thisMonth())');assert.equal(Math.round(B0.kvar-B1.kvar),1500,'potten minskar');assert.equal(Math.round(B1.fasta+B1.mh+B1.ofo+B1.spar+B1.lekT+B1.kvar),59000);
- const F=await J('budForslag(thisMonth())');assert.equal(F.ofo,1500);
+ const F=await J('budForslag(thisMonth())');assert.equal(F.ofo,Math.floor(F.fri*.15/100)*100,'Övrigt är en andel av det som fördelas (Henrik 23/12)');
  assert.equal(await pg.locator('.kh-d0[data-act="ekoX"][data-id="ofo"]').count(),1,'går inte att fälla ut utan köp');
  // köp
  await klick('[data-act="ekoX"][data-id="ofo"]');await klick('.kh-sub [data-act="ekoOfoKop"]:not([data-id])');assert.equal(await rd('S.sheet'),'ofokop');
