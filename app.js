@@ -436,7 +436,7 @@ function renderNav(nav){
  const vk=wallBoardOn()?VKNAPP:'',me=vk==='meny'?meBtn():'',el=nav.querySelector('.nav-me');
  let cm=document.getElementById('corner-me');
  if(vk==='knapp'||vk==='rubrik'){const h=meBtn();if(!cm){cm=document.createElement('div');cm.id='corner-me';document.body.appendChild(cm)}cm.className=vk==='rubrik'?'top-me':'corner-me';if(cm.dataset.h!==h){cm.innerHTML=h;cm.dataset.h=h}}else if(cm)cm.remove();
- nav.classList.toggle('har-me',!!me);
+ {const f=nav.classList.contains('har-me');nav.classList.toggle('har-me',!!me);if(f!==!!me)navLins.stor()} // profilknappen gör flikarna smalare: mät om linsen
  if(!me){if(el)el.remove()}else if(!el||el.dataset.h!==me){if(el)el.remove();nav.insertAdjacentHTML('beforeend','<div class="nav-me" data-h=""><i aria-hidden="true"></i>'+me+'</div>');nav.querySelector('.nav-me').dataset.h=me}}
 // UI 5.0: markeringen i flikraden är en lins som drivs av fjädrar (som iOS). Den lyfts när fingret trycker, följer ett drag
 // med lite eftersläp och sträcks i rörelseriktningen efter farten, och fjädrar in i fliken vid släpp. Tryck på en annan flik:
@@ -1188,11 +1188,12 @@ function addContext(){if(gsSida()&&(S.view==='uppgifter'||S.view==='stad'))retur
 function addControl(c,mode){return '<div class="create-control create-'+mode+'">'+(c.recipe?'<details class="create-menu"><summary class="create-plus" aria-label="Lägg till recept"><span class="create-open">'+I.plus+'</span><span class="create-close">'+I.x+'</span></summary><div class="create-options" aria-label="Lägg till recept"><button type="button" data-rc="new"><span class="sh-ic">'+I.plus+'</span>Nytt recept</button><button type="button" data-rc="import"><span class="sh-ic">'+I.imp+'</span>Importera recept</button></div></details>':'<button type="button" class="create-plus" data-act="'+c.act+'" aria-label="'+c.label+'">'+I.plus+'</button>')+'</div>'}
 // Födelsedagar i UI 5.0: filtret som rund knapp med meny i rubriken (som ⋯ i Inköp), bock vid valt filter
 function u5Fod(m){const top=m.querySelector('.rcp-top'),t=m.querySelector('.head .tools');if(!top||!t||!bdays().length)return;
- // Profilen överst till höger, filtret bredvid plus i samma storlek
- const av=t.querySelector('.me-av');if(av)top.appendChild(av);const f=S.fodFilt||'alla',L=bdays(),F=fodFam(),
+ // Telefonen: filtret bredvid visningsväljaren så att rubrikraden ryms som på andra sidor; väggen: bredvid plus
+ const f=S.fodFilt||'alla',L=bdays(),F=fodFam(),
   it=(k,txt,ic,n)=>'<button type="button" role="'+(k==='alla'||k==='pres'?'menuitemradio':'menuitemcheckbox')+'" aria-checked="'+fodPa(k)+'" data-act="fodFilt" data-id="'+esc(k)+'"><span class="fm-ck">'+(fodPa(k)?I.tick:'')+'</span><span class="grow">'+txt+'</span>'+(n!=null?'<span class="fm-n num">'+n+'</span>':'')+ic+'</button>',
   rund=c=>'<i class="fm-dot" style="background:'+(colOk(c)?PCOL[c][isDark()?3:1]:'var(--ink-2)')+'"></i>';
- t.insertAdjacentHTML('beforeend','<details class="create-menu u5-menu fod-menu"'+RF('F7')+'><summary class="u5-dots'+(f!=='alla'?' on':'')+'" aria-label="Filtrera">'+I.filt+'</summary><div class="create-options" role="menu" aria-label="Filtrera födelsedagar">'+
+ let rad=t;const sg=m.querySelector('.segc');if(sg&&!S.wall){rad=document.createElement('div');rad.className='fod-rad';sg.before(rad);rad.append(sg)}
+ rad.insertAdjacentHTML('beforeend','<details class="create-menu u5-menu fod-menu"'+RF('F7')+'><summary class="u5-dots'+(f!=='alla'?' on':'')+'" aria-label="Filtrera">'+I.filt+'</summary><div class="create-options" role="menu" aria-label="Filtrera födelsedagar">'+
   it('alla','Alla','',L.length)+it('pres','Present','<i class="fm-dot" style="background:var(--accent)"></i>',L.filter(b=>b.gift).length)+'<div class="fm-sep"></div>'+F.map(x=>it(x.id,esc(x.n),rund(x.c),L.filter(b=>b.fam&&b.fam.id===x.id).length)).join('')+(F.length&&L.some(b=>!b.fam)?it('utan','Utan familj','',L.filter(b=>!b.fam).length):'')+
   '<div class="fm-sep"></div><button type="button" role="menuitem" data-act="presBud"><span class="fm-ck"></span><span class="grow">Presentbudget</span><span class="fm-n num">'+kr(presPerMan(thisMonth()))+'/mån</span></button><button type="button" role="menuitem" data-act="fodFam"><span class="fm-ck"></span><span class="grow">'+(F.length?'Ändra familjer':'Lägg till familj')+'</span>'+I.people+'</button></div></details>')}
 function u5More(m){if(S.view==='fod'&&!S.cook)return u5Fod(m);if(S.view!=='mat'||S.matTab!=='inkop'||S.plan||S.recipe||S.cook)return;const t=m.querySelector('.head .tools');if(!t)return;const vs=settings().vecka_start,wk=isDate(vs)?'vecka '+isoWeek(parse(vs)):'veckan',n=D().shop.length,it=(act,txt,ic,cl)=>'<button type="button" role="menuitem"'+(cl?' class="'+cl+'"':'')+' data-act="'+act+'"><span>'+txt+'</span>'+ic+'</button>';
@@ -6682,8 +6683,8 @@ window.addEventListener('resize',placeSky);
 // Smart hem-rutan på väggen (Skog) när spelaren och apparaterna tar plats: i stället för att rummen läggs ovanpå spelaren blir rummen
 // en kompakt rad, raden "Spelar på …" (står i spelaren) och de sista födelsedagarna (högst två) ger plats, och sist döljs rum bakom "+N rum"
 // sex-rutnätet på väggen (Henrik 10/12): stora rutor när det får plats, annars mellan, sist låga (spelar, födelsedag, väntande scen); sist döljs spelarrubriken och födelsedagsrader
-// texten i rutorna krymper (ner till 10 px) tills hela namnet och statusen får plats; rutan behåller sin form
-function fitHus6Text(g){g.querySelectorAll('.ot-r6b>b,.ot-r6b>small').forEach(e=>{e.style.fontSize='';let f=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>e.clientWidth+.5&&f>10){f-=.5;e.style.fontSize=f+'px'}})}
+// texten i rutorna krymper (ner till 10 px) tills hela namnet och statusen får plats (ett halvt steg extra: bråkdels pixlar gav annars …); rutan behåller sin form
+function fitHus6Text(g){g.querySelectorAll('.ot-r6b>b,.ot-r6b>small').forEach(e=>{e.style.fontSize='';let f=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>e.clientWidth+.5&&f>10){f-=.5;e.style.fontSize=f+'px'}if(e.style.fontSize&&f>10)e.style.fontSize=f-.5+'px'})}
 function fitHus6(s){const v=s.closest('.ot-v'),g=s.querySelector('.ot-r6');v.querySelectorAll('.fit-dold').forEach(e=>e.classList.remove('fit-dold'));g.classList.remove('fit-kompakt','fit-mellan');
  const over=()=>s.scrollHeight>s.clientHeight+1;if(!over())return fitHus6Text(g);const m=s.querySelector('.ot-mh'),K=[[g,'fit-mellan'],[g,'fit-kompakt']].concat(m?[[m,'fit-dold']]:[],[...v.querySelectorAll('.ot-fk .ot-fr')].slice(1).reverse().map(r=>[r,'fit-dold']));
  for(const k of K){if(!over())break;k[0].classList.add(k[1])}fitHus6Text(g)}
@@ -6696,7 +6697,7 @@ function fitHus(){const s=document.querySelector('body.wall .ot-v .ot-hus');if(s
  const T=[...g.querySelectorAll(':scope>.ot-ti3')],ord=T.filter(e=>!e.classList.contains('on')).reverse().concat(T.filter(e=>e.classList.contains('on')).reverse()),f=document.createElement('div');f.className='ot-ti3 ot-fler';let n=0;
  while(over()&&n<T.length){ord[n++].classList.add('fit-dold');f.innerHTML='<button type="button" class="ot-tb" data-act="nav" data-id="hus" aria-label="Alla rum i Hemmet"><b>+'+n+'</b></button>';if(!f.parentNode)g.appendChild(f)}
  if(!n)for(const k of gjort.reverse()){k[0].classList.remove(k[1]);if(over())k[0].classList.add(k[1])}}
-let FIT_T=0;function fitBoard(){if(U5){fitHus();fitBoard5();clearTimeout(FIT_T);FIT_T=setTimeout(fitBoard5,700);return}document.querySelectorAll('.board .btasks .wl').forEach(l=>{const box=l.closest('.widget').getBoundingClientRect().bottom-12;
+let FIT_T=0;function fitBoard(){if(U5){fitHus();fitBoard5();clearTimeout(FIT_T);FIT_T=setTimeout(()=>{fitHus();fitBoard5()},700);return}document.querySelectorAll('.board .btasks .wl').forEach(l=>{const box=l.closest('.widget').getBoundingClientRect().bottom-12;
  [...l.children].forEach(c=>c.hidden=false);[...l.children].forEach(c=>{if(c.getBoundingClientRect().bottom>box)c.hidden=true})})}
 // rutor som ritas om på egen hand (schemats minuttext, Smart hem) mäts om via en MutationObserver på spalterna
 let FIT_MO=null,FIT_R=0;

@@ -48,6 +48,13 @@ Aldrig under 11 px. Hierarki med storlek och vikt, inte med fler färger. Inga e
 
 **Rörelse:** fjädern `--ha-fj` för tryck/släpp, 0,2–0,3 s för färg. Animera bara `transform`/`opacity`. Respektera `MOTION` och reducerad rörelse.
 
+**Skog, Glas och Aerial (gäller före måtten ovan, Henriks genomgång 23/12 2026):** CSS-blocket "Samma mått överallt" sist i `index.html`.
+- Accenten är skogsgrön. Kort `var(--r5)` (20 px telefon, 24 px vägg), även fristående brickor direkt på sidan. Brickor i ett kort 16 px.
+- Utanför korten: kort 16 px från kanten, rubriker och fotnoter 20 px. I korten: listrader 20 px in, brickor 16 px in.
+- Rubrik mellan korten: en stil, 20/26 fet (`.sh`, `.ha-rh`, `.sx-lab`, `.cal-head`). Undernivå 15/20 halvfet, dämpad. Rubrik i Översiktens rutor: 13/18 versaler med pilen i högerkanten.
+- Väljare: alltid kapsel med grön tumme och full bredd. Runda knappar i rubrikraden är 44 px, även profilen.
+- Mät alla vyer: `LS='{"haDemo":"1"}' REDUCED=1 VYER=mat,vader node verktyg/emu/run.js verktyg/emu/designmatt.js`.
+
 ## 2. Komponenter (återanvänd, bygg inte nya)
 
 | Behov | Använd | Inte |
