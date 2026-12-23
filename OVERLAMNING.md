@@ -29,6 +29,7 @@ Ekonomi: presenter i Gemensam avrundas inte, bara fasta utgifter per konto.
 Presentbladet räknar på månaden som visas i Ekonomi (test eko-presenter.js).
 Presenter är alltid snittet över valt antal år från i år, samma belopp alla månader (Efter månad borttaget).
 Överföringar: dra fördelningen av övrigt/spar/lekpeng (E15), överföringsdatum på raderna (tday/tdag), fasta utgifter låsta (pottRyms).
+Fördelningen i Överföringar: tryck på en andel och skriv procenten (blad B35).
 ## Samma mått överallt (publicerad ht-v566, ångra-gren `version-fore-samma-matt`, PR #159)
 - Henrik 23/12: designgranskning av luft, hörn och layout i hela appen. CSS-blocket "Samma mått överallt" sist i index.html (Skog/Glas/Aerial), regler i skill apple-design, mätverktyg verktyg/emu/designmatt.js. Väggens flikmarkering mäts om när profilknappen läggs till (navLins.stor).
 - Kvar att föreslå: apparaternas mörka blad, "Ny syssla" som egen ruta per tomt rum, filtren i Recept.
