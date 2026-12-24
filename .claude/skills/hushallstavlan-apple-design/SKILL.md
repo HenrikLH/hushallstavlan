@@ -66,6 +66,7 @@ Aldrig under 11 px. Hierarki med storlek och vikt, inte med fler färger. Inga e
 | Val av ett av få | `segc()` | rader av knappar |
 | Av/på | iOS-brytare | kryssrutor |
 | Ta bort i redigeringsläge | röd minus vänster, grepp ≡ höger | soptunna per rad |
+| Bild av en rätt, ett rum, en avdelning eller en uppgift | `foodIcon`/`dishThumb`, `rumBild`, `katBild`, `uppgBild`, `lugnBild` (avsnittet Bilder i app.js) | emojis, nya bildstilar |
 | Kritisk fråga | blad med röd knapp | `confirm()` |
 
 ## 3. Granskningslista (kör före skärmbilder)

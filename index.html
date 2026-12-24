@@ -6396,6 +6396,52 @@ html.ny.ui5.skog :is(#main,.u5-lager>.wrap) .segc button::after{content:"";posit
 html body.is-night{background:#000!important}
 html body.is-night::before,html body.is-night::after{display:none!important}
 html:has(body.is-night){background:#000!important}
+/* ===== Bilder (dec 2026): egna illustrationer för rätter, rum, varor och uppgifter, och det som ligger runt dem. Rummens och sjöns färger byts i mörkt läge. ===== */
+html{--rb-v:#E3E3D3;--rb-g:#D9C3A0;--rb-f:#BFD9DE;--rb-d:#9A8F7E;--lb-h:#F3DFC4;--lb-s:#F2A95A;--lb-b1:#B9C7A8;--lb-v:#C9D8D2;--lb-m:#8DAE78;--lb-t:#3F6B4B;--lb-r:#7A5A3C}
+html[data-theme="dark"],html.aerial{--rb-v:#2C3934;--rb-g:#4A3F31;--rb-f:#26384F;--rb-d:#A79C8A;--lb-h:#22303A;--lb-s:#EBD9A8;--lb-b1:#2D413B;--lb-v:#2A3D47;--lb-m:#33513B;--lb-t:#16261D;--lb-r:#A98A66}
+@media (prefers-color-scheme: dark){html:not([data-theme="light"]){--rb-v:#2C3934;--rb-g:#4A3F31;--rb-f:#26384F;--rb-d:#A79C8A;--lb-h:#22303A;--lb-s:#EBD9A8;--lb-b1:#2D413B;--lb-v:#2A3D47;--lb-m:#33513B;--lb-t:#16261D;--lb-r:#A98A66}}
+.mb{display:block;width:1.7em;height:1.7em}
+.bimg{position:relative}.bimg img{position:absolute;inset:0}.bimg .mb{width:70%;height:auto;margin:0 auto}.bimg>span{display:block;width:100%}.car-img .mb{width:1.9em;height:1.9em}
+html.ny .bq .mb{width:80px;height:80px}.pl-ic .mb{width:36px;height:36px}
+/* Ikväll */
+html.ny.ui5 .ot-t .ot-mid{flex-direction:row;align-items:center;gap:12px;padding:12px 16px 12px 12px}
+.ot-mid .ot-mb{display:flex;flex:1;min-width:0;align-items:center;gap:12px;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+html.ny.ui5 .ot-mid .dr-th{width:72px;height:72px;border-radius:12px;font-size:36px;background:var(--ot-gronl,var(--fill))}
+.ot-mt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ot-mt small{font-size:13px;line-height:18px;color:var(--ot-i2)}.ot-mt b{font-size:17px;line-height:22px;font-weight:600;color:var(--ot-ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.ot-mt span{font-size:13px;line-height:18px;color:var(--ot-i2)}
+html.ny.ui5 .ot-mid .ot-ntk{height:44px;font-size:15px}
+/* Städ: rummen */
+html.ny.ui5 .sx-ringar{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:16px 8px;padding:16px}
+html.ny.ui5 .sx-ringar button{display:flex;flex-direction:column;text-align:left;font-size:13px;line-height:18px;overflow:visible;color:var(--ink-2);white-space:normal}
+html.ny.ui5 .sx-ringar .rb{display:block;width:100%;height:auto;aspect-ratio:3/2;margin:0 0 8px;border-radius:12px;transform:none;transition:transform .3s var(--ha-fj,ease)}
+html.ny.ui5 .sx-ringar button:active .rb{transform:scale(.96)}
+.sx-ringar b{font-size:15px;line-height:20px;font-weight:600;color:var(--ink)}
+.sx-ringar .rb-m{display:block;height:4px;margin-top:4px;border-radius:999px;background:var(--fill);overflow:hidden}.sx-ringar .rb-m i{display:block;height:100%;border-radius:999px;background:var(--green)}
+.sx-ringar .warn .rb-m i{background:var(--orange)}.sx-ringar .bad .rb-m i{background:var(--red)}
+.sx-ringar small{font-size:13px;line-height:18px}
+html.ny .sx-hr{position:relative}.sx-hn{position:absolute;left:20px;width:84px;text-align:center;font-size:20px;line-height:26px;font-weight:700;color:var(--ink)}.sx-hn small{font-size:15px;font-weight:600;color:var(--ink-2)}
+html.ny .sx-hr .sx-hn svg{transform:none;width:28px;height:28px;margin:0 auto;display:block;color:var(--accent)}
+/* Ett ensamt rum på sista raden får hela bredden i stället för ett hål */
+html.ny.ui5 body:not(.wall) .sx-ringar{grid-template-columns:repeat(3,minmax(0,1fr))}
+html.ny.ui5 body:not(.wall) .sx-ringar button:last-child:nth-child(3n+1){grid-column:1/-1;display:grid;grid-template-columns:calc((100% - 16px)/3) 1fr;column-gap:12px;align-content:center}
+html.ny.ui5 body:not(.wall) .sx-ringar button:last-child:nth-child(3n+1) .rb{grid-row:1/4;margin:0}html.ny.ui5 body:not(.wall) .sx-ringar button:last-child:nth-child(3n+1) b{align-self:end}
+/* Uppgifternas bild */
+.ub{flex:none;display:grid;place-items:center;width:32px;height:32px;margin-left:8px;border-radius:50%;background:var(--fill);color:var(--ink-2)}.ub svg{width:18px;height:18px}
+.ub-pres{background:rgba(227,154,30,.16);color:var(--obs,var(--orange))}.done>.ub{opacity:.45}
+.lugn{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 0 20px;font-size:15px;line-height:20px;color:var(--ink-2)}.lugn .lb{width:100%;height:auto;aspect-ratio:320/132;margin-bottom:16px}.lugn b{font-size:20px;line-height:26px;color:var(--ink)}
+/* .kv finns även som egen klass (fakta-rader) med marginal: utan detta hamnar Kött/Veg-korten 8 px snett */
+html.ny .bank .bcard.kv{margin:0;padding:0}
+/* Recept: ett filter på en rad */
+html.ny .rc-fr{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-16px;margin-right:-16px;padding:0 16px;align-items:center}.rc-fr::-webkit-scrollbar{display:none}.rc-fr>*{flex:none}
+html.ny .recipe-filters{border-bottom:0;padding-bottom:0}html.ny .recipe-filters .rc-fr{margin:12px -16px 0;padding:0 16px}
+.rc-delare{width:1px;height:24px;background:var(--line)}html.ny .fchips .rc-rensa{display:grid;place-items:center;width:44px;padding:0}.rc-rensa svg{width:16px;height:16px}
+html.ny .recipe-archive{display:flex;justify-content:center;padding:8px 16px 0}
+/* Inköp: avdelningens bild och ringen för det som ligger i korgen */
+.kb{flex:none;display:block;width:28px;height:28px;margin-right:-3px}html.ny .shop-fold>.kb+span{flex:1;text-align:left}
+.kat-klar{display:inline-flex;align-items:center;gap:4px;color:var(--accent)}.kat-klar svg{width:16px;height:16px}
+html.ny .wsum{position:relative}.kb-ring{position:absolute;right:16px;top:16px;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;color:var(--accent);background:radial-gradient(closest-side,var(--surface) 82%,transparent 84%),conic-gradient(var(--accent) calc(var(--p)*1%),var(--fill) 0)}.kb-ring svg{width:20px;height:20px}
+.kb-ring~.wsum-n,.kb-ring~.pris-gammal{padding-right:64px}
+/* slut Bilder */
 </style>
 </head>
 <body>

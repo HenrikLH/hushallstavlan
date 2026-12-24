@@ -37,6 +37,10 @@ Ekonomi: överföringskorten har Från/Till-designen igen, fasta utgifter är tv
 Ekonomi: rader under Lekpeng hänvisar till rätt överföring; reglaget i Kvar i potten visar bara det som går att fördela, det låsta är en smal linje ovanför
 Ekonomi: rutan Spar har ett fält per konto; den andras överföringskort har Skicka notis (ekonomi.ovN, skickas via väggens notisplan)
 Ekonomi: månaden byter på lönedagen (27:e eller bankdagen före, lonDag), notis kl 8 och gemensam att göra-punkt (ekonomi.lonK), test eko-lonedag.js
+## Egna bilder och kortare väg (förslag, ej publicerat, ägare Claude, gren `claude/project-thread-llosks`)
+- Henrik 24/12: modernisera appens UI, informationen ska vara fint illustrerad och flödet genomtänkt. Bygger på Skog/Glas/Aerial, ingen ny identitet. Ekonomi orörd (annan tråd).
+- Avsnittet Bilder i app.js: rätter ritas av namnet (matBild), rum (rumBild, dammigt/blankt efter skick), avdelningar, uppgifter, tom lista. CSS-blocket Bilder sist i index.html. Översikt telefon: Ikväll (Ö15) med Laga från två timmar innan. Recept: filtren på en rad, prisnoten under listan.
+- Test: verktyg/emu/bilder.js, ci.sh telefon/vägg × ljust/mörkt. Nästa: Henriks val, sedan Pusha.
 ## Samma mått överallt (publicerad ht-v566, ångra-gren `version-fore-samma-matt`, PR #159)
 - Henrik 23/12: designgranskning av luft, hörn och layout i hela appen. CSS-blocket "Samma mått överallt" sist i index.html (Skog/Glas/Aerial), regler i skill apple-design, mätverktyg verktyg/emu/designmatt.js. Väggens flikmarkering mäts om när profilknappen läggs till (navLins.stor).
 - Kvar att föreslå: apparaternas mörka blad, "Ny syssla" som egen ruta per tomt rum, filtren i Recept.
