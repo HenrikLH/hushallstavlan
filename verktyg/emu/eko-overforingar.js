@@ -35,7 +35,7 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  await klick('.kbu-s');assert.equal((await blad('kortet'))[0].replace(/\D/g,''),String(K[0][1]));assert.ok(/Hyra[\s\S]*Avrundning/.test(await pg.locator('#overlay').innerText()));await h.shot('over-poster');await klick('#overlay .tb.strong');
  for(const k of K){await rd("(ACT.ovKonto('"+k[0]+"'),1)");await h.idle(400);await blad(k[0]);if(k[0]==='lek|'+ps[0])await h.shot('over-lek');await klick('#overlay .tb.strong')}
  // korten: Klar bockar av i listan, Ångra tar tillbaka, Hoppa över lägger kortet sist
- const n0=await ant(),me=await rd('S.me');assert.equal(n0,K.length-(ps.includes(me)?1:0)+2+(ps.includes(me)?(me===ps[0]?2:1):3));const pos=()=>pg.locator('.kbu-t b').innerText(),bock=k=>pg.locator('.ovl-b[data-id="'+k+'"]').getAttribute('aria-checked');
+ const n0=await ant(),me=await rd('S.me');assert.equal(n0,K.length+2+(ps.includes(me)?(me===ps[0]?2:1):3));const pos=()=>pg.locator('.kbu-t b').innerText(),bock=k=>pg.locator('.ovl-b[data-id="'+k+'"]').getAttribute('aria-checked');
  assert.equal(await pos(),'1 av '+n0);assert.equal(await bock(K[0][0]),'false');await klick('.kbu-d');await h.waitFlush();assert.equal(await bock(K[0][0]),'true');assert.equal(await ant(),n0-1);assert.equal(await pos(),'2 av '+n0);assert.equal(await pg.locator('.kbu-ko').count(),1,'kortet ligger kvar');
  await klick('.kbu-t [data-act="ovgAngra"]');await h.waitFlush();assert.equal(await bock(K[0][0]),'false','Ångra återställer inte');
  const nasta=()=>pg.locator('.kbu-d').getAttribute('data-id'),k1=await nasta();await klick('.kbu-t [data-act="ovgHopp"]');assert.notEqual(await nasta(),k1);assert.equal(await ant(),n0);
@@ -50,12 +50,15 @@ module.exports=async(pg,h)=>{const rd=s=>pg.evaluate(s=>window.__d(s),s),J=async
  // den andras kort: Klar finns inte, notisen sparas en gång per kort och kortet väntar sist tills den andra är klar (Henrik 23/12 kväll)
  if(andra){assert.ok(nt>1);assert.equal(await ant(),nt);assert.equal(await pg.locator('[data-act="ovgKlar"]').count(),0);await h.shot('over-notis-skickad');assert.ok(/Notis skickad kl\./.test(await pg.locator('.kbu-s').innerText()));
   const N=await J('ekoData().ovN');console.log('NOTIS',JSON.stringify(N));assert.equal(Object.keys(N).length,nt);assert.ok(Object.values(N).every(x=>x.vem===andra&&x.av===me));assert.ok(/^💸 För över 3.000 kr till Lekpeng$/.test(N['lek|'+andra].ti));
+  // varje rad som inte är bockad har ett kort, även det som går ur den andras lekpeng (Henrik 24/12)
+  assert.ok(/^Från Lekpeng/.test(N['lf|'+andra+'|'+andra].tx));assert.equal(await pg.locator('.ovl-b[aria-checked="false"]').count(),nt);
+  assert.equal(await rd("ovAnnan({o:'shared',fr:'"+andra+"'})"),true);
   const pl=await J("(()=>{PUSHV=2;const a=pushPlan();PUSHV=0;pushPlanTick.ok=0;const b=pushPlan();pushPlanTick.ok=1;const c=pushPlan();return{a:a.filter(x=>/^ov-/.test(x.id)),b:b.filter(x=>/^ov-/.test(x.id)).length,c:c.filter(x=>/^ov-/.test(x.id)),len:new TextEncoder().encode(JSON.stringify({plan:a})).length}})()");console.log('PLAN',pl.len,JSON.stringify(pl.a[0]),JSON.stringify(pl.c[0]));
   assert.equal(pl.a.length,nt);assert.ok(pl.a.every(x=>x.vem===andra&&x.typ==='att'&&x.url==='./#ekonomi'));assert.equal(pl.b,0,'planen skickas till alla innan tjänstens version är känd');assert.ok(pl.c.every(x=>x.titel.startsWith(andra+': ')));assert.ok(pl.len<8000);
   // hennes telefon: samma kort har Klar
   await rd("(S.me='"+andra+"',render(),1)");await h.idle(500);assert.ok(await pg.locator('.kbu-d').innerText()==='Klar');await rd("(S.me='"+me+"',render(),1)");await h.idle(400);
   for(const k of Object.keys(N))await klick('.ovl-b[data-id="'+k+'"]');await h.waitFlush();await h.idle(400)}else assert.equal(sist,k1);
- assert.equal(await ant(),0);assert.equal(await pg.locator('.kbu').count(),0,'korten ska försvinna');assert.equal(await pg.locator('.ovl-b[aria-checked="false"]').count(),ps.includes(me)?1:0);await pg.evaluate(()=>scrollTo(0,0));await h.shot('over-klart');
+ assert.equal(await ant(),0);assert.equal(await pg.locator('.kbu').count(),0,'korten ska försvinna');assert.equal(await pg.locator('.ovl-b[aria-checked="false"]').count(),0);await pg.evaluate(()=>scrollTo(0,0));await h.shot('over-klart');
  // ändras ett belopp kommer kortet tillbaka med det gamla beloppet
  await rd(`(updJSON('ekonomi',{},o=>{o.spar=o.spar.map(x=>x.id==='a1'?Object.assign({},x,{amount:2000}):x);return o}),render(),1)`);await h.waitFlush();await h.idle(400);
  assert.equal(await ant(),1);assert.ok(/Ändra från 1.500 kr/.test(await pg.locator('.kbu-s').innerText()));assert.ok(/Ändra från 1.500 kr/.test(await pg.locator('.ovl-r:has([data-act="ekoSpar"][data-id="a1"])').innerText()));
