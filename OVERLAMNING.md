@@ -37,6 +37,9 @@ Ekonomi: överföringskorten har Från/Till-designen igen, fasta utgifter är tv
 Ekonomi: rader under Lekpeng hänvisar till rätt överföring; reglaget i Kvar i potten visar bara det som går att fördela, det låsta är en smal linje ovanför
 Ekonomi: rutan Spar har ett fält per konto; den andras överföringskort har Skicka notis (ekonomi.ovN, skickas via väggens notisplan)
 Ekonomi: månaden byter på lönedagen (27:e eller bankdagen före, lonDag), notis kl 8 och gemensam att göra-punkt (ekonomi.lonK), test eko-lonedag.js
+## Bilder i Recept och Inköp (publicerad ht-v581, ångra-gren `version-fore-bilder-mat`, PR #160)
+- Henrik 24/12: rätter utan foto ritas av namnet (matBild), avdelningens bild efter namnet (katBild), filtren på en rad, ring för det som ligger i korgen.
+- Test: verktyg/emu/bilder.js + alla-flikar telefon/vägg. Nästa: Henriks intryck.
 ## Modernare riktning (ägare Claude, gren `claude/project-thread-llosks`)
 - Henrik 24/12: stödillustrationer (rum, tom lista, Ikväll) avvisade.
 - Ikon på uppgifter gillar Henrik; koden (uppgBild) finns i commit f5dd191, väntar på besked om regeln "ingen träff = ingen ikon".
