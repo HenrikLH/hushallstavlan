@@ -3042,7 +3042,7 @@ function haDockSvg(L,stor){const rv=L.lagQ?'dk-rv lag':'dk-rv',sv=L.smuts?'dk-sv
  return'<svg class="dkx'+(stor?' stor':'')+(L.tm?' tm':'')+(L.tv?' tv':'')+(L.tork?' tork':'')+'" viewBox="0 0 240 236" aria-hidden="true">'+
   '<path d="M6 234 26 214h188l20 20z" class="dk-b"/>'+
   '<rect x="44" y="12" width="152" height="196" rx="22" class="dk-k"/>'+
-  tank(54,'dkx-c1',L.q,rv,L.tom?null:L.q,drop,'rv',L.lagQ)+tank(124,'dkx-c2',L.d,sv,L.d,smu,'sv',L.smuts)+
+  tank(54,'dkx-c2',L.d,sv,L.d,smu,'sv',L.smuts)+tank(124,'dkx-c1',L.q,rv,L.tom?null:L.q,drop,'rv',L.lagQ)+
   '<path d="M44 152h152" class="dk-ln"/>'+
   '<rect x="60" y="160" width="120" height="22" rx="11" class="dk-t"/><path d="M74 171h92" class="dkx-bag"/>'+
   '<g class="dkx-dam">'+[84,106,128,150].map((x,i)=>'<circle cx="'+x+'" cy="171" r="2.5" style="animation-delay:'+(i*.18)+'s"/>').join('')+'</g>'+
