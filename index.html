@@ -6413,6 +6413,106 @@ html.ny .shop-fold>span:first-child{display:inline-flex;align-items:center;gap:8
 html.ny .wsum{position:relative}.kb-ring{position:absolute;right:16px;top:16px;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;color:var(--accent);background:radial-gradient(closest-side,var(--surface) 82%,transparent 84%),conic-gradient(var(--accent) calc(var(--p)*1%),var(--fill) 0)}.kb-ring svg{width:20px;height:20px}
 .kb-ring~.wsum-n,.kb-ring~.pris-gammal{padding-right:64px}
 /* slut Bilder */
+/* ===== Ren (designval, ht.ovny=h + ht.ren=1, Henrik 25/12): vitt papper i stället för kort. Samma funktioner och ordning som Skog.
+   Regler: innehållet ligger direkt på sidan med luft emellan, allt börjar 20 px från kanten. Bara det man trycker på har en yta (--fill, platt).
+   Inga skuggor, toningar eller landskap. En grön färg för val och länkar, gult bara när något är tänt eller igång. ===== */
+html.ny.ui5.skog.ren{
+ --bg:#FFFFFF;--surface:#FFFFFF;--surface-raised:#FFFFFF;--fill:#F3F5F4;--track:#E7EAE8;--pill:#F3F5F4;--seg-on:#DDF1E5;
+ --ink:#101413;--ink-2:#5D6562;--ink-3:#A9B0AD;--line:#E7EAE8;--accent:#12734A;--green:#12734A;--veg-ink:#12734A;--orange:#B8500F;--red:#C8342B;
+ --bar:rgba(255,255,255,.9);--glass:#fff;--glass-line:transparent;
+ --sk-gron:#12794E;--sk-gron2:#0C5A39;--sk-gronl:#DDF1E5;--sk-band:#F3F5F4;--sk-idag:#EAF6EF;--sk-amb:#E8A013;--sk-kb:transparent;--sk-skugga:none;
+ --sk-meny:#fff;--sk-h1:#fff;--sk-h2:#fff;--sk-spar:#F3F5F4;--sk-tumme:#fff;--sk-tskugga:none;--re-pa:#FFF3D3;--re-ram:#E7EAE8;--re-blad:#F3F5F4;--re-vagg:#F1F3F2;--re-paa:#fff;--re-vkort:#fff}
+html.ny.ui5.skog.ren[data-theme="dark"]{
+ --bg:#0E1110;--surface:#0E1110;--surface-raised:#1D2220;--fill:#1C211F;--track:#2B312E;--pill:#1C211F;--seg-on:#17402D;
+ --ink:#F2F5F3;--ink-2:#A3ACA8;--ink-3:#66706B;--line:#272D2A;--accent:#5CCB95;--green:#5CCB95;--veg-ink:#5CCB95;--orange:#FF9A5C;--red:#FF7A70;
+ --bar:rgba(14,17,16,.9);--glass:#0E1110;--glass-line:transparent;
+ --sk-gron:#3FB57D;--sk-gron2:#A5EBC8;--sk-gronl:#17402D;--sk-band:#1C211F;--sk-idag:#152A20;--sk-amb:#F0B03A;--sk-kb:transparent;--sk-skugga:none;
+ --sk-meny:#1A1F1D;--sk-h1:#0E1110;--sk-h2:#0E1110;--sk-spar:#1C211F;--sk-tumme:#2B312E;--sk-tskugga:none;--re-pa:#3A2F14;--re-ram:#2B312E;--re-blad:#262C29;--re-vagg:#080A09;--re-paa:#052316;--re-vkort:#141917}
+@media (prefers-color-scheme: dark){html.ny.ui5.skog.ren:not([data-theme="light"]){
+ --bg:#0E1110;--surface:#0E1110;--surface-raised:#1D2220;--fill:#1C211F;--track:#2B312E;--pill:#1C211F;--seg-on:#17402D;
+ --ink:#F2F5F3;--ink-2:#A3ACA8;--ink-3:#66706B;--line:#272D2A;--accent:#5CCB95;--green:#5CCB95;--veg-ink:#5CCB95;--orange:#FF9A5C;--red:#FF7A70;
+ --bar:rgba(14,17,16,.9);--glass:#0E1110;--glass-line:transparent;
+ --sk-gron:#3FB57D;--sk-gron2:#A5EBC8;--sk-gronl:#17402D;--sk-band:#1C211F;--sk-idag:#152A20;--sk-amb:#F0B03A;--sk-kb:transparent;--sk-skugga:none;
+ --sk-meny:#1A1F1D;--sk-h1:#0E1110;--sk-h2:#0E1110;--sk-spar:#1C211F;--sk-tumme:#2B312E;--sk-tskugga:none;--re-pa:#3A2F14;--re-ram:#2B312E;--re-blad:#262C29;--re-vagg:#080A09;--re-paa:#052316;--re-vkort:#141917}}
+html.ny.ui5.skog.ren body::before{display:none}
+/* Kort blir rena ytor på sidan */
+html.ny.ui5.skog.ren :is(.group,.wcard,.ws-card,.wsum,.stad-rob-g,.sx-hero,.sx-ringar,.sx-mer,.wx-tile,.wx-card),html.ny.ui5.skog.ren body:not(.wall) .ov>.hero{background:var(--surface);border:0!important;box-shadow:none!important}
+html.ny.ui5.skog.ren body:not(.wall) .wrap :is(.group,.wcard.ws-card,.wsum,.stad-rob-g,.sx-hero,.sx-ringar,.sx-mer){margin-left:0;margin-right:0;border-radius:0}
+html.ny.ui5.skog.ren body:not(.wall) .wrap :is(.stad-rob-g,.sx-hero,.sx-ringar,.wsum){padding-left:20px;padding-right:20px}
+html.ny.ui5.skog.ren body:not(.wall) .wrap :is(.wm-top,.bt-sec>.gh,.bt-g){padding-left:20px!important;padding-right:20px!important}
+html.ny.ui5.skog.ren body:not(.wall) .wrap :is(.head,.cal-head){padding-left:20px;padding-right:20px}
+html.ny.ui5.skog.ren body:not(.wall) .wrap .segc{margin-left:20px;margin-right:20px}
+html.ny.ui5.skog.ren body:not(.wall) .wrap :is(.ha-chips-v,.ha-sg-k,.ha-g-v,.hem-kort){margin-left:20px;margin-right:20px}
+/* Ytor man trycker på eller skriver i: platt grått */
+html.ny.ui5.skog.ren :is(.add-row,.widget.hem-k,.ha-t,.ha-st,.ha-chip,.bq,.sr-rum,.head .ib:not(.me-av),.tools .create-menu>summary){background:var(--fill);border:0;box-shadow:none}
+html.ny.ui5.skog.ren body:not(.wall) .wrap .add-row{margin-left:20px;margin-right:20px;border-radius:16px}
+html.ny.ui5.skog.ren :is(.ha-t.on,.hab .hab-g .ha-t.on){background:var(--re-pa);color:var(--ink)}html.ny.ui5.skog.ren .ha-t.on .ha-s{color:var(--ink-2)}
+html.ny.ui5.skog.ren :is(.hab .hab-sc,.hus-sc) .ha-st.on{background:var(--sk-gronl);color:var(--sk-gron2)}
+/* Rubriker: 22 fet med luft ovanför */
+html.ny.ui5.skog.ren :is(#main,.u5-lager>.wrap) :is(.sh,.sx-lab,.ha-rh,.cal-head){font-size:22px;line-height:28px;letter-spacing:-.4px}
+html.ny.ui5.skog.ren .lt{letter-spacing:-.9px}
+/* Översikt */
+html.ny.ui5.skog.ren .ot{--ot-ink:var(--ink);--ot-i2:var(--ink-2);--ot-glas:var(--surface);--ot-kb:transparent;--ot-ruta:var(--fill);--ot-ruta-h:var(--track);--ot-band:var(--fill);--ot-idag:var(--sk-idag);--ot-linje:var(--line);--ot-skugga:none;--ot-gron:var(--sk-gron);--ot-gron2:var(--sk-gron2);--ot-gronl:var(--sk-gronl)}
+html.ny.ui5.skog.ren body:not(.wall) .ot-head :is(.ot-land,.ot-frost){display:none}
+html.ny.ui5.skog.ren body:not(.wall) .ot-t{padding:0 20px 12px;gap:0}
+html.ny.ui5.skog.ren body:not(.wall) .ot-t .ot-head{margin:0 -20px 4px;padding:4px 20px 0;color:var(--ink);text-shadow:none}
+html.ny.ui5.skog.ren body:not(.wall) .ot-t .ot-head .ot-bi{display:none}html.ny.ui5.skog.ren body:not(.wall) .ot-t .ot-brand b{font-size:17px;font-weight:600;color:var(--ink-2)}
+html.ny.ui5.skog.ren body:not(.wall) .ot-t .ot-dat{color:var(--ink-2)}
+html.ny.ui5.skog.ren body:not(.wall) .ot-t .ot-head>.ot-tpc{right:20px;bottom:0;color:var(--ink)}html.ny.ui5.skog.ren body:not(.wall) .ot-tpc small{color:var(--ink-2);opacity:1}
+html.ny.ui5.skog.ren body:not(.wall) .ot-t .ot-head .ot-kl{letter-spacing:-.04em}
+html.ny.ui5.skog.ren body:not(.wall) .ot-t>:is(.ot-c,.ot-wxk){margin:0 -20px;padding:28px 20px 0;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;width:auto}
+html.ny.ui5.skog.ren body:not(.wall) .ot-t>.ot-wxk{padding-top:20px}
+html.ny.ui5.skog.ren body:not(.wall) .ot-t .ot-c .ot-hi{display:none}
+html.ny.ui5.skog.ren body:not(.wall) .ot-t .ot-c .ot-h{margin-bottom:12px}
+html.ny.ui5.skog.ren body:not(.wall) .ot-t .ot-c :is(.ot-h>b,.ot-ht>b){font-size:22px;line-height:28px;font-weight:700;letter-spacing:-.4px;text-transform:none;color:var(--ink)}
+html.ny.ui5.skog.ren body:not(.wall) .ot-t .ot-c .ot-h2{font-size:15px;line-height:20px;color:var(--ink-2)}
+html.ny.ui5.skog.ren body:not(.wall) .ot-t .ot-wt .ot-wv{margin-left:0}
+/* Menyraden: vit, tunn kant */
+html.ny.ui5.skog.ren .nav:not(.sido){background:var(--sk-meny);box-shadow:0 0 0 1px var(--re-ram),0 8px 24px rgba(16,20,19,.08)}
+html.ny.ui5.skog.ren .nav:not(.sido) button{color:var(--ink-2)}html.ny.ui5.skog.ren .nav:not(.sido) :is(.nav-pill){background:var(--sk-gronl)}
+html.ny.ui5.skog.ren .nav:not(.sido) button[aria-current="page"],html.ny.ui5.skog.ren .nav.fj.drag button.over{color:var(--sk-gron2)}
+html.ny.ui5.skog.ren .nav-mini{background:var(--sk-meny);color:var(--ink);box-shadow:0 0 0 1px var(--re-ram)}
+/* Bockar: runda */
+html.ny.ui5.skog.ren .check::before{border-radius:50%}
+/* Blad: vitt blad, grupperna grå */
+html.ny.ui5.skog.ren .sheet-panel{--surface:var(--re-blad)}
+/* Väggen: samma vita ytor som kort på en ljusgrå botten, annars flyter rutorna ihop på avstånd */
+html.ny.ui5.skog.ren body.wall{--bg:var(--re-vagg);--surface:var(--re-vkort);background:var(--re-vagg)}
+/* Kantlinjen 20 px på sidorna som har egna mått */
+html.ny.ui5.skog.ren body:not(.wall) .wrap .stad-rob-g{width:auto}
+html.ny.ui5.skog.ren body:not(.wall) .wrap .sx-ork{margin-left:0;margin-right:0;padding-left:0;padding-right:0}html.ny.ui5.skog.ren body:not(.wall) .wrap .sx-hero .segc{margin-left:0;margin-right:0}html.ny.ui5.skog.ren body:not(.wall) .wrap .sx-hr{padding-left:0;padding-right:0;margin-left:0;margin-right:0}
+html.ny.ui5.skog.ren body:not(.wall) .wrap .sx-ringar{justify-items:start}
+html.ny.ui5.skog.ren body:not(.wall) .wrap .wx2.wxC{margin-left:4px;margin-right:4px}html.ny.ui5.skog.ren body:not(.wall) .wrap :is(.day-row,.wx-card>.wx-cap){padding-left:20px;padding-right:20px}
+html.ny.ui5.skog.ren body:not(.wall) .wrap .wx-tiles{padding-left:20px;padding-right:20px;margin-left:0;margin-right:0;gap:8px}html.ny.ui5.skog.ren .wrap .wx-tile{background:var(--fill)}html.ny.ui5.skog.ren .wrap .wx-tile :is(.wx-cap,.wx-cap svg){color:var(--ink-2)}
+html.ny.ui5.skog.ren body:not(.wall) .wrap .recipe-tools .add-row{margin:0}
+html.ny.ui5.skog.ren body:not(.wall) .wrap :is(.bank.mini,.recipe-result,.rc-prisnot){margin-left:0;margin-right:0;padding-left:20px;padding-right:20px}
+html.ny.ui5.skog.ren body:not(.wall) .wrap :is(.rc-search-row,.recipe-tools){margin-left:0;margin-right:0;padding-left:0;padding-right:0}html.ny.ui5.skog.ren body:not(.wall) .wrap .recipe-tools{padding:0 20px}html.ny.ui5.skog.ren body:not(.wall) .wrap .recipe-filters .rc-fr{margin-left:-20px;margin-right:-20px;padding-left:20px;padding-right:20px}
+html.ny.ui5.skog.ren .bank .bcard{background:none;border:0;box-shadow:none;border-radius:0;overflow:visible}html.ny.ui5.skog.ren .bank .bimgw,html.ny.ui5.skog.ren .bank .bimg{border-radius:16px;overflow:hidden}html.ny.ui5.skog.ren .bank .bimg{background:var(--fill)}html.ny.ui5.skog.ren .bank.mini .bbody{padding-left:0;padding-right:0}
+html.ny.ui5.skog.ren .fchips button:not([aria-pressed="true"]):not(.rc-rensa){background:var(--fill);border:0;box-shadow:none}
+html.ny.ui5.skog.ren .fchips button[aria-pressed="true"]{background:var(--sk-gronl);color:var(--sk-gron2);border:0;font-weight:600}
+html.ny.ui5.skog.ren :is(#main,.u5-lager>.wrap) .subseg .segc .seg-thumb{background:var(--track);box-shadow:none}html.ny.ui5.skog.ren .subseg .segc button[aria-pressed="true"]{color:var(--ink)}
+html.ny.ui5.skog.ren .wrap :is(.head,.fod-rad) :is(.ib:not(.me-av),summary,.create-control>button){background:var(--fill);border:0;box-shadow:none}
+html.ny.ui5.skog.ren .kh-forslag{background:var(--fill);margin:0 20px;padding-left:12px;padding-right:12px;width:calc(100% - 40px);border-radius:16px}
+/* Uppgifter: luft mellan delarna i stället för linjer kant i kant */
+html.ny.ui5.skog.ren body:not(.wall) .wrap .g-one .gh{border-top:0;box-shadow:none}html.ny.ui5.skog.ren body:not(.wall) .wrap .g-one *+.gh{margin-top:12px}html.ny.ui5.skog.ren body:not(.wall) .wrap .g-one .gh::before,html.ny.ui5.skog.ren body:not(.wall) .wrap .g-one .gh::after{display:none}
+/* Ensam bricka i sitt rum får hela bredden i stället för ett hål bredvid */
+html.ny.ui5.skog.ren body:not(.wall) .ha-g-v>.ha-t:last-child:nth-child(odd){grid-column:1/-1}
+html.ny.ui5.skog.ren body:not(.wall) .ot-r6>.ot-r6b:last-child:nth-child(3n+1){grid-column:1/-1}
+html.ny.ui5.skog.ren body:not(.wall) .ot-t .ot-nuh{font-size:22px;line-height:28px;font-weight:700;letter-spacing:-.4px;text-transform:none;color:var(--ink)}
+html.ny.ui5.skog.ren body:not(.wall) .ot-t .ot-wt b{font-size:22px;line-height:28px;letter-spacing:-.4px}
+html.ny.ui5.skog.ren .fchips button[aria-pressed="true"]:is(*,#x){color:var(--sk-gron2)}
+html.ny.ui5.skog.ren .ot-ti>i{border-radius:50%;border-color:var(--ink-3);background:none}html.ny.ui5.skog.ren .ot-ti.klar>i{background:var(--ot-gron);border-color:var(--ot-gron)}
+html.ny.ui5.skog.ren body:not(.wall) .ot-r6>.ot-r6b:last-child:nth-child(3n+1){min-height:0;height:auto}
+html.ny.ui5.skog.ren .gh .r,html.ny.ui5.skog.ren .sx-big small{color:var(--ink-2)}
+html.ny.ui5.skog.ren .ov-dh.idag .ov-db,html.ny.ui5.skog.ren .ov-dh.idag .ov-db small{color:var(--re-paa)}
+/* Väggens Översikt: ingen bild bakom, klocka och väder direkt på botten */
+html.ny.ui5.skog.ren body.wall .ot-v>.ot-land{display:none}
+html.ny.ui5.skog.ren body.wall .ot-v .ot-head{color:var(--ink);text-shadow:none}html.ny.ui5.skog.ren body.wall .ot-v .ot-head :is(.ot-dat,.ot-vk,.ot-tid *){color:var(--ink);text-shadow:none}html.ny.ui5.skog.ren body.wall .ot-v .ot-head .ot-vk{color:var(--ink-2);opacity:1}
+html.ny.ui5.skog.ren body.wall .ot-v .ot-tid>*{border-color:var(--line)}
+html.ny.ui5.skog.ren body.wall .ot-v>.ot-wxk{background:var(--surface);color:var(--ink);border:0;box-shadow:none;text-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}html.ny.ui5.skog.ren body.wall .ot-v>.ot-wxk :is(span,small,b){color:inherit;text-shadow:none;opacity:1}
+html.ny.ui5.skog.ren body.wall :is(.ha-t:not(.on),.ha-st:not(.on),.ha-chip,.add-row,.widget.hem-k,.wx-tile):not(.ot *){background:var(--surface)}
+html.ny.ui5.skog.ren .pref-section[data-k]>summary.sh{--ic:#12734A}
+/* slut Ren */
 </style>
 </head>
 <body>

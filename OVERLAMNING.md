@@ -43,10 +43,11 @@ Ekonomi: månaden byter på lönedagen (27:e eller bankdagen före, lonDag), not
 ## Bilder i Recept och Inköp (publicerad ht-v581, ångra-gren `version-fore-bilder-mat`, PR #160)
 - Henrik 24/12: rätter utan foto ritas av namnet (matBild), avdelningens bild efter namnet (katBild), filtren på en rad, ring för det som ligger i korgen.
 - Test: verktyg/emu/bilder.js + alla-flikar telefon/vägg. Nästa: Henriks intryck.
-## Modernare riktning (ägare Claude, gren `claude/project-thread-llosks`)
-- Henrik 24/12: stödillustrationer (rum, tom lista, Ikväll) avvisade.
-- Ikon på uppgifter gillar Henrik; koden (uppgBild) finns i commit f5dd191, väntar på besked om regeln "ingen träff = ingen ikon".
-- Han tyckte helheten såg ut som dagens app: nästa förslag ska vara en ny, modernare riktning, inte dagens utseende förfinat. Test: verktyg/emu/bilder.js.
+## Designvalet Ren (förslag, ej publicerat, ägare Claude, gren `claude/project-thread-llosks`)
+- Henrik 24/12: skisserna A/B/C avvisade ("Ingen av dem"), stödillustrationer tillför inget. 25/12: "Make a clean modern variant".
+- Ren = Skogs layout och funktioner, `ht.ren=1`, CSS-blocket Ren sist i index.html: inga kort, skuggor eller landskap på telefonen, 20 px kantlinje, bara tryckbart har yta, en grön färg. Väggen behåller vita kort på ljusgrå botten.
+- Även rättat: menyradens markering låg fel på väggen när den ritades innan raden fått full bredd (ResizeObserver).
+- Test: verktyg/emu/ren.js (kontrast, bredd, valet) i ci.sh. Väntar på Henriks ok och "Pusha". Uppgiftsikonerna (uppgBild, commit f5dd191) väntar på besked.
 ## Samma mått överallt (publicerad ht-v566, ångra-gren `version-fore-samma-matt`, PR #159)
 - Henrik 23/12: designgranskning av luft, hörn och layout i hela appen. CSS-blocket "Samma mått överallt" sist i index.html (Skog/Glas/Aerial), regler i skill apple-design, mätverktyg verktyg/emu/designmatt.js. Väggens flikmarkering mäts om när profilknappen läggs till (navLins.stor).
 - Kvar att föreslå: apparaternas mörka blad, "Ny syssla" som egen ruta per tomt rum, filtren i Recept.

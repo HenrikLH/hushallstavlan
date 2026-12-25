@@ -28,6 +28,7 @@ k node verktyg/emu/run.js verktyg/emu/recept-timeout.js
 k node verktyg/emu/run.js verktyg/emu/plus-alternativ.js
 k node verktyg/emu/run.js verktyg/emu/stad-plus.js
 NOW=2026-10-19T17:10:00+02:00 LS="$(j "$BAS" '{"haDemo":"1"}')" k node verktyg/emu/run.js verktyg/emu/bilder.js
+LS="$(j "$BAS" '{"haDemo":"1","ovny":"h","ren":"1"}')" REDUCED=1 k node verktyg/emu/run.js verktyg/emu/ren.js
 NOW=2026-10-24T08:58:00+02:00 k node verktyg/emu/run.js verktyg/emu/matsedel-gester.js
 if [[ "$SCREEN" == "telefon" && "$THEME" == "light" ]]; then
   k node verktyg/priskoll.js
