@@ -37,6 +37,10 @@ Ekonomi: överföringskorten har Från/Till-designen igen, fasta utgifter är tv
 Ekonomi: rader under Lekpeng hänvisar till rätt överföring; reglaget i Kvar i potten visar bara det som går att fördela, det låsta är en smal linje ovanför
 Ekonomi: rutan Spar har ett fält per konto; den andras överföringskort har Skicka notis (ekonomi.ovN, skickas via väggens notisplan)
 Ekonomi: månaden byter på lönedagen (27:e eller bankdagen före, lonDag), notis kl 8 och gemensam att göra-punkt (ekonomi.lonK), test eko-lonedag.js
+## Inbränning på väggskärmen (ägare Claude, gren `claude/project-thread-sctcrx`, förslag)
+- Henrik 26/12: menyraden och vädret syns kvar på väggskärmen (LCD, kvardröjande bild). Nattläget är redan svart (ht-v562).
+- Byggt: skVila i app.js, efter 2 min utan beröring på Översikt tonas menyn bort (ön .sido-liv kvar) och sidans innehåll flyttar upp till 10 px var 10:e min; första trycket i menyn väcker bara. Brytare Inställningar → Nattläge → Vila på dagen (ht.skVila=0 av) + knappen Skärmtvätt (30 min färgfält).
+- Test: verktyg/emu/inbranning.js (vägg Skog + Aerial), alla-flikar telefon + vägg på 8535efe. Nästa: Henriks ok, sedan Pusha.
 ## Dunkar i dockan (publicerad ht-v582, ångra-gren `version-fore-dunkar-byte`)
 - Henrik 25/12: dunkarna för rent/smutsigt vatten var förväxlade i dockbilden; bytte plats.
 - Test: röktest telefon + vägg. Nästa: Henriks intryck.
