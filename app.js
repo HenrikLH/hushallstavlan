@@ -611,6 +611,20 @@ const vaggTill=()=>{const v=lsGet('vaggTill');return['0','1','5','10'].includes(
   else if(S.view==='oversikt'&&(document.body.classList.contains('is-night')!==nightOn()||!!document.querySelector('.onv')!==vilaOn()))render();
   autoTheme()},20000)})();
 
+/* Skydda väggskärmen mot inbränning på dagen (Henrik 26/12: menyraden och vädret hade börjat synas kvar). Efter två minuter utan beröring
+   på Översikt tonas menyn bort (ön ligger kvar) och hela sidan flyttar sig några bildpunkter var tionde minut. Första trycket i menyn väcker bara.
+   Inställningar → Nattläge → Vila på dagen (ht.skVila, av vid 0). Skärmtvätt: färgfält över hela skärmen i 30 minuter så att skuggan bleknar. */
+const SKV=()=>lsGet('skVila')!=='0',SKD=[[0,0],[-8,-6],[8,5],[-6,8],[10,-5],[-3,-10],[5,10],[-10,2],[10,2]];
+function skVila(){const h=document.documentElement,on=!!S.wall&&SKV()&&S.view==='oversikt'&&!S.sheet&&!S.cook&&!nightOn()&&!document.getElementById('sktv')&&Date.now()-(A.touch||0)>120000;
+ if(!on){h.classList.remove('skvila');return}const p=SKD[Math.floor(Date.now()/6e5)%SKD.length];h.style.setProperty('--dx',p[0]+'px');h.style.setProperty('--dy',p[1]+'px');h.classList.add('skvila')}
+setInterval(skVila,15000);
+(function(){let svalj=0;document.addEventListener('pointerdown',e=>{const h=document.documentElement;if(!h.classList.contains('skvila'))return;h.classList.remove('skvila');
+  if(e.target.closest&&e.target.closest('#nav')&&!e.target.closest('.sido-liv'))svalj=Date.now()},true);
+ window.addEventListener('click',e=>{if(svalj&&Date.now()-svalj<1500){svalj=0;e.preventDefault();e.stopImmediatePropagation()}},true)})();
+function skTvatt(){if(document.getElementById('sktv'))return;const F=['#fff','#f00','#0f0','#00f','#fff','#000'],d=document.createElement('div');let i=0;
+ d.id='sktv';d.innerHTML='<span>Skärmtvätt i 30 minuter. Tryck för att avbryta.</span>';d.style.background=F[0];document.body.appendChild(d);
+ const t=setInterval(()=>{i++;d.style.background=F[i%F.length];const s=d.querySelector('span');if(s)s.remove()},10000),slut=()=>{clearInterval(t);clearTimeout(k);d.remove();A.touch=Date.now()},k=setTimeout(slut,18e5);
+ d.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();slut()})}
 /* Muspekaren syns inte i väggläge. Flyttar man en riktig mus syns den i tre sekunder; pekskärmen räknas inte. */
 (function(){const el=document.documentElement;let t=0,lastTouch=0;
  const hide=()=>el.classList.toggle('no-cur',S.wall);hide();hideCursor=hide;
@@ -1388,7 +1402,14 @@ const inNight=(d)=>{if(!S.wall||!NATT.on)return false;d=d||new Date();
  if(NATT.sol){const s=nattSol(d);return s?d<s[0]||d>s[1]:false}
  if(NATT.a===NATT.b)return false;const m=d.getHours()*60+d.getMinutes();return NATT.a<NATT.b?m>=NATT.a&&m<NATT.b:m>=NATT.a||m<NATT.b};
 const nattTid=m=>pad(Math.floor(m/60))+':'+pad(m%60);
-const nightOn=()=>inNight()&&Date.now()-(A.touch||0)>120000;
+/* Tomt i köket (Henrik 26/12, mot inbränning): en rörelse- eller närvarosensor i Home Assistant (via väggdatorns tjänst, j.narvaro) släcker tavlan
+   till nattlägets svarta skärm när ingen har varit där på en stund, och tänder den när någon kommer. ht.narvaro = sensorns id ('' = av, 'alla' = vilken som helst),
+   ht.narvaroMin = minuter utan rörelse (10). Saknas sensorn eller svarar inte tjänsten är tavlan tänd som vanligt. */
+const NARV=()=>lsGet('narvaro')||'',NARVM=()=>{const v=+lsGet('narvaroMin');return[5,10,15,30,60].includes(v)?v:10};
+const narvLista=()=>{try{return HA.d&&!HA.fel&&Array.isArray(HA.d.narvaro)?HA.d.narvaro:null}catch(e){return null}};// HA skapas längre ner (TDZ vid uppstart)
+function tomtRum(){const v=NARV();if(!S.wall||!v)return false;const L=narvLista();if(!L)return false;const x=v==='alla'?L:L.filter(y=>y.id===v);if(!x.length)return false;
+ if(x.some(y=>y.on))return false;const sist=Math.max(...x.map(y=>+y.t||0));return !!sist&&Date.now()-sist*1000>NARVM()*60000}
+const nightOn=()=>(inNight()||tomtRum())&&Date.now()-(A.touch||0)>120000;
 // Klockan i nattläget flyttar sig varje timme så att samma bildpunkter inte lyser hela natten (inbränning)
 const NPOS=[[0,0],[-20,-15],[18,12],[-16,14],[20,-13],[-6,-19],[8,17],[-22,3],[22,2],[4,-9],[-10,8],[14,-4]];
 const nightPos=d=>{d=d||new Date();const doy=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),p=NPOS[(d.getHours()+doy*5)%NPOS.length];return'translate('+p[0]+'vw,'+p[1]+'vh)'};
@@ -1396,9 +1417,9 @@ function wallNight(){const n=new Date(),t=today(),tm=addDays(t,1),W=wxModel();
  const first=D().events.filter(e=>e.date===tm).sort((a,b)=>String(a.time||'').localeCompare(String(b.time||'')))[0];
  const f=W&&W.days.find(x=>x.date===tm);
  return'<div class="night"'+RF('T9')+' data-act="wakeBoard"><div class="night-in" style="transform:'+nightPos(n)+'" data-h="'+n.getHours()+'"><div class="clock num" id="clock">'+pad(n.getHours())+':'+pad(n.getMinutes())+'</div>'+
-  '<div class="night-l">I morgon '+esc(dayHead(tm))+'</div>'+
+  (inNight(n)?  '<div class="night-l">I morgon '+esc(dayHead(tm))+'</div>'+
   (first?'<div class="night-l">'+esc(first.time?String(first.time).split(/\s*[–-]\s*/)[0]+' ':'')+esc(first.title)+'</div>':'')+
-  (f?'<div class="night-l">'+symInfo(f.sym)[0]+' '+deg(f.min)+' till '+deg(f.max)+'</div>':'')+'</div></div>'}
+  (f?'<div class="night-l">'+symInfo(f.sym)[0]+' '+deg(f.min)+' till '+deg(f.max)+'</div>':''):'')+'</div></div>'}
 // Mer väder under hundarna på väggen: kommande timmar och tre dagar framåt
 function wallWx(){const W=wxModel();if(!W)return'';
  const R=rainTxt(W);
@@ -3619,7 +3640,7 @@ async function haLoop(){if(HA.busy||haDemo()||!haUrl()||Date.now()<HA.retry)retu
    j.lampor=j.lampor.filter(x=>!x.nas);if(j.media)j.media=j.media.filter(x=>!x.nas);// enheter som inte svarar i HA döljs; de kommer tillbaka när de svarar
    haMalLagg(j);haSolLagg(j);haVidLagg(j);
    const ch=JSON.stringify([j.lampor,j.scener,j.givare,j.apparater,j.media,j.kanaler,j.sol,j.auto,j.fel])!==JSON.stringify(HA.d&&[HA.d.lampor,HA.d.scener,HA.d.givare,HA.d.apparater,HA.d.media,HA.d.kanaler,HA.d.sol,HA.d.auto,HA.fel]);
-   HA.d=j;HA.v=j.v;HA.fel=j.fel;HA.nf=0;if(ch)haRitaSnart()}}
+   HA.d=j;HA.v=j.v;HA.fel=j.fel;HA.nf=0;if(ch)haRitaSnart();else if(S.wall&&S.view==='oversikt'&&document.body.classList.contains('is-night')!==nightOn())render()}}
  catch(e){// ett enstaka avbrott (t.ex. när iPhone lägger appen i bakgrunden) är inget fel: försök igen strax
   HA.nf=(HA.nf||0)+1;if(HA.d&&HA.nf<2)HA.retry=Date.now()+2000;else{HA.fel='Väggdatorns tjänst svarar inte';HA.retry=Date.now()+(HA.d?15000:300000);if(HA.d)render()}}
  HA.busy=false}
@@ -5695,6 +5716,14 @@ function renderOverlay(){
     (NATT.on?fieldCell('Följ solnedgång och soluppgång','<input type="checkbox" '+SWA()+'role="switch" class="switch" data-act="nattSolv" aria-label="Följ solnedgång och soluppgång"'+(NATT.sol?' checked':'')+'>')+
      '<div class="cell ntid-row'+(NATT.sol?' off':'')+'"><span class="grow">Tid</span><span class="ntid-pair">'+tIn('nattA',NATT.a,'Nattläget börjar klockan')+'<span class="ntid-d">–</span>'+tIn('nattB',NATT.b,'Nattläget slutar klockan')+'</span>'+'</div>':''))+
    '<div class="foot">'+(NATT.sol&&ss?'Nattläget följer solen: i dag från '+dm(ss[1])+' till '+dm(ss[0])+' i morgon. ':'')+'Under nattläget visar tavlan bara en dämpad klocka när ingen har rört den på två minuter, och appen är i mörkt läge. Klockan flyttar sig lite varje timme så att den inte bränns in i skärmen. Tryck på skärmen för att väcka tavlan.</div>'+
+   (()=>{const L=narvLista(),v=NARV(),rad=(id,n,m)=>'<button type="button" class="cell link" data-act="narvVal" data-id="'+esc(id)+'"><span class="grow">'+esc(n)+'</span><span class="meta">'+m+(v===id?' <b class="narv-ok">✓</b>':'')+'</span></button>',
+     st=x=>x.on?'Någon där':'Tomt';
+    return sh('Släck när ingen är i köket')+(L&&L.length?group(rad('','Av','')+(L.length>1?rad('alla','Alla sensorer',L.some(x=>x.on)?'Någon där':'Tomt'):'')+L.map(x=>rad(x.id,x.n,st(x))).join(''))+
+      (v?'<div class="seg-wrap">'+segc('Släck efter','narvMin',[['5','5 min'],['10','10 min'],['15','15 min'],['30','30 min'],['60','1 tim']],String(NARVM()))+'</div>':'')+
+      '<div class="foot">Tavlan blir svart som i nattläget när sensorn inte har känt av någon på '+NARVM()+' minuter, och tänds direkt när någon kommer. En rörelsesensor ser bara den som rör sig, så välj längre tid om ni brukar sitta still vid bordet.</div>'
+     :'<div class="foot">'+(L?'Det finns ingen rörelse- eller närvarosensor i Home Assistant än. Lägg till en där, så dyker den upp här.':'Kräver Home Assistant på väggdatorn och den senaste versionen av ljustjänsten.')+'</div>')})()+
+   sh('Skydda skärmen')+group(fieldCell('Vila på dagen','<input type="checkbox" '+SWA()+'role="switch" class="switch" data-act="skVilaSw" aria-label="Vila på dagen"'+(SKV()?' checked':'')+'>')+'<button type="button" class="cell link center" data-act="skTvatt">Skärmtvätt</button>')+
+   '<div class="foot">Vila på dagen: när ingen har rört Översikt på två minuter tonas menyn bort och sidan flyttar sig några bildpunkter var tionde minut, så att samma kanter inte lyser på samma ställe hela dagen. Tryck var som helst så kommer menyn tillbaka. Skärmtvätt visar hela skärmen i vitt och färger i 30 minuter, så att en skugga som redan syns kan blekna. Kör den när ingen behöver tavlan.</div>'+
    sh('Rummets ljus')+group(fieldCell('Mät rummets ljus','<input type="checkbox" '+SWA()+'role="switch" class="switch" data-act="kamera" aria-label="Mät rummets ljus"'+(CAM.on?' checked':'')+'>')+
     (CAM.on?'<div class="cell"><span class="grow">Ljus i rummet'+(CAM.src==='als'?' (ljussensorn)':CAM.src==='kamera'?' (kameran)':'')+'</span><span class="meta" data-cam-lvl>'+esc(camTxt())+'</span></div>'+
      fieldCell('Anpassa skärmens ljusstyrka','<input type="checkbox" '+SWA()+'role="switch" class="switch" data-act="kamDampa" aria-label="Anpassa skärmens ljusstyrka"'+(CAM.dim?' checked':'')+'>'):''))+
@@ -8487,6 +8516,10 @@ const ACT={
  smileyQuick(id,el){const v=Number(el.dataset.v)||0;A.user=Date.now();saveSmiley(id,el.dataset.date,v);markCooked(id,el.dataset.date);toast(v>0?'Vad bra! Rätten kommer tillbaka lite oftare':v<0?'Noterat. Rätten kommer tillbaka mer sällan':'Tack!')},
  smileySkip(id,el){A.user=Date.now();saveSmiley(id,el.dataset.date,'x');toast('Okej, den räknas inte som lagad')},
  wakeBoard(){render()},
+ narvVal(id){lsSet('narvaro',id||null);A.touch=Date.now();render()},
+ narvMin(id){lsSet('narvaroMin',id==='10'?null:id);render()},
+ skVilaSw(){lsSet('skVila',SKV()?'0':null);render()},
+ skTvatt(){closeSheets();render();setTimeout(skTvatt,300)},
  presKopt(id){if(!id)return;A.user=Date.now();setFodEgna(e=>{const k=Object.assign({},e.kp);Object.keys(k).forEach(x=>{if(+x.slice(-4)<+today().slice(0,4))delete k[x]});k[id]=1;e.kp=k;return e});toast('Bra, presenten är köpt');render()},
  otDagVy(id){S.calDay=id||today();S.calMonth=ymKey(S.calDay);S.calVy='dag';lsSet('calVy','dag');ACT.nav('kalender')},otVeckaVy(){S.calDay=today();S.calMonth=ymKey(S.calDay);S.calVy='vecka';lsSet('calVy','vecka');ACT.nav('kalender')},smAlla(){S.smAlla=!S.smAlla;render()},otFlik(id){const v=id==='stad'?'stad':'gora';if(S.otFlik===v)return;S.otFlik=v;gsVisad('otSist',v);render()},
  otKvitt(id){const L=(lsGet('otKvitt')||'').split(',').filter(Boolean).slice(-9);L.push(id);lsSet('otKvitt',L.join(','));render()},otRum(id){S.otRum=id||'';S.otRumRed=0;S.sheet='otRum';render()},otRumRed(){S.otRumRed=1;render()},
