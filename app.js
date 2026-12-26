@@ -611,6 +611,20 @@ const vaggTill=()=>{const v=lsGet('vaggTill');return['0','1','5','10'].includes(
   else if(S.view==='oversikt'&&(document.body.classList.contains('is-night')!==nightOn()||!!document.querySelector('.onv')!==vilaOn()))render();
   autoTheme()},20000)})();
 
+/* Skydda väggskärmen mot inbränning på dagen (Henrik 26/12: menyraden och vädret hade börjat synas kvar). Efter två minuter utan beröring
+   på Översikt tonas menyn bort (ön ligger kvar) och hela sidan flyttar sig några bildpunkter var tionde minut. Första trycket i menyn väcker bara.
+   Inställningar → Nattläge → Vila på dagen (ht.skVila, av vid 0). Skärmtvätt: färgfält över hela skärmen i 30 minuter så att skuggan bleknar. */
+const SKV=()=>lsGet('skVila')!=='0',SKD=[[0,0],[-8,-6],[8,5],[-6,8],[10,-5],[-3,-10],[5,10],[-10,2],[10,2]];
+function skVila(){const h=document.documentElement,on=!!S.wall&&SKV()&&S.view==='oversikt'&&!S.sheet&&!S.cook&&!nightOn()&&!document.getElementById('sktv')&&Date.now()-(A.touch||0)>120000;
+ if(!on){h.classList.remove('skvila');return}const p=SKD[Math.floor(Date.now()/6e5)%SKD.length];h.style.setProperty('--dx',p[0]+'px');h.style.setProperty('--dy',p[1]+'px');h.classList.add('skvila')}
+setInterval(skVila,15000);
+(function(){let svalj=0;document.addEventListener('pointerdown',e=>{const h=document.documentElement;if(!h.classList.contains('skvila'))return;h.classList.remove('skvila');
+  if(e.target.closest&&e.target.closest('#nav')&&!e.target.closest('.sido-liv'))svalj=Date.now()},true);
+ window.addEventListener('click',e=>{if(svalj&&Date.now()-svalj<1500){svalj=0;e.preventDefault();e.stopImmediatePropagation()}},true)})();
+function skTvatt(){if(document.getElementById('sktv'))return;const F=['#fff','#f00','#0f0','#00f','#fff','#000'],d=document.createElement('div');let i=0;
+ d.id='sktv';d.innerHTML='<span>Skärmtvätt i 30 minuter. Tryck för att avbryta.</span>';d.style.background=F[0];document.body.appendChild(d);
+ const t=setInterval(()=>{i++;d.style.background=F[i%F.length];const s=d.querySelector('span');if(s)s.remove()},10000),slut=()=>{clearInterval(t);clearTimeout(k);d.remove();A.touch=Date.now()},k=setTimeout(slut,18e5);
+ d.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();slut()})}
 /* Muspekaren syns inte i väggläge. Flyttar man en riktig mus syns den i tre sekunder; pekskärmen räknas inte. */
 (function(){const el=document.documentElement;let t=0,lastTouch=0;
  const hide=()=>el.classList.toggle('no-cur',S.wall);hide();hideCursor=hide;
@@ -5695,6 +5709,8 @@ function renderOverlay(){
     (NATT.on?fieldCell('Följ solnedgång och soluppgång','<input type="checkbox" '+SWA()+'role="switch" class="switch" data-act="nattSolv" aria-label="Följ solnedgång och soluppgång"'+(NATT.sol?' checked':'')+'>')+
      '<div class="cell ntid-row'+(NATT.sol?' off':'')+'"><span class="grow">Tid</span><span class="ntid-pair">'+tIn('nattA',NATT.a,'Nattläget börjar klockan')+'<span class="ntid-d">–</span>'+tIn('nattB',NATT.b,'Nattläget slutar klockan')+'</span>'+'</div>':''))+
    '<div class="foot">'+(NATT.sol&&ss?'Nattläget följer solen: i dag från '+dm(ss[1])+' till '+dm(ss[0])+' i morgon. ':'')+'Under nattläget visar tavlan bara en dämpad klocka när ingen har rört den på två minuter, och appen är i mörkt läge. Klockan flyttar sig lite varje timme så att den inte bränns in i skärmen. Tryck på skärmen för att väcka tavlan.</div>'+
+   sh('Skydda skärmen')+group(fieldCell('Vila på dagen','<input type="checkbox" '+SWA()+'role="switch" class="switch" data-act="skVilaSw" aria-label="Vila på dagen"'+(SKV()?' checked':'')+'>')+'<button type="button" class="cell link center" data-act="skTvatt">Skärmtvätt</button>')+
+   '<div class="foot">Vila på dagen: när ingen har rört Översikt på två minuter tonas menyn bort och sidan flyttar sig några bildpunkter var tionde minut, så att samma kanter inte lyser på samma ställe hela dagen. Tryck var som helst så kommer menyn tillbaka. Skärmtvätt visar hela skärmen i vitt och färger i 30 minuter, så att en skugga som redan syns kan blekna. Kör den när ingen behöver tavlan.</div>'+
    sh('Rummets ljus')+group(fieldCell('Mät rummets ljus','<input type="checkbox" '+SWA()+'role="switch" class="switch" data-act="kamera" aria-label="Mät rummets ljus"'+(CAM.on?' checked':'')+'>')+
     (CAM.on?'<div class="cell"><span class="grow">Ljus i rummet'+(CAM.src==='als'?' (ljussensorn)':CAM.src==='kamera'?' (kameran)':'')+'</span><span class="meta" data-cam-lvl>'+esc(camTxt())+'</span></div>'+
      fieldCell('Anpassa skärmens ljusstyrka','<input type="checkbox" '+SWA()+'role="switch" class="switch" data-act="kamDampa" aria-label="Anpassa skärmens ljusstyrka"'+(CAM.dim?' checked':'')+'>'):''))+
@@ -8487,6 +8503,8 @@ const ACT={
  smileyQuick(id,el){const v=Number(el.dataset.v)||0;A.user=Date.now();saveSmiley(id,el.dataset.date,v);markCooked(id,el.dataset.date);toast(v>0?'Vad bra! Rätten kommer tillbaka lite oftare':v<0?'Noterat. Rätten kommer tillbaka mer sällan':'Tack!')},
  smileySkip(id,el){A.user=Date.now();saveSmiley(id,el.dataset.date,'x');toast('Okej, den räknas inte som lagad')},
  wakeBoard(){render()},
+ skVilaSw(){lsSet('skVila',SKV()?'0':null);render()},
+ skTvatt(){closeSheets();render();setTimeout(skTvatt,300)},
  presKopt(id){if(!id)return;A.user=Date.now();setFodEgna(e=>{const k=Object.assign({},e.kp);Object.keys(k).forEach(x=>{if(+x.slice(-4)<+today().slice(0,4))delete k[x]});k[id]=1;e.kp=k;return e});toast('Bra, presenten är köpt');render()},
  otDagVy(id){S.calDay=id||today();S.calMonth=ymKey(S.calDay);S.calVy='dag';lsSet('calVy','dag');ACT.nav('kalender')},otVeckaVy(){S.calDay=today();S.calMonth=ymKey(S.calDay);S.calVy='vecka';lsSet('calVy','vecka');ACT.nav('kalender')},smAlla(){S.smAlla=!S.smAlla;render()},otFlik(id){const v=id==='stad'?'stad':'gora';if(S.otFlik===v)return;S.otFlik=v;gsVisad('otSist',v);render()},
  otKvitt(id){const L=(lsGet('otKvitt')||'').split(',').filter(Boolean).slice(-9);L.push(id);lsSet('otKvitt',L.join(','));render()},otRum(id){S.otRum=id||'';S.otRumRed=0;S.sheet='otRum';render()},otRumRed(){S.otRumRed=1;render()},
