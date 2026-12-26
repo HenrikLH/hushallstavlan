@@ -229,13 +229,20 @@ def ha_las(c):
     for e in c['givare']:
         x = alla.get(e)
         if x: givare.append({'id': e, 'n': c['namn'].get(e) or namn(e, x), 'hn': namn(e, x), 'rum': c['rum'].get(e), 'v': x.get('state'), 'u': (x.get('attributes') or {}).get('unit_of_measurement')})
+    # rörelse- och närvarosensorer: tavlan släcks när ingen har varit i köket på en stund (appens Nattläge → Släck när ingen är i köket)
+    narvaro = []
+    for e, x in sorted(alla.items()):
+        if not e.startswith('binary_sensor.') or (x.get('attributes') or {}).get('device_class') not in NARVTYP or x.get('state') not in ('on', 'off'): continue
+        try: t = int(datetime.datetime.fromisoformat(str(x.get('last_changed')).replace('Z', '+00:00')).timestamp())
+        except Exception: t = 0
+        narvaro.append({'id': e, 'n': namn(e, x), 'on': x.get('state') == 'on', 't': t})
     falt = ha_skript_falt(c)
     for s in scener:
         f = [x for x in falt.get(s['id']) or [] if x in MEDIA_FALT]
         if f: s['falt'] = f
     return {'lampor': lampor, 'scener': scener, 'givare': givare, 'auto': ha_automationer(alla), 'sol': sol_info(c, alla, time.time()), 'apparater': ha_appar(c, alla), 'media': ha_hogtalare(c, alla),
             'kanaler': [{'id': k['id'], 'n': k['n'], 'typ': k.get('typ') or 'Radio'} for k in kanaler(c)], 'spotify': 'spotcast' in ha_tjanster(c) or bool(ha_spotify_spelare(alla)),
-            'senare': senare_info(), 'schema': len(SCHEMA['l'])}
+            'senare': senare_info(), 'schema': len(SCHEMA['l']), 'narvaro': narvaro}
 
 # Apparater: robotdammsugare (Roborock) och diskmaskin (Home Connect). Hittas själva bland HA:s entiteter; "apparater" i
 # HA_FIL kan ange egna (vacuum.x / prefixet för diskmaskinen). Entiteternas namn är på svenska i HA, så de känns igen
@@ -1108,6 +1115,7 @@ def ha_bevakare():
 
 LISTA = {'light': 'lampor', 'switch': 'lampor', 'fan': 'lampor', 'input_boolean': 'lampor', 'scene': 'scener', 'script': 'scener', 'sensor': 'givare'}
 GIVARTYP = ('temperature', 'humidity')
+NARVTYP = ('motion', 'occupancy', 'presence')
 
 def ha_valbar(x):
     dom = x['entity_id'].split('.')[0]
