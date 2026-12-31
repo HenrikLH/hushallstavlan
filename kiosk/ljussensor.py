@@ -529,12 +529,12 @@ def ha_app_styr(c, d):
                 # en liten sista omgång följer med den förra i stället för att ge en egen tömning
                 if len(steg) > 1 and not steg[-1].get('x') and not steg[-2].get('x') and not set(steg[-1]['rum']) & stor and sum(M2.get(x, 0) for x in steg[-1]['rum']) < TOM_M2 / 2:
                     steg[-2]['rum'] += steg.pop()['rum']
-                # moppning: rum med samma antal gånger och moppläge (rutt) i samma omgång, i valordning; dockan tvättar moppen emellan
+                # moppning: rum i följd med samma antal gånger och moppläge (rutt) i samma omgång, i valordning; dockan tvättar moppen emellan
                 XM = {int(k): max(1, min(3, int(v))) for k, v in (d.get('xm') or {}).items() if str(k).isdigit() and str(v).isdigit()}
                 RM = {int(k): v for k, v in (d.get('rm') or {}).items() if str(k).isdigit() and v in (a.get('ruttAlt') or [])}
                 for x in mopp:
                     k = (XM.get(x, 1), RM.get(x))
-                    s0 = next((s1 for s1 in steg if s1['typ'] == 'mopp' and (s1.get('x', 1), s1.get('rutt')) == k), None)
+                    s0 = steg[-1] if steg and steg[-1]['typ'] == 'mopp' and (steg[-1].get('x', 1), steg[-1].get('rutt')) == k else None
                     if s0: s0['rum'].append(x)
                     else: steg.append(dict({'typ': 'mopp', 'rum': [x]}, **({'x': k[0]} if k[0] > 1 else {}), **({'rutt': k[1]} if k[1] else {})))
                 PLAN[e] = {'steg': steg, 'i': 0, 'klara': [[] for _ in steg], 'nu': None, 'sett': False, 'tid': time.time(), 'start': time.time(), 'hemma': None, 'klar': None}
@@ -804,9 +804,10 @@ def ha_plan_kor(c, a, lage, rum, val=None, ggr=1, rutt=None):
         tj('select', 'select_option', {'entity_id': a['ruttId'], 'option': rutt}); time.sleep(1)
     # Roborock städar valda rum i sin sparade rumsordning (Roborock-appen), inte i listans ordning: spara valordningen
     # först, övriga rum efter (Henrik 6/12, Entré valdes före Hall men Hall städades först). Modeller utan stöd hoppar över.
-    # Skickas bara när ordningen ändrats sedan förra gången (också ett pling).
+    # Skickas före varje körning med flera rum, också moppning: roboten återställs efter varje jobb, så en sparad
+    # ordning från förra gången gäller inte (Henrik 31/12: moppningen tog en fast ordning).
     sekv = list(rum) + [r['id'] for r in a['rum'] if r['id'] not in rum]
-    if len(rum) > 1 and SEKV.get(a['id']) != sekv:
+    if len(rum) > 1:
         try: tj('vacuum', 'send_command', {'entity_id': a['id'], 'command': 'set_clean_sequence', 'params': sekv}); SEKV[a['id']] = sekv; time.sleep(1)
         except Exception as x: logg('ha: set_clean_sequence: ' + repr(x)[:120])
     tj('vacuum', 'send_command', {'entity_id': a['id'], 'command': 'app_segment_clean', 'params': [{'segments': rum, 'repeat': ggr}]})
