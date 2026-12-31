@@ -37,6 +37,7 @@ Ekonomi: överföringskorten har Från/Till-designen igen, fasta utgifter är tv
 Ekonomi: rader under Lekpeng hänvisar till rätt överföring; reglaget i Kvar i potten visar bara det som går att fördela, det låsta är en smal linje ovanför
 Ekonomi: rutan Spar har ett fält per konto; den andras överföringskort har Skicka notis (ekonomi.ovN, skickas via väggens notisplan)
 Ekonomi: månaden byter på lönedagen (27:e eller bankdagen före, lonDag), notis kl 8 och gemensam att göra-punkt (ekonomi.lonK), test eko-lonedag.js
+Ekonomi: månadens räkningar per konto är ett överföringskort till Betalkontot (ovBet, ekonomi.ovK bet|konto); kort ur den andras lekpeng visas med Skicka notis
 ## Rumsordning efter tryck (publicerad ht-v583, ångra-gren `version-fore-rumsordning-tryck`)
 - Henrik 31/12: moppningen följde inte ordningen han tryckte rummen i. Mopp och dammsug har nu var sin tryckordning; tjänsten skickar set_clean_sequence före varje körning.
 - Tjänsten på Surfacen måste uppdateras (kiosk/ljussensor.py). Test: robot-tryckordning.js, alla-flikar telefon+vägg gröna. Nästa: Henriks provkörning.
