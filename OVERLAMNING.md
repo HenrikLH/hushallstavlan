@@ -37,6 +37,16 @@ Ekonomi: överföringskorten har Från/Till-designen igen, fasta utgifter är tv
 Ekonomi: rader under Lekpeng hänvisar till rätt överföring; reglaget i Kvar i potten visar bara det som går att fördela, det låsta är en smal linje ovanför
 Ekonomi: rutan Spar har ett fält per konto; den andras överföringskort har Skicka notis (ekonomi.ovN, skickas via väggens notisplan)
 Ekonomi: månaden byter på lönedagen (27:e eller bankdagen före, lonDag), notis kl 8 och gemensam att göra-punkt (ekonomi.lonK), test eko-lonedag.js
+## Dunkar i dockan (publicerad ht-v582, ångra-gren `version-fore-dunkar-byte`)
+- Henrik 25/12: dunkarna för rent/smutsigt vatten var förväxlade i dockbilden; bytte plats.
+- Test: röktest telefon + vägg. Nästa: Henriks intryck.
+## Bilder i Recept och Inköp (publicerad ht-v581, ångra-gren `version-fore-bilder-mat`, PR #160)
+- Henrik 24/12: rätter utan foto ritas av namnet (matBild), avdelningens bild efter namnet (katBild), filtren på en rad, ring för det som ligger i korgen.
+- Test: verktyg/emu/bilder.js + alla-flikar telefon/vägg. Nästa: Henriks intryck.
+## Modernare riktning (ägare Claude, gren `claude/project-thread-llosks`)
+- Henrik 24/12: stödillustrationer (rum, tom lista, Ikväll) avvisade.
+- Ikon på uppgifter gillar Henrik; koden (uppgBild) finns i commit f5dd191, väntar på besked om regeln "ingen träff = ingen ikon".
+- Han tyckte helheten såg ut som dagens app: nästa förslag ska vara en ny, modernare riktning, inte dagens utseende förfinat. Test: verktyg/emu/bilder.js.
 ## Samma mått överallt (publicerad ht-v566, ångra-gren `version-fore-samma-matt`, PR #159)
 - Henrik 23/12: designgranskning av luft, hörn och layout i hela appen. CSS-blocket "Samma mått överallt" sist i index.html (Skog/Glas/Aerial), regler i skill apple-design, mätverktyg verktyg/emu/designmatt.js. Väggens flikmarkering mäts om när profilknappen läggs till (navLins.stor).
 - Kvar att föreslå: apparaternas mörka blad, "Ny syssla" som egen ruta per tomt rum, filtren i Recept.
