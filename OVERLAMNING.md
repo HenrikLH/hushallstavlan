@@ -42,6 +42,9 @@ Ekonomi: månaden byter på lönedagen (27:e eller bankdagen före, lonDag), not
 - Byggt: skVila i app.js, efter 2 min utan beröring på Översikt tonas menyn bort (ön .sido-liv kvar) och sidans innehåll flyttar upp till 10 px var 10:e min; första trycket i menyn väcker bara. Brytare Inställningar → Nattläge → Vila på dagen (ht.skVila=0 av) + knappen Skärmtvätt (30 min färgfält).
 - Henrik 26/12 kväll: vilan räcker inte (vädret står still när tavlan är tänd). Tillagt: Nattläge → Släck när ingen är i köket. Valfri rörelse-/närvarosensor i HA (binary_sensor motion/occupancy/presence, j.narvaro från ljussensor.py) ger nattlägets svarta skärm efter 5–60 min utan rörelse (ht.narvaro, ht.narvaroMin); tomtRum() i nightOn. Kräver ny ljussensor.py på väggdatorn (RC + Henriks "Kör") och en sensor (han köper, t.ex. IKEA MYGGSPRAY via Dirigera).
 - Test: verktyg/emu/inbranning.js (vila, skärmtvätt, tomt kök), alla-flikar telefon + vägg. Nästa: Henriks ok, Pusha, installera tjänsten när sensorn finns.
+## Rumsordning efter tryck (publicerad ht-v583, ångra-gren `version-fore-rumsordning-tryck`)
+- Henrik 31/12: moppningen följde inte ordningen han tryckte rummen i. Mopp och dammsug har nu var sin tryckordning; tjänsten skickar set_clean_sequence före varje körning.
+- Tjänsten på Surfacen måste uppdateras (kiosk/ljussensor.py). Test: robot-tryckordning.js, alla-flikar telefon+vägg gröna. Nästa: Henriks provkörning.
 ## Dunkar i dockan (publicerad ht-v582, ångra-gren `version-fore-dunkar-byte`)
 - Henrik 25/12: dunkarna för rent/smutsigt vatten var förväxlade i dockbilden; bytte plats.
 - Test: röktest telefon + vägg. Nästa: Henriks intryck.
@@ -268,7 +271,7 @@ Hemmet i 3D: lampor som armaturer, diskmaskin och docka, rotera/zooma (ht-v512, 
 - Test: `sido-botten.js`, `vagg-o-spalt.js` (utökad), navx-o, sidomeny, alla-flikar telefon + vägg (vaggmeny=o) gröna; CI grönt på 3ac931a.
 
 ## Dammsugaren (publicerad ht-v473 9/12, ångra-grenar `version-fore-tank-dra` och `version-fore-rumsordning` (ht-v470))
-- Rumsordning via `set_clean_sequence` före `app_segment_clean` (bara när ordningen ändrats, `SEKV`); ej bekräftad i riktig körning. Mopplagret numrerar kartan i moppordning (`haKartaNr`).
+- Rumsordning via `set_clean_sequence` före varje `app_segment_clean` med flera rum (31/12: dedup via `SEKV` borttagen, roboten återställs efter varje jobb). Dammsug och mopp följer var sin tryckordning på kartan (`S.haRobO`, `haRobOrd`/`haRobSort`), moppomgångar slås bara ihop med föregående (app + tjänst). Test `robot-tryckordning.js`. Ej bekräftad i riktig körning: Henrik testar.
 - Pling: roboten återgår till Roborock-appens standard efter varje jobb, så moppsteg = läge+vatten+rutt+start. 9/12: vattenflöde vid ren dammsugning fick roboten att byta till dammsug+mopp och tvätta moppen; nu sätter starten inget för en plan, `ha_plan_kor` läser om läget och sätter bara stegets inställningar. Test `robot-pling-test.py`.
 - Tankar: håll in en tank i dockbilden och dra (5 %-steg), `{tank:'niva', ren|smuts}`, `spct` från `sm2` separat från rent vatten; smutsvatten full→ok = tömt. Ingen givare för lyft tank. Test `robot-vatten.js`.
 - Roborock-appens körningar: HA:s nuvarande rum är alltid unknown → `ha_folj_pos` (position var 30:e s, bara när status är städning) mot kartans rum, ≥2 prov per läge; klar först efter 10 min i dockan (`SLUT_S`); moppyta en gång (`ytaLagd`). Ej provat mot riktig körning. HA har ingen rumshistorik. Test `robot-roborockapp-test.py`.

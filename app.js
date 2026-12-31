@@ -2966,15 +2966,18 @@ function haKarta(a){const V0=S.haRobRum||[],V=S.haZon?[]:V0.length?V0:a.plan&&!a
  const slut=e=>{if(!d||e.pointerId!==d.id)return;d=null;const z=S.haZonR,k=HA.km;if(z&&k&&(Math.abs(z[2]-z[0])<k.crop[2]*.04||Math.abs(z[3]-z[1])<k.crop[3]*.04))S.haZonR=null;render()};
  document.addEventListener('pointerup',slut);document.addEventListener('pointercancel',slut)})();
 // samma uppdelning som väggdatorns tjänst: i den ordning rummen valdes; små rum i följd i ett svep, varje stort rum för sig (töms emellan), sist moppning
-function haRobPlan(a){const V=S.haRobRum||[],W=S.haRobV||{},damm=V.filter(id=>(W[id]||'v').includes('v')),mopp=V.filter(id=>(W[id]||'').includes('m')),stor=id=>!!((a.rum||[]).find(r=>r.id===id)||{}).stor,steg=[];
+// tryckordning per lager (Henrik 31/12): dammsug och mopp följer var sin ordning, den man trycker rummen i på kartan
+function haRobOrd(id,k,on){const O=S.haRobO=S.haRobO||{v:[],m:[]};id=+id;O[k]=O[k].filter(x=>x!==id);if(on)O[k].push(id)}
+function haRobSort(L,k){const O=(S.haRobO||{})[k]||[],i=id=>{const j=O.indexOf(id);return j<0?1e6+L.indexOf(id):j};return L.slice().sort((x,y)=>i(x)-i(y))}
+function haRobPlan(a){const V=S.haRobRum||[],W=S.haRobV||{},damm=haRobSort(V.filter(id=>(W[id]||'v').includes('v')),'v'),mopp=haRobSort(V.filter(id=>(W[id]||'').includes('m')),'m'),stor=id=>!!((a.rum||[]).find(r=>r.id===id)||{}).stor,steg=[];
  const X={};damm.forEach(id=>{const n=(S.haRobX||{})[id];if(n>1)X[id]=n});
  // ×2/×3: Roborock har ett antal per körning, så rummet får en egen omgång
  // en omgång samlar rum tills ett stort rum är med eller ytan når 20 m², då töms behållaren (samma regel som väggdatorns tjänst, TOM_M2)
  let open=false,yta=0;damm.forEach(id=>{if(X[id]){steg.push({typ:'damm',rum:[id],x:X[id]});open=false;return}if(open)steg[steg.length-1].rum.push(id);else{steg.push({typ:'damm',rum:[id]});yta=0}yta+=((a.rum||[]).find(r=>r.id===id)||{}).m2||0;open=!(stor(id)||yta>=20)});
  {const n=steg.length,m2=id=>((a.rum||[]).find(r=>r.id===id)||{}).m2||0;if(n>1&&!steg[n-1].x&&!steg[n-2].x&&!steg[n-1].rum.some(stor)&&steg[n-1].rum.reduce((t,id)=>t+m2(id),0)<10)steg[n-2].rum.push(...steg.pop().rum)}
- // moppning: rum med samma antal gånger och moppläge i samma omgång (samma regel som väggdatorns tjänst)
+ // moppning: rum i följd med samma antal gånger och moppläge i samma omgång, i tryckordning (samma regel som väggdatorns tjänst)
  const XM={},RM={},rr=haRumMl();mopp.forEach(id=>{const n=(S.haRobXm||{})[id];if(n>1)XM[id]=n;if(rr[id]&&(a.ruttAlt||[]).includes(rr[id])&&rr[id]!==haStd(a,'rutt'))RM[id]=rr[id]});
- const ms=[];mopp.forEach(id=>{const k=(XM[id]||1)+'|'+(RM[id]||''),s=ms.find(y=>y.k===k);if(s)s.rum.push(id);else ms.push(Object.assign({k,typ:'mopp',rum:[id]},XM[id]?{x:XM[id]}:{},RM[id]?{rutt:RM[id]}:{}))});
+ const ms=[];mopp.forEach(id=>{const k=(XM[id]||1)+'|'+(RM[id]||''),s=ms.length&&ms[ms.length-1].k===k?ms[ms.length-1]:null;if(s)s.rum.push(id);else ms.push(Object.assign({k,typ:'mopp',rum:[id]},XM[id]?{x:XM[id]}:{},RM[id]?{rutt:RM[id]}:{}))});
  return{damm,mopp,x:X,xm:XM,rm:RM,steg:steg.map(x=>Object.assign({typ:'damm',rum:x.rum},x.x?{x:x.x}:{})).concat(ms.map(({k,...s})=>s))}}
 // moppläge per rum (sparas på enheten): {rumnr: 'deep'}
 function haMoppUtanDamm(a,P){const nu=Date.now()/1e3;return P.mopp.filter(id=>{if(P.damm.includes(id))return false;const r=(a.rum||[]).find(x=>x.id===id)||{};return!(r.sv&&nu-r.sv<7200)})}
@@ -8570,26 +8573,26 @@ const ACT={
  h3dSatt(id){if(document.querySelector('.h3b')){const q=Object.assign({},h3dGet().q||{});q[id]=[.5,.5];h3dSet({q});return}const el=document.querySelector('.h3d');if(!el||!H3.m)return;const[wx,wy]=h3dProj(H3.m,el).golv(el.clientWidth/2,el.clientHeight/2),sp=Object.assign({},h3dGet().p||{});sp[id]=h3dPx(H3.m,wx,wy);h3dSet({p:sp})},
  haRumVy(id){S.haRum=id?(id==='_'?'':id):null;try{scrollTo(0,0)}catch(e){}render()},
  robRum(id){const a=haRobot();if(!a||!(a.rum||[]).some(r=>r.id===+id))return;S.haAppId=a.id;S.robRumId=+id;S.sheet='robRum';render()},
- robRumValj(id){const a=haRobot();if(!a)return;const r=(a.rum||[]).find(x=>x.id===+id);if(!r)return;const qm=haRumSt(r,'m');S.haRobRum=[r.id];S.haRobV={[r.id]:qm&&qm.c!=='ok'?'vm':'v'};S.haLager='v';closeSheets();if(S.view!=='robot')ACT.stadRob(a.id);else render()},
+ robRumValj(id){const a=haRobot();if(!a)return;const r=(a.rum||[]).find(x=>x.id===+id);if(!r)return;const qm=haRumSt(r,'m');S.haRobRum=[r.id];S.haRobV={[r.id]:qm&&qm.c!=='ok'?'vm':'v'};S.haRobO=null;S.haLager='v';closeSheets();if(S.view!=='robot')ACT.stadRob(a.id);else render()},
  stadRob(id){ACT.haApp(id);S.robFran='stad';render()},
  haApp(id){S.robFran=null;const rob=(haApps().find(x=>x.id===id)||{}).typ==='robot';S.haAppId=id;if(rob)closeSheets();else S.sheet='haApp';S.haAppSida=null;S.haLager='v';S.haRumNamn=null;S.haAppDel=null;S.haZon=false;S.haZonR=null;try{u5Tick()}catch(e){}if(rob){ACT.nav('robot');try{scrollTo(0,0)}catch(e){}}else render()},
- haRobRum(id){S.haRumNamn=null;if(id===''){S.haRobRum=[];S.haRobV={};return render()}const v=+id,L=S.haRobRum||[];S.haRobRum=L.includes(v)?L.filter(x=>x!==v):L.concat(v);render()},
+ haRobRum(id){S.haRumNamn=null;if(id===''){S.haRobRum=[];S.haRobV={};S.haRobO=null;return render()}const v=+id,L=S.haRobRum||[],on=!L.includes(v);S.haRobRum=on?L.concat(v):L.filter(x=>x!==v);haRobOrd(v,'v',on);if(!on)haRobOrd(v,'m',0);render()},
  haKartaTryck(id,el,e){const a=haAppX(),k=HA.km;if(!a||!k||!k.ok||!e||S.haZon)return;const r=el.getBoundingClientRect(),[x0,y0,cw,ch]=k.crop,x=Math.floor((e.clientX-r.left)/r.width*cw),y=Math.floor((e.clientY-r.top)/r.height*ch);
   let j=x>=0&&y>=0&&x<cw&&y<ch?k.kl[y*cw+x]:-1,rid=j>=0?k.rum[j].id:null;if(rid==null){const X=x+x0,Y=y+y0,T=(a.rum||[]).filter(q=>q.b&&X>=q.b[0]&&X<=q.b[2]&&Y>=q.b[1]&&Y<=q.b[3]).sort((p,q)=>(p.b[2]-p.b[0])*(p.b[3]-p.b[1])-(q.b[2]-q.b[0])*(q.b[3]-q.b[1]));rid=T[0]&&T[0].id}
   if(rid!=null){try{u5Tick()}catch(err){}ACT.haLagerRum(rid)}},
  haLager(k){S.haLager=k==='m'?'m':'v';render()},
  haLagerRum(id){const a=haAppX();if(!a||haStadar(a)||(a.plan&&!a.plan.klar&&(a.plan.steg||[]).length))return;const k=S.haLager==='m'?'m':'v',V=S.haRobRum||[],W=S.haRobV=S.haRobV||{};S.haRumNamn=null;
-  if(!V.includes(id)){S.haRobRum=V.concat(id);W[id]=k}else{const o=W[id]||'v',n=o.includes(k)?o.replace(k,''):'vm';if(n)W[id]=n;else{S.haRobRum=V.filter(x=>x!==id);delete W[id]}}render()},
+  if(!V.includes(id)){S.haRobRum=V.concat(id);W[id]=k;haRobOrd(id,k,1)}else{const o=W[id]||'v',av=o.includes(k),n=av?o.replace(k,''):'vm';haRobOrd(id,k,!av);if(n)W[id]=n;else{S.haRobRum=V.filter(x=>x!==id);delete W[id]}}render()},
  haAppSida(v){S.haAppSida=v||null;S.haAppDel=null;S.haRumNamn=null;render();try{scrollTo(0,0)}catch(e){}},
  haRumNamn(id){S.haRumNamn=S.haRumNamn===+id?null:+id;render()},
- haZon(){S.haZon=!S.haZon;S.haZonR=null;S.haRobRum=[];S.haAppDel=null;render()},
+ haZon(){S.haZon=!S.haZon;S.haZonR=null;S.haRobRum=[];S.haRobO=null;S.haAppDel=null;render()},
  haZonStada(){const a=haAppX();if(!a||!S.haZonR)return;const z=S.haZonR.slice(),was=a.st;a.st='zoned_cleaning';S.haZon=false;S.haZonR=null;render();toast('Städar zonen');haSend({app:a.id,zon:[Math.min(z[0],z[2]),Math.min(z[1],z[3]),Math.max(z[0],z[2]),Math.max(z[1],z[3])]},()=>{a.st=was})},
  haRot(){const a=haAppX();if(!a||!(a.rotAlt||[]).length)return;const L=a.rotAlt,n=L[(L.indexOf(a.rot)+1)%L.length],was=a.rot;a.rot=n;HA.km=null;render();haSend({app:a.id,rot:n},()=>{a.rot=was})},
  haDock(g){const a=haAppX();if(!a)return;toast({tom:'Tömmer dammbehållaren',tvatt:'Tvättar moppen',tvattstopp:'Tvätten stoppas',tork:'Torkar moppen',torkstopp:'Torkningen stoppas'}[g]||'Skickat');haSend({app:a.id,gor:g},()=>{})},
  haAppDel(k){S.haAppDel=S.haAppDel===k?null:k;S.haRumNamn=null;render()},
  haRumIv(id){const[r0,x,d]=String(id).split(':'),a=haAppX();if(!a)return;const r=(a.rum||[]).find(q=>q.id===+r0);if(!r)return;const was=r['i'+x]||0,v=Math.max(0,Math.min(60,was+(+d)));if(v===was)return;
   clearTimeout(S.haIvT);r['i'+x]=v;render();S.haIvT=setTimeout(()=>haValj({rumnr:r.id,rumnamn:r.n||'',intervall:{v:r.iv||0,m:r.im||0}},()=>{}),700)},
- haRobDags(){const a=haAppX();if(!a||haStadar(a))return;const D=haDags(a),W=S.haRobV={},V=[];haRumRutt(a).forEach(r=>{const v=D.v.includes(r),m=D.m.includes(r);if(v||m){V.push(r.id);W[r.id]=(v?'v':'')+(m?'m':'')}});S.haRobRum=V;S.haLager=D.v.length?'v':'m';render()},
+ haRobDags(){const a=haAppX();if(!a||haStadar(a))return;const D=haDags(a),W=S.haRobV={},V=[];S.haRobO=null;haRumRutt(a).forEach(r=>{const v=D.v.includes(r),m=D.m.includes(r);if(v||m){V.push(r.id);W[r.id]=(v?'v':'')+(m?'m':'')}});S.haRobRum=V;S.haLager=D.v.length?'v':'m';render()},
  haSilRen(id){const a=(haData()&&haData().apparater||[]).find(x=>x.id===id);if(!a)return;const nu=Math.round(Date.now()/1e3);lsSet('silKvitt_'+id,String(nu));a.silKvitt=nu;A.user=Date.now();render();toast('Bra, silen är rengjord');
   if(!haDemo())fetch(haUrl()+'/val',{method:'POST',body:JSON.stringify({app:id,sil:'rensad'})}).catch(()=>{})},
  haTankTomd(id){const a=id?(haData()&&haData().apparater||[]).find(x=>x.id===id):haAppX();if(!a||!a.tank)return;A.user=Date.now();haValj({app:a.id,tank:'tomd'},()=>{Object.assign(a.tank,{spct:0,tomd:Date.now()/1e3});a.dockVarn=(a.dockVarn||[]).filter(v=>!/dirty|waste/i.test(v))});toast('Bra, smutsvattnet är tömt')},
@@ -8597,7 +8600,7 @@ const ACT={
  haRumStor(id){const a=haAppX();if(!a)return;const r=(a.rum||[]).find(x=>x.id===+id);if(!r)return;const was=r.stor;haValj({rumnr:r.id,rumnamn:r.n||'',stor:!was},()=>{r.stor=!was})},
  haRumNamnV(v){const a=haAppX();if(!a)return;const i=v.indexOf(':'),nr=+v.slice(0,i),n=v.slice(i+1),r=(a.rum||[]).find(x=>x.id===nr);if(!r)return;S.haRumNamn=null;haValj({rumnr:nr,rumnamn:n},()=>{r.n=n})},
  haRob(g){const a=haAppX();if(!a)return;const om=g==='start'&&S.haOmSek||0;S.haOmSek=0;const P=haRobPlan(a),rum=P.steg.length?P.steg[0].rum:[],was=[a.st,a.plan];a.st=g==='start'?(rum.length?'segment_cleaning':'cleaning'):g==='paus'?'paused':'returning_home';if(g==='start'&&a.pct==null)a.pct=0;
-  if(g==='start'&&rum.length){const st=P.steg;a.plan={steg:st,i:0,klara:st.map(()=>[]),nu:null,x:P.x};a.lage=P.damm.length?'vacuum':'mop';S.haRobRum=[];S.haRobV={};S.haRobX={};S.haRobXm={}}if(g==='hem'&&a.plan&&!a.plan.klar){a.plan.steg=a.plan.steg.slice(0,a.plan.i);a.plan.klar=true}const B=g==='start'&&rum.length?{app:a.id,gor:g,rum,damm:P.damm,mopp:P.mopp,x:P.x,xm:P.xm,rm:P.rm}:{app:a.id,gor:g,rum};
+  if(g==='start'&&rum.length){const st=P.steg;a.plan={steg:st,i:0,klara:st.map(()=>[]),nu:null,x:P.x};a.lage=P.damm.length?'vacuum':'mop';S.haRobRum=[];S.haRobV={};S.haRobO=null;S.haRobX={};S.haRobXm={}}if(g==='hem'&&a.plan&&!a.plan.klar){a.plan.steg=a.plan.steg.slice(0,a.plan.i);a.plan.klar=true}const B=g==='start'&&rum.length?{app:a.id,gor:g,rum,damm:P.damm,mopp:P.mopp,x:P.x,xm:P.xm,rm:P.rm}:{app:a.id,gor:g,rum};
   if(g==='start'){['sug','rutt','vatten'].forEach(k=>{const v=haStd(a,k);if(!v||!((k==='sug'?a.sugAlt:k==='vatten'?a.vattenAlt:a.ruttAlt)||[]).includes(v))return;B[k]=v;a[k]=v});S.haRobVal={}}
   if(om){[a.st,a.plan]=was;B.om=om;a.vantar={t:Date.now()/1e3+om,n:om,rum:[...new Set([].concat(P.damm||[],P.mopp||[],rum))]}}
   render();haSend(B,()=>{[a.st,a.plan]=was;if(om)a.vantar=0})},
@@ -8613,7 +8616,7 @@ const ACT={
  haFlUt(){S.haFlFran=!!S.haFlUt;S.haFlUt=!S.haFlUt;render();requestAnimationFrame(()=>requestAnimationFrame(()=>{S.haFlFran=null;document.querySelectorAll('.ha-fk').forEach(e=>{e.classList.toggle('ut',S.haFlUt);const b=e.querySelector('.ha-fkh');if(b)b.setAttribute('aria-expanded',S.haFlUt)})}))},
  haRobXm(v){ACT.haRobX(v,'haRobXm')},
  haRobX(v,k){k=typeof k==='string'?k:'haRobX';const[id,d]=String(v).split(':'),X=S[k]=S[k]||{},n=Math.max(1,Math.min(3,d[0]==='='?+d.slice(1)||1:(X[id]||1)+(+d||1)));if(n>1)X[id]=n;else delete X[id];try{u5Tick()}catch(e){}render()},
- haRobV(v){const[id,k]=v.split(':'),W=S.haRobV=S.haRobV||{},o=W[id]||'v',n=o.includes(k)?o.replace(k,''):(o+k).split('').sort().reverse().join('');if(!n){ACT.haRobRum(id);delete W[id];return}W[id]=n;try{u5Tick()}catch(e){}render()},
+ haRobV(v){const[id,k]=v.split(':'),W=S.haRobV=S.haRobV||{},o=W[id]||'v',n=o.includes(k)?o.replace(k,''):(o+k).split('').sort().reverse().join('');haRobOrd(id,k,!o.includes(k));if(!n){ACT.haRobRum(id);delete W[id];return}W[id]=n;try{u5Tick()}catch(e){}render()},
  haPlanStopp(){const a=haAppX();if(!a||!a.plan)return;const was=a.plan;a.plan=Object.assign({},was,{steg:was.steg.slice(0,was.i+1)});render();haSend({app:a.id,gor:'planstopp'},()=>{a.plan=was})},
  haRobSet(v){const a=haAppX();if(!a)return;const i=v.indexOf(':'),k=v.slice(0,i),o=v.slice(i+1),was=a[k];a[k]=o;S.haAppDel=null;render();haSend({app:a.id,[k]:o},()=>{a[k]=was})},
  haRutin(id){const a=haAppX();if(!a)return;const r=(a.rutiner||[]).find(x=>x.id===id);toast('Startar '+(r?r.n:'rutinen'));if(haDemo()){a.st='cleaning';render();return}haSend({app:a.id,rutin:id})},
