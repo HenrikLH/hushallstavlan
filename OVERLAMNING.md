@@ -42,6 +42,7 @@ Ekonomi: månaden byter på lönedagen (27:e eller bankdagen före, lonDag), not
 - Byggt: skVila i app.js, efter 2 min utan beröring på Översikt tonas menyn bort (ön .sido-liv kvar) och sidans innehåll flyttar upp till 10 px var 10:e min; första trycket i menyn väcker bara. Brytare Inställningar → Nattläge → Vila på dagen (ht.skVila=0 av) + knappen Skärmtvätt (30 min färgfält).
 - Henrik 26/12 kväll: vilan räcker inte (vädret står still när tavlan är tänd). Tillagt: Nattläge → Släck när ingen är i köket. Valfri rörelse-/närvarosensor i HA (binary_sensor motion/occupancy/presence, j.narvaro från ljussensor.py) ger nattlägets svarta skärm efter 5–60 min utan rörelse (ht.narvaro, ht.narvaroMin); tomtRum() i nightOn. Kräver ny ljussensor.py på väggdatorn (RC + Henriks "Kör") och en sensor (han köper, t.ex. IKEA MYGGSPRAY via Dirigera).
 - Test: verktyg/emu/inbranning.js (vila, skärmtvätt, tomt kök), alla-flikar telefon + vägg. Nästa: Henriks ok, Pusha, installera tjänsten när sensorn finns.
+Ekonomi: månadens räkningar per konto är ett överföringskort till Betalkontot (ovBet, ekonomi.ovK bet|konto); kort ur den andras lekpeng visas med Skicka notis
 ## Rumsordning efter tryck (publicerad ht-v583, ångra-gren `version-fore-rumsordning-tryck`)
 - Henrik 31/12: moppningen följde inte ordningen han tryckte rummen i. Mopp och dammsug har nu var sin tryckordning; tjänsten skickar set_clean_sequence före varje körning.
 - Tjänsten på Surfacen måste uppdateras (kiosk/ljussensor.py). Test: robot-tryckordning.js, alla-flikar telefon+vägg gröna. Nästa: Henriks provkörning.
